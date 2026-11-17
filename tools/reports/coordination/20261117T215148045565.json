@@ -1,0 +1,50 @@
+{
+  "id": "20261117T215148045565",
+  "tool": "taste-skill",
+  "task": "Phase 4 current preview dashboard Turkish microcopy consistency review",
+  "started": "2026-11-17T21:51:48.045600+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "ac7be83e0d72ff6d36be6f2df492bffceab55d7db55e64de05bad956a6036467",
+      "characters_read": 2722
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "e57afadff466519fd931fbcc9d6ca0ad585573d823dba9a77eecab560531d25d",
+      "characters_read": 31222
+    },
+    "CHANGELOG.md": {
+      "sha256": "933356ef9a3cd90845b56efe5e7bbc510efffb8af6beb8bebe3de097382b26bc",
+      "characters_read": 24462
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [
+    {
+      "command": [
+        "/usr/local/share/nvm/versions/node/v24.22.2/bin/node",
+        "/workspaces/scc-development/tools/profiles/taste-skill/.agents/skills/design-taste-frontend/scripts/copy-lint.mjs",
+        "/workspaces/scc-development/tools/tests/copy-clean.html",
+        "--json"
+      ],
+      "exit": 0,
+      "log": "tools/reports/coordination/20261117T215148045565-run.log",
+      "filesystem_sandbox": true,
+      "network_namespace": "isolated"
+    }
+  ],
+  "checked": true,
+  "run_scope_sha256": "126a86df29a91d706f9a011e3e70330bcda8aa80d62b4bb2fd174450bc50394f",
+  "checked_scope_sha256": "126a86df29a91d706f9a011e3e70330bcda8aa80d62b4bb2fd174450bc50394f",
+  "verification_sha256": "fa47d3069a2f86dd6c79658a1c45e60c0603c2508e2ea0aaabf0d1f4759068ae",
+  "finished": "2026-11-17T21:52:05.879031+00:00",
+  "summary": "Taste Skill current preview dashboard copy review passed; no blocking findings, only informational rhythm note",
+  "status": "complete",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "20261117T215914610728",
+  "tool": "agency-agents",
+  "task": "Phase 2 offline cross-tool coordination smoke",
+  "started": "2026-11-17T21:59:14.610768+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "ac7be83e0d72ff6d36be6f2df492bffceab55d7db55e64de05bad956a6036467",
+      "characters_read": 2722
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "ebe891a2b53509438d74b3f5d801ac076d957dd98ac104c63574b8657c294dba",
+      "characters_read": 33183
+    },
+    "CHANGELOG.md": {
+      "sha256": "bb40f23aa0bb576e3cebadde17490ee148f0c8eeb88b903605b16d4ffe1d8e50",
+      "characters_read": 26839
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [
+    {
+      "command": [
+        "/usr/local/python/3.14.2/bin/python3.14",
+        "/workspaces/scc-development/tools/check_roles.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/coordination/20261117T215914610728-run.log",
+      "filesystem_sandbox": true,
+      "network_namespace": "isolated"
+    },
+    {
+      "command": [
+        "/usr/local/python/3.14.2/bin/python3.14",
+        "/workspaces/scc-development/tools/check_roles.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/coordination/20261117T215914610728-run.log",
+      "filesystem_sandbox": true,
+      "network_namespace": "isolated"
+    }
+  ],
+  "checked": true,
+  "edits": [
+    {
+      "proposal_sha256": "d686effaa927eecbf512694eac8cfa52cd684e4c484bf63aa4bc13c1d8efa162",
+      "exit": 1,
+      "log": "tools/reports/coordination/20261117T215914610728-apply-0.log"
+    },
+    {
+      "proposal_sha256": "cfbcd804c077c4eb6ec148c2dc0aa93529e73451a1b879fd11e8e159ed3b4d8c",
+      "exit": 0,
+      "log": "tools/reports/coordination/20261117T215914610728-apply-1.log"
+    }
+  ],
+  "run_scope_sha256": "1d3c499912ccf367ec3efc4055c2be72a3b8bd4920061ea765e7fc3c84e940f8",
+  "checked_scope_sha256": "1d3c499912ccf367ec3efc4055c2be72a3b8bd4920061ea765e7fc3c84e940f8",
+  "verification_sha256": "fa47d3069a2f86dd6c79658a1c45e60c0603c2508e2ea0aaabf0d1f4759068ae",
+  "finished": "2026-11-17T21:59:24.041223+00:00",
+  "summary": "Offline registered smoke and core regressions passed; model invocation not tested",
+  "status": "complete",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "scope": "current preview UI with synthetic map, CRM and KPI data; all API requests stubbed",
+  "viewports": [1440, 768, 390, 320],
+  "crmXssEscaped": true,
+  "mapExactNameOnly": true,
+  "mapCityFallback": false,
+  "horizontalOverflow": false,
+  "consoleErrors": 0,
+  "externalRequests": [],
+  "liveServicesCalled": false,
+  "screenshots": "tools/artifacts/agency-agents/phase4/dashboard-{1440,768,390,320}.png"
+}

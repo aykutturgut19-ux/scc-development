@@ -1,5 +1,7 @@
 # SCC Master Development — Phase 3 sonuç raporu
 
+> **Phase 4 güncellemesi (17 Kasım 2026):** Yerel/test adayı Phase 4 entegrasyonu ve sentetik API/mobil tarayıcı testleri tamamlandı. Güncel preview kaynakları temel alındı; iki eski bozuk API dosyası yedekte aynen korundu. Detay, araç kullanımı, test sınırları ve yayın engelleri için [Phase 4 raporuna](reports/phase4/PHASE4_REPORT_TR.md) bakın. Zero-cost deployment ve gerçek proje auth/CRM doğrulaması olmadığı için Vercel'e yayın yapılmadı. Bu güncelleme aşağıdaki tarihsel Phase 3 açıklamasını değiştirmez.
+
 Tarih: 17 Kasım 2026. Bu belge mevcut geliştirme kayıtları ve test kanıtlarının derlemesidir. Raporlama sırasında yeni geliştirme, test, dış servis sorgusu, commit, push veya deployment başlatılmadı. Aşağıdaki sonuçlar önceki Phase 3 çalışmasında elde edilmiştir.
 
 ## Genel durum

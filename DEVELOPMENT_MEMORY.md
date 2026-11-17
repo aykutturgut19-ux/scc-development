@@ -1,10 +1,12 @@
 # Geliştirme hafızası
 
-## Güncel çalışma referansı — Phase 3 aktarımı / Phase 4 kaynak doğrulaması / 2026-11-17
+## Güncel çalışma referansı — Phase 4 yerel entegrasyon / 2026-11-17
 
-Kurulum tamamlandı; etkin çalışma ürün geliştirmesidir. Phase3 ürün kaynaklarının doğrulanmış aktarım commit'i: `c3ee0c3a56ba9efe9be9dd87062401fc8a7ca3ad` (push sonrası yerel = origin/main). Phase3 kaynakları private GitHub deposundadır; Vercel yayını yapılmadı. Bu kayıt kaynak aktarım SHA'sıdır; ardından yalnız belge/aktarım makbuzu commit'i gelebilir.
+Phase 4 için `tools/examples/agency-agents/scc-master-dashboard-integration/phase4/` altında current preview kaynaklı, yerel ürün entegrasyonu hazırlandı. Tam rapor: [PHASE4_REPORT_TR.md](tools/reports/phase4/PHASE4_REPORT_TR.md). Preview ve korunmuş baseline kaynaklarının her biri 5/5 dosya SHA-1 UID/SHA-256 ile doğrulandı; hatalı eski `api/ai.js` ve `api/metrics.js` byte-exact arşivde tutuldu, entegrasyonda kullanılmadı. Ham arşiv Git dışındadır.
 
-Güncel aktarım ve Phase4 durumu: [PHASE4_STATUS_TR.md](tools/reports/phase4/PHASE4_STATUS_TR.md). Preview ve korunan baseline için beş kaynak dosyasının tamamı yerel yedekte ve SHA-1 UID/SHA-256 manifestlerinde kayıtlıdır. Ham dosyalar Git dışındaki `tools/state/phase4-backup/` altındadır; GitHub'a yalnız rapor ve hash kanıtları aktarılır. Özgün baseline `api/ai.js` ve `api/metrics.js` byte-hash/UID ile eşleşti; ancak ikisinde de UTF-8 geçersiz ve Node sözdizim kontrolü başarısızdır. Bu nedenle Phase4 ürün entegrasyonu ve Vercel deployment kapısı kapalıdır. CRM/AI gerçek uçlarına istek yapılmadı; sıfır ek deployment maliyeti kanıtı yoktur. Önceki dört araç smoke'u kayıtlı örnekleri doğrular, gerçek ürün doğrulaması değildir.
+Sentetik API güvenlik testleri 10/10 ve masaüstü/mobil tarayıcı testleri 1440, 768, 390, 320 px'te geçti. CRM, KPI, harita exact-name seçimi, XSS metin güvenliği doğrulandı; dış istek ve AI sağlayıcı çağrısı yapılmadı. Agency Agents ürün incelemesi, Taste Skill kopya kontrolü ve Impeccable statik taraması yapıldı. img2threejs dashboard ekran görüntüsünü 3B girdisi için koşullu buldu; ürün modeli üretilmedi. Statik Impeccable uyarıları estetik kalite bulgularıdır.
+
+Bu çıktı yerel/test adayıdır. Vercel SSO/kimlik doğrulaması gerçek projede doğrulanmadı; canlı CRM/AI mutabakatı yapılmadı ve sıfır ek deployment maliyeti belgelenmedi. Bu nedenle yayımlama kapalı tutuldu. V5, Notion, production bağlantıları ve Vercel projesi değiştirilmedi. Canlı uçlara, ücretli hizmete veya sağlayıcıya çağrı yapılmadı. Yerel adayda API güvenliği, mobil uyum ve regresyon kanıtı rapora eklendi; GitHub aktarımı için pre-commit audit ve kullanıcı talebindeki push kapısı ayrıca kontrol edilecek.
 
 Başlamadan önce bu bölüm, [Phase3 planı](tools/reports/phase3/PHASE3_PLAN_TR.md) ve [karar eşlemesi](tools/reports/phase3/decisions.json) okunur. Notion geliştirme hafızası ve İkincil Dashboard salt okunur incelendi; erişilebilir geçmiş kapsamı kullanıldı, bütün sohbetlerin arşivlendiği iddia edilmez. Açık supersedes olmadan geçmiş karar geçersizleştirilmez.
 
@@ -14,7 +16,7 @@ Fiilî yerel çıktı: `tools/examples/agency-agents/scc-master-dashboard-integr
 
 Kanıtlar: tools/reports/phase3/{access,agents,decisions,product-tests,browser,tools}.json. Kaynak değişince ürün testleri ve temel regresyonlar tekrar zorunlu; her değişiklik sonrası bu hafıza ve changelog güncellenir. Sonraki öncelik eksiksiz test-projesi checkout'u ve yetkili preview erişimi; ardından gerçek harita-kart/API/auth/CRM/mobil entegrasyonu. Notion'a otomatik yazma/sync yok; ek ücret veya güvenlik gevşetmesi yok.
 
-Aşağıdaki kayıtlar tarihseldir; güncel Phase4 kaynak/syntax kapıları bu bölümden ve Phase4 raporundan izlenir.
+Aşağıdaki kayıtlar tarihseldir; güncel Phase4 durumu bu bölümden ve Phase4 raporundan izlenir.
 
 Tarih: 2026-11-17 UTC. Görev: dört açık kaynak aracın araştırılması ve bağımsız yerel kurulumlarının hazırlanması.
 
@@ -217,3 +219,27 @@ Phase3 yerel kaynakları kullanıcı isteğiyle mevcut güvenlik kapılarından 
 - Koordinasyon 20261117T210047072704 / img2threejs / complete: img2threejs kayıtlı TypeScript smoke ve çekirdek regresyonlar geçti. Test yalnız mevcut örnek projesinin tip kontrolüdür; gerçek dashboard 3B özelliği veya Vercel entegrasyon testi değildir. Kanıt: tools/reports/coordination/20261117T210047072704.json
 
 - Koordinasyon 20261117T211255203018 / agency-agents / aborted: Korunan baseline yedeği 5/5 tam UID/SHA doğrulamasıyla tamamlandı. Ancak özgün api/ai.js ve api/metrics.js baytları Vercel UID'siyle eşleşmesine rağmen geçersiz UTF-8 ve Node sözdizim kontrolünden geçmedi; maliyet ve canlı entegrasyon test kapıları da açık. Güvenli entegrasyon/yayın başlatılmadı. Kanıt: tools/reports/coordination/20261117T211255203018.json
+
+- Koordinasyon 20261117T212457787519 / agency-agents / complete: Current preview based Phase 4 integration; synthetic CRM/KPI/map/access tests and responsive browser checks passed at 1440,768,390,320; no external requests or provider calls. Kanıt: tools/reports/coordination/20261117T212457787519.json
+
+- Koordinasyon 20261117T215148045565 / taste-skill / complete: Taste Skill current preview dashboard copy review passed; no blocking findings, only informational rhythm note. Kanıt: tools/reports/coordination/20261117T215148045565.json
+
+- Koordinasyon 20261117T215212577041 / impeccable / complete: Impeccable static audit run against the Phase 4 preview UI; findings are non-blocking design advisories, no browser or no-sandbox path used. Kanıt: tools/reports/coordination/20261117T215212577041.json
+
+- Koordinasyon 20261117T215233750239 / img2threejs / complete: img2threejs pinned offline intake probe reviewed the synthetic Phase 4 dashboard screenshot; marked conditional for 3D use due to dashboard aspect ratio, no model or product asset generated. Kanıt: tools/reports/coordination/20261117T215233750239.json
+
+- Koordinasyon 20261117T215637158011 / agency-agents / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T215637158011.json
+
+- Koordinasyon 20261117T215646565549 / taste-skill / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T215646565549.json
+
+- Koordinasyon 20261117T215650584152 / impeccable / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T215650584152.json
+
+- Koordinasyon 20261117T215654635348 / img2threejs / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T215654635348.json
+
+- Koordinasyon 20261117T215914610728 / agency-agents / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T215914610728.json
+
+- Koordinasyon 20261117T215924186272 / taste-skill / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T215924186272.json
+
+- Koordinasyon 20261117T215928447258 / impeccable / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T215928447258.json
+
+- Koordinasyon 20261117T215932798976 / img2threejs / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T215932798976.json

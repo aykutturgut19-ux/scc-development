@@ -1,0 +1,22 @@
+{
+  "agency-agents": {
+    "status": "passed",
+    "taskId": "20261117T212457787519",
+    "use": "source review of Phase 4 candidate plus synthetic product regressions"
+  },
+  "taste-skill": {
+    "status": "passed",
+    "taskId": "20261117T215148045565",
+    "use": "product dashboard copy lint; 717 words; informational rhythm finding"
+  },
+  "impeccable": {
+    "status": "passed_with_nonblocking_advisories",
+    "taskId": "20261117T215212577041",
+    "use": "local static audit of Phase 4 product HTML; no no-sandbox/browser path"
+  },
+  "img2threejs": {
+    "status": "conditional_no_model_generated",
+    "taskId": "20261117T215233750239",
+    "use": "pinned offline image intake probe on synthetic Phase 4 dashboard screenshot; 1440x5988 extreme aspect ratio"
+  }
+}

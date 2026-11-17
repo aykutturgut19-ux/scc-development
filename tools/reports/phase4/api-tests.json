@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "scope": "current preview API handlers; synthetic fixtures; fetch stubbed",
+  "checks": 10,
+  "crmReadOnly": true,
+  "kpiAggregation": true,
+  "aiProviderCalls": 0,
+  "liveServicesCalled": false,
+  "nodeSyntaxChecks": {
+    "api/crm.js": true,
+    "api/metrics.js": true,
+    "api/ai.js": true
+  }
+}

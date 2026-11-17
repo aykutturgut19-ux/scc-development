@@ -28,6 +28,6 @@ test_state_cli_does_not_expose_manual_pass_bypass (test_workflow_state.WorkflowS
 test_total_refine_limit_is_a_hard_stop (test_workflow_state.WorkflowStateTest.test_total_refine_limit_is_a_hard_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 1.311s
+Ran 23 tests in 0.969s
 
 OK

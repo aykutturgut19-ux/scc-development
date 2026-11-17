@@ -24,8 +24,8 @@
     "crmAndMetricsCallExternalSource": true,
     "requiresSecurityReviewBeforeIntegration": true
   },
-  "integrationStatus": "not implemented; original AI/metrics source bytes are malformed for Node execution despite UID matches",
-  "deploymentStatus": "not created; malformed API sources and zero-cost requirement block release",
+  "integrationStatus": "local Phase 4 product candidate implemented from current preview valid sources; API handlers and synthetic UI tests pass",
+  "deploymentStatus": "not created; project authentication and zero-incremental-cost gates remain unverified",
   "rawBackupGitIgnored": true,
   "originalSourceChecks": {
     "apiAiUidMatched": true,
@@ -38,5 +38,26 @@
     "mapUidMatched": true,
     "indexUidMatched": true
   },
-  "originalSourceManifest": "tools/reports/phase4/original-backup-manifest.json"
+  "originalSourceManifest": "tools/reports/phase4/original-backup-manifest.json",
+  "currentPreviewApiFilesUsed": [
+    "api/crm.js",
+    "api/metrics.js",
+    "api/ai.js"
+  ],
+  "preservedMalformedOriginalFilesNotUsed": [
+    "api/ai.js",
+    "api/metrics.js"
+  ],
+  "phase4LocalTests": {
+    "apiChecks": 10,
+    "browserViewports": [
+      1440,
+      768,
+      390,
+      320
+    ],
+    "externalRequests": 0,
+    "aiProviderCalls": 0,
+    "syntheticOnly": true
+  }
 }

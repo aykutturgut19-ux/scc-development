@@ -2,6 +2,12 @@
 
 ## 2026-11-17
 
+- Phase 4 yerel entegrasyon adayı güncel preview UI ve geçerli CRM/metrics/AI handler'larıyla hazırlandı; harita exact-name eşleşmesi, same-origin CRM proxy ve dinamik etiket escape'i eklendi.
+- Eski baseline AI/metrics dosyaları byte-exact 5/5 yedekte korundu; güncel preview ve baseline yedek SHA doğrulamaları raporlandı.
+- Sentetik API güvenlik testleri 10/10 ve desktop/mobile browser testleri 1440/768/390/320 geçti; canlı servis çağrısı yapılmadı.
+- Dört araç ürün adayı üzerinde kullanıldı; Taste kopya taraması, Impeccable statik estetik uyarıları ve img2threejs koşullu görüntü probe'u Phase 4 raporuna kaydedildi.
+- Vercel deployment yapılmadı; proje auth doğrulaması ve sıfır ek deployment maliyeti kanıtı eksik.
+
 - Dört resmî kaynak bağımsız tools/sources dizinlerine indirildi; commit/lisans kilidi kaydedildi.
 - Ayrı Codex profilleri ve 283 Agency Agents TOML dosyası hazırlandı.
 - Impeccable 0.1.25 motoru resmî sürümden indirilip SHA-256 ile doğrulandı.
@@ -188,3 +194,27 @@ Phase3 yerel kaynakları kullanıcı isteğiyle mevcut güvenlik kapılarından 
 
 - Koordinasyon 20261117T211255203018 / agency-agents / aborted: Korunan baseline yedeği 5/5 tam UID/SHA doğrulamasıyla tamamlandı. Ancak özgün api/ai.js ve api/metrics.js baytları Vercel UID'siyle eşleşmesine rağmen geçersiz UTF-8 ve Node sözdizim kontrolünden geçmedi; maliyet ve canlı entegrasyon test kapıları da açık. Güvenli entegrasyon/yayın başlatılmadı. Kanıt: tools/reports/coordination/20261117T211255203018.json
 - Özgün baseline kaynak aktarımı: AI ve metrics yanıtları base64 çözüldü ve UID SHA-1 ile eşleşti; SHA-256 manifesti kaydedildi; tam yedek 5/5 oldu. İki özgün API dosyası geçersiz UTF-8 ve Node sözdizimi kontrolü başarısız olduğundan entegrasyon/yayın yapılmadı. Vercel canlı uçlarına çağrı ve ek maliyet yok. Kanıt: tools/reports/phase4/original-backup-manifest.json, source-review.json.
+
+- Koordinasyon 20261117T212457787519 / agency-agents / complete: Current preview based Phase 4 integration; synthetic CRM/KPI/map/access tests and responsive browser checks passed at 1440,768,390,320; no external requests or provider calls. Kanıt: tools/reports/coordination/20261117T212457787519.json
+
+- Koordinasyon 20261117T215148045565 / taste-skill / complete: Taste Skill current preview dashboard copy review passed; no blocking findings, only informational rhythm note. Kanıt: tools/reports/coordination/20261117T215148045565.json
+
+- Koordinasyon 20261117T215212577041 / impeccable / complete: Impeccable static audit run against the Phase 4 preview UI; findings are non-blocking design advisories, no browser or no-sandbox path used. Kanıt: tools/reports/coordination/20261117T215212577041.json
+
+- Koordinasyon 20261117T215233750239 / img2threejs / complete: img2threejs pinned offline intake probe reviewed the synthetic Phase 4 dashboard screenshot; marked conditional for 3D use due to dashboard aspect ratio, no model or product asset generated. Kanıt: tools/reports/coordination/20261117T215233750239.json
+
+- Koordinasyon 20261117T215637158011 / agency-agents / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T215637158011.json
+
+- Koordinasyon 20261117T215646565549 / taste-skill / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T215646565549.json
+
+- Koordinasyon 20261117T215650584152 / impeccable / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T215650584152.json
+
+- Koordinasyon 20261117T215654635348 / img2threejs / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T215654635348.json
+
+- Koordinasyon 20261117T215914610728 / agency-agents / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T215914610728.json
+
+- Koordinasyon 20261117T215924186272 / taste-skill / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T215924186272.json
+
+- Koordinasyon 20261117T215928447258 / impeccable / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T215928447258.json
+
+- Koordinasyon 20261117T215932798976 / img2threejs / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T215932798976.json

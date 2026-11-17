@@ -1,0 +1,49 @@
+{
+  "id": "20261117T215233750239",
+  "tool": "img2threejs",
+  "task": "Phase 4 dashboard synthetic mobile screenshot image-to-threejs intake safety probe",
+  "started": "2026-11-17T21:52:33.750310+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "ac7be83e0d72ff6d36be6f2df492bffceab55d7db55e64de05bad956a6036467",
+      "characters_read": 2722
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "72578562bbf7d4b57426b5594ef39eb15be53dbec1061fa12f74ba0cd093cd70",
+      "characters_read": 31724
+    },
+    "CHANGELOG.md": {
+      "sha256": "524b3cdfb9d4d14a1074f8efb79f1de3cd3cfed74b1e903b6e9a0c1a629afae3",
+      "characters_read": 24964
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [
+    {
+      "command": [
+        "/usr/local/share/nvm/versions/node/v24.22.2/bin/node",
+        "/workspaces/scc-development/tools/examples/img2threejs/node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      "exit": 0,
+      "log": "tools/reports/coordination/20261117T215233750239-run.log",
+      "filesystem_sandbox": true,
+      "network_namespace": "isolated"
+    }
+  ],
+  "checked": true,
+  "run_scope_sha256": "62c465fa9e6fe7dfde327d1392a2e7c1a8ca3046990a61c1bf69192cd80c960c",
+  "checked_scope_sha256": "62c465fa9e6fe7dfde327d1392a2e7c1a8ca3046990a61c1bf69192cd80c960c",
+  "verification_sha256": "fa47d3069a2f86dd6c79658a1c45e60c0603c2508e2ea0aaabf0d1f4759068ae",
+  "finished": "2026-11-17T21:53:14.172834+00:00",
+  "summary": "img2threejs pinned offline intake probe reviewed the synthetic Phase 4 dashboard screenshot; marked conditional for 3D use due to dashboard aspect ratio, no model or product asset generated",
+  "status": "complete",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}
