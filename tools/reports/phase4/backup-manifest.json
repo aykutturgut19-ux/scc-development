@@ -1,52 +1,62 @@
 {
   "projectId": "prj_GzuV4gUW2DfIP6qiDNPGiOEvKGAD",
   "deploymentId": "dpl_Hxoyr2h1T43bTrUtuugqv5cszV3Z",
-  "complete": false,
+  "complete": true,
+  "sourceFilesExpected": 5,
+  "sourceFilesVerified": 5,
   "files": [
     {
-      "path": "api/ai.js",
-      "uid": "2b354f412b42633e1f1cc5b78653912302440753",
-      "truncated": true,
-      "omittedChars": 724,
-      "savedTo": null,
-      "uidMatched": false
+      "path": "index.html",
+      "source": "preview deployment dpl_Hxoyr2h1T43bTrUtuugqv5cszV3Z",
+      "bytes": 142810,
+      "vercelUid": "17c7fd64ac7b1667cb82fdd684fcdd8aab92b611",
+      "sha1": "17c7fd64ac7b1667cb82fdd684fcdd8aab92b611",
+      "sha256": "80e13fdad18055be7fc7b19df4b571042877c5d1c04a23c3a2d27e865e401609",
+      "uidMatched": true,
+      "savedTo": "tools/state/phase4-backup/dpl_Hxoyr2h1T43bTrUtuugqv5cszV3Z/index.html"
+    },
+    {
+      "path": "harita-kapasite.svg",
+      "source": "preview deployment dpl_Hxoyr2h1T43bTrUtuugqv5cszV3Z",
+      "bytes": 581152,
+      "vercelUid": "1ff57fd8448b65bafc4407b8f066cdd9adf19957",
+      "sha1": "1ff57fd8448b65bafc4407b8f066cdd9adf19957",
+      "sha256": "1fa0ba8d00607d97fe1bb50d9fab230b8f1e1e112d000f45a9bc502428f72a8e",
+      "uidMatched": true,
+      "savedTo": "tools/state/phase4-backup/dpl_Hxoyr2h1T43bTrUtuugqv5cszV3Z/harita-kapasite.svg"
     },
     {
       "path": "api/crm.js",
-      "uid": "2cbac41109b64a0157c50e3a68ac1088e348dbe2",
-      "truncated": false,
-      "omittedChars": 0,
+      "source": "preview deployment dpl_Hxoyr2h1T43bTrUtuugqv5cszV3Z",
       "bytes": 1035,
+      "vercelUid": "2cbac41109b64a0157c50e3a68ac1088e348dbe2",
       "sha1": "2cbac41109b64a0157c50e3a68ac1088e348dbe2",
       "sha256": "f4cc93cc4ad0e933d97ebe306091ed56cd58223456072b9db6a9d327552ab37b",
       "uidMatched": true,
       "savedTo": "tools/state/phase4-backup/dpl_Hxoyr2h1T43bTrUtuugqv5cszV3Z/api/crm.js"
     },
     {
+      "path": "api/ai.js",
+      "source": "preview deployment dpl_Hxoyr2h1T43bTrUtuugqv5cszV3Z",
+      "bytes": 2041,
+      "vercelUid": "2b354f412b42633e1f1cc5b78653912302440753",
+      "sha1": "2b354f412b42633e1f1cc5b78653912302440753",
+      "sha256": "b9eaed5c10a5c1a6dd50da93b0574b680ac05a617c7ecae095899d869a1f34f4",
+      "uidMatched": true,
+      "savedTo": "tools/state/phase4-backup/dpl_Hxoyr2h1T43bTrUtuugqv5cszV3Z/api/ai.js"
+    },
+    {
       "path": "api/metrics.js",
-      "uid": "07661c83d2c131a33bc2942b7ae50b8796c9230a",
-      "truncated": true,
-      "omittedChars": 80,
-      "savedTo": null,
-      "uidMatched": false
-    },
-    {
-      "path": "harita-kapasite.svg",
-      "uid": "1ff57fd8448b65bafc4407b8f066cdd9adf19957",
-      "truncated": true,
-      "omittedChars": 772872,
-      "savedTo": null,
-      "uidMatched": false
-    },
-    {
-      "path": "index.html",
-      "uid": "17c7fd64ac7b1667cb82fdd684fcdd8aab92b611",
-      "truncated": true,
-      "omittedChars": 188416,
-      "savedTo": null,
-      "uidMatched": false
+      "source": "preview deployment dpl_Hxoyr2h1T43bTrUtuugqv5cszV3Z",
+      "bytes": 1559,
+      "vercelUid": "07661c83d2c131a33bc2942b7ae50b8796c9230a",
+      "sha1": "07661c83d2c131a33bc2942b7ae50b8796c9230a",
+      "sha256": "7ee02423eb3eb4005a7d9eb4fb6ec9ab909f58473f50b6527943cdc3d92f2339",
+      "uidMatched": true,
+      "savedTo": "tools/state/phase4-backup/dpl_Hxoyr2h1T43bTrUtuugqv5cszV3Z/api/metrics.js"
     }
   ],
   "rawBackupGitIgnored": true,
-  "deployAllowed": false
+  "deployAllowed": false,
+  "scope": "preview source only; preserved baseline AI and metrics are distinct"
 }

@@ -1,5 +1,15 @@
 # Phase 3 Git aktarımı / Phase 4 gerçek entegrasyon kapıları
 
+## Güncel ek doğrulama — yerel kaynak yanıtları
+
+Kullanıcı tarafından `/tmp/scc-source-backup/{index,harita,crm,ai,metrics}.response` dosyaları sağlandı. Her yanıt tek `data` base64 alanına ayrıştırıldı; dosyalar çözüldü ve SHA-1 değerleri preview Vercel UID değerleriyle birebir eşleşti. Her dosyanın byte uzunluğu, SHA-1 ve SHA-256 değerleri [backup-manifest.json](backup-manifest.json) içinde kayıtlı. Preview yedeği tam 5/5 ve raw kaynaklar Git dışı `tools/state/phase4-backup/` altında.
+
+Korunan test-projesi baseline UID'leriyle karşılaştırmada HTML, SVG ve CRM aynı kaynak olduğu için SHA ile doğrulanarak baseline klasörüne kopyalandı; AI ve metrics preview kaynaklarından farklıdır ve özgün içerikleri sağlanan dosyalarda yoktur. Bu nedenle baseline yedeği 3/5, `complete:false`; özgün AI/metrics tahmin edilmedi ve yayın kapısı kapalıdır.
+
+Statik güvenlik gözlemi: API kaynakları canlı dış CRM ve OpenRouter uçlarına çağrı yapabiliyor; HTML'de inline script ve `innerHTML` kullanımları var. Gerçek CRM/AI çağrısı yapılmadı. OpenRouter çağrısı ek maliyet yaratabileceğinden çalıştırılmadı. API JavaScript dosyaları `node --check` ile sözdizimi kontrolünden, SVG XML ayrıştırmasından geçti; bunlar uygulama/regresyon testleri değildir.
+
+İlk `bwrap --unshare-all` denemesi `NETLINK_ROUTE` izni nedeniyle başarısız oldu; izinli tekrar aynı Bubblewrap ağ/filesystem yalıtımını koruyarak geçti. Agency Agents, Taste Skill, Impeccable ve img2threejs kayıtlı offline smoke'ları ile her görevdeki 17 temel regresyon ayrı ayrı geçti. Araç smoke'ları yalnız kayıtlı örnek kapsamını test eder; Vercel ürün HTML/API'sine ait değildir. Koordinasyon kanıtları `tools/reports/coordination/20261117T205949697428.json`, `20261117T210017065948.json`, `20261117T210032407194.json` ve `20261117T210047072704.json` içindedir. Ürün kaynak kodu değişmedi; Phase4 entegrasyon testleri ve yayın yapılmadı. [gates.json](gates.json) kapı durumlarını içerir. V5, Notion CRM ve Vercel projeleri değişmedi; ücretli hizmet kullanılmadı.
+
 Tarih: 17 Kasım 2026. Kullanıcı, Phase3 kaynaklarının private `aykutturgut19-ux/scc-development` deposuna aktarımını ve yalnız `scc-master-dashboard-integration` test projesinin tam kaynak yedeği sonrası güvenli yayınını yetkilendirdi. V5, Notion CRM, üretim bağlantıları ve güvenlik ayarları korunur; ücretli hizmet kullanılmaz.
 
 ## Uygulanan işlemler

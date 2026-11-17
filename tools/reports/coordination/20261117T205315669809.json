@@ -1,0 +1,46 @@
+{
+  "id": "20261117T205315669809",
+  "tool": "agency-agents",
+  "task": "Phase 4 preview kaynaklarını incele ve güvenli aday entegrasyonunu değerlendir",
+  "started": "2026-11-17T20:53:15.669845+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "ac7be83e0d72ff6d36be6f2df492bffceab55d7db55e64de05bad956a6036467",
+      "characters_read": 2722
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "c5f9ac84282e2f259e18fc1afce05970fd4b2d2be0a9adae94d091704eeaebeb",
+      "characters_read": 28242
+    },
+    "CHANGELOG.md": {
+      "sha256": "eb4a29740fc239effc09a9a86a254c9deedb876ee74f4e050755702fbe60350a",
+      "characters_read": 21070
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [
+    {
+      "command": [
+        "/usr/local/python/3.14.2/bin/python3.14",
+        "/workspaces/scc-development/tools/check_roles.py"
+      ],
+      "exit": 1,
+      "log": "tools/reports/coordination/20261117T205315669809-run.log",
+      "filesystem_sandbox": true,
+      "network_namespace": "isolated"
+    }
+  ],
+  "checked": false,
+  "run_scope_sha256": "a8cba86287eb55c5c73943a41c77a518775cee78a87a24d914ad374201c0298b",
+  "finished": "2026-11-17T20:57:44.297373+00:00",
+  "summary": "Phase 4 kaynak inceleme/entegrasyon görevi, zorunlu Bubblewrap ağ yalıtımı NETLINK_ROUTE socket izni hatasıyla kurulamadığı için durduruldu; güvenlik sınırları gevşetilmedi. Beş preview dosyasının SHA-1 UID eşleşmeleri yerel analizle doğrulandı; entegrasyon ve yayın yapılmadı.",
+  "status": "aborted",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}

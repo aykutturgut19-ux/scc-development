@@ -10,7 +10,7 @@
   "cliQuarantined": true,
   "cliAuditPassed": false,
   "completeOriginalBackup": false,
-  "originalSourceFilesVerified": 1,
+  "originalSourceFilesVerified": 3,
   "originalSourceFilesRequired": 5,
   "phase4IntegrationComplete": false,
   "deploymentAllowed": false,
@@ -19,5 +19,33 @@
   "paidServicesUsed": false,
   "phase3SourceCommit": "c3ee0c3a56ba9efe9be9dd87062401fc8a7ca3ad",
   "phase3Pushed": true,
-  "localRemoteShaMatched": true
+  "localRemoteShaMatched": true,
+  "completePreviewBackup": true,
+  "previewSourceFilesVerified": 5,
+  "previewSourceFilesRequired": 5,
+  "phase4IsolationGate": "passed after required elevated Bubblewrap setup",
+  "phase4ToolRuns": {
+    "agency-agents": {
+      "status": "passed",
+      "taskId": "20261117T205949697428",
+      "scope": "registered offline smoke only"
+    },
+    "taste-skill": {
+      "status": "passed",
+      "taskId": "20261117T210017065948",
+      "scope": "registered offline smoke only"
+    },
+    "impeccable": {
+      "status": "passed",
+      "taskId": "20261117T210032407194",
+      "scope": "registered offline smoke only"
+    },
+    "img2threejs": {
+      "status": "passed",
+      "taskId": "20261117T210047072704",
+      "scope": "registered offline smoke only"
+    }
+  },
+  "phase4ProductFilesChanged": false,
+  "deploymentCostVerifiedZero": false
 }

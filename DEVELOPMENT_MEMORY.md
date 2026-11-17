@@ -1,10 +1,10 @@
 # Geliştirme hafızası
 
-## Güncel çalışma referansı — Phase 3 aktarımı / Phase 4 erişim kapısı / 2026-11-17
+## Güncel çalışma referansı — Phase 3 aktarımı / Phase 4 kaynak doğrulaması / 2026-11-17
 
 Kurulum tamamlandı; etkin çalışma ürün geliştirmesidir. Phase3 ürün kaynaklarının doğrulanmış aktarım commit'i: `c3ee0c3a56ba9efe9be9dd87062401fc8a7ca3ad` (push sonrası yerel = origin/main). Phase3 kaynakları private GitHub deposundadır; Vercel yayını yapılmadı. Bu kayıt kaynak aktarım SHA'sıdır; ardından yalnız belge/aktarım makbuzu commit'i gelebilir.
 
-Güncel aktarım ve Phase4 durumu: [PHASE4_STATUS_TR.md](tools/reports/phase4/PHASE4_STATUS_TR.md). Phase3 kaynak aktarımı yetkilidir; gerçek Phase4 yayın kapısı tam kaynak yedeği ve güvenli erişim olmadığı için kapalıdır. Kaynak aktarım SHA ve doğrulama makbuzu tools/reports/phase4/transfer-receipt.json içindedir.
+Güncel aktarım ve Phase4 durumu: [PHASE4_STATUS_TR.md](tools/reports/phase4/PHASE4_STATUS_TR.md). Phase3 kaynak aktarımı yetkilidir; preview deployment'ın beş kaynağı `/tmp/scc-source-backup/*.response` JSON `data` base64 alanlarından çözüldü. Beş Vercel SHA-1 UID eşleşmesi ve SHA-256 değerleri [backup-manifest.json](tools/reports/phase4/backup-manifest.json) içinde kayıtlı; ham dosyalar Git dışındaki `tools/state/phase4-backup/` altındadır. Korunan test projesi baseline yedeği yalnız 3/5'tir: HTML, SVG ve CRM ortak UID ile doğrulandı; özgün AI ve metrics içerikleri farklı ve mevcut değil. Dört aracın kayıtlı Bubblewrap smoke'u ve çekirdek regresyon kontrolleri ayrı görevlerle geçti; bunlar gerçek Vercel ürün testi değildir. İlk sandbox denemesi `NETLINK_ROUTE` izniyle başarısız oldu, yükseltilmiş komutla aynı Bubblewrap yalıtımı kuruldu ve testler geçti. Phase4 kod entegrasyonu/yayını yapılmadı: baseline eksik, harici CRM/ücretli AI uçları ve HTML `innerHTML` yüzeyi için güvenli test koşulları sağlanmadı. Kaynak aktarım SHA ve makbuzu tools/reports/phase4/transfer-receipt.json içindedir.
 
 Başlamadan önce bu bölüm, [Phase3 planı](tools/reports/phase3/PHASE3_PLAN_TR.md) ve [karar eşlemesi](tools/reports/phase3/decisions.json) okunur. Notion geliştirme hafızası ve İkincil Dashboard salt okunur incelendi; erişilebilir geçmiş kapsamı kullanıldı, bütün sohbetlerin arşivlendiği iddia edilmez. Açık supersedes olmadan geçmiş karar geçersizleştirilmez.
 
@@ -205,3 +205,13 @@ Phase3 yerel kaynakları kullanıcı isteğiyle mevcut güvenlik kapılarından 
 - Phase3 aktarım tekrarı: 21 ürün/domain/API, 21 araç güvenlik, 17 temel regresyon ve 15 adımlı doğrulama paketi geçti; beş viewportta 370 tesis/35 bölge seçimi tekrar doğrulandı. Kaynaklar önceki Phase3 SHA-256 değerleriyle aynı. Yeni CLI audit başarısızlığı karantinada korunur ve bu başarı kapsamına dahil değildir. Phase4 tam yedek/entegrasyon/yayın engeli devam eder.
 
 - Phase3 kaynak aktarımı tamamlandı: `c3ee0c3a56ba9efe9be9dd87062401fc8a7ca3ad` commit private origin/main dalına push edildi; yerel/uzak SHA eşitliği ve temiz çalışma ağacı doğrulandı. Ürün kaynakları, testler ve Phase3 raporu depoda. Phase4 entegrasyon/yayın tamamlanmadı: tam kaynak yedeği 1/5, CLI oturumsuz ve audit nedeniyle karantinada. Kanıt: tools/reports/phase4/transfer-receipt.json.
+
+- Koordinasyon 20261117T205315669809 / agency-agents / aborted: Phase 4 kaynak inceleme/entegrasyon görevi, zorunlu Bubblewrap ağ yalıtımı NETLINK_ROUTE socket izni hatasıyla kurulamadığı için durduruldu; güvenlik sınırları gevşetilmedi. Beş preview dosyasının SHA-1 UID eşleşmeleri yerel analizle doğrulandı; entegrasyon ve yayın yapılmadı. Kanıt: tools/reports/coordination/20261117T205315669809.json
+
+- Koordinasyon 20261117T205949697428 / agency-agents / complete: Preview kaynaklarının tam yedeği ve UID/hash eşleşmeleri doğrulandı; özgün baseline 3/5. Agency Agents kayıtlı offline smoke ve çekirdek regresyon kontrolleri geçti. Kaynakların dış API/cost/security yüzeyi belgelendi; ürün kodu ve deployment değiştirilmedi, entegrasyon tamamlanmış sayılmıyor.. Kanıt: tools/reports/coordination/20261117T205949697428.json
+
+- Koordinasyon 20261117T210017065948 / taste-skill / complete: Taste Skill kayıtlı copy-lint smoke ve çekirdek regresyonlar geçti. Kontrol yalnız tools/tests/copy-clean.html örneği içindir; Vercel index.html için tasarım/ürün incelemesi değildir. Kaynak ya da Vercel yayını değiştirilmedi.. Kanıt: tools/reports/coordination/20261117T210017065948.json
+
+- Koordinasyon 20261117T210032407194 / impeccable / complete: Impeccable kayıtlı yerel statik smoke ve çekirdek regresyonlar geçti. Bu smoke tools/tests/copy-clean.html örneği içindir; Vercel ürün HTML'si taranmadı ve yayın yapılmadı.. Kanıt: tools/reports/coordination/20261117T210032407194.json
+
+- Koordinasyon 20261117T210047072704 / img2threejs / complete: img2threejs kayıtlı TypeScript smoke ve çekirdek regresyonlar geçti. Test yalnız mevcut örnek projesinin tip kontrolüdür; gerçek dashboard 3B özelliği veya Vercel entegrasyon testi değildir.. Kanıt: tools/reports/coordination/20261117T210047072704.json

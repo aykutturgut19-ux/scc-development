@@ -1,0 +1,52 @@
+{
+  "id": "20261117T210032407194",
+  "tool": "impeccable",
+  "task": "Phase4 source audit sonrası kayıtlı Impeccable smoke ve regresyon kontrolü",
+  "started": "2026-11-17T21:00:32.407240+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "ac7be83e0d72ff6d36be6f2df492bffceab55d7db55e64de05bad956a6036467",
+      "characters_read": 2722
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "1b0edb828cd44297121b1f58e1fa4d347281da852d096d3144492b38819f8eb1",
+      "characters_read": 29974
+    },
+    "CHANGELOG.md": {
+      "sha256": "8ca969a455310b1d08ae0634f041cf82272c30a8144aca6962c330002434b5de",
+      "characters_read": 22735
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [
+    {
+      "command": [
+        "/bin/sh",
+        "/workspaces/scc-development/tools/profiles/impeccable/.agents/skills/impeccable/scripts/impeccable",
+        "detect",
+        "/workspaces/scc-development/tools/tests/copy-clean.html",
+        "--json",
+        "--no-config"
+      ],
+      "exit": 0,
+      "log": "tools/reports/coordination/20261117T210032407194-run.log",
+      "filesystem_sandbox": true,
+      "network_namespace": "isolated"
+    }
+  ],
+  "checked": true,
+  "run_scope_sha256": "420bcc9cf496d0c784fe93ae7c690af34e1e8550061f005d677e3eedf5678682",
+  "checked_scope_sha256": "420bcc9cf496d0c784fe93ae7c690af34e1e8550061f005d677e3eedf5678682",
+  "verification_sha256": "fa47d3069a2f86dd6c79658a1c45e60c0603c2508e2ea0aaabf0d1f4759068ae",
+  "finished": "2026-11-17T21:00:46.814595+00:00",
+  "summary": "Impeccable kayıtlı yerel statik smoke ve çekirdek regresyonlar geçti. Bu smoke tools/tests/copy-clean.html örneği içindir; Vercel ürün HTML'si taranmadı ve yayın yapılmadı.",
+  "status": "complete",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}

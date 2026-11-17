@@ -1,0 +1,48 @@
+{
+  "id": "20261117T205949697428",
+  "tool": "agency-agents",
+  "task": "Doğrulanmış Phase4 kaynaklarını mevcut güvenlik kapıları altında değerlendirme",
+  "started": "2026-11-17T20:59:49.697463+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "ac7be83e0d72ff6d36be6f2df492bffceab55d7db55e64de05bad956a6036467",
+      "characters_read": 2722
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "da596fe911802bf41d900565991831bc6bbea66c2aac1fc8335742d4e9cd4d4e",
+      "characters_read": 29198
+    },
+    "CHANGELOG.md": {
+      "sha256": "8d4e14080130b1def83575d149873be4d719064ec7af8112e2dc5158f5118d6f",
+      "characters_read": 21959
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [
+    {
+      "command": [
+        "/usr/local/python/3.14.2/bin/python3.14",
+        "/workspaces/scc-development/tools/check_roles.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/coordination/20261117T205949697428-run.log",
+      "filesystem_sandbox": true,
+      "network_namespace": "isolated"
+    }
+  ],
+  "checked": true,
+  "run_scope_sha256": "a8cba86287eb55c5c73943a41c77a518775cee78a87a24d914ad374201c0298b",
+  "checked_scope_sha256": "a8cba86287eb55c5c73943a41c77a518775cee78a87a24d914ad374201c0298b",
+  "verification_sha256": "fa47d3069a2f86dd6c79658a1c45e60c0603c2508e2ea0aaabf0d1f4759068ae",
+  "finished": "2026-11-17T21:00:16.894765+00:00",
+  "summary": "Preview kaynaklarının tam yedeği ve UID/hash eşleşmeleri doğrulandı; özgün baseline 3/5. Agency Agents kayıtlı offline smoke ve çekirdek regresyon kontrolleri geçti. Kaynakların dış API/cost/security yüzeyi belgelendi; ürün kodu ve deployment değiştirilmedi, entegrasyon tamamlanmış sayılmıyor.",
+  "status": "complete",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}

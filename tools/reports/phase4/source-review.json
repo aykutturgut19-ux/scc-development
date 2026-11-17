@@ -1,0 +1,30 @@
+{
+  "sourceScope": "preview deployment dpl_Hxoyr2h1T43bTrUtuugqv5cszV3Z only",
+  "files": "tools/reports/phase4/backup-manifest.json",
+  "previewComplete": true,
+  "originalBaselineComplete": false,
+  "originalBaselineVerified": 3,
+  "originalBaselineRequired": 5,
+  "checks": {
+    "fiveBase64EnvelopesDecoded": true,
+    "allFivePreviewSha1UidMatches": true,
+    "sha256RecordedForAllFive": true,
+    "serverlessJavascriptSyntaxOnly": true,
+    "svgXmlParsed": true,
+    "htmlRuntimeExecuted": false,
+    "crmUpstreamCalled": false,
+    "openrouterCalled": false
+  },
+  "staticObservations": {
+    "inlineScriptBlocks": 12,
+    "innerHTMLAssignments": 6,
+    "secretLiteralHeuristicMatches": 0,
+    "aiApiUsesRuntimeProviderKey": true,
+    "aiApiCallsExternalModelProvider": true,
+    "crmAndMetricsCallExternalSource": true,
+    "requiresSecurityReviewBeforeIntegration": true
+  },
+  "integrationStatus": "not implemented; existing safe synthetic Phase3 candidate remains unchanged",
+  "deploymentStatus": "not created; baseline backup, product security, and zero-incremental-cost evidence gates remain open",
+  "rawBackupGitIgnored": true
+}

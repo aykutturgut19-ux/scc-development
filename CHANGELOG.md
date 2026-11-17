@@ -173,3 +173,15 @@ Phase3 yerel kaynakları kullanıcı isteğiyle mevcut güvenlik kapılarından 
 - Phase3 aktarım tekrarı: 21 ürün/domain/API, 21 araç güvenlik, 17 temel regresyon ve 15 adımlı doğrulama paketi geçti; beş viewportta 370 tesis/35 bölge seçimi tekrar doğrulandı. Kaynaklar önceki Phase3 SHA-256 değerleriyle aynı. Yeni CLI audit başarısızlığı karantinada korunur ve bu başarı kapsamına dahil değildir. Phase4 tam yedek/entegrasyon/yayın engeli devam eder.
 
 - Phase3 kaynak aktarımı tamamlandı: `c3ee0c3a56ba9efe9be9dd87062401fc8a7ca3ad` commit private origin/main dalına push edildi; yerel/uzak SHA eşitliği ve temiz çalışma ağacı doğrulandı. Ürün kaynakları, testler ve Phase3 raporu depoda. Phase4 entegrasyon/yayın tamamlanmadı: tam kaynak yedeği 1/5, CLI oturumsuz ve audit nedeniyle karantinada. Kanıt: tools/reports/phase4/transfer-receipt.json.
+
+- Koordinasyon 20261117T205315669809 / agency-agents / aborted: Phase 4 kaynak inceleme/entegrasyon görevi, zorunlu Bubblewrap ağ yalıtımı NETLINK_ROUTE socket izni hatasıyla kurulamadığı için durduruldu; güvenlik sınırları gevşetilmedi. Beş preview dosyasının SHA-1 UID eşleşmeleri yerel analizle doğrulandı; entegrasyon ve yayın yapılmadı. Kanıt: tools/reports/coordination/20261117T205315669809.json
+
+- Phase4 kaynak yanıtları kullanıcı tarafından `/tmp/scc-source-backup/` konumuna sağlandı. Preview dosyalarının beşi de base64 çözüldü; Vercel UID SHA-1 eşleşmesi geçti ve SHA-256 manifesti üretildi. Korunan baseline içeriği yalnız 3/5 (index, harita, CRM); AI/metrics farklı sürüm ve eksik. Bubblewrap yalıtım hatası yüzünden ürün entegrasyonu, araç smoke'larının üçü, entegrasyon testi ve Vercel deployment yapılmadı. Hiçbir Vercel kaynağı değiştirilmedi, ücretli çağrı yapılmadı.
+
+- Koordinasyon 20261117T205949697428 / agency-agents / complete: Preview kaynaklarının tam yedeği ve UID/hash eşleşmeleri doğrulandı; özgün baseline 3/5. Agency Agents kayıtlı offline smoke ve çekirdek regresyon kontrolleri geçti. Kaynakların dış API/cost/security yüzeyi belgelendi; ürün kodu ve deployment değiştirilmedi, entegrasyon tamamlanmış sayılmıyor.. Kanıt: tools/reports/coordination/20261117T205949697428.json
+
+- Koordinasyon 20261117T210017065948 / taste-skill / complete: Taste Skill kayıtlı copy-lint smoke ve çekirdek regresyonlar geçti. Kontrol yalnız tools/tests/copy-clean.html örneği içindir; Vercel index.html için tasarım/ürün incelemesi değildir. Kaynak ya da Vercel yayını değiştirilmedi.. Kanıt: tools/reports/coordination/20261117T210017065948.json
+
+- Koordinasyon 20261117T210032407194 / impeccable / complete: Impeccable kayıtlı yerel statik smoke ve çekirdek regresyonlar geçti. Bu smoke tools/tests/copy-clean.html örneği içindir; Vercel ürün HTML'si taranmadı ve yayın yapılmadı.. Kanıt: tools/reports/coordination/20261117T210032407194.json
+
+- Koordinasyon 20261117T210047072704 / img2threejs / complete: img2threejs kayıtlı TypeScript smoke ve çekirdek regresyonlar geçti. Test yalnız mevcut örnek projesinin tip kontrolüdür; gerçek dashboard 3B özelliği veya Vercel entegrasyon testi değildir.. Kanıt: tools/reports/coordination/20261117T210047072704.json

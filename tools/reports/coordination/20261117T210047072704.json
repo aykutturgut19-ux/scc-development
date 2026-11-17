@@ -1,0 +1,49 @@
+{
+  "id": "20261117T210047072704",
+  "tool": "img2threejs",
+  "task": "Phase4 source audit sonrası kayıtlı img2threejs tip ve regresyon kontrolü",
+  "started": "2026-11-17T21:00:47.072745+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "ac7be83e0d72ff6d36be6f2df492bffceab55d7db55e64de05bad956a6036467",
+      "characters_read": 2722
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "bea36e6f35d32f9e9a376f06d524b56519687efd6720ea043c68eb5ed5ab2e1c",
+      "characters_read": 30272
+    },
+    "CHANGELOG.md": {
+      "sha256": "b1f231f0cebcf728c9aa4b90c11e949e46149795f7e57a2043c5d5e58c211072",
+      "characters_read": 23033
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [
+    {
+      "command": [
+        "/usr/local/share/nvm/versions/node/v24.22.2/bin/node",
+        "/workspaces/scc-development/tools/examples/img2threejs/node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      "exit": 0,
+      "log": "tools/reports/coordination/20261117T210047072704-run.log",
+      "filesystem_sandbox": true,
+      "network_namespace": "isolated"
+    }
+  ],
+  "checked": true,
+  "run_scope_sha256": "62c465fa9e6fe7dfde327d1392a2e7c1a8ca3046990a61c1bf69192cd80c960c",
+  "checked_scope_sha256": "62c465fa9e6fe7dfde327d1392a2e7c1a8ca3046990a61c1bf69192cd80c960c",
+  "verification_sha256": "fa47d3069a2f86dd6c79658a1c45e60c0603c2508e2ea0aaabf0d1f4759068ae",
+  "finished": "2026-11-17T21:01:00.416986+00:00",
+  "summary": "img2threejs kayıtlı TypeScript smoke ve çekirdek regresyonlar geçti. Test yalnız mevcut örnek projesinin tip kontrolüdür; gerçek dashboard 3B özelliği veya Vercel entegrasyon testi değildir.",
+  "status": "complete",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}
