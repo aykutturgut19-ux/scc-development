@@ -39,6 +39,10 @@ Araç detayları: [araç kanıtı](tools.json), [Taste Skill](taste-copy.json), 
 
 Bu nedenle **Vercel deployment yapılmadı**. Sıfır ek maliyet ve gerçek proje erişim kapıları doğrulanmadan yayımlama güvenli değil. Bu durum teknik olarak tamamlanmış yerel entegrasyon adayını engellemez, fakat uzaktaki ürüne yayılmış entegrasyon olarak sunulamaz. Git aktarımından önce kapsamlı pre-commit güvenlik taraması zorunludur.
 
+## Git aktarımı
+
+Phase 4 kaynak ve kanıtları private `aykutturgut19-ux/scc-development` deposunun `main` dalına aktarıldı. Kaynak commit SHA: `230b0031f867e3335645800c879ec789cc231e72`. Push başarılı; yerel `origin/main` ve GitHub `main` bu SHA ile eşleşti. Güncel makbuz: [transfer-receipt.json](transfer-receipt.json).
+
 ## Koruma doğrulaması
 
 Mevcut V5, Notion CRM ve üretim bağlantıları değiştirilmedi; Vercel proje ayarları ve alias/deployment güncellenmedi. Ücretli hizmet, yeni sağlayıcı anahtarı veya model çağrısı kullanılmadı. Güvenlik kısıtlamaları kaldırılmadı. Eski bozuk API dosyaları yedekte byte-exact korunur.

@@ -7,5 +7,15 @@
   "phase3Transferred": true,
   "phase4Complete": false,
   "deploymentCreated": false,
-  "receiptScope": "Source transfer SHA; a subsequent documentation-only receipt commit may follow"
+  "receiptScope": "Source transfer SHA; a subsequent documentation-only receipt commit may follow",
+  "phase4SourceCommit": "230b0031f867e3335645800c879ec789cc231e72",
+  "phase4Pushed": true,
+  "phase4RemoteMainAtVerification": "230b0031f867e3335645800c879ec789cc231e72",
+  "phase4LocalOriginMainMatched": true,
+  "phase4IntegrationCommitted": true,
+  "deploymentBlockedBy": [
+    "zero incremental cost not verified",
+    "real project authentication and live CRM path not tested"
+  ],
+  "phase4VerifiedBy": "GitHub connected repository commit search and local origin/main"
 }
