@@ -1,0 +1,9 @@
+{
+  "name": "scc-img2threejs-isolated-smoke",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"build": "esbuild src/main.ts --bundle --format=esm --outfile=dist/main.js", "typecheck": "tsc --noEmit"},
+  "dependencies": {"three": "0.187.0"},
+  "devDependencies": {"@types/three": "0.187.0", "esbuild": "0.28.2", "typescript": "7.0.2"}
+}

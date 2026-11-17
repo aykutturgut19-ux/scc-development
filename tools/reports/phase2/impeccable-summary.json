@@ -1,0 +1,16 @@
+[
+  {
+    "test": "clean",
+    "exit": 0,
+    "expected": 0,
+    "passed": true,
+    "via": "skill launcher; no IMPECCABLE_BIN"
+  },
+  {
+    "test": "positive",
+    "exit": 2,
+    "expected": 2,
+    "passed": true,
+    "via": "skill launcher; no IMPECCABLE_BIN"
+  }
+]

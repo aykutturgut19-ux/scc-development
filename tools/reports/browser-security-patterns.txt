@@ -1,0 +1,6 @@
+tools/sources/impeccable/crates/browser/src/lib.rs:93:    /// JS `launchArgs = process.env.CI ? ['--no-sandbox','--disable-setuid-sandbox'] : []`.
+tools/sources/impeccable/crates/browser/src/lib.rs:97:                "--no-sandbox".to_string(),
+tools/sources/impeccable/crates/browser/src/cdp.rs:110:    if dangerous_no_sandbox && !user_args.iter().any(|a| a == "--no-sandbox") {
+tools/sources/impeccable/crates/browser/src/cdp.rs:111:        args.push("--no-sandbox".to_string());
+tools/sources/impeccable/crates/browser/src/cdp.rs:2540:        let with = default_chrome_args(&["--no-sandbox".to_string()], false);
+tools/sources/impeccable/crates/browser/src/cdp.rs:2541:        assert_eq!(with.last().unwrap(), "--no-sandbox");

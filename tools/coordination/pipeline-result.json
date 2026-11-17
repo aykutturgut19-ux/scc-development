@@ -1,0 +1,57 @@
+{
+  "passed": true,
+  "mode": "sequential offline registered-command coordination; validated scoped proposals; no successful model calls",
+  "tools": {
+    "agency-agents": {
+      "record": "tools/reports/coordination/20261117T182605460410.json",
+      "id": "20261117T182605460410",
+      "checked": true,
+      "memory_updated": [
+        "DEVELOPMENT_MEMORY.md",
+        "CHANGELOG.md"
+      ],
+      "edits": [
+        {
+          "proposal_sha256": "d686effaa927eecbf512694eac8cfa52cd684e4c484bf63aa4bc13c1d8efa162",
+          "exit": 1,
+          "log": "tools/reports/coordination/20261117T182605460410-apply-0.log"
+        },
+        {
+          "proposal_sha256": "cfbcd804c077c4eb6ec148c2dc0aa93529e73451a1b879fd11e8e159ed3b4d8c",
+          "exit": 0,
+          "log": "tools/reports/coordination/20261117T182605460410-apply-1.log"
+        }
+      ]
+    },
+    "taste-skill": {
+      "record": "tools/reports/coordination/20261117T182614111621.json",
+      "id": "20261117T182614111621",
+      "checked": true,
+      "memory_updated": [
+        "DEVELOPMENT_MEMORY.md",
+        "CHANGELOG.md"
+      ],
+      "edits": []
+    },
+    "impeccable": {
+      "record": "tools/reports/coordination/20261117T182617985265.json",
+      "id": "20261117T182617985265",
+      "checked": true,
+      "memory_updated": [
+        "DEVELOPMENT_MEMORY.md",
+        "CHANGELOG.md"
+      ],
+      "edits": []
+    },
+    "img2threejs": {
+      "record": "tools/reports/coordination/20261117T182621685740.json",
+      "id": "20261117T182621685740",
+      "checked": true,
+      "memory_updated": [
+        "DEVELOPMENT_MEMORY.md",
+        "CHANGELOG.md"
+      ],
+      "edits": []
+    }
+  }
+}

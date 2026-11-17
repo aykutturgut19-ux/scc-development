@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "checks": {
+    "workflow-gates.json": true,
+    "coordinator-isolation.json": true,
+    "restore-smoke.json": true,
+    "agency-discovery.json": true,
+    "skill-discovery.json": true,
+    "browser-guard.json": true,
+    "img-render-animation.json": true,
+    "core_17": true,
+    "hook_enabled": true,
+    "npm-browser-audit.json": true,
+    "npm-three-audit.json": true
+  },
+  "private_repository_verified": true,
+  "native_cli_dispatch_verified": false,
+  "hosted_role_adaptations_completed": 6,
+  "additional_index_scan_required_before_commit": true,
+  "limitations": "Heuristic scan; known review findings retained in hosted-role-invocations.json; not a security certification"
+}

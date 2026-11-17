@@ -1,0 +1,44 @@
+{
+ "files": [
+  {
+   "words": 9,
+   "headings": [
+    "Unlock your potential"
+   ],
+   "findings": [
+    {
+     "sev": "FAIL",
+     "id": "copy-slop-word",
+     "count": 3,
+     "msg": "old slop words (delve, unlock, game-changing)",
+     "fix": "replace each word with the fact it stands in for: the step count, the figure, the material, the place (a word in the client's own name is not counted when the logo, the title before its \":\" or og:site_name writes the name)",
+     "examples": [
+      "\"delve\" in: Delve into our game-changing solution.",
+      "\"unlock\" in: Unlock your potential",
+      "\"game-changing\" in: Delve into our game-changing solution."
+     ],
+     "hits": [
+      {
+       "match": "delve",
+       "sentence": "Delve into our game-changing solution."
+      },
+      {
+       "match": "unlock",
+       "sentence": "Unlock your potential"
+      },
+      {
+       "match": "game-changing",
+       "sentence": "Delve into our game-changing solution."
+      }
+     ]
+    }
+   ],
+   "file": "/workspaces/scc-development/tools/tests/copy-bad.html",
+   "kind": null
+  }
+ ],
+ "cross": {
+  "heroes": [],
+  "shared": []
+ }
+}

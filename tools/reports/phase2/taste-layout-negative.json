@@ -1,0 +1,218 @@
+[
+ {
+  "vw": 1440,
+  "vh": 900,
+  "L": 0,
+  "R": 1440,
+  "nav": 0,
+  "screen": 900,
+  "hero": {
+   "height": 810,
+   "h1": {
+    "size": 88,
+    "leading": 1.08,
+    "lines": 2,
+    "x": 160,
+    "y": 241,
+    "w": 857,
+    "h": 190
+   },
+   "lead": null,
+   "buttons": null,
+   "visual": null
+  },
+  "sections": [
+   {
+    "where": "section section \"Masana bir ömür daha ver.Gevşeye\"",
+    "top": 70,
+    "height": 810,
+    "content": 468,
+    "frame": 0
+   },
+   {
+    "where": "#iletisim section \"Atölyede buluşalımOnarılacak par\"",
+    "top": 880,
+    "height": 810,
+    "content": 171,
+    "frame": 880
+   }
+  ],
+  "findings": [
+   {
+    "rule": "edge-left",
+    "where": "section h1 \"Masana bir ömür daha ver.\"",
+    "detail": "starts at x 160; the lines are 0 and the column starts"
+   },
+   {
+    "rule": "edge-left",
+    "where": "section p \"Gevşeyen ayakları sabitliyor, yı\"",
+    "detail": "starts at x 160; the lines are 0 and the column starts"
+   },
+   {
+    "rule": "bleed-one-side",
+    "where": "section div.panel",
+    "detail": "runs from x 160 out to the right viewport edge; the left side stays at 0"
+   },
+   {
+    "rule": "edge-left",
+    "where": "#iletisim p \"Onarılacak parçanın ölçüsünü ve \"",
+    "detail": "starts at x 160; the lines are 0 and the column starts"
+   },
+   {
+    "rule": "screen-short",
+    "where": "section section \"Masana bir ömür daha ver.Gevşeye\"",
+    "detail": "810px tall; one screen under the nav is 900px"
+   },
+   {
+    "rule": "screen-short",
+    "where": "#iletisim section \"Atölyede buluşalımOnarılacak par\"",
+    "detail": "810px tall; one screen under the nav is 900px"
+   },
+   {
+    "rule": "screen-height",
+    "where": "#iletisim section \"Atölyede buluşalımOnarılacak par\"",
+    "detail": "810px, 0.90 screens; a section is exactly one or two (--h)"
+   },
+   {
+    "rule": "sparse",
+    "where": "#iletisim section \"Atölyede buluşalımOnarılacak par\"",
+    "detail": "its content fills 21% of its screen; merge it or give it its visual (0.55 is the aim)"
+   },
+   {
+    "rule": "neighbour",
+    "where": "#iletisim section \"Atölyede buluşalımOnarılacak par\"",
+    "detail": "framed, 70px of the footer shows"
+   },
+   {
+    "rule": "hero-fold",
+    "where": "section section \"Masana bir ömür daha ver.Gevşeye\"",
+    "detail": "starts at y 70, not under the nav"
+   },
+   {
+    "rule": "hero-fold",
+    "where": "section section \"Masana bir ömür daha ver.Gevşeye\"",
+    "detail": "ends at y 880, above the fold (900)"
+   },
+   {
+    "rule": "overflow-x",
+    "where": "page",
+    "detail": "the page scrolls sideways"
+   }
+  ],
+  "size": "1440x900",
+  "overflowX": true
+ },
+ {
+  "vw": 390,
+  "vh": 3376,
+  "L": 0,
+  "R": 390,
+  "nav": 0,
+  "screen": 1200,
+  "hero": {
+   "height": 760,
+   "h1": {
+    "size": 40,
+    "leading": 1.08,
+    "lines": 2,
+    "x": 24,
+    "y": 268,
+    "w": 390,
+    "h": 86
+   },
+   "lead": null,
+   "buttons": null,
+   "visual": null
+  },
+  "sections": [
+   {
+    "where": "section section \"Masana bir ömür daha ver.Gevşeye\"",
+    "top": 70,
+    "height": 760,
+    "content": 364,
+    "frame": 0
+   },
+   {
+    "where": "#iletisim section \"Atölyede buluşalımOnarılacak par\"",
+    "top": 829,
+    "height": 760,
+    "content": 200,
+    "frame": 829
+   }
+  ],
+  "findings": [
+   {
+    "rule": "bleed-one-side",
+    "where": "section h1 \"Masana bir ömür daha ver.\"",
+    "detail": "runs from x 24 out to the right viewport edge; the left side stays at 0"
+   },
+   {
+    "rule": "bleed-one-side",
+    "where": "section p \"Gevşeyen ayakları sabitliyor, yı\"",
+    "detail": "runs from x 24 out to the right viewport edge; the left side stays at 0"
+   },
+   {
+    "rule": "bleed-one-side",
+    "where": "section div.panel",
+    "detail": "runs from x 24 out to the right viewport edge; the left side stays at 0"
+   },
+   {
+    "rule": "screen-short",
+    "where": "section section \"Masana bir ömür daha ver.Gevşeye\"",
+    "detail": "760px tall; one screen under the nav is 1200px"
+   },
+   {
+    "rule": "neighbour",
+    "where": "section section \"Masana bir ömür daha ver.Gevşeye\"",
+    "detail": "framed, 58px of #iletisim section \"Atölyede buluşalımOnarılacak par\" shows"
+   },
+   {
+    "rule": "neighbour",
+    "where": "section section \"Masana bir ömür daha ver.Gevşeye\"",
+    "detail": "framed, 70px of the footer shows"
+   },
+   {
+    "rule": "screen-short",
+    "where": "#iletisim section \"Atölyede buluşalımOnarılacak par\"",
+    "detail": "760px tall; one screen under the nav is 1200px"
+   },
+   {
+    "rule": "screen-height",
+    "where": "#iletisim section \"Atölyede buluşalımOnarılacak par\"",
+    "detail": "760px, 0.63 screens; a section is exactly one or two (--h), or on a phone at least one that its content fills"
+   },
+   {
+    "rule": "sparse",
+    "where": "#iletisim section \"Atölyede buluşalımOnarılacak par\"",
+    "detail": "its content fills 26% of its screen; merge it or give it its visual (0.55 is the aim)"
+   },
+   {
+    "rule": "neighbour",
+    "where": "#iletisim section \"Atölyede buluşalımOnarılacak par\"",
+    "detail": "framed, 70px of the footer shows"
+   },
+   {
+    "rule": "hero-fold",
+    "where": "section section \"Masana bir ömür daha ver.Gevşeye\"",
+    "detail": "starts at y 70, not under the nav"
+   },
+   {
+    "rule": "hero-fold",
+    "where": "section section \"Masana bir ömür daha ver.Gevşeye\"",
+    "detail": "ends at y 829, above the fold (3376)"
+   },
+   {
+    "rule": "hero-fold",
+    "where": "#iletisim section \"Atölyede buluşalımOnarılacak par\"",
+    "detail": "shows on the first screen from y 1120"
+   },
+   {
+    "rule": "overflow-x",
+    "where": "page",
+    "detail": "the page scrolls sideways"
+   }
+  ],
+  "size": "390x844",
+  "overflowX": true
+ }
+]

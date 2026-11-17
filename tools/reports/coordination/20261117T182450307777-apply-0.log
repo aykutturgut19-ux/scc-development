@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/workspaces/scc-development/tools/apply_scoped.py", line 31, in <module>
+    raise ValueError('Foreign tool/scope refused')
+ValueError: Foreign tool/scope refused

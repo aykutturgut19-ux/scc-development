@@ -1,0 +1,17 @@
+PASS agency-agents-commit
+PASS taste-skill-commit
+PASS impeccable-commit
+PASS img2threejs-commit
+PASS agency-count
+PASS agency-toml
+PASS taste-skill-skill-entry
+PASS impeccable-skill-entry
+PASS img2threejs-skill-entry
+PASS impeccable-sha256
+PASS engine-probe
+PASS impeccable-clean
+PASS impeccable-positive
+PASS taste-clean
+PASS taste-bad
+PASS test_workflow_state
+PASS test_camera_fitting_safety

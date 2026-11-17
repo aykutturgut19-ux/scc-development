@@ -1,0 +1,7 @@
+{
+  "version": "159.0.8154.6",
+  "executable": "/workspaces/scc-development/tools/cache/playwright/chromium-1255/chrome-linux64/chrome",
+  "chromiumSandbox": true,
+  "forbiddenFlags": [],
+  "sandboxStatus": "Sandbox Status\nLayer 1 Sandbox\tNamespace\nPID namespaces\tYes\nNetwork namespaces\tYes\nSeccomp-BPF sandbox\tYes\nSeccomp-BPF sandbox supports TSYNC\tYes\nPtrace Protection with Yama LSM (Broker)\tYes\nPtrace Protection with Yama LSM (Non-broker)\tNo\n\nYou are adequately sandboxed."
+}

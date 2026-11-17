@@ -1,0 +1,11 @@
+{
+  "exit": 1,
+  "operational": true,
+  "quick_mode": false,
+  "timeout": false,
+  "counts": {
+    "FAIL": 44,
+    "WARN": 10
+  },
+  "notChecked": null
+}

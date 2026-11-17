@@ -1,0 +1,33 @@
+test_all_direct_router_references_exist (test_workflow_state.WorkflowStateTest.test_all_direct_router_references_exist) ... ok
+test_character_state_requires_contract_landmarks_and_route_decision (test_workflow_state.WorkflowStateTest.test_character_state_requires_contract_landmarks_and_route_decision) ... ok
+test_checklist_cannot_be_completed_out_of_order (test_workflow_state.WorkflowStateTest.test_checklist_cannot_be_completed_out_of_order) ... ok
+test_completing_a_mandatory_step_requires_evidence (test_workflow_state.WorkflowStateTest.test_completing_a_mandatory_step_requires_evidence) ... ok
+test_generic_state_starts_with_mandatory_image_analysis (test_workflow_state.WorkflowStateTest.test_generic_state_starts_with_mandatory_image_analysis) ... ok
+test_material_reference_wiring_is_in_the_setup_checklist (test_workflow_state.WorkflowStateTest.test_material_reference_wiring_is_in_the_setup_checklist)
+The material track is executable, not prose. ... ok
+test_new_pass_and_refine_spec_regenerate_with_force (test_workflow_state.WorkflowStateTest.test_new_pass_and_refine_spec_regenerate_with_force) ... ok
+test_new_pass_archives_and_resets_pass_checklist (test_workflow_state.WorkflowStateTest.test_new_pass_archives_and_resets_pass_checklist) ... ok
+test_next_cli_emits_only_state_ordered_build_command (test_workflow_state.WorkflowStateTest.test_next_cli_emits_only_state_ordered_build_command) ... ok
+test_next_cli_reads_a_spec_that_exists_rather_than_the_pre_spec_checklist (test_workflow_state.WorkflowStateTest.test_next_cli_reads_a_spec_that_exists_rather_than_the_pre_spec_checklist)
+Negative control for the fallback: once the spec is on disk it must be parsed. ... ok
+test_next_cli_reads_state_before_a_spec_exists (test_workflow_state.WorkflowStateTest.test_next_cli_reads_state_before_a_spec_exists) ... ok
+test_next_cli_reads_state_when_init_recorded_a_spec_path_that_is_not_written_yet (test_workflow_state.WorkflowStateTest.test_next_cli_reads_state_when_init_recorded_a_spec_path_that_is_not_written_yet)
+`state.py init --spec` records where the spec WILL land. ... ok
+test_next_cli_rejects_a_spec_that_differs_from_state (test_workflow_state.WorkflowStateTest.test_next_cli_rejects_a_spec_that_differs_from_state) ... ok
+test_next_cli_returns_nonzero_at_loop_ceiling (test_workflow_state.WorkflowStateTest.test_next_cli_returns_nonzero_at_loop_ceiling) ... ok
+test_next_cli_still_fails_on_an_unreadable_spec_without_state (test_workflow_state.WorkflowStateTest.test_next_cli_still_fails_on_an_unreadable_spec_without_state)
+The pre-spec fallback is scoped to --state; a bare missing spec is still an error. ... ok
+test_pass_commands_follow_executable_gate_order (test_workflow_state.WorkflowStateTest.test_pass_commands_follow_executable_gate_order) ... ok
+test_per_pass_refine_limit_is_a_hard_stop (test_workflow_state.WorkflowStateTest.test_per_pass_refine_limit_is_a_hard_stop) ... ok
+test_plugin_domain_steps_splice_before_their_anchors (test_workflow_state.WorkflowStateTest.test_plugin_domain_steps_splice_before_their_anchors)
+A plugin-contributed domain drives the checklist through the registry, hermetically. ... ok
+test_refine_review_resets_same_pass_checklist_once (test_workflow_state.WorkflowStateTest.test_refine_review_resets_same_pass_checklist_once) ... ok
+test_skill_router_keeps_mandatory_state_and_reference_gates_visible (test_workflow_state.WorkflowStateTest.test_skill_router_keeps_mandatory_state_and_reference_gates_visible) ... ok
+test_skipping_a_mandatory_step_requires_reason (test_workflow_state.WorkflowStateTest.test_skipping_a_mandatory_step_requires_reason) ... ok
+test_state_cli_does_not_expose_manual_pass_bypass (test_workflow_state.WorkflowStateTest.test_state_cli_does_not_expose_manual_pass_bypass) ... ok
+test_total_refine_limit_is_a_hard_stop (test_workflow_state.WorkflowStateTest.test_total_refine_limit_is_a_hard_stop) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.841s
+
+OK

@@ -1,0 +1,13 @@
+
+The Agency -- Converting agents to tool-specific formats
+  Repo:   /workspaces/scc-development/tools/sources/agency-agents
+  Output: /workspaces/scc-development/tools/profiles/agency-agents/generated
+  Tool:   codex
+  Date:   2026-11-17
+  [====================] 1/1
+
+
+Converting: codex (1/1)
+[OK]  Converted 283 agents for codex
+
+[OK]  Done. Total conversions: 283

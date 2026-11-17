@@ -1,0 +1,46 @@
+[
+  {
+    "name": "agency-agents",
+    "url": "https://github.com/msitarzewski/agency-agents.git",
+    "commit": "8ae6164602c95ca78828b148b9052460ee426885",
+    "commit_date": "2026-11-08T18:27:04-06:00",
+    "license": "MIT",
+    "version": "commit-only",
+    "review_date": "2026-11-17",
+    "codex_e2e_verified": false
+  },
+  {
+    "name": "taste-skill",
+    "url": "https://github.com/Leonxlnx/taste-skill.git",
+    "commit": "f6b76575f949707b4e3c37cd86cb44b0b98643e8",
+    "commit_date": "2026-11-07T13:33:21+01:00",
+    "license": "MIT",
+    "skill_version": "2.5.1",
+    "review_date": "2026-11-17",
+    "codex_e2e_verified": false
+  },
+  {
+    "name": "impeccable",
+    "url": "https://github.com/pbakaus/impeccable.git",
+    "commit": "d41d9860b0094dcb68030657da63461212835aaa",
+    "commit_date": "2026-11-16T00:41:50Z",
+    "license": "Apache-2.0",
+    "skill_version": "4.9.2",
+    "engine_version": "0.1.25",
+    "engine_url": "https://github.com/pbakaus/impeccable/releases/download/engine-v0.1.25/impeccable-linux-x64",
+    "engine_sha256": "f48aca43294a9ba1ea3eb7b1d0a0b2d595c480e8c65003e410247b9884820ddd",
+    "review_date": "2026-11-17",
+    "codex_e2e_verified": false
+  },
+  {
+    "name": "img2threejs",
+    "url": "https://github.com/img2threejs/img2threejs.git",
+    "commit": "0c0c49bc168e648dbaf9c8c080474de0b3a941b6",
+    "commit_date": "2026-11-05T12:56:55+07:00",
+    "license": "Apache-2.0",
+    "skill_version": "2.0.1",
+    "installer_version": "0.2.0",
+    "review_date": "2026-11-17",
+    "codex_e2e_verified": false
+  }
+]

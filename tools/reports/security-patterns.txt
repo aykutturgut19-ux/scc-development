@@ -1,0 +1,639 @@
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:102:# a recessed socket"). This is a spec-authoring failure, not a measurement failure, and it
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:112:# these tokens (`role: "eye-socket"`, `"ear-canal"`, `"mouth-cavity"`, `"nostril"`, ...);
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:119:# Token design, revised after review — plain "socket" collides with a DIFFERENT, load-
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:120:# bearing meaning already in this file: ATTACHMENT_ROLES (below) uses bare "socket" for an
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:121:# attachment POINT (`attachment.parentSocket`, `actionProfile.sockets[]`), e.g. a handle's
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:122:# hilt socket. That is a real, common authoring case and is not a concavity, so bare
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:123:# "socket" is deliberately NOT a recessed-feature token. Instead we match the specific
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:124:# compound "eyesocket" as a normalized substring (hyphens/spaces/underscores stripped, so
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:125:# `role: "eye-socket"`, `"eye_socket"`, and `"eye socket"` all match) -- narrower than a
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:126:# bare word, so it cannot fire on a plain attachment socket. "hollow" and "concave" are
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:143:RECESSED_FEATURE_COMPOUND_PHRASES = {"eyesocket"}
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:162:    across role/name/id so a part authored as e.g. `id: "left-eye-socket"` is caught even if
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:165:    "socket-thing") can never merge into one token here."""
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:224:    # a socket legitimately built by smooth-unioning two shapes and then subtracting the
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:586:    "socket",
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:1250:    sockets = profile.get("sockets")
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:1251:    if sockets is not None:
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:1252:        if not isinstance(sockets, list):
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:1253:            errors.append(f"component {component_id!r} actionProfile.sockets must be an array")
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:1255:            for socket_index, socket in enumerate(sockets):
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:1256:                if not isinstance(socket, dict):
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:1257:                    errors.append(f"component {component_id!r} actionProfile.sockets[{socket_index}] must be an object")
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:1259:                socket_id = socket.get("id")
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:1260:                if socket_id is not None and not isinstance(socket_id, str):
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:1261:                    errors.append(f"component {component_id!r} actionProfile.sockets[{socket_index}].id must be a string")
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:1263:                    if field in socket and not as_number_list(socket[field], 3):
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:1265:                            f"component {component_id!r} actionProfile.sockets[{socket_index}].{field} must be [number, number, number]"
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:1318:    has_socket = isinstance(attachment.get("parentSocket"), str) and bool(attachment["parentSocket"].strip())
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:1329:    return has_endpoint and (has_socket or has_parent_id) and has_contact and has_overlap and has_tolerance
+tools/sources/img2threejs/forge/stage2_spec/validate_sculpt_spec.py:1474:        # topologyClass below) -- a flat patch faking a socket is a defect at any schema version.
+tools/sources/taste-skill/skills/taste-skill/scripts/moments.mjs:485:  while ((m = tag.exec(body))) {
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:152:                    "Every visible child appendage, branch, limb, handle, connector, tube, cable, horn, wing, leg, or hinged part has an attachment contract with parent socket, localStart/localEnd, contact type, embed/overlap, and gap tolerance.",
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:258:           importance=0.7, sockets=None, local_features=None, anim_role="static",
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:270:    geometryDescriptor.sdf block for an implicit/concave part (e.g. a recessed eye socket via
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:304:            "sockets": sockets or [],
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:337:def _limb_attachment(start, end, base_radius, end_radius, socket,
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:338:                      contact_type="socket-joint", embed_depth=0.03, gap_tolerance=0.01,
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:341:    (torso spine, neck, or a limb bone). `socket` fills attachment.parentSocket, a free-text
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:351:        "parentSocket": socket,
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:363:def _eye_socket_sdf(hu: float) -> dict:
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:364:    """A concave eye socket: a spherical shell with a smaller, forward-offset sphere carved out
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:366:    defect US-004: 'the eye reads as a patch, not a recessed socket'). See
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:375:    # sockets have therefore been EMPTY GEOMETRY in every render so far: the spec said `subtract`,
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:388:        "operations": [{"id": "socket", "type": "subtract", "left": "shell", "right": "carve"}],
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:400:    eye sockets, and hair. Head-unit driven; HU ~= 0.28 world units. Reads
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:523:                                    socket="pelvis-waist", contact_type="rigid-weld"),
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:538:                                    socket="abdomen-chest", contact_type="rigid-weld"),
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:548:                                    socket="chest-neck-base", contact_type="rigid-weld"),
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:623:    # flat patch (US-004). Naming/roles deliberately avoid the token "socket": that token is
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:624:    # also in validate_sculpt_spec.py's ATTACHMENT_ROLES (ball-and-socket limb joints), so
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:639:            importance=0.4, sdf=_eye_socket_sdf(hu),
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:695:                                        0.11 * hu, 0.17 * hu, socket=f"chest-clavicle-{side}",
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:706:                                        0.16 * hu, 0.13 * hu, socket=f"clavicle-shoulder-{side}"),
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:714:                                        0.12 * hu, 0.09 * hu, socket=f"upper-arm-elbow-{side}",
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:770:                        socket=f"{parent_id}-{digit_name}-{index + 1}",
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:792:                                        0.2 * hu, 0.16 * hu, socket=f"pelvis-hip-{side}"),
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:800:                                        0.14 * hu, 0.1 * hu, socket=f"thigh-knee-{side}",
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:856:        {"id": "interaction-pass", "goal": "Rig-ready pivots and sockets.",
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:857:         "componentRefs": ["root"], "acceptance": ["Head/neck/shoulder/elbow/hip/knee pivots and sockets exposed."]},
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:871:        {"id": "face-landmark-placement", "name": "Face landmarks incl. recessed eye sockets", "tier": "critical",
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:1497:            "contract": "Every macro/meso component should be generated as a stable named Object3D pivot node with a mesh child, action metadata, optional sockets, collider proxy, and destruction metadata.",
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:1523:                "For attached child parts, put the pivot at the semantic root/socket and build visible geometry from localStart to localEnd.",
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:1524:                "Represent hinge, socket, detachable, and breakable intent even when no animation is implemented yet.",
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:1619:                    "sockets": [],
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:1774:                    "Parent-child relations, joints, seams, sockets, and contact points are explicit.",
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:1785:                    "Endpoint-based child parts are rooted at their attachment sockets and do not visibly float away from parents.",
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:1873:            "Create stable pivot groups, sockets, collider proxies, and destruction metadata before visual polish.",
+tools/sources/img2threejs/forge/stage2_spec/new_sculpt_spec.py:1884:            "component seams and sockets define plausible break points instead of random explosions",
+tools/sources/img2threejs/forge/requirements.txt:3:# zlib, pathlib, math, subprocess). PNG maps and comparison sheets are written with
+tools/sources/img2threejs/forge/stage4_review/self_intersection.py:7:through them: a character's eye-socket recess was pushed deeper than the skull's local half-depth,
+tools/sources/img2threejs/forge/stage4_review/make_comparison_sheet.py:15:import subprocess
+tools/sources/img2threejs/forge/stage4_review/make_comparison_sheet.py:145:            result = subprocess.run(
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:281:import { existsSync, mkdirSync, rmSync, writeFileSync, statSync, createReadStream, readdirSync, unlinkSync, readFileSync } from 'node:fs';
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:437:  while ((m = re.exec(body))) {
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:451:  while ((m = decl.exec(body))) {
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:1040:  const go = (y) => tab.eval(`window.__cc && window.__cc.scrollTo ? window.__cc.scrollTo(${y}) : (scrollTo({ top: ${y}, left: 0, behavior: 'instant' }), Math.round(scrollY))`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:1046:    const clips = (await ctx.safe('visual-empty', () => tab.eval(call(clipsProbe, { idx: s.list.map((c) => c.i) })))) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:1128:  S.rate = (await ctx.safe('effect-kind particle rate', () => ctx.tab.eval(call(particleProbe), 15000))) || 0;
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:1129:  S.linked = ctx.quick ? [] : (await ctx.safe('effect-kind drift walk', () => ctx.tab.eval(call(driftProbe, { settle: 400 }), 180000))) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:1234:  const y0 = await ctx.safe('visual probe', () => tab.eval('Math.round(scrollY)'));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:1238:    const P = await ctx.safe('visual probe', () => tab.eval(call(visualProbe, { first: ctx.first }), 60000));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:1242:      const bad = (await ctx.safe('visual-empty', () => tab.eval(call(bgProbe, P.bgUrls.map((x) => ({ src: x.src, sel: x.sel, doc: x.doc }))), 60000))) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:1247:    const K = await ctx.safe('effect-kind', () => tab.eval(call(kindProbe), 30000));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:1259:    await tab.eval(call(cleanupProbe)).catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:1260:    await tab.eval(`window.__cc && window.__cc.scrollTo ? window.__cc.scrollTo(${y0}) : (scrollTo({ top: ${y0}, left: 0, behavior: 'instant' }), 1)`).catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:1530:  const STOPWORD = new Set(('users customers clients people persons guests rooms beds seats tables members teams companies brands partners reviews ratings stars points steps downloads installs developers engineers students visitors readers subscribers followers fans orders items products pieces units models series edition editions collection version release update pro plus max mini ultra lite air watts watt lumens lux volts amps calories kcal words pages lines commits repos repositories servers nodes requests events transactions invoices records rows files hours days weeks months years minutes seconds miles meters metres kilometres kilometers feet euro euros dollars dollar pounds kronor kroner krónur francs uhr mal times shots photos images frames fps rpm gb mb tb hz mhz ghz mah iso open opens closed nights night liters litres bags cups beans kunden gäste zimmer plätze mitglieder nutzer besucher stück sterne punkte jahre tage stunden minuten kilometer meter nächte liter gäster rum gjester rom personer år dagar dager dage gestir herbergi ár nætur monday tuesday wednesday thursday friday saturday sunday mon tue tues wed thu thur thurs fri sat sun montag dienstag mittwoch donnerstag freitag samstag sonntag mo di mi do fr sa so january february march april may june july august september october november december jan feb mar apr jun jul aug sep sept oct nov dec januar februar märz mai juni juli oktober dezember km mm cm kg ft sq m2 cad bc ad bce ce utc gmt cet cest edt est pst integrations integration restaurants cafes cafés bars roasters founders makers creators employees staff mitarbeiter mitarbeitende countries cities stores shops outlets locations venues apps tools plugins templates businesses farms farmers growers producers suppliers bakers baristas cups bottles bags kilos tonnes tons lbs coffees beers wines dishes recipes meals bookings reservations tickets stays hosts homes houses flats apartments projects länder städte filialen standorte läden betriebe tassen flaschen kaffees lots batches origins').split(' '));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:1698:  const list = (await ctx.safe('address', () => ctx.tab.eval(`(${probe.toString()})(${scan.toString()})`, 60000))) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3197:      await ctx.safe('rhythm scroll', () => tab.eval(scrollExpr(y)));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3201:      const sy = await ctx.safe('rhythm scroll', () => tab.eval('Math.round(window.scrollY)'));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3222:  await tab.eval("(() => { const s = document.createElement('style'); s.textContent = 'html,body{scroll-behavior:auto !important;scroll-snap-type:none !important}'; (document.head || document.documentElement).appendChild(s); return 1; })()");
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3225:    const sh = await tab.eval('document.scrollingElement.scrollHeight');
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3227:    await tab.eval(scrollExpr(y));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3231:  await tab.eval(scrollExpr(await tab.eval('document.scrollingElement.scrollHeight')));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3233:  await tab.eval("(() => { const pending = [...document.images].filter((i) => !i.complete); return Promise.race([Promise.all(pending.map((i) => new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); }))), new Promise((r) => setTimeout(r, 3000))]).then(() => pending.length); })()", 15000);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3234:  await tab.eval(scrollExpr(0));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3236:  if (!ctx.quick) await tab.eval("new Promise((res) => { const t0 = performance.now(); const tick = () => { const n = document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations !== Infinity).length; if (!n || performance.now() - t0 > 3000) res(n); else setTimeout(tick, 150); }; tick(); })", 10000).catch(() => 0);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3237:  const fonts = await tab.eval("document.fonts ? Promise.race([document.fonts.ready.then(() => document.fonts.status), new Promise((r) => setTimeout(() => r(document.fonts.status), 5000))]) : 'loaded'", 15000).catch(() => 'unknown');
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3248:  await tab.eval(scrollExpr(0));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3250:  const base = await tab.eval(readExpr(ctx, null, ['SR-2']), 90000);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3252:  const info = await tab.eval(`(${expandAll.toString()})()`, 60000);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3253:  const r2 = await tab.eval(readExpr(ctx, null, ['SR-2']), 90000);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3298:      await tab.eval('document.fonts ? Promise.race([document.fonts.ready.then(() => 1), new Promise((r) => setTimeout(r, 5000))]) : 1', 15000).catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3304:      if ((await ctx.safe('rhythm height', () => tab.eval('window.innerHeight'))) !== ctx.height) {
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3318:    try { res = await tab.eval(readExpr(ctx, desk, null), 90000); } catch (e) {
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3425:  const P = await ctx.safe('motion-hooks', () => ctx.tab.eval('(' + probe.toString() + ')()', 30000));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3664:  const go = (y) => tab.eval(`window.__cc && window.__cc.scrollTo ? window.__cc.scrollTo(${Math.round(y)}) : ${call(jumpTo, Math.round(y))}`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3665:  const y0 = await ctx.safe('section-tile', () => tab.eval('Math.round(scrollY)'));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3669:    await tab.eval(call(noSnap, true)).catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3673:    await tab.eval(call(settleProbe, { max: 3000, tail: 300 }), 20000).catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3674:    const A = await ctx.safe('section-tile', () => tab.eval(call(sectionsProbe, { full: true }), 60000));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3676:    const B = await ctx.safe('section-tile', () => tab.eval(call(sectionsProbe, { full: true }), 60000));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3697:        await tab.eval(call(settleProbe, { max: 1500, tail: 300 }), 20000).catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3698:        const v = await tab.eval(call(viewOf, { i: c.i, skip }), 30000);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3734:    await tab.eval('delete window.__tilesSecs').catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3735:    await tab.eval(call(noSnap, false)).catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:3926:  const A = await ctx.safe('empty-area', () => tab.eval(call(areaProbe), 60000));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:4362:  await tab.eval('scrollTo(0, 0)').catch(() => {}); await ctx.sleep(250);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:4363:  const S = await ctx.safe('action-repeat', () => tab.eval(call(screenProbe), 20000));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:4379:    const t0 = await ctx.safe('menu-toggle', () => tab.eval(call(toggleProbe, 'read')));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:4384:        await ctx.safe('menu-toggle', () => tab.eval(call(toggleProbe, 'click'))); await ctx.sleep(450);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:4385:        const t1 = await ctx.safe('menu-toggle', () => tab.eval(call(toggleProbe, 'read')));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:4387:        if (t1 && t1.value !== t0.value) { await ctx.safe('menu-toggle', () => tab.eval(call(toggleProbe, 'click'))); await ctx.sleep(350); }
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:4388:        await tab.eval('document.activeElement && document.activeElement.blur(); scrollTo(0, 0)').catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:4396:  const P = await ctx.safe('basics', () => tab.eval(call(pageProbe), 60000));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:4459:  const R = await ctx.safe('focus-visible', () => tab.eval(call(restProbe), 20000));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:4465:      let f = await ctx.safe('focus-visible', () => tab.eval(call(focusProbe, false)));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:4472:      if (!f.invisible && (!f.changed || (!f.unmeasured && f.best < 3))) { await ctx.sleep(350); late = await ctx.safe('focus-visible', () => tab.eval(call(focusProbe, true))); }
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:4489:    await tab.eval('document.querySelector("[data-bx-start]")?.remove(); document.activeElement && document.activeElement.blur(); delete window.__bx; scrollTo(0, 0)').catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:4597:for (const f of readdirSync(outDir)) if (/^(sweep-)?\d{3,4}-.+\.jpg$/.test(f)) unlinkSync(join(outDir, f));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:4665:    await new Promise((res, rej) => { c.ws.onopen = res; c.ws.onerror = () => rej(new Error('CDP socket failed')); });
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:4666:    c.ws.onclose = () => { c.closed = true; for (const p of c.pending.values()) { clearTimeout(p.t); p.rej(new Error('CDP socket closed')); } c.pending.clear(); };
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:4680:    if (this.closed) return Promise.reject(new Error('CDP socket closed'));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:4855:  async eval(expr, ms = 60000) {
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9193:  await tab.eval(`new Promise((res) => { const t0 = performance.now(); const sys = [...document.scripts].some((s) => /system\\.js/.test(s.src)) || !!document.querySelector('[data-fx], [data-ui-load]'); const mo = !!document.querySelector('[data-moment]') && [...document.querySelectorAll('script[src], link[rel="modulepreload"]')].some((s) => /moments\\/moments\\.js/.test(s.src || s.href)); const tick = () => { const d = document.documentElement.dataset; if (((d.ready || !sys) && (!mo || d.momentsReady)) || performance.now() - t0 > 12000) res(1); else setTimeout(tick, 150); }; tick(); })`, 20000).catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9765:    await tab.eval('document.fonts ? document.fonts.ready.then(() => 1) : 1', 15000).catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9768:    await tab.eval(`(${lib.toString()})()`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9771:      const y = await tab.eval(`window.__cc.scrollTo(${Math.round(s)})`); await sleep(1100);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9772:      const H = ((await tab.eval('window.__cc.glHosts()').catch(() => [])) || []).filter((x) => !seen.has(x.id));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9776:        await helper.eval(`window.__h.use("gl", ${JSON.stringify(shot)})`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9777:        const fl = await helper.eval(`window.__h.flat("gl", ${JSON.stringify(H.map((x) => ({ rect: x.rect, holes: x.holes })))})`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9785:          const areas = (await tab.eval(`[${rest.map((o) => o.x.id).join(',')}].map((i) => window.__cc.canvasArea(i))`).catch(() => [])) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9786:          await tab.eval(`window.__cc.stripHost(${JSON.stringify(rest.map((o) => o.x.id))}, true)`).catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9788:          await tab.eval('window.__cc.stripHost([], false)').catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9789:          await helper.eval(`window.__h.use("glA", ${JSON.stringify(shot)})`); await helper.eval(`window.__h.keep("glB", ${JSON.stringify(B)})`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9790:          const d = (await helper.eval(`window.__h.diffH("glA", "glB", ${JSON.stringify(rest.map((o, j) => ({ rect: areas[j] || o.x.rect, holes: [] })))}, 3)`).catch(() => [])) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9801:      const mx = await tab.eval('Math.max(0, document.scrollingElement.scrollHeight - innerHeight)');
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9805:    asked = (await tab.eval('window.__ccgl ? window.__ccgl.asked : 0').catch(() => 0)) || 0;
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9823:    await tab.eval('document.fonts ? document.fonts.ready.then(() => 1) : 1', 15000).catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9825:    await tab.eval(`window.__ccslow = { seen: new Map() }; 1`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9843:      await tab.eval(`(scrollTo({ top: ${y}, behavior: 'instant' }), 1)`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9844:      await tab.eval(probe).catch(() => []); // marks what came on screen now
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9846:      const late = (await tab.eval(probe).catch(() => [])) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9855:      const mx = await tab.eval('Math.max(0, document.scrollingElement.scrollHeight - innerHeight)');
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9863:        const kb = (await tab.eval(`(() => { const i = document.images[${f.idx}]; const e = performance.getEntriesByName(${JSON.stringify(f.url)})[0]; return { kb: e ? Math.round((e.encodedBodySize || e.transferSize || 0) / 1024) : 0, done: !!(i && i.complete && i.naturalWidth), nw: i ? i.naturalWidth : 0 }; })()`).catch(() => null)) || { kb: 0, done: false, nw: 0 };
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9875:    const targets = (await tab.eval(`(() => { const out = []; for (const a of document.querySelectorAll('header a[href^="#"], nav a[href^="#"], [role="navigation"] a[href^="#"]')) { const id = decodeURIComponent(a.getAttribute('href').slice(1)); if (!id || out.some((o) => o.id === id)) continue; const t = document.getElementById(id); if (!t) continue; const pics = [...t.querySelectorAll('img')].filter((i) => { const r = i.getBoundingClientRect(); return r.width >= 120 && r.height >= 80; }); if (!pics.length) continue; out.push({ id, label: (a.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 30), top: t.getBoundingClientRect().top + scrollY }); } return out.sort((p, q) => q.top - p.top).slice(0, 3); })()`).catch(() => [])) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9878:      await tab.eval(`window.__ccslow = { seen: new Map() }; (() => { const t = document.getElementById(${JSON.stringify(t.id)}); if (t) t.scrollIntoView({ block: 'start', behavior: 'instant' }); return 1; })()`).catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9879:      await tab.eval(probe).catch(() => []);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9881:      let late = ((await tab.eval(probe).catch(() => [])) || []).filter((o) => !F.some((f) => f.text === o.src));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9884:        await tab.eval(`(scrollBy({ top: ${Math.round(0.85 * height)}, behavior: 'instant' }), 1)`).catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9885:        await tab.eval(probe).catch(() => []);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9887:        late = ((await tab.eval(probe).catch(() => [])) || []).filter((o) => !F.some((f) => f.text === o.src));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9907:    await tab.eval('document.fonts ? document.fonts.ready.then(() => 1) : 1', 15000).catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9910:    await tab.eval(`(${lib.toString()})()`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9913:      const sy = await tab.eval(`window.__cc.scrollTo(${Math.round(y)})`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9915:      const starts = ((await tab.eval('window.__cc.motionNow()').catch(() => [])) || []).filter((x) => !x.loop);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9920:      if (!C) { missed++; const mx0 = await tab.eval('Math.max(0, document.scrollingElement.scrollHeight - innerHeight)').catch(() => 0); if (sy >= mx0 - 2) break; y = Math.min(sy + height, mx0); continue; }
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9922:      await helper.eval(`window.__h.use("rmA", ${JSON.stringify(A)})`); await helper.eval(`window.__h.keep("rmB", ${JSON.stringify(B)})`); await helper.eval(`window.__h.keep("rmC", ${JSON.stringify(C)})`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9923:      const boxes = (await safe2(errors, 'reduced', () => helper.eval(`window.__h.moving("rmA", "rmB", "rmC", ${width}, ${height}, true)`))) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9942:        const e = await tab.eval(`window.__cc.moverAt(${JSON.stringify(b)})`).catch(() => null);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9944:        const vid = await tab.eval(`(() => { const x = document.elementsFromPoint(${Math.round(b.left + b.width / 2)}, ${Math.round(b.top + b.height / 2)}).find((q) => q.tagName === 'VIDEO'); return x ? (x.controls ? 2 : 1) : 0; })()`).catch(() => 0);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:9948:      const mx = await tab.eval('Math.max(0, document.scrollingElement.scrollHeight - innerHeight)');
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10028:  const a = (await tab.eval(`(${hiddenProbe.toString()})()`, 30000).catch(() => [])) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10031:  const keys = new Set(((await tab.eval(`(${hiddenProbe.toString()})()`, 30000).catch(() => [])) || []).map((x) => x.key));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10054:    await tab.eval('document.fonts ? document.fonts.ready.then(() => 1) : 1', 15000).catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10059:      const sy = await tab.eval(`(document.documentElement.style.scrollBehavior = 'auto', scrollTo({ top: ${Math.round(y)}, left: 0, behavior: 'instant' }), Math.round(scrollY))`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10073:      const mx = await tab.eval('Math.max(0, document.scrollingElement.scrollHeight - innerHeight)');
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10201:  await helper.eval(`window.__h.use("shot", ${JSON.stringify(shot)})`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10202:  const b64 = await helper.eval(`window.__h.crop("shot", ${JSON.stringify(reg)}, ${JSON.stringify(f.rects)})`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10242:    await tab.eval('document.fonts ? document.fonts.ready.then(() => 1) : 1', 15000).catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10245:    await tab.eval(`(${lib.toString()})()`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10248:    await tab.eval(`window.__cc.prescroll(${!quick})`, 600000);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10252:    if (first) await safe('rendered page', async () => writeFileSync(join(outDir, 'rendered.html'), '<!doctype html>\n' + await tab.eval('document.documentElement.outerHTML')));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10254:    held = (await safe('held', () => tab.eval('window.__cc.findHeld()'))) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10255:    if (PROBE) console.log(`probe @${width}:`, JSON.stringify(await tab.eval(PROBE).catch((e) => e.message), null, 1));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10257:    PG = await safe('page', () => tab.eval('window.__cc.pageInfo()', 60000));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10322:      const mk = (await safe('kind', () => tab.eval(`(() => { const m = (n) => { const e = document.querySelector('meta[name="' + n + '"]'); return e ? String(e.getAttribute('content') || '').trim().toLowerCase() : ''; }; return { taste: m('taste-kind'), pageType: m('page-type'), pageKind: m('page-kind'), siteKind: m('site-kind'), dataType: String(document.documentElement.getAttribute('data-type') || '').trim().toLowerCase() }; })()`))) || {};
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10333:    const AU = await safe('audit', () => tab.eval(`window.__cc.audit(${JSON.stringify(FAMILIES)})`, 120000));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10338:    const HF = await safe('hero-fill', () => tab.eval('window.__cc.heroFill()'));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10340:    const EX = await safe('extras', () => tab.eval('window.__cc.extras()', 60000));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10344:      const NC = await safe('nav-collapse', () => tab.eval('window.__cc.navCollapse()'));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10350:    { const MC = await safe('more', () => tab.eval('window.__cc.moreChecks()', 60000));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10353:    if (first) for (const x of (await safe('anchors', () => tab.eval('window.__cc.closedAnchors()', 30000))) || []) later.push({ check: 'links', sev: 'WARN', id: x.id, sel: x.sel, text: x.text, msg: `"${x.text.slice(0, 40)}" goes to #${x.target}, ${x.kind} that stays shut when the link is followed`, doc: null, fix: 'open the target when its hash is followed (details.open = true on hashchange), or link to the section' });
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10355:    if (first) for (const x of (await safe('font-load', () => tab.eval('window.__cc.fontLoad()', 30000))) || []) later.push({ check: 'font-load', sev: 'WARN', id: x.id, sel: x.sel, text: x.family, msg: `"${x.family}" is asked for by ${x.where} but never loaded (${x.why}): it shows in its fallback`, doc: x.doc });
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10360:      await tab.eval(`window.__cc.scrollTo(${Math.round(s)})`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10361:      if (quick) await sleep(900); else await tab.eval('window.__cc.arrive()', 60000);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10362:      for (const p of (await safe('pictures', () => tab.eval('window.__cc.picsReady(3000)', 20000))) || []) if (!late.has(p.id)) late.set(p.id, p);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10363:      const m = await tab.eval(`window.__cc.measure(${k})`, 120000);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10372:      { const gl = (await tab.eval('window.__ccgl ? window.__ccgl.now() : []').catch(() => [])) || []; if (gl.length > glMax.n) glMax = { n: gl.length, stop: k, items: gl }; }
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10381:        await helper.eval(`window.__h.use("stop", ${JSON.stringify(shots[k])})`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10383:          const gs = await helper.eval(`window.__h.ground("stop", ${JSON.stringify(m.grounds.map((g) => ({ rect: g.rect, holes: g.holes })))})`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10396:          const gr = await helper.eval(`window.__h.grade("stop", ${JSON.stringify(m.photos.map((p) => p.rect))})`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10402:        await helper.eval(`window.__h.use("vis", ${JSON.stringify(shots[k])})`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10403:        const fl = (await safe('empty-visual', () => helper.eval(`window.__h.flat("vis", ${JSON.stringify(m.visuals.map((v) => ({ rect: v.rect, holes: v.holes })))})`))) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10411:            await tab.eval(`window.__cc.hideVis(${JSON.stringify(list.map((x) => x.v.id))}, true)`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10413:            await tab.eval('window.__cc.hideVis([], false)');
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10414:            await helper.eval(`window.__h.use("hvA", ${JSON.stringify(A)})`); await helper.eval(`window.__h.keep("hvB", ${JSON.stringify(B)})`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10415:            const d = (await safe('empty-visual', () => helper.eval(`window.__h.diffH("hvA", "hvB", ${JSON.stringify(list.map((x) => ({ rect: x.v.rect, holes: x.v.holes })))}, 3)`))) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10445:        await helper.eval(`window.__h.use("fade", ${JSON.stringify(shots[k])})`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10447:        const got = (await safe('fades', () => helper.eval(`window.__h.inkRange("fade", ${JSON.stringify(items.map((o) => o.r))})`))) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10456:          await helper.eval(`window.__h.use("fade2", ${JSON.stringify(again)})`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10458:          const g2 = (await safe('fades', () => helper.eval(`window.__h.inkRange("fade2", ${JSON.stringify(rr)})`))) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10474:          await helper.eval(`window.__h.use("btn", ${JSON.stringify(shots[k])})`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10476:          const gl = (await safe('button-contrast', () => helper.eval(`window.__h.ground("btn", ${JSON.stringify(strips)})`))) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10500:        await tab.eval('window.__cc.hideText(true)');
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10502:        await tab.eval('window.__cc.hideText(false)');
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10503:        await helper.eval(`window.__h.use("plate", ${JSON.stringify(plate)})`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10505:        const st = await helper.eval(`window.__h.stats("plate", ${JSON.stringify(items)})`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10522:        for (const x of (await safe(`stop ${k} scroll-linked`, () => tab.eval('window.__cc.probe()', 240000))) || []) linked.push({ check: 'scroll-linked', sev: x.sev, id: x.id, sel: x.sel, text: x.text, msg: x.msg, doc: x.doc });
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10539:      for (const g of (await safe('ghosts', () => tab.eval('window.__cc.ghostPics()', 60000))) || []) {
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10545:      const L = [...late.values()], done = (await safe('pictures', () => tab.eval(`window.__cc.imgDone(${JSON.stringify(L.map((p) => p.id))})`))) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10550:    for (const x of (await safe('seams', () => tab.eval('window.__cc.seams()', 240000))) || []) {
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10561:      const GI = await safe('gl', () => tab.eval('window.__cc.glInfo()'));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10587:          await helper.eval(`window.__h.use("ink", ${JSON.stringify(shots[x.stop])})`).catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10588:          const gl = ((await safe('text-contrast', () => helper.eval(`window.__h.ground("ink", ${JSON.stringify(strips)})`))) || []).filter((v) => v != null).sort((a, b) => a - b);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10609:      if (!quick) r = await safe('hold', () => tab.eval(`window.__cc.holdPass(${H.i})`, 600000));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10610:      else { await tab.eval(`window.__cc.scrollTo(${Math.round((H.y0 + H.y1) / 2)})`); await sleep(800); }
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10611:      const rect = r ? r.rect : await tab.eval(`window.__cc.rectOf(${H.id})`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10620:    for (const t of (await safe('timelines', () => tab.eval('window.__cc.scrollTimelines()'))) || []) {
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10625:    if (!quick) for (const r of (await safe('reveal', () => tab.eval('window.__cc.revealList()'))) || []) {
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10631:    for (const r of (await safe('io-reveal', () => tab.eval(`window.__cc.ioReveals(${JSON.stringify(revealed)})`))) || []) F.push(Object.assign({ check: 'scroll-reveal', sev: 'FAIL', id: r.id, sel: r.sel, text: r.text, msg: r.msg }, place(r.doc)));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10634:    const NV = (await safe('no-visual', () => tab.eval(`window.__cc.noVisual(${JSON.stringify(TYPE)})`, 300000))) || { nv: [], holes: [] };
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10683:    const gm = grid.length ? ((await safe('grid', () => tab.eval(`window.__cc.${quick ? 'insideScene' : 'insideMoving'}(${JSON.stringify(grid.map((c) => c.id))})`))) || []) : [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10845:      const q = await safe('seam', () => tab.eval(`window.__cc.seam(${p.i})`, 60000));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10853:    const stmt = new Set((await safe('stmt', () => tab.eval(`window.__cc.stmtSecs(${JSON.stringify(stmtIds)})`))) || []);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10970:      const hc = (await safe('hover', () => tab.eval('window.__cc.hoverCands()'))) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10974:        await tab.eval(`window.__cc.scrollTo(${Math.max(0, Math.round(c.doc.top + c.doc.height / 2 - vh / 2))})`); await sleep(250);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10975:        const a = await safe('hover', () => tab.eval(`window.__cc.hoverBox(${c.id})`)); if (!a || a.r.top < 0 || a.r.top + a.r.height > vh) continue;
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10976:        const xr = moved.length < 3 ? await safe('hover', () => tab.eval(`window.__cc.hoverXf(${c.id})`)) : null;
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10977:        const sg0 = c.linked ? await safe('hover', () => tab.eval(`window.__cc.hoverSig(${c.id})`)) : null;
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10980:        const sg1 = sg0 ? await safe('hover', () => tab.eval(`window.__cc.hoverSig(${c.id})`)) : null;
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10982:        const b = await safe('hover', () => tab.eval(`window.__cc.hoverBox(${c.id})`));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:10983:        const xa = moved.length < 3 ? await safe('hover', () => tab.eval(`window.__cc.hoverXf(${c.id})`)) : null;
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11012:      { const kinds = (await safe('hover-kinds', () => tab.eval('window.__cc.hoverKinds()'))) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11015:          if (!c.sel.startsWith('header') && !/nav/.test(c.kind)) { await tab.eval(`window.__cc.scrollTo(${Math.max(0, Math.round(c.doc.top + c.doc.height / 2 - vh / 2))})`); await sleep(250); }
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11016:          else { await tab.eval('window.__cc.scrollTo(0)'); await sleep(250); }
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11017:          const a = await safe('hover', () => tab.eval(`window.__cc.lookSig(${c.id})`)); if (!a || a.r.top < 0 || a.r.top + a.r.height > vh) continue;
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11020:          const b = await safe('hover', () => tab.eval(`window.__cc.lookSig(${c.id})`));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11030:      for (const c of ((await safe('hidden', () => tab.eval('window.__cc.hiddenCands()'))) || []).slice(0, 8)) {
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11031:        await tab.eval(`window.__cc.scrollTo(${Math.max(0, Math.round(c.doc.top + c.doc.height / 2 - vh / 2))})`); await sleep(250);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11032:        const a = await safe('hidden', () => tab.eval(`window.__cc.hoverBox(${c.host})`)); if (!a || a.r.top < 0 || a.r.top >= vh) continue;
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11036:        const on = await safe('hidden', () => tab.eval(`window.__cc.isShownNow(${c.id})`));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11041:      const lc = (await safe('loops', () => tab.eval('window.__cc.loopCands()'))) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11049:      { const mx = (await safe('loops', () => tab.eval('Math.max(0, document.scrollingElement.scrollHeight - innerHeight)'))) || 0;
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11053:        await tab.eval(`window.__cc.scrollTo(${sc.y})`); await sleep(5200);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11055:        const rects = sc.items.length ? (await safe('loops', () => tab.eval(`[${sc.items.map((c) => c.id).join(',')}].map((i) => window.__cc.viewRect(i))`))) || [] : [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11057:        await helper.eval(`window.__h.keep("A", ${JSON.stringify(A)})`); await helper.eval(`window.__h.keep("B", ${JSON.stringify(B)})`); await helper.eval(`window.__h.keep("C", ${JSON.stringify(C)})`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11058:        const d1 = items.length ? await helper.eval(`window.__h.diff("A", "B", ${JSON.stringify(items.map((x) => x.r))})`) : [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11059:        const d2 = items.length ? await helper.eval(`window.__h.diff("A", "C", ${JSON.stringify(items.map((x) => x.r))})`) : [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11063:        const boxes = (await safe('loops', () => helper.eval(`window.__h.moving("A", "B", "C", ${vw}, ${vh})`))) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11067:          const e = await safe('loops', () => tab.eval(`window.__cc.moverAt(${JSON.stringify(b)})`));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11069:          if (await safe('loops', () => tab.eval(`window.__cc.pauseFor(${e.id})`))) { toldLoop.add(e.id); continue; }
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11076:          if (await safe('loops', () => tab.eval(`window.__cc.pauseFor(${x.c.id})`))) continue;
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11083:      const forms = (await safe('forms', () => tab.eval('window.__cc.formsList()'))) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11086:        await tab.eval(`window.__cc.scrollTo(${Math.max(0, Math.round(fm.doc.top - vh * 0.1))})`); await sleep(300);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11095:        const res = await safe('forms', () => tab.eval(`window.__cc.trySubmit(${fm.id})`, 20000));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11112:      const G = await safe('webgl', () => tab.eval('window.__ccgl ? { peak: window.__ccgl.peak, at: window.__ccgl.peakAt, asked: window.__ccgl.asked, prodAsked: window.__ccgl.prodAsked || 0, refused: window.__ccgl.refused, evicted: window.__ccgl.evicted } : null'));
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11131:        const grounds = (await tab.eval(`[...document.querySelectorAll('[data-fx], [data-fx-mounted], [data-scene], [data-big-scene]')].map((e) => e.getAttribute('data-fx') || e.getAttribute('data-scene') || e.getAttribute('data-big-scene') || 'an effect').slice(0, 4)`).catch(() => [])) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11132:        const pr = (await tab.eval('window.__cc.moreChecks().prints.length').catch(() => 0)) || 0;
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11140:      const pl = (await safe('place', () => tab.eval(`window.__cc.placeOf(${JSON.stringify(SL.map((f) => f.id))})`))) || SL.map(() => [-1, 0]);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11158:      const mo = sl.length ? (await safe('moments', () => tab.eval(`window.__cc.momentOf(${JSON.stringify(sl.map((f) => f.id))})`))) || [] : [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11169:      const rm = rv.length ? (await safe('moments', () => tab.eval(`window.__cc.momentOf(${JSON.stringify(rv.map((f) => f.id))})`))) || [] : [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11191:    const inside = (await safe('inside', () => tab.eval(`window.__cc.insideMoving(${JSON.stringify(ids)})`))) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11194:      const scene = (await safe('scene', () => tab.eval(`window.__cc.insideScene(${JSON.stringify(ids)})`))) || [];
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11224:    await tab.eval('document.fonts ? document.fonts.ready.then(() => 1) : 1', 15000).catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11227:    await tab.eval(`(${lib.toString()})()`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11228:    const m = await tab.eval('window.__cc.measure(0)', 120000);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11232:    const hf = await tab.eval('window.__cc.heroFill()', 30000).catch(() => null);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11237:    await tab.eval(`(${lib.toString()})()`); // a fresh probe: each part is judged once per probe
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11238:    const m2 = await tab.eval('window.__cc.measure(0)', 120000).catch(() => null);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11285:    await tab.eval('document.fonts ? document.fonts.ready.then(() => 1) : 1', 15000).catch(() => {});
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11288:    const H = await tab.eval('document.scrollingElement.scrollHeight');
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11289:    for (let y = 0, k = 0; y < H && k < 40; y += height, k++) { await tab.eval(`scrollTo(0, ${y})`); await sleep(220); }
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11290:    await tab.eval('scrollTo(0, 0)'); await sleep(500);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11292:    await tab.eval(`(${lib.toString()})()`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11293:    const H2 = await tab.eval('document.scrollingElement.scrollHeight'), seen = new Set();
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11295:      await tab.eval(`window.__cc.scrollTo(${y})`); await sleep(350);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11296:      const look = await tab.eval(`window.__cc.phoneLook(${k})`, 60000);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11306:    await tab.eval('scrollTo(0, 0)'); await sleep(300);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11307:    const m = await tab.eval(`(${narrowProbe.toString()})()`, 60000);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11310:      await tab.eval(`scrollTo(0, ${y})`); await sleep(350);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11311:      const sy = await tab.eval('scrollY');
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11362:  await helper.eval(`(${helperLib.toString()})()`);
+tools/sources/taste-skill/skills/taste-skill/scripts/consistency.mjs:11410:        openTab: (o = {}) => Tab.open(cdp, { width: w.w, height: ph, mobile: mob, ...o }), loadLib: (tab) => tab.eval(`(${lib.toString()})()`), crop: (shot, f, name) => cropTo(helper, shot, f, w.w, ph, name), log: (...a) => { if (process.env.CC_TIMING) console.error(`  [${w.w}] ${M.id}:`, ...a); } };
+tools/sources/img2threejs/forge/stage4_review/turntable_gate.py:18:   eye socket was pushed clean through the back of its skull; viewed from
+tools/sources/taste-skill/skills/taste-skill/scripts/shoot.mjs:245:// page: { eval(expression) -> value, send(method, params) -> result } (shoot.mjs's ev and S; consistency's Tab works too)
+tools/sources/taste-skill/skills/taste-skill/scripts/shoot.mjs:251:  const W = o.width || (await page.eval('innerWidth'));
+tools/sources/taste-skill/skills/taste-skill/scripts/shoot.mjs:260:  const SCREEN = o.height || (await page.eval('innerHeight'));
+tools/sources/taste-skill/skills/taste-skill/scripts/shoot.mjs:261:  if (o.height && (await page.eval('innerHeight')) !== SCREEN && o.fit) { await o.fit(); await pause(400); }
+tools/sources/taste-skill/skills/taste-skill/scripts/shoot.mjs:262:  const H0 = await page.eval('innerHeight');
+tools/sources/taste-skill/skills/taste-skill/scripts/shoot.mjs:265:    const sh0 = await page.eval('document.scrollingElement.scrollHeight');
+tools/sources/taste-skill/skills/taste-skill/scripts/shoot.mjs:266:    for (let y = 0; y < sh0; y += H0) { await page.eval(call(jumpTo, y)); await pause(250); }
+tools/sources/taste-skill/skills/taste-skill/scripts/shoot.mjs:268:  await page.eval(call(jumpTo, 0)); await pause(500);
+tools/sources/taste-skill/skills/taste-skill/scripts/shoot.mjs:270:  try { info = await page.eval(call(sectionsProbe, {})); } finally { try { await page.eval('delete window.__tilesSecs'); } catch { /* gone with the page */ } }
+tools/sources/taste-skill/skills/taste-skill/scripts/shoot.mjs:287:      await page.eval(call(jumpTo, y));
+tools/sources/taste-skill/skills/taste-skill/scripts/shoot.mjs:288:      const at = await page.eval('Math.round(scrollY)');
+tools/sources/taste-skill/skills/taste-skill/scripts/shoot.mjs:289:      await page.eval(call(settleProbe, { max: 6000, tail: 800 }));
+tools/sources/taste-skill/skills/taste-skill/scripts/shoot.mjs:301:  await page.eval(call(jumpTo, 0));
+tools/sources/taste-skill/skills/taste-skill/scripts/shoot.mjs:303:  const url = await page.eval('location.href'), jf = path.join(out, 'sections.json');
+tools/sources/taste-skill/skills/taste-skill/scripts/perf.mjs:18:    bytes by type + total, requests, fonts (families, files), JS parsed, images (size attrs, lazy below the fold,
+tools/sources/taste-skill/skills/taste-skill/scripts/perf.mjs:20:    long tasks, FCP, LCP, layout shift, effect / object / component modules loaded but never mounted, broken requests.
+tools/sources/taste-skill/skills/taste-skill/scripts/perf.mjs:61:  fontKB: [160, 320], fontFamilies: [2, 3], fontFiles: [4, 6], requests: [60, 110],
+tools/sources/taste-skill/skills/taste-skill/scripts/perf.mjs:270:  add('requests', own.length, rate(own.length, B.requests), `${m.loadReqs} by load`);
+tools/sources/taste-skill/skills/taste-skill/scripts/perf.mjs:335:  add('broken requests', bad.length, bad.length ? 'FAIL' : 'PASS', bad.slice(0, 3).map(r => r.url.split('/').slice(-2).join('/')).join(', '));
+tools/sources/taste-skill/skills/taste-skill/scripts/photos.mjs:789:  const m = /\/commons\/(\w\/\w\w)\/([^/?]+)$/.exec(p.url);
+tools/sources/taste-skill/skills/taste-skill/scripts/photos.mjs:843:    const fl = (c.files || []).filter((n) => !crop.test(n)).map((n) => ({ n, w: +(/-(\d+)\.\w+$/.exec(n) || [0, 1e9])[1] || 1e9, p: path.join(dir, n) })).filter((f) => fs.existsSync(f.p)).sort((a, b) => a.w - b.w);
+tools/sources/taste-skill/skills/taste-skill/scripts/photos.mjs:1006:  const text = /<a [^>]*>(.*?)<\/a>/.exec(line)[1];
+tools/sources/taste-skill/skills/taste-skill/scripts/photos.mjs:1009:    const brand = ((/<title>([^<:]*)/i.exec(html) || [])[1] || 'Home').trim() || 'Home';
+tools/sources/img2threejs/forge/tests/test_showcase_tsc_smoke.py:7:import subprocess
+tools/sources/img2threejs/forge/tests/test_showcase_tsc_smoke.py:23:def run(script: str, *args: object) -> subprocess.CompletedProcess[str]:
+tools/sources/img2threejs/forge/tests/test_showcase_tsc_smoke.py:27:    return subprocess.run(
+tools/sources/img2threejs/forge/tests/test_showcase_tsc_smoke.py:52:    def _run_tsc(self) -> subprocess.CompletedProcess[str]:
+tools/sources/img2threejs/forge/tests/test_showcase_tsc_smoke.py:53:        return subprocess.run(
+tools/sources/img2threejs/forge/tests/test_showcase_tsc_smoke.py:83:                        self.showcase_source.unlink()
+tools/sources/img2threejs/forge/tests/test_showcase_tsc_smoke.py:85:                        self.showcase_failure_source.unlink()
+tools/sources/img2threejs/forge/tests/test_showcase_tsc_smoke.py:98:                self.showcase_source.unlink()
+tools/sources/img2threejs/forge/tests/test_showcase_tsc_smoke.py:110:                self.showcase_source.unlink()
+tools/sources/img2threejs/forge/tests/test_self_intersection.py:93:    like an eye socket recessed deeper than the skull is thick. No index is touched, so the mesh's
+tools/sources/img2threejs/forge/tests/test_visual_hull.py:8:import subprocess
+tools/sources/img2threejs/forge/tests/test_visual_hull.py:50:def compile_generated_module(generated: str, work_dir: Path) -> tuple[subprocess.CompletedProcess[str], Path]:
+tools/sources/img2threejs/forge/tests/test_visual_hull.py:54:    result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_visual_hull.py:136:            runtime = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_visual_hull.py:190:            runtime = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_visual_hull.py:218:            runtime = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_color_recipe.py:6:pure functions directly, not the CLI subprocess surface.
+tools/sources/img2threejs/forge/tests/test_subdivision.py:13:import subprocess
+tools/sources/img2threejs/forge/tests/test_subdivision.py:103:) -> tuple[subprocess.CompletedProcess[str], Path]:
+tools/sources/img2threejs/forge/tests/test_subdivision.py:112:    result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_subdivision.py:206:            result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_subdivision.py:252:                    runtime = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_subdivision.py:294:            runtime = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_subdivision.py:369:            runtime = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_subdivision.py:410:            runtime = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_subdivision.py:515:                    runtime = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_subdivision.py:584:                    runtime = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_subdivision.py:650:            result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_subdivision.py:689:            result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_subdivision.py:788:            runtime = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_subdivision.py:834:            runtime = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_subdivision.py:882:            runtime = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_rig_hierarchy_emission.py:19:import subprocess
+tools/sources/img2threejs/forge/tests/test_rig_hierarchy_emission.py:47:        subprocess.run(
+tools/sources/img2threejs/forge/tests/test_rig_hierarchy_emission.py:67:        subprocess.run(
+tools/sources/img2threejs/forge/tests/test_rig_hierarchy_emission.py:169:            run = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_rig_hierarchy_emission.py:207:            run = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_rig_hierarchy_emission.py:348:            run = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_rig_hierarchy_emission.py:460:                run = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_issue_triage.py:4:import urllib.error
+tools/sources/img2threejs/forge/tests/test_issue_triage.py:50:        raise urllib.error.URLError("temporary GitHub failure")
+tools/sources/img2threejs/forge/tests/test_issue_triage.py:56:        raise urllib.error.URLError("temporary GitHub failure")
+tools/sources/img2threejs/forge/tests/test_issue_triage.py:101:    def test_skips_pull_requests_and_type_labelled_issues(self) -> None:
+tools/sources/img2threejs/forge/tests/test_issue_triage.py:132:        # When: a maintainer requests dry-run mode.
+tools/sources/img2threejs/forge/tests/test_issue_triage.py:158:        with patch("scripts.issue_triage.urllib.request.urlopen", side_effect=[comments, FakeResponse("[]")]):
+tools/sources/img2threejs/forge/tests/test_issue_triage.py:172:        with patch("scripts.issue_triage.urllib.request.urlopen", return_value=comments):
+tools/sources/img2threejs/forge/tests/test_issue_triage.py:180:        transient = urllib.error.HTTPError("https://api.github.test", 503, "unavailable", None, None)
+tools/sources/img2threejs/forge/tests/test_issue_triage.py:187:        with patch("scripts.issue_triage.urllib.request.urlopen", side_effect=[transient, comments]) as request:
+tools/sources/img2threejs/forge/tests/test_issue_triage.py:204:        with patch("scripts.issue_triage.urllib.request.urlopen", side_effect=[first_page, second_page]) as request:
+tools/sources/img2threejs/forge/tests/test_issue_triage.py:219:            "scripts.issue_triage.urllib.request.urlopen",
+tools/sources/img2threejs/forge/tests/test_issue_triage.py:276:                error = urllib.error.HTTPError("https://api.github.test", status, "failure", None, None)
+tools/sources/img2threejs/forge/tests/test_issue_triage.py:280:                with patch("scripts.issue_triage.urllib.request.urlopen", side_effect=error) as request:
+tools/sources/img2threejs/forge/tests/test_issue_triage.py:281:                    with self.assertRaises(urllib.error.HTTPError):
+tools/sources/img2threejs/forge/tests/test_issue_triage.py:290:        rate_limit = urllib.error.HTTPError("https://api.github.test", 429, "rate limit", None, None)
+tools/sources/img2threejs/forge/tests/test_issue_triage.py:295:        with patch("scripts.issue_triage.urllib.request.urlopen", side_effect=[rate_limit, response]):
+tools/sources/img2threejs/forge/tests/test_search_specs.py:10:import subprocess
+tools/sources/img2threejs/forge/tests/test_search_specs.py:249:    return subprocess.run(
+tools/sources/img2threejs/forge/tests/test_search_specs.py:382:                "socket",
+tools/sources/img2threejs/forge/tests/test_search_specs.py:916:            result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_search_specs.py:922:                # its own subprocess, so it would otherwise inherit the developer's installed
+tools/sources/img2threejs/forge/tests/oracle_support.py:4:through a real subprocess, assert its output is byte-identical to a recorded oracle fixture, and
+tools/sources/img2threejs/forge/tests/oracle_support.py:16:import subprocess
+tools/sources/img2threejs/forge/tests/oracle_support.py:40:    proc = subprocess.run(list(argv), cwd=cwd, capture_output=True, text=False)
+tools/sources/img2threejs/forge/tests/test_character_rig_derivation.py:95:        NOT (a thigh leaves the pelvis at the hip socket, not at the spine's tip), so this is
+tools/sources/img2threejs/forge/tests/test_run_gates.py:13:import subprocess
+tools/sources/img2threejs/forge/tests/test_run_gates.py:461:        proc = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_run_gates.py:505:            proc = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_rig_milestone0.py:9:showcase's real `three` via a Node subprocess
+tools/sources/img2threejs/forge/tests/test_rig_milestone0.py:12:the subprocess cannot run or does not produce a parseable result, this test
+tools/sources/img2threejs/forge/tests/test_rig_milestone0.py:27:import subprocess
+tools/sources/img2threejs/forge/tests/test_rig_milestone0.py:148:        proc = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_rig_milestone0.py:176:        shutil.rmtree(cls._tempdir, ignore_errors=True)
+tools/sources/img2threejs/forge/tests/test_rig_milestone0.py:345:        proc = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_rig_milestone0.py:373:        shutil.rmtree(cls._tempdir, ignore_errors=True)
+tools/sources/img2threejs/forge/tests/test_target_reference_conformance.py:19:import subprocess
+tools/sources/img2threejs/forge/tests/test_target_reference_conformance.py:74:    """D8's own conformance claim: the subprocess boundary changes nothing. The in-process
+tools/sources/img2threejs/forge/tests/test_target_reference_conformance.py:78:    def test_in_process_and_subprocess_agree_byte_for_byte(self) -> None:
+tools/sources/img2threejs/forge/tests/test_target_reference_conformance.py:82:            out = Path(tmp) / "subprocess.ts"
+tools/sources/img2threejs/forge/tests/test_target_reference_conformance.py:83:            proc = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_target_reference_conformance.py:88:            via_subprocess = out.read_text(encoding="utf-8")
+tools/sources/img2threejs/forge/tests/test_target_reference_conformance.py:89:        self.assertEqual(in_process, via_subprocess)
+tools/sources/img2threejs/forge/tests/test_target_reference_conformance.py:122:    """Scenario (spec.md): "The socket's parser handles the reference target's failure envelope" --
+tools/sources/img2threejs/forge/tests/test_target_reference_conformance.py:124:    socket's envelope parser SHALL classify the outcome as a quality block, distinguishable from a
+tools/sources/img2threejs/forge/tests/test_target_reference_conformance.py:185:        # through the full subprocess boundary when the classifier is the thing actually at risk.
+tools/sources/img2threejs/forge/tests/test_target_reference_conformance.py:203:    """The full socket path for `--target threejs-ts`: resolve -> action-ready -> temp-write ->
+tools/sources/img2threejs/forge/tests/test_target_reference_conformance.py:204:    emitter subprocess -> verify -> determinism -> rename -> provenance, with nothing pre-supplied.
+tools/sources/img2threejs/forge/tests/test_target_reference_conformance.py:211:    def test_the_socket_produces_the_oracle_artifact_end_to_end(self) -> None:
+tools/sources/img2threejs/forge/tests/test_action_design.py:24:import subprocess
+tools/sources/img2threejs/forge/tests/test_action_design.py:719:            return subprocess.run(
+tools/sources/img2threejs/forge/tests/test_primitive_watertightness.py:67:import subprocess
+tools/sources/img2threejs/forge/tests/test_primitive_watertightness.py:178:def compile_generated_module(generated: str, work_dir: Path) -> tuple[subprocess.CompletedProcess[str], Path]:
+tools/sources/img2threejs/forge/tests/test_primitive_watertightness.py:182:    result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_primitive_watertightness.py:330:        runtime = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_sculpt_echo_failure_matrix.py:18:import subprocess
+tools/sources/img2threejs/forge/tests/test_sculpt_echo_failure_matrix.py:82:        return subprocess.run(
+tools/sources/img2threejs/forge/tests/test_region_and_arc_gates.py:5:import subprocess
+tools/sources/img2threejs/forge/tests/test_region_and_arc_gates.py:317:                result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_region_and_arc_gates.py:413:            result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_sculpt_echo_roundtrip.py:36:import subprocess
+tools/sources/img2threejs/forge/tests/test_sculpt_echo_roundtrip.py:64:    proc = subprocess.run(["git", "status", "--porcelain"], cwd=repo, capture_output=True, text=True)
+tools/sources/img2threejs/forge/tests/test_sculpt_echo_roundtrip.py:74:        path.unlink()
+tools/sources/img2threejs/forge/tests/test_sculpt_echo_roundtrip.py:109:            self.addCleanup(lambda p=stub: p.unlink(missing_ok=True))
+tools/sources/img2threejs/forge/tests/test_sculpt_echo_roundtrip.py:130:        return subprocess.run(
+tools/sources/img2threejs/forge/tests/test_sculpt_echo_roundtrip.py:167:        proc = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_emit_target.py:1:"""emit_target.py socket matrix (task 3.12, `establish-the-emission-target-contract`).
+tools/sources/img2threejs/forge/tests/test_emit_target.py:14:import subprocess
+tools/sources/img2threejs/forge/tests/test_emit_target.py:137:        return subprocess.run(
+tools/sources/img2threejs/forge/tests/test_emit_target.py:162:        proc = subprocess.run([sys.executable, str(EMIT_TARGET), "--help"], env=self.env, capture_output=True, text=True)
+tools/sources/img2threejs/forge/tests/test_emit_target.py:181:        self.assertNotIn("no target subprocess", proc.stdout)
+tools/sources/img2threejs/forge/tests/test_hair_material.py:148:        import subprocess  # noqa: PLC0415
+tools/sources/img2threejs/forge/tests/test_hair_material.py:161:            result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_hair_material.py:167:                destination.unlink()
+tools/sources/img2threejs/forge/tests/test_pipeline_routing.py:5:import subprocess
+tools/sources/img2threejs/forge/tests/test_pipeline_routing.py:110:                result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_albedo_color_space.py:5:import subprocess
+tools/sources/img2threejs/forge/tests/test_albedo_color_space.py:99:        result = subprocess.run([node, str(script)], capture_output=True, text=True)
+tools/sources/img2threejs/forge/tests/test_albedo_color_space.py:100:        script.unlink(missing_ok=True)
+tools/sources/img2threejs/forge/tests/test_sdf_primitives.py:10:import subprocess
+tools/sources/img2threejs/forge/tests/test_sdf_primitives.py:304:        subprocess.run(
+tools/sources/img2threejs/forge/tests/test_sdf_primitives.py:326:        result = subprocess.run([node, str(harness)], capture_output=True, text=True, cwd=work)
+tools/sources/img2threejs/forge/tests/test_workflow_state.py:6:import subprocess
+tools/sources/img2threejs/forge/tests/test_workflow_state.py:83:        self.addCleanup(shutil.rmtree, home, True)
+tools/sources/img2threejs/forge/tests/test_workflow_state.py:234:            init = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_workflow_state.py:248:            result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_workflow_state.py:268:            init = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_workflow_state.py:285:            result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_workflow_state.py:298:            result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_workflow_state.py:319:            result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_workflow_state.py:339:            result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_workflow_state.py:358:            result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_workflow_state.py:373:        result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_workflow_state.py:399:            result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_module_cache.py:26:        shutil.rmtree(self.tmp, ignore_errors=True)
+tools/sources/img2threejs/forge/tests/test_suite_integrity.py:17:import subprocess
+tools/sources/img2threejs/forge/tests/test_suite_integrity.py:34:# 1119 -> 1165 for establish-the-emission-target-contract slice 3 (the socket): test_targets.py
+tools/sources/img2threejs/forge/tests/test_suite_integrity.py:58:# and zero -- so whichever check happened to run second reported the suite healthy. A subprocess has
+tools/sources/img2threejs/forge/tests/test_suite_integrity.py:78:    # Cached: the subprocess imports every test module, so calling it once per assertion cost ~22s
+tools/sources/img2threejs/forge/tests/test_suite_integrity.py:80:    proc = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_rig_gates.py:22:import subprocess
+tools/sources/img2threejs/forge/tests/test_rig_gates.py:859:            proc = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_pass_identifier_authority.py:4:import subprocess
+tools/sources/img2threejs/forge/tests/test_pass_identifier_authority.py:136:            result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_stand_proud_emission.py:13:import subprocess
+tools/sources/img2threejs/forge/tests/test_stand_proud_emission.py:424:            result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_stand_proud_emission.py:430:                destination.unlink()
+tools/sources/img2threejs/forge/tests/test_joint_admission_gate.py:24:import subprocess
+tools/sources/img2threejs/forge/tests/test_joint_admission_gate.py:49:        subprocess.run(
+tools/sources/img2threejs/forge/tests/test_pipeline.py:4:Pure stdlib. Runs each CLI script as a subprocess and asserts the gate behavior
+tools/sources/img2threejs/forge/tests/test_pipeline.py:13:import subprocess
+tools/sources/img2threejs/forge/tests/test_pipeline.py:30:    return subprocess.run(
+tools/sources/img2threejs/forge/tests/test_pipeline.py:280:        result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_pipeline.py:944:        tracked = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_emit_animation_runtime_tsc_smoke.py:18:import subprocess
+tools/sources/img2threejs/forge/tests/test_emit_animation_runtime_tsc_smoke.py:49:            self.smoke_source.unlink()
+tools/sources/img2threejs/forge/tests/test_emit_animation_runtime_tsc_smoke.py:51:    def _run_tsc(self) -> subprocess.CompletedProcess[str]:
+tools/sources/img2threejs/forge/tests/test_emit_animation_runtime_tsc_smoke.py:52:        return subprocess.run(
+tools/sources/img2threejs/forge/tests/test_emit_animation_runtime_tsc_smoke.py:73:                self.smoke_source.unlink()
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:7:1. US-004 — "the eye reads as a patch, not a recessed socket." A silhouette gate cannot
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:10:   contains a signal like "cavity", "canal", "nostril", the compound "eye-socket", or
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:14:   NOTE: bare "socket" is deliberately NOT a signal -- ATTACHMENT_ROLES already uses it for
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:15:   attachment points (a handle's hilt socket), so this file pins that collision in
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:16:   `test_bare_socket_attachment_point_is_not_treated_as_recessed` below.
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:26:import subprocess
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:96:        self.assertTrue(component_is_recessed_feature({"role": "eye-socket"}))
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:103:    def test_bare_socket_attachment_point_is_not_treated_as_recessed(self) -> None:
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:104:        """Pin the collision team-lead flagged: ATTACHMENT_ROLES already uses bare "socket"
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:105:        for an attachment POINT (e.g. a hilt socket a handle plugs into), which is not a
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:106:        concavity. This must stay false regardless of surrounding words, since "socket" was
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:108:        "eyesocket"."""
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:109:        self.assertIn("socket", ATTACHMENT_ROLES)  # the collision this test guards against
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:110:        self.assertFalse(component_is_recessed_feature({"role": "socket"}))
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:111:        self.assertFalse(component_is_recessed_feature({"id": "hilt-socket", "role": "socket", "name": "Hilt socket"}))
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:113:    def test_mutation_attachment_socket_component_is_not_rejected_by_rule_1(self) -> None:
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:115:        socket (cylinder primitive, a real attachment block, role="socket") must validate
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:119:            "id": "hilt-socket",
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:120:            "name": "Hilt socket",
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:122:            "role": "socket",
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:125:            "topologyRationale": "Machined cylindrical socket the hilt tang is inserted into.",
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:130:                "parentSocket": "hilt-socket",
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:143:            "topologyRationale": "Grip handle the socket is machined into.",
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:219:        """`subtract` must be PRESENT, not the ONLY operation -- a socket legitimately
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:260:            "topologyRationale": "Convex sphere standing in for the eye socket.",
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:286:    def test_mutation_flat_surface_relief_eye_socket_is_rejected(self) -> None:
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:288:        surface-relief standing in for an eye socket. Must exit non-zero with an
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:291:            "id": "left-eye-socket",
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:292:            "name": "Left eye socket",
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:294:            "role": "eye-socket",
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:305:        self.assertIn("left-eye-socket", message)
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:313:            "id": "right-eye-socket",
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:314:            "role": "eye-socket",
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:317:            "topologyRationale": "Flat card with an albedo texture standing in for the socket.",
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:324:    def test_correctly_authored_socket_via_implicit_subtract_is_accepted(self) -> None:
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:326:            "id": "left-eye-socket",
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:327:            "name": "Left eye socket",
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:329:            "role": "eye-socket",
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:339:                        {"id": "socket", "type": "sphere", "center": [0.2, 0.1, 0.4], "radius": 0.12},
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:342:                        {"type": "subtract", "left": "head", "right": "socket"},
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:454:        assumption of it): `new_sculpt_spec.py --character` authors the eye socket as
+tools/sources/img2threejs/forge/tests/test_recessed_and_open_shell_topology.py:464:            result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_tapered_sweep.py:20:import subprocess
+tools/sources/img2threejs/forge/tests/test_tapered_sweep.py:276:        subprocess.run(
+tools/sources/img2threejs/forge/tests/test_tapered_sweep.py:296:        result = subprocess.run([node, str(harness)], capture_output=True, text=True, cwd=work)
+tools/sources/img2threejs/forge/tests/test_hierarchy_scale.py:29:import subprocess
+tools/sources/img2threejs/forge/tests/test_hierarchy_scale.py:102:def compile_generated_module(generated: str, work_dir: Path) -> tuple[subprocess.CompletedProcess[str], Path]:
+tools/sources/img2threejs/forge/tests/test_hierarchy_scale.py:106:    result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_hierarchy_scale.py:181:        runtime = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_release_metadata.py:4:import subprocess
+tools/sources/img2threejs/forge/tests/test_release_metadata.py:30:    def run_release(self, directory: Path, commits: Path, dry_run: bool = False) -> subprocess.CompletedProcess[str]:
+tools/sources/img2threejs/forge/tests/test_release_metadata.py:48:        return subprocess.run(
+tools/sources/img2threejs/forge/_shared/spec_search.py:1769:                temporary_path.unlink(missing_ok=True)
+tools/sources/img2threejs/forge/_shared/targets.py:62:    timeout_seconds: int | None  # per-step override, or None for the socket's default
+tools/sources/img2threejs/forge/_shared/workflow_state.py:65:    ("action-ready", "Verify explodable/clickable hierarchy, pivots, sockets, and root.userData.sculptRuntime"),
+tools/sources/img2threejs/forge/_shared/workflow_state.py:245:            os.unlink(temporary)
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:373:          "Every visible child appendage, branch, limb, handle, connector, tube, cable, horn, wing, leg, or hinged part has an attachment contract with parent socket, localStart/localEnd, contact type, embed/overlap, and gap tolerance."
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:761:    "contract": "Every macro/meso component should be generated as a stable named Object3D pivot node with a mesh child, action metadata, optional sockets, collider proxy, and destruction metadata.",
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:787:      "For attached child parts, put the pivot at the semantic root/socket and build visible geometry from localStart to localEnd.",
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:788:      "Represent hinge, socket, detachable, and breakable intent even when no animation is implemented yet.",
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:966:        "sockets": [],
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:1131:        "sockets": [],
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:1260:        "sockets": [],
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:1397:        "sockets": [],
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:1534:        "sockets": [],
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:1652:        "sockets": [],
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:1789:        "sockets": [],
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:1855:        "contactType": "inset-socket",
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:1926:        "sockets": [],
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:1971:      "role": "socket",
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:2073:        "sockets": [],
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:2210:        "sockets": [],
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:2328:        "sockets": [],
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:2446:        "sockets": [],
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:2977:        "Parent-child relations, joints, seams, sockets, and contact points are explicit.",
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:2990:        "Endpoint-based child parts are rooted at their attachment sockets and do not visibly float away from parents.",
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:3117:    "Create stable pivot groups, sockets, collider proxies, and destruction metadata before visual polish.",
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:3128:    "component seams and sockets define plausible break points instead of random explosions"
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:3146:        "record_id": "core.socket-pivot",
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json:3152:          "A pivot is a local rotation origin; a socket is an attachment point for a child part. In a runtime hierarchy, a socket Object3D is a child of the relevant pivot."
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_oracle.ts:21:  sockets: Record<string, THREE.Object3D>;
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_oracle.ts:192:  const match = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(value);
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_oracle.ts:603:  const sockets: Record<string, THREE.Object3D> = {};
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_oracle.ts:618:  node_root_0.userData.sculptComponent = {"id": "root", "name": "Body shell", "level": "macro", "role": "body", "importance": 1.0, "confidence": 0.75, "primitive": "box", "topologyClass": "assembled-solid", "topologyRationale": "Rigid molded lower shell assembled from a rounded box blockout with a taper deform; not an organic/continuous surface.", "geometryDescriptor": {"topologyIntent": "tapered rounded box, full width at the top seam narrowing toward the base", "edgeTreatment": {"type": "rounded", "bevelRadius": 0.045, "segments": 4}, "deformationStack": [{"type": "taper", "axis": "y", "factor": 0.86, "notes": "body narrows toward the base (rotomold draft angle); silhouette-affecting, estimated ~4-6deg/side"}], "uvStrategy": "generated procedural coordinates", "normalStrategy": "vertex normals from generated geometry"}, "parent": null, "attachment": null, "dimensions": {"width": 1.0, "height": 0.46, "depth": 0.78, "units": "relative", "confidence": 0.75}, "transform": {"position": [0, 0, 0], "rotation": [0, 0, 0], "scale": [1, 1, 1]}, "material": "shellMatte", "materialLayers": ["shellMatte"], "colorMaterialRecipe": {"dominantAlbedo": "rgba(33, 35, 39, 1.0)", "secondaryAlbedo": "rgba(24, 26, 28, 1.0)", "materialClass": "plastic", "materialClassConfidence": 0.6, "evidence": ["closed-front-3q"], "samplingNotes": "Near-black warm dark gray read from mid-tone shell pixels, discounting studio falloff toward pure black at the silhouette edge."}, "actionProfile": {"animationRole": "static", "pivot": {"mode": "explicit", "localPosition": [0, 0, 0], "axis": [0, 1, 0], "confidence": 0.6}, "transformChannels": {"translate": true, "rotate": true, "scale": false, "bend": false, "twist": false, "detach": false, "visibility": true, "materialState": false}, "sockets": [], "collider": {"type": "box", "offset": [0, 0, 0], "scale": [1, 1, 1], "isTrigger": false, "notes": "Coarse proxy; refine after first browser render."}, "constraints": [], "destruction": {"breakable": false, "breakImpulse": 0.0, "fractureGroup": "", "debrisMaterial": "", "seamRefs": [], "detachableFragments": []}}, "localFeatures": [{"id": "rounded-bevel-edges", "description": "Continuous rounded fillet on all 12 body/lid edges, molded in.", "confidence": 0.8, "level": "macro", "evidence": ["closed-front-3q"]}, {"id": "body-taper", "description": "Body narrows from lid seam to base.", "confidence": 0.7, "level": "macro", "evidence": ["closed-front-3q"]}, {"id": "front-facet-lines", "description": "Faint vertical panel lines, low-medium confidence -- see material localOverrides.frontFacetLines.", "confidence": 0.35, "level": "micro", "evidence": ["closed-front-3q"]}], "evidenceRefs": ["closed-front-3q"]};
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_oracle.ts:619:  node_root_0.userData.actionProfile = {"animationRole": "static", "pivot": {"mode": "explicit", "localPosition": [0, 0, 0], "axis": [0, 1, 0], "confidence": 0.6}, "transformChannels": {"translate": true, "rotate": true, "scale": false, "bend": false, "twist": false, "detach": false, "visibility": true, "materialState": false}, "sockets": [], "collider": {"type": "box", "offset": [0, 0, 0], "scale": [1, 1, 1], "isTrigger": false, "notes": "Coarse proxy; refine after first browser render."}, "constraints": [], "destruction": {"breakable": false, "breakImpulse": 0.0, "fractureGroup": "", "debrisMaterial": "", "seamRefs": [], "detachableFragments": []}};
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_oracle.ts:639:  mesh_root_0.userData.sculptComponent = {"id": "root", "name": "Body shell", "level": "macro", "role": "body", "importance": 1.0, "confidence": 0.75, "primitive": "box", "topologyClass": "assembled-solid", "topologyRationale": "Rigid molded lower shell assembled from a rounded box blockout with a taper deform; not an organic/continuous surface.", "geometryDescriptor": {"topologyIntent": "tapered rounded box, full width at the top seam narrowing toward the base", "edgeTreatment": {"type": "rounded", "bevelRadius": 0.045, "segments": 4}, "deformationStack": [{"type": "taper", "axis": "y", "factor": 0.86, "notes": "body narrows toward the base (rotomold draft angle); silhouette-affecting, estimated ~4-6deg/side"}], "uvStrategy": "generated procedural coordinates", "normalStrategy": "vertex normals from generated geometry"}, "parent": null, "attachment": null, "dimensions": {"width": 1.0, "height": 0.46, "depth": 0.78, "units": "relative", "confidence": 0.75}, "transform": {"position": [0, 0, 0], "rotation": [0, 0, 0], "scale": [1, 1, 1]}, "material": "shellMatte", "materialLayers": ["shellMatte"], "colorMaterialRecipe": {"dominantAlbedo": "rgba(33, 35, 39, 1.0)", "secondaryAlbedo": "rgba(24, 26, 28, 1.0)", "materialClass": "plastic", "materialClassConfidence": 0.6, "evidence": ["closed-front-3q"], "samplingNotes": "Near-black warm dark gray read from mid-tone shell pixels, discounting studio falloff toward pure black at the silhouette edge."}, "actionProfile": {"animationRole": "static", "pivot": {"mode": "explicit", "localPosition": [0, 0, 0], "axis": [0, 1, 0], "confidence": 0.6}, "transformChannels": {"translate": true, "rotate": true, "scale": false, "bend": false, "twist": false, "detach": false, "visibility": true, "materialState": false}, "sockets": [], "collider": {"type": "box", "offset": [0, 0, 0], "scale": [1, 1, 1], "isTrigger": false, "notes": "Coarse proxy; refine after first browser render."}, "constraints": [], "destruction": {"breakable": false, "breakImpulse": 0.0, "fractureGroup": "", "debrisMaterial": "", "seamRefs": [], "detachableFragments": []}}, "localFeatures": [{"id": "rounded-bevel-edges", "description": "Continuous rounded fillet on all 12 body/lid edges, molded in.", "confidence": 0.8, "level": "macro", "evidence": ["closed-front-3q"]}, {"id": "body-taper", "description": "Body narrows from lid seam to base.", "confidence": 0.7, "level": "macro", "evidence": ["closed-front-3q"]}, {"id": "front-facet-lines", "description": "Faint vertical panel lines, low-medium confidence -- see material localOverrides.frontFacetLines.", "confidence": 0.35, "level": "micro", "evidence": ["closed-front-3q"]}], "evidenceRefs": ["closed-front-3q"]};
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_oracle.ts:655:  node_lid_1.userData.sculptComponent = {"id": "lid", "name": "Lid", "level": "macro", "role": "hinge-lid", "importance": 0.95, "confidence": 0.7, "primitive": "box", "topologyClass": "assembled-solid", "topologyRationale": "Rigid molded upper shell, same construction family as the body, hinged as a rigid rotation not a deforming shell.", "geometryDescriptor": {"topologyIntent": "rounded box slab, front-bottom lip step at the seam", "edgeTreatment": {"type": "rounded", "bevelRadius": 0.04, "segments": 4}, "deformationStack": [], "uvStrategy": "generated procedural coordinates", "normalStrategy": "vertex normals from generated geometry"}, "parent": "root", "attachment": {"parentId": "root", "parentSocket": "lidHingeSocket", "localStart": [0, 0.23, -0.39], "localEnd": [0, 0.23, 0.39], "contactType": "pivot-hinge", "embedDepth": 0.01, "gapTolerance": 0.004, "evidenceRefs": ["closed-front-3q"]}, "dimensions": {"width": 1.02, "height": 0.16, "depth": 0.7956000000000001, "units": "relative", "confidence": 0.7}, "transform": {"position": [0, 0.31, 0], "rotation": [0, 0, 0], "scale": [1, 1, 1]}, "material": "shellMatte", "materialLayers": ["shellMatte"], "colorMaterialRecipe": {"dominantAlbedo": "rgba(33, 35, 39, 1.0)", "secondaryAlbedo": "rgba(24, 26, 28, 1.0)", "materialClass": "plastic", "materialClassConfidence": 0.6, "evidence": ["closed-front-3q"], "samplingNotes": "Near-black warm dark gray read from mid-tone shell pixels, discounting studio falloff toward pure black at the silhouette edge."}, "actionProfile": {"animationRole": "hinge", "pivot": {"mode": "explicit", "localPosition": [0, 0.23, -0.39], "axis": [1, 0, 0], "confidence": 0.6}, "transformChannels": {"translate": false, "rotate": true, "scale": false, "bend": false, "twist": false, "detach": false, "visibility": true, "materialState": false}, "sockets": [], "collider": {"type": "box", "offset": [0, 0, 0], "scale": [1, 1, 1], "isTrigger": false, "notes": "Coarse proxy; refine after first browser render."}, "constraints": [], "destruction": {"breakable": false, "breakImpulse": 0.0, "fractureGroup": "", "debrisMaterial": "", "seamRefs": [], "detachableFragments": []}}, "localFeatures": [{"id": "lid-front-lip-step", "description": "Shallow step in the shell where the lid meets the body seam.", "confidence": 0.6, "level": "meso", "evidence": ["closed-front-3q"]}], "evidenceRefs": ["closed-front-3q", "open-mechanism"]};
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_oracle.ts:656:  node_lid_1.userData.actionProfile = {"animationRole": "hinge", "pivot": {"mode": "explicit", "localPosition": [0, 0.23, -0.39], "axis": [1, 0, 0], "confidence": 0.6}, "transformChannels": {"translate": false, "rotate": true, "scale": false, "bend": false, "twist": false, "detach": false, "visibility": true, "materialState": false}, "sockets": [], "collider": {"type": "box", "offset": [0, 0, 0], "scale": [1, 1, 1], "isTrigger": false, "notes": "Coarse proxy; refine after first browser render."}, "constraints": [], "destruction": {"breakable": false, "breakImpulse": 0.0, "fractureGroup": "", "debrisMaterial": "", "seamRefs": [], "detachableFragments": []}};
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_oracle.ts:676:  mesh_lid_1.userData.sculptComponent = {"id": "lid", "name": "Lid", "level": "macro", "role": "hinge-lid", "importance": 0.95, "confidence": 0.7, "primitive": "box", "topologyClass": "assembled-solid", "topologyRationale": "Rigid molded upper shell, same construction family as the body, hinged as a rigid rotation not a deforming shell.", "geometryDescriptor": {"topologyIntent": "rounded box slab, front-bottom lip step at the seam", "edgeTreatment": {"type": "rounded", "bevelRadius": 0.04, "segments": 4}, "deformationStack": [], "uvStrategy": "generated procedural coordinates", "normalStrategy": "vertex normals from generated geometry"}, "parent": "root", "attachment": {"parentId": "root", "parentSocket": "lidHingeSocket", "localStart": [0, 0.23, -0.39], "localEnd": [0, 0.23, 0.39], "contactType": "pivot-hinge", "embedDepth": 0.01, "gapTolerance": 0.004, "evidenceRefs": ["closed-front-3q"]}, "dimensions": {"width": 1.02, "height": 0.16, "depth": 0.7956000000000001, "units": "relative", "confidence": 0.7}, "transform": {"position": [0, 0.31, 0], "rotation": [0, 0, 0], "scale": [1, 1, 1]}, "material": "shellMatte", "materialLayers": ["shellMatte"], "colorMaterialRecipe": {"dominantAlbedo": "rgba(33, 35, 39, 1.0)", "secondaryAlbedo": "rgba(24, 26, 28, 1.0)", "materialClass": "plastic", "materialClassConfidence": 0.6, "evidence": ["closed-front-3q"], "samplingNotes": "Near-black warm dark gray read from mid-tone shell pixels, discounting studio falloff toward pure black at the silhouette edge."}, "actionProfile": {"animationRole": "hinge", "pivot": {"mode": "explicit", "localPosition": [0, 0.23, -0.39], "axis": [1, 0, 0], "confidence": 0.6}, "transformChannels": {"translate": false, "rotate": true, "scale": false, "bend": false, "twist": false, "detach": false, "visibility": true, "materialState": false}, "sockets": [], "collider": {"type": "box", "offset": [0, 0, 0], "scale": [1, 1, 1], "isTrigger": false, "notes": "Coarse proxy; refine after first browser render."}, "constraints": [], "destruction": {"breakable": false, "breakImpulse": 0.0, "fractureGroup": "", "debrisMaterial": "", "seamRefs": [], "detachableFragments": []}}, "localFeatures": [{"id": "lid-front-lip-step", "description": "Shallow step in the shell where the lid meets the body seam.", "confidence": 0.6, "level": "meso", "evidence": ["closed-front-3q"]}], "evidenceRefs": ["closed-front-3q", "open-mechanism"]};
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_oracle.ts:681:  root.userData.sculptRuntime = { nodes, meshes, sockets, colliders, destructionGroups } satisfies ProceduralModelRuntime;
+tools/sources/img2threejs/forge/tests/fixtures/reference_target_oracle.ts:684:    note: 'Use root.userData.sculptRuntime.nodes for transforms, sockets for attachments, colliders for physics proxies, and destructionGroups for breakable sets.',
+tools/sources/img2threejs/forge/tests/test_vertex_paint.py:6:import subprocess
+tools/sources/img2threejs/forge/tests/test_vertex_paint.py:271:            result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_humanoid_silhouette_profile.py:25:import subprocess
+tools/sources/img2threejs/forge/tests/test_humanoid_silhouette_profile.py:85:            subprocess.run(
+tools/sources/img2threejs/forge/tests/test_humanoid_silhouette_profile.py:96:        subprocess.run(argv, capture_output=True, text=True, check=True)
+tools/sources/img2threejs/forge/tests/test_humanoid_silhouette_profile.py:107:            run = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_humanoid_silhouette_profile.py:146:        subprocess.run(
+tools/sources/img2threejs/forge/tests/test_humanoid_silhouette_profile.py:220:        that makes each cell 0.2 across while the socket's shell radius is 0.0252 — the entire
+tools/sources/img2threejs/forge/tests/test_humanoid_silhouette_profile.py:223:        whole suite was green. The eyes were "recessed sockets" in the spec and absent in the model.
+tools/sources/img2threejs/forge/tests/test_humanoid_silhouette_profile.py:237:        subprocess.run(
+tools/sources/img2threejs/forge/tests/test_humanoid_silhouette_profile.py:249:            run = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_domain_registry.py:108:        import subprocess
+tools/sources/img2threejs/forge/tests/test_domain_registry.py:112:            proc = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_domain_registry.py:151:            path.unlink()
+tools/sources/img2threejs/forge/tests/test_repetition_system_scale.py:28:import subprocess
+tools/sources/img2threejs/forge/tests/test_repetition_system_scale.py:102:def compile_generated_module(generated: str, work_dir: Path) -> tuple[subprocess.CompletedProcess[str], Path]:
+tools/sources/img2threejs/forge/tests/test_repetition_system_scale.py:106:    result = subprocess.run(
+tools/sources/img2threejs/forge/tests/test_repetition_system_scale.py:170:        runtime = subprocess.run(
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:2341:        "  sockets: Record<string, THREE.Object3D>;",
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:3071:        "  const match = /rgba?\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)/.exec(value);",
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:3481:            "  const sockets: Record<string, THREE.Object3D> = {};",
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:3505:        sockets_spec = action_profile.get("sockets", []) if isinstance(action_profile.get("sockets"), list) else []
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:3596:                # An `attachment` block is a contract -- parent socket, contact type, embed depth,
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:3734:        for socket_index, socket in enumerate(sockets_spec):
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:3735:            if not isinstance(socket, dict):
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:3737:            socket_id = str(socket.get("id") or f"socket-{socket_index}")
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:3738:            socket_var = local_var("socket", f"{component_id}_{socket_id}", socket_index)
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:3739:            local_position = socket.get("localPosition", socket.get("position"))
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:3740:            local_rotation = socket.get("localRotation", socket.get("rotation"))
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:3741:            socket_key = f"{component_id}:{socket_id}"
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:3744:                    f"  const {socket_var} = new THREE.Object3D();",
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:3745:                    f"  {socket_var}.name = {json.dumps(socket_id)};",
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:3746:                    f"  {socket_var}.position.set({vector(local_position, [0, 0, 0])});",
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:3747:                    f"  {socket_var}.rotation.set({vector(local_rotation, [0, 0, 0])});",
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:3748:                    f"  {socket_var}.userData.socket = {json.dumps(socket, ensure_ascii=False)};",
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:3749:                    f"  {node_var}.add({socket_var});",
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:3750:                    f"  sockets[{json.dumps(socket_key)}] = {socket_var};",
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:3899:            "  root.userData.sculptRuntime = { nodes, meshes, sockets, colliders, destructionGroups } satisfies ProceduralModelRuntime;",
+tools/sources/img2threejs/forge/stage3_build/generate_threejs_factory.py:3902:            "    note: 'Use root.userData.sculptRuntime.nodes for transforms, sockets for attachments, colliders for physics proxies, and destructionGroups for breakable sets.',",
+tools/sources/img2threejs/forge/stage3_build/orchestrate_passes.py:47:    "socket",
+tools/sources/img2threejs/forge/stage3_build/orchestrate_passes.py:233:    has_socket = has_non_empty(attachment.get("parentSocket")) or has_non_empty(attachment.get("parentId"))
+tools/sources/img2threejs/forge/stage3_build/orchestrate_passes.py:240:    return has_endpoint and has_socket and has_contact and has_overlap and has_tolerance
+tools/sources/img2threejs/forge/stage3_build/emit_target.py:12:With `--target <kind>`, the socket: checks the terminal (`action-ready`) precondition (D3) -> resolves
+tools/sources/img2threejs/forge/stage3_build/emit_target.py:14:path statically (D6) -> invokes it as a bounded subprocess with an injected `IMG2_HOME` (D6, round-3
+tools/sources/img2threejs/forge/stage3_build/emit_target.py:26:import subprocess
+tools/sources/img2threejs/forge/stage3_build/emit_target.py:61:    failure` for the one case (the reference target) where the socket bothers to tell them apart
+tools/sources/img2threejs/forge/stage3_build/emit_target.py:161:) -> subprocess.CompletedProcess:
+tools/sources/img2threejs/forge/stage3_build/emit_target.py:164:        proc = subprocess.run(
+tools/sources/img2threejs/forge/stage3_build/emit_target.py:169:            stdout=subprocess.PIPE,
+tools/sources/img2threejs/forge/stage3_build/emit_target.py:170:            stderr=subprocess.PIPE,
+tools/sources/img2threejs/forge/stage3_build/emit_target.py:172:    except subprocess.TimeoutExpired as exc:
+tools/sources/img2threejs/forge/stage3_build/emit_target.py:176:    # subprocess.CompletedProcess is an ordinary mutable object (not a namedtuple); capping its
+tools/sources/img2threejs/forge/stage3_build/emit_target.py:328:        os.unlink(tmp_name)
+tools/sources/img2threejs/forge/stage3_build/emit_target.py:367:    # subprocess starts, since the registry can drift after doctor last ran.
+tools/sources/img2threejs/forge/stage3_build/emit_target.py:407:        artifact_path.unlink(missing_ok=True)
+tools/sources/img2threejs/forge/stage3_build/emit_target.py:429:    The socket classifies by envelope, not by exit code, and this makes ZERO changes to
+tools/sources/img2threejs/forge/stage3_build/emit_target.py:431:    surface, left for whoever next revises `main()`; only the socket's own parsing changes here. A
+tools/sources/img2threejs/forge/stage3_build/emit_target.py:458:    (see `_run_plugin_target`'s note). Runs `generate_threejs_factory.py` as a subprocess -- proving
+tools/sources/img2threejs/forge/stage3_build/emit_target.py:480:    def invoke(out_path: Path) -> subprocess.CompletedProcess:
+tools/sources/img2threejs/forge/stage3_build/emit_target.py:516:                    tmp2_path.unlink(missing_ok=True)
+tools/sources/img2threejs/forge/stage3_build/emit_target.py:526:        tmp_path.unlink(missing_ok=True)
+tools/sources/img2threejs/forge/stage3_build/visual_hull.py:11:represent a concavity that does not break the silhouette from some supplied view -- an eye socket, the
+tools/sources/img2threejs/forge/stage1_intake/extract_landmarks.py:18:import subprocess
+tools/sources/img2threejs/forge/stage1_intake/extract_landmarks.py:180:            result = subprocess.run(
+tools/sources/img2threejs/forge/stage1_intake/run_vision_adapter.py:8:import subprocess
+tools/sources/img2threejs/forge/stage1_intake/run_vision_adapter.py:40:    completed = subprocess.run(build_command(python, args.adapter_args), check=False)
+tools/sources/img2threejs/forge/stage1_intake/probe_glb.py:27:# The container parse (magic/version/chunk table) is shared with the emission-target socket's tier-1
+tools/sources/img2threejs/forge/stage1_intake/extract_pbr_evidence.py:19:import subprocess
+tools/sources/img2threejs/forge/stage1_intake/extract_pbr_evidence.py:211:            result = subprocess.run(command, capture_output=True, text=True, check=False)
+tools/sources/img2threejs/forge/stage1_intake/delight_albedo.py:22:import subprocess
+tools/sources/img2threejs/forge/stage1_intake/delight_albedo.py:181:            result = subprocess.run(command, capture_output=True, text=True, check=False)
+tools/sources/img2threejs/forge/stage1_intake/build_detail_inventory.py:18:import subprocess
+tools/sources/img2threejs/forge/stage1_intake/build_detail_inventory.py:165:            result = subprocess.run(
+tools/sources/img2threejs/forge/stage1_intake/build_detail_inventory.py:338:            "unfilled or unlinked (mapsTo must reference a real component.localFeatures or "

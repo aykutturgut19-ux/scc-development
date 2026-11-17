@@ -1,0 +1,38 @@
+[
+  {
+    "role": "scc_architect",
+    "label": "SCC yazılım mimarı",
+    "upstream_file": "tools/profiles/agency-agents/generated/codex/agents/software-architect.toml",
+    "role_file": "tools/roles/scc_architect.toml"
+  },
+  {
+    "role": "scc_frontend",
+    "label": "SCC frontend tasarımcısı",
+    "upstream_file": "tools/profiles/agency-agents/generated/codex/agents/frontend-developer.toml",
+    "role_file": "tools/roles/scc_frontend.toml"
+  },
+  {
+    "role": "scc_security",
+    "label": "SCC güvenlik uzmanı",
+    "upstream_file": "tools/profiles/agency-agents/generated/codex/agents/security-architect.toml",
+    "role_file": "tools/roles/scc_security.toml"
+  },
+  {
+    "role": "scc_qa",
+    "label": "SCC QA uzmanı",
+    "upstream_file": "tools/profiles/agency-agents/generated/codex/agents/test-automation-engineer.toml",
+    "role_file": "tools/roles/scc_qa.toml"
+  },
+  {
+    "role": "scc_data",
+    "label": "SCC veri entegrasyon uzmanı",
+    "upstream_file": "tools/profiles/agency-agents/generated/codex/agents/data-engineer.toml",
+    "role_file": "tools/roles/scc_data.toml"
+  },
+  {
+    "role": "scc_memory",
+    "label": "SCC geliştirme hafızası sorumlusu",
+    "upstream_file": "tools/profiles/agency-agents/generated/codex/agents/technical-writer.toml",
+    "role_file": "tools/roles/scc_memory.toml"
+  }
+]

@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "mode": "Hosted subagent calls reading installed SCC TOML role instructions; not native CLI custom-role dispatch",
+  "cli_dispatch_verified": false,
+  "cli_reason": "Dedicated Codex home has no existing ChatGPT login; no credentials copied, no API fallback",
+  "roles": [
+    {
+      "role": "scc_architect",
+      "agent_task": "/root/scc_architect",
+      "completed": true,
+      "read_only": true,
+      "finding": "Koordinatör rapor dizinini korunan snapshot dışında tutuyor."
+    },
+    {
+      "role": "scc_frontend",
+      "agent_task": "/root/scc_frontend",
+      "completed": true,
+      "read_only": true,
+      "finding": "Başa dön bağlantısının #top hedefi footer üzerinde."
+    },
+    {
+      "role": "scc_security",
+      "agent_task": "/root/scc_security",
+      "completed": true,
+      "read_only": true,
+      "finding": "Audit çalışma ağacını tarıyor; index ayrıca taranmalı. Boş regresyon listesi all ile geçebilir."
+    },
+    {
+      "role": "scc_qa",
+      "agent_task": "/root/scc_qa",
+      "completed": true,
+      "read_only": true,
+      "finding": "Ara assert hatası eski başarılı workflow raporunu bırakabilir."
+    },
+    {
+      "role": "scc_data",
+      "agent_task": "/root/scc_data",
+      "completed": true,
+      "read_only": true,
+      "finding": "Npm/sysroot reuse her dosyanın içerik hashini yeniden doğrulamıyor."
+    },
+    {
+      "role": "scc_memory",
+      "agent_task": "/root/scc_memory",
+      "completed": true,
+      "read_only": true,
+      "finding": "Tarihsel Phase1 sınırları ile güncel Phase2 sonuçları ayrılmalı."
+    }
+  ]
+}

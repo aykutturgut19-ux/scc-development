@@ -1,0 +1,279 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "args": [
+        "begin",
+        "agency-agents",
+        "--task",
+        "Phase 2 offline cross-tool coordination smoke"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "passed": true,
+      "stdout": "BEGIN 20261117T184424716209 agency-agents\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "begin",
+        "taste-skill",
+        "--task",
+        "must be blocked by active task"
+      ],
+      "expected": 1,
+      "exit": 1,
+      "passed": true,
+      "stdout": "",
+      "stderr": "SCC BLOCKED: Ba\u015fka g\u00f6rev a\u00e7\u0131k; \u00f6nce finish veya gerek\u00e7eli abort gerekli\n"
+    },
+    {
+      "args": [
+        "finish",
+        "--summary",
+        "must fail without regression evidence"
+      ],
+      "expected": 1,
+      "exit": 1,
+      "passed": true,
+      "stdout": "",
+      "stderr": "SCC BLOCKED: G\u00fcncel regresyon ve haf\u0131za kap\u0131s\u0131 gerekli\n"
+    },
+    {
+      "args": [
+        "apply",
+        "--proposal",
+        "/workspaces/scc-development/tools/state/proposals/foreign.json"
+      ],
+      "expected": 1,
+      "exit": 1,
+      "passed": true,
+      "stdout": "",
+      "stderr": "SCC BLOCKED: Scoped proposal refused; see apply log\n"
+    },
+    {
+      "args": [
+        "apply",
+        "--proposal",
+        "/workspaces/scc-development/tools/state/proposals/scoped.json"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "passed": true,
+      "stdout": "APPLY PASS; run/check/finish required\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "finish",
+        "--summary",
+        "apply alone is not a regression test"
+      ],
+      "expected": 1,
+      "exit": 1,
+      "passed": true,
+      "stdout": "",
+      "stderr": "SCC BLOCKED: G\u00fcncel regresyon ve haf\u0131za kap\u0131s\u0131 gerekli\n"
+    },
+    {
+      "args": [
+        "run"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "passed": true,
+      "stdout": "RUN PASS agency-agents\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "passed": true,
+      "stdout": "CHECK PASS\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "finish",
+        "--summary",
+        "must fail because evidence is stale"
+      ],
+      "expected": 1,
+      "exit": 1,
+      "passed": true,
+      "stdout": "",
+      "stderr": "SCC BLOCKED: Regresyondan sonra dosyalar de\u011fi\u015fti; kan\u0131t g\u00fcncel de\u011fil\n"
+    },
+    {
+      "args": [
+        "run"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "passed": true,
+      "stdout": "RUN PASS agency-agents\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "passed": true,
+      "stdout": "CHECK PASS\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "finish",
+        "--summary",
+        "Offline registered smoke and core regressions passed; model invocation not tested"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "passed": true,
+      "stdout": "COMPLETE agency-agents\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "begin",
+        "taste-skill",
+        "--task",
+        "Phase 2 offline cross-tool coordination smoke"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "passed": true,
+      "stdout": "BEGIN 20261117T184432870326 taste-skill\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "passed": true,
+      "stdout": "RUN PASS taste-skill\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "passed": true,
+      "stdout": "CHECK PASS\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "finish",
+        "--summary",
+        "Offline registered smoke and core regressions passed; model invocation not tested"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "passed": true,
+      "stdout": "COMPLETE taste-skill\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "begin",
+        "impeccable",
+        "--task",
+        "Phase 2 offline cross-tool coordination smoke"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "passed": true,
+      "stdout": "BEGIN 20261117T184436231411 impeccable\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "passed": true,
+      "stdout": "RUN PASS impeccable\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "passed": true,
+      "stdout": "CHECK PASS\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "finish",
+        "--summary",
+        "Offline registered smoke and core regressions passed; model invocation not tested"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "passed": true,
+      "stdout": "COMPLETE impeccable\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "begin",
+        "img2threejs",
+        "--task",
+        "Phase 2 offline cross-tool coordination smoke"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "passed": true,
+      "stdout": "BEGIN 20261117T184439730646 img2threejs\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "passed": true,
+      "stdout": "RUN PASS img2threejs\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "passed": true,
+      "stdout": "CHECK PASS\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "finish",
+        "--summary",
+        "Offline registered smoke and core regressions passed; model invocation not tested"
+      ],
+      "expected": 0,
+      "exit": 0,
+      "passed": true,
+      "stdout": "COMPLETE img2threejs\n",
+      "stderr": ""
+    }
+  ],
+  "memory_updated": true
+}

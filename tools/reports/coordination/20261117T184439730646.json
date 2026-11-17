@@ -1,0 +1,49 @@
+{
+  "id": "20261117T184439730646",
+  "tool": "img2threejs",
+  "task": "Phase 2 offline cross-tool coordination smoke",
+  "started": "2026-11-17T18:44:39.730675+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "ac7be83e0d72ff6d36be6f2df492bffceab55d7db55e64de05bad956a6036467",
+      "characters_read": 2722
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "8ca6697d22a240dd06b3d72787262e76496d1b34f8bbb62f3c4e4de3bb178bd6",
+      "characters_read": 12142
+    },
+    "CHANGELOG.md": {
+      "sha256": "f212e6633828bf459466f7b12fbae7701542c8cc01bfd8bcaa543534285eb74e",
+      "characters_read": 6601
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [
+    {
+      "command": [
+        "/usr/local/share/nvm/versions/node/v24.22.2/bin/node",
+        "/workspaces/scc-development/tools/examples/img2threejs/node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      "exit": 0,
+      "log": "tools/reports/coordination/20261117T184439730646-run.log",
+      "filesystem_sandbox": true,
+      "network_namespace": "isolated"
+    }
+  ],
+  "checked": true,
+  "run_scope_sha256": "2f2b0d8b44f19399da435efa15b0ec863b35a7cb8c9a701a4b55b0a93fc7466f",
+  "checked_scope_sha256": "2f2b0d8b44f19399da435efa15b0ec863b35a7cb8c9a701a4b55b0a93fc7466f",
+  "verification_sha256": "fa47d3069a2f86dd6c79658a1c45e60c0603c2508e2ea0aaabf0d1f4759068ae",
+  "finished": "2026-11-17T18:44:44.860144+00:00",
+  "summary": "Offline registered smoke and core regressions passed; model invocation not tested",
+  "status": "complete",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}

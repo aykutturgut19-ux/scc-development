@@ -1,0 +1,7 @@
+{
+  "spec": "tools/sources/img2threejs/forge/tests/fixtures/reference_target_conformance_spec.json",
+  "spec_sha256": "d9aed0f517f9fcad13a661edb6dd1ab82f0ab50bcce4795b0c373ca5ab827bb0",
+  "generated_sha256": "d90c6efb5e00d34d57af7e3f1e368f0af06611347aa35d3846b759e83e868f16",
+  "quality_gate_bypass": false,
+  "scope": "Upstream conformance fixture, default blockout pass. Render and root rotation, not image similarity or character rig."
+}

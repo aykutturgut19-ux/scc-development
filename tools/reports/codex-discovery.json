@@ -1,0 +1,48 @@
+{
+  "profiles": [
+    {
+      "cwd": "/workspaces/scc-development/tools/profiles/taste-skill",
+      "errors": [],
+      "skills": [
+        {
+          "name": "taste-skill:design-taste-frontend",
+          "path": "/workspaces/scc-development/tools/sources/taste-skill/skills/taste-skill/SKILL.md",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "cwd": "/workspaces/scc-development/tools/profiles/impeccable",
+      "errors": [],
+      "skills": [
+        {
+          "name": "impeccable:impeccable",
+          "path": "/workspaces/scc-development/tools/sources/impeccable/.agents/skills/impeccable/SKILL.md",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "cwd": "/workspaces/scc-development/tools/profiles/img2threejs",
+      "errors": [],
+      "skills": [
+        {
+          "name": "img2threejs",
+          "path": "/workspaces/scc-development/tools/sources/img2threejs/SKILL.md",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "cwd": "/workspaces/scc-development/tools/profiles/agency-agents",
+      "errors": [],
+      "skills": []
+    }
+  ],
+  "result_keys": [
+    "data"
+  ],
+  "scope": "Codex CLI 0.169.0 app-server skills/list; temporary isolated CODEX_HOME, no authentication, no thread/turn started. Normal managed home startup failed: read-only filesystem.",
+  "model_called": false,
+  "custom_agent_discovery_tested": false
+}

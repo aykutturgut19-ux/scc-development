@@ -1,0 +1,136 @@
+[
+  {
+    "test": "agency-agents-commit",
+    "passed": true
+  },
+  {
+    "test": "taste-skill-commit",
+    "passed": true
+  },
+  {
+    "test": "impeccable-commit",
+    "passed": true
+  },
+  {
+    "test": "img2threejs-commit",
+    "passed": true
+  },
+  {
+    "test": "agency-count",
+    "passed": true
+  },
+  {
+    "test": "agency-toml",
+    "passed": true
+  },
+  {
+    "test": "taste-skill-skill-entry",
+    "passed": true
+  },
+  {
+    "test": "impeccable-skill-entry",
+    "passed": true
+  },
+  {
+    "test": "img2threejs-skill-entry",
+    "passed": true
+  },
+  {
+    "test": "impeccable-sha256",
+    "passed": true
+  },
+  {
+    "test": "engine-probe",
+    "passed": true,
+    "command": [
+      "/workspaces/scc-development/tools/profiles/impeccable/runtime/impeccable",
+      "engine-probe"
+    ],
+    "exit_code": 0,
+    "expected": 0
+  },
+  {
+    "test": "impeccable-clean",
+    "passed": true,
+    "command": [
+      "/workspaces/scc-development/tools/profiles/impeccable/runtime/impeccable",
+      "detect",
+      "/workspaces/scc-development/tools/tests/copy-clean.html",
+      "--json",
+      "--no-config"
+    ],
+    "exit_code": 0,
+    "expected": 0
+  },
+  {
+    "test": "impeccable-positive",
+    "passed": true,
+    "command": [
+      "/workspaces/scc-development/tools/profiles/impeccable/runtime/impeccable",
+      "detect",
+      "/workspaces/scc-development/tools/sources/impeccable/tests/fixtures/antipatterns/typography-should-flag.html",
+      "--json",
+      "--no-config"
+    ],
+    "exit_code": 2,
+    "expected": 2
+  },
+  {
+    "test": "taste-clean",
+    "passed": true,
+    "command": [
+      "node",
+      "/workspaces/scc-development/tools/profiles/taste-skill/.agents/skills/design-taste-frontend/scripts/copy-lint.mjs",
+      "/workspaces/scc-development/tools/tests/copy-clean.html",
+      "--json"
+    ],
+    "exit_code": 0,
+    "expected": 0
+  },
+  {
+    "test": "taste-bad",
+    "passed": true,
+    "command": [
+      "node",
+      "/workspaces/scc-development/tools/profiles/taste-skill/.agents/skills/design-taste-frontend/scripts/copy-lint.mjs",
+      "/workspaces/scc-development/tools/tests/copy-bad.html",
+      "--json"
+    ],
+    "exit_code": 1,
+    "expected": 1
+  },
+  {
+    "test": "test_workflow_state",
+    "passed": true,
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "forge/tests",
+      "-p",
+      "test_workflow_state.py",
+      "-v"
+    ],
+    "exit_code": 0,
+    "expected": 0
+  },
+  {
+    "test": "test_camera_fitting_safety",
+    "passed": true,
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "forge/tests",
+      "-p",
+      "test_camera_fitting_safety.py",
+      "-v"
+    ],
+    "exit_code": 0,
+    "expected": 0
+  }
+]

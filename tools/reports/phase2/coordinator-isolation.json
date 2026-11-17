@@ -1,0 +1,7 @@
+{
+  "exit": 0,
+  "passed": true,
+  "foreign_canary_preserved": true,
+  "stdout": "PASS allowed scope; foreign/root write denied; clean env; external network denied\n",
+  "stderr": ""
+}

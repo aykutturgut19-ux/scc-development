@@ -1,0 +1,11 @@
+test_rejects_degenerate_world_landmarks (test_camera_fitting_safety.CameraFittingSafetyTest.test_rejects_degenerate_world_landmarks) ... ok
+test_rejects_fewer_than_six_correspondences (test_camera_fitting_safety.CameraFittingSafetyTest.test_rejects_fewer_than_six_correspondences) ... ok
+test_rejects_invalid_image_dimensions (test_camera_fitting_safety.CameraFittingSafetyTest.test_rejects_invalid_image_dimensions) ... ok
+test_rejects_non_finite_correspondence_inputs (test_camera_fitting_safety.CameraFittingSafetyTest.test_rejects_non_finite_correspondence_inputs) ... ok
+test_rejects_non_finite_initial_camera_inputs (test_camera_fitting_safety.CameraFittingSafetyTest.test_rejects_non_finite_initial_camera_inputs) ... ok
+test_rejects_non_projectable_initial_camera (test_camera_fitting_safety.CameraFittingSafetyTest.test_rejects_non_projectable_initial_camera) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK

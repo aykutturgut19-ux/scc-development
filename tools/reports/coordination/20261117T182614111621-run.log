@@ -1,0 +1,17 @@
+{
+ "files": [
+  {
+   "words": 12,
+   "headings": [
+    "Repair your table"
+   ],
+   "findings": [],
+   "file": "/workspaces/scc-development/tools/tests/copy-clean.html",
+   "kind": null
+  }
+ ],
+ "cross": {
+  "heroes": [],
+  "shared": []
+ }
+}

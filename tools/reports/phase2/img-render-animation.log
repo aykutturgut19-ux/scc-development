@@ -1,0 +1,16 @@
+{
+  "passed": false,
+  "error": "resume must advance",
+  "errors": [],
+  "networkErrors": [],
+  "requests": [
+    {
+      "url": "/",
+      "status": 200
+    },
+    {
+      "url": "/dist/main.js",
+      "status": 200
+    }
+  ]
+}

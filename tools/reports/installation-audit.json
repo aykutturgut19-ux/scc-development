@@ -1,0 +1,59 @@
+{
+  "date_utc": "2026-11-17T17:45:34.732850+00:00",
+  "scope": "offline local audit; no model calls; no live systems",
+  "tools": [
+    {
+      "name": "agency-agents",
+      "commit": "8ae6164602c95ca78828b148b9052460ee426885",
+      "source_clean": true,
+      "license": "MIT",
+      "version": "commit-only"
+    },
+    {
+      "name": "taste-skill",
+      "commit": "f6b76575f949707b4e3c37cd86cb44b0b98643e8",
+      "source_clean": true,
+      "license": "MIT",
+      "version": "2.5.1",
+      "frontmatter_valid": true
+    },
+    {
+      "name": "impeccable",
+      "commit": "d41d9860b0094dcb68030657da63461212835aaa",
+      "source_clean": true,
+      "license": "Apache-2.0",
+      "version": "4.9.2",
+      "engine": "0.1.25",
+      "frontmatter_valid": true
+    },
+    {
+      "name": "img2threejs",
+      "commit": "0c0c49bc168e648dbaf9c8c080474de0b3a941b6",
+      "source_clean": true,
+      "license": "Apache-2.0",
+      "version": "2.0.1",
+      "installer": "0.2.0",
+      "frontmatter_valid": true
+    }
+  ],
+  "memory_files": {
+    "AGENTS.md": {
+      "exists": true,
+      "nonempty": true
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "exists": true,
+      "nonempty": true
+    },
+    "CHANGELOG.md": {
+      "exists": true,
+      "nonempty": true
+    }
+  },
+  "codex_discovery_scope": "Codex CLI 0.169.0 app-server skills/list; temporary isolated CODEX_HOME, no authentication, no thread/turn started. Normal managed home startup failed: read-only filesystem.",
+  "impeccable_launcher": {
+    "offline_default_probe_exit": 127,
+    "explicit_IMPECCABLE_BIN_probe_exit": 0,
+    "automatic_engine_binding": false
+  }
+}

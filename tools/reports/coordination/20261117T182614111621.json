@@ -1,0 +1,50 @@
+{
+  "id": "20261117T182614111621",
+  "tool": "taste-skill",
+  "task": "Phase 2 offline cross-tool coordination smoke",
+  "started": "2026-11-17T18:26:14.111659+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "e3c64c441a04b7cc6480f710270841cb59753336dfac2d25b05acade877d695a",
+      "characters_read": 2416
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "fc609659d48e25d09299f4eadcca62832f78cac1cfc7b4ef0c5f3c3b9dee5c99",
+      "characters_read": 9880
+    },
+    "CHANGELOG.md": {
+      "sha256": "c4bdfb70eae43dbb26003c6dc2cf040e5a4966608621338026f817dd77a3ad11",
+      "characters_read": 4634
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [
+    {
+      "command": [
+        "/usr/local/share/nvm/versions/node/v24.22.2/bin/node",
+        "/workspaces/scc-development/tools/profiles/taste-skill/.agents/skills/design-taste-frontend/scripts/copy-lint.mjs",
+        "/workspaces/scc-development/tools/tests/copy-clean.html",
+        "--json"
+      ],
+      "exit": 0,
+      "log": "tools/reports/coordination/20261117T182614111621-run.log",
+      "filesystem_sandbox": true,
+      "network_namespace": "isolated"
+    }
+  ],
+  "checked": true,
+  "run_scope_sha256": "126a86df29a91d706f9a011e3e70330bcda8aa80d62b4bb2fd174450bc50394f",
+  "checked_scope_sha256": "126a86df29a91d706f9a011e3e70330bcda8aa80d62b4bb2fd174450bc50394f",
+  "verification_sha256": "fa47d3069a2f86dd6c79658a1c45e60c0603c2508e2ea0aaabf0d1f4759068ae",
+  "finished": "2026-11-17T18:26:17.830881+00:00",
+  "summary": "Offline registered smoke and core regressions passed; model invocation not tested",
+  "status": "complete",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}

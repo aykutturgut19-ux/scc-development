@@ -1,0 +1,9 @@
+# Third-party checkouts and downloaded executables are local artifacts.
+/sources/
+/profiles/impeccable/runtime/
+/profiles/impeccable/state/
+**/__pycache__/
+# Derived distributions are reproduced from sources.lock.json.
+/profiles/agency-agents/generated/
+/profiles/impeccable/.agents/skills/impeccable/
+/examples/img2threejs/src/model.ts

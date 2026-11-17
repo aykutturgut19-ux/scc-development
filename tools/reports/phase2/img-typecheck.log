@@ -1,0 +1,3 @@
+
+> scc-img2threejs-isolated-smoke@1.0.0 typecheck
+> tsc --noEmit

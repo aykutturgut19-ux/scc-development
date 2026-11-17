@@ -1,0 +1,24 @@
+[
+  {
+    "test": "layout-baseline",
+    "exit": 1,
+    "checked_viewports": 2,
+    "overflow_detected": false,
+    "findings": 17,
+    "operational": true
+  },
+  {
+    "test": "layout-negative",
+    "exit": 1,
+    "checked_viewports": 2,
+    "overflow_detected": true,
+    "findings": 26,
+    "operational": true
+  },
+  {
+    "test": "consistency-negative",
+    "exit": 1,
+    "operational": true,
+    "quick_mode": true
+  }
+]

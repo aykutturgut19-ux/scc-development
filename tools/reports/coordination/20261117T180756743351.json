@@ -1,0 +1,46 @@
+{
+  "id": "20261117T180756743351",
+  "tool": "agency-agents",
+  "task": "Phase 2 offline cross-tool coordination smoke",
+  "started": "2026-11-17T18:07:56.743396+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "e3c64c441a04b7cc6480f710270841cb59753336dfac2d25b05acade877d695a",
+      "characters_read": 2416
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "db7fc74aae10268399207ea0b28efa8afbf512d1b3638e572f65a9df34c2c4ee",
+      "characters_read": 4540
+    },
+    "CHANGELOG.md": {
+      "sha256": "1ecc0f1cd66d59679a8a7692aaafd7a22b7f507ac294f0b2da8b9f19d9f93fc5",
+      "characters_read": 1141
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [
+    {
+      "command": [
+        "/usr/local/python/3.14.2/bin/python3.14",
+        "/workspaces/scc-development/tools/check_roles.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/coordination/20261117T180756743351-run.log",
+      "filesystem_sandbox": true,
+      "network_namespace": "isolated"
+    }
+  ],
+  "checked": true,
+  "verification_sha256": "fa47d3069a2f86dd6c79658a1c45e60c0603c2508e2ea0aaabf0d1f4759068ae",
+  "finished": "2026-11-17T18:08:01.056873+00:00",
+  "summary": "Offline registered smoke and core regressions passed; model invocation not tested",
+  "status": "complete",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}

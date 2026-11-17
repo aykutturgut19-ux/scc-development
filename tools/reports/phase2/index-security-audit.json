@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "checked_index_blobs": 224,
+  "index_matches_worktree": true,
+  "credential_binary_size_scan": true,
+  "scope": "Actual Git index blobs; repeated without report mutation immediately before commit"
+}

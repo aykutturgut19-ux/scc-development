@@ -1,0 +1,161 @@
+[
+  {
+    "test": "agency-toml",
+    "passed": true,
+    "count": 283
+  },
+  {
+    "test": "taste-skill-frontmatter",
+    "passed": true
+  },
+  {
+    "test": "impeccable-frontmatter",
+    "passed": true
+  },
+  {
+    "test": "img2threejs-frontmatter",
+    "passed": true
+  },
+  {
+    "test": "taste-encoding",
+    "command": [
+      "node",
+      "tests/text-encoding.mjs"
+    ],
+    "exit_code": 0,
+    "expected": [
+      0
+    ],
+    "passed": true,
+    "seconds": 0.12
+  },
+  {
+    "test": "taste-copy-clean",
+    "command": [
+      "node",
+      "/workspaces/scc-development/tools/profiles/taste-skill/.agents/skills/design-taste-frontend/scripts/copy-lint.mjs",
+      "/workspaces/scc-development/tools/tests/copy-clean.html",
+      "--json"
+    ],
+    "exit_code": 0,
+    "expected": [
+      0
+    ],
+    "passed": true,
+    "seconds": 0.06
+  },
+  {
+    "test": "taste-copy-bad",
+    "command": [
+      "node",
+      "/workspaces/scc-development/tools/profiles/taste-skill/.agents/skills/design-taste-frontend/scripts/copy-lint.mjs",
+      "/workspaces/scc-development/tools/tests/copy-bad.html",
+      "--json"
+    ],
+    "exit_code": 1,
+    "expected": [
+      1
+    ],
+    "passed": true,
+    "seconds": 0.05
+  },
+  {
+    "test": "img-workflow",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "forge/tests",
+      "-p",
+      "test_workflow_state.py",
+      "-v"
+    ],
+    "exit_code": 0,
+    "expected": [
+      0
+    ],
+    "passed": true,
+    "seconds": 1.35
+  },
+  {
+    "test": "img-camera-safety",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "forge/tests",
+      "-p",
+      "test_camera_fitting_safety.py",
+      "-v"
+    ],
+    "exit_code": 0,
+    "expected": [
+      0
+    ],
+    "passed": true,
+    "seconds": 0.16
+  },
+  {
+    "test": "impeccable-probe",
+    "command": [
+      "/workspaces/scc-development/tools/profiles/impeccable/runtime/impeccable",
+      "engine-probe"
+    ],
+    "exit_code": 0,
+    "expected": [
+      0
+    ],
+    "passed": true,
+    "seconds": 0.0
+  },
+  {
+    "test": "impeccable-static",
+    "command": [
+      "/workspaces/scc-development/tools/profiles/impeccable/runtime/impeccable",
+      "detect",
+      "/workspaces/scc-development/tools/tests/copy-bad.html",
+      "--json",
+      "--no-config"
+    ],
+    "exit_code": 0,
+    "expected": [
+      2
+    ],
+    "passed": false,
+    "seconds": 0.03
+  },
+  {
+    "test": "impeccable-positive",
+    "command": [
+      "/workspaces/scc-development/tools/profiles/impeccable/runtime/impeccable",
+      "detect",
+      "/workspaces/scc-development/tools/sources/impeccable/tests/fixtures/antipatterns/typography-should-flag.html",
+      "--json",
+      "--no-config"
+    ],
+    "exit_code": 2,
+    "expected": [
+      2
+    ],
+    "passed": true
+  },
+  {
+    "test": "impeccable-clean",
+    "command": [
+      "/workspaces/scc-development/tools/profiles/impeccable/runtime/impeccable",
+      "detect",
+      "/workspaces/scc-development/tools/tests/copy-clean.html",
+      "--json",
+      "--no-config"
+    ],
+    "exit_code": 0,
+    "expected": [
+      0
+    ],
+    "passed": true
+  }
+]

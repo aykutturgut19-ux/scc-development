@@ -1,0 +1,15 @@
+{
+  "exit": 0,
+  "roles": {
+    "scc_architect": true,
+    "scc_frontend": true,
+    "scc_security": true,
+    "scc_qa": true,
+    "scc_data": true,
+    "scc_memory": true
+  },
+  "model_called": false,
+  "account_tokens_copied": false,
+  "scope": "Dedicated local Codex home; actual debug prompt registry; not a successful agent model invocation.",
+  "passed": true
+}

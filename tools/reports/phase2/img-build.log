@@ -1,0 +1,8 @@
+
+> scc-img2threejs-isolated-smoke@1.0.0 build
+> esbuild src/main.ts --bundle --format=esm --outfile=dist/main.js
+
+
+  dist/main.js  1.2mb ⚠️
+
+⚡ Done in 145ms

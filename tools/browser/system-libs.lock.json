@@ -1,0 +1,194 @@
+[
+  {
+    "file": "libasound2t64_1.2.11-1ubuntu0.3_amd64.deb",
+    "metadata": [
+      "Package: libasound2t64",
+      "Version: 1.2.11-1ubuntu0.3"
+    ],
+    "sha256": "5d17bfb5683eb99f1be951fe48e1be5bf3c52391913b6b74a8aecf9b4f5e779f",
+    "package": "libasound2t64",
+    "version": "1.2.11-1ubuntu0.3",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/a/alsa-lib/libasound2t64_1.2.11-1ubuntu0.3_amd64.deb",
+    "verified_against_signed_apt_index": true
+  },
+  {
+    "file": "libcups2t64_2.4.7-1.2ubuntu7.14_amd64.deb",
+    "metadata": [
+      "Package: libcups2t64",
+      "Version: 2.4.7-1.2ubuntu7.14"
+    ],
+    "sha256": "b815a3d936718614e403035bb4a545e1323305ea624709bff2e9d94c214f9cc4",
+    "package": "libcups2t64",
+    "version": "2.4.7-1.2ubuntu7.14",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/c/cups/libcups2t64_2.4.7-1.2ubuntu7.14_amd64.deb",
+    "verified_against_signed_apt_index": true
+  },
+  {
+    "file": "libatk-bridge2.0-0t64_2.52.0-1build1_amd64.deb",
+    "metadata": [
+      "Package: libatk-bridge2.0-0t64",
+      "Version: 2.52.0-1build1"
+    ],
+    "sha256": "22b7d47e3c0f7953a78d3cfd309d1b20771085de9220fbe610c0989b9e808c9b",
+    "package": "libatk-bridge2.0-0t64",
+    "version": "2.52.0-1build1",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/a/at-spi2-core/libatk-bridge2.0-0t64_2.52.0-1build1_amd64.deb",
+    "verified_against_signed_apt_index": true
+  },
+  {
+    "file": "libgbm1_25.2.8-0ubuntu0.24.04.2_amd64.deb",
+    "metadata": [
+      "Package: libgbm1",
+      "Version: 25.2.8-0ubuntu0.24.04.2"
+    ],
+    "sha256": "1c0b8daf0130d68de428334ce6d1e11bd11f7369bf9099bbc65ac88117336dc3",
+    "package": "libgbm1",
+    "version": "25.2.8-0ubuntu0.24.04.2",
+    "url": "https://security.ubuntu.com/ubuntu/pool/main/m/mesa/libgbm1_25.2.8-0ubuntu0.24.04.2_amd64.deb",
+    "verified_against_signed_apt_index": true
+  },
+  {
+    "file": "libxrandr2_2%3a1.5.2-2build1_amd64.deb",
+    "metadata": [
+      "Package: libxrandr2",
+      "Version: 2:1.5.2-2build1"
+    ],
+    "sha256": "f2955a5e594f5724b58ad241d9231ea191cb36574a0d5e5ca6b661cd41d6256d",
+    "package": "libxrandr2",
+    "version": "2:1.5.2-2build1",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/libx/libxrandr/libxrandr2_1.5.2-2build1_amd64.deb",
+    "verified_against_signed_apt_index": true
+  },
+  {
+    "file": "libxdamage1_1%3a1.1.6-1build1_amd64.deb",
+    "metadata": [
+      "Package: libxdamage1",
+      "Version: 1:1.1.6-1build1"
+    ],
+    "sha256": "6891faf325e996ebd28ef53ebb9c043dc96f67327500490affc3e89d366d35ed",
+    "package": "libxdamage1",
+    "version": "1:1.1.6-1build1",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/libx/libxdamage/libxdamage1_1.1.6-1build1_amd64.deb",
+    "verified_against_signed_apt_index": true
+  },
+  {
+    "file": "libxi6_2%3a1.8.1-1build1_amd64.deb",
+    "metadata": [
+      "Package: libxi6",
+      "Version: 2:1.8.1-1build1"
+    ],
+    "sha256": "0ea7acb5e8a8ce4d6653b30e03a319bfe136db7bfb5ee7cad34c2aa1272ea8d9",
+    "package": "libxi6",
+    "version": "2:1.8.1-1build1",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/libx/libxi/libxi6_1.8.1-1build1_amd64.deb",
+    "verified_against_signed_apt_index": true
+  },
+  {
+    "file": "libatspi2.0-0t64_2.52.0-1build1_amd64.deb",
+    "metadata": [
+      "Package: libatspi2.0-0t64",
+      "Version: 2.52.0-1build1"
+    ],
+    "sha256": "d686ace4080eca9c2d6ce8de69392a5ac56c846701894c0858922d4ce341a1d7",
+    "package": "libatspi2.0-0t64",
+    "version": "2.52.0-1build1",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/a/at-spi2-core/libatspi2.0-0t64_2.52.0-1build1_amd64.deb",
+    "verified_against_signed_apt_index": true
+  },
+  {
+    "file": "libxfixes3_1%3a6.0.0-2build1_amd64.deb",
+    "metadata": [
+      "Package: libxfixes3",
+      "Version: 1:6.0.0-2build1"
+    ],
+    "sha256": "0ee1015cccd063249e01c0cd0bf45f513c8ac9a1e5e485070c12e69192455e4a",
+    "package": "libxfixes3",
+    "version": "1:6.0.0-2build1",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/libx/libxfixes/libxfixes3_6.0.0-2build1_amd64.deb",
+    "verified_against_signed_apt_index": true
+  },
+  {
+    "file": "libxkbcommon0_1.6.0-1build1_amd64.deb",
+    "metadata": [
+      "Package: libxkbcommon0",
+      "Version: 1.6.0-1build1"
+    ],
+    "sha256": "2b9caeb423efb540296a1cb20b872cc630c23908407ecb5c1c787a617622d664",
+    "package": "libxkbcommon0",
+    "version": "1.6.0-1build1",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/libx/libxkbcommon/libxkbcommon0_1.6.0-1build1_amd64.deb",
+    "verified_against_signed_apt_index": true
+  },
+  {
+    "file": "libwayland-server0_1.22.0-2.1build1_amd64.deb",
+    "metadata": [
+      "Package: libwayland-server0",
+      "Version: 1.22.0-2.1build1"
+    ],
+    "sha256": "edbfa4b6857691ae922cc768a753fab230eee9e956aa2ce4f2eaa8d9ad777dca",
+    "package": "libwayland-server0",
+    "version": "1.22.0-2.1build1",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/w/wayland/libwayland-server0_1.22.0-2.1build1_amd64.deb",
+    "verified_against_signed_apt_index": true
+  },
+  {
+    "file": "libxcomposite1_1%3a0.4.5-1build3_amd64.deb",
+    "metadata": [
+      "Package: libxcomposite1",
+      "Version: 1:0.4.5-1build3"
+    ],
+    "sha256": "a12d5d9ae70b798cbbf284080eae32b87367561fc9c24492f641b8860ac0f308",
+    "package": "libxcomposite1",
+    "version": "1:0.4.5-1build3",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/libx/libxcomposite/libxcomposite1_0.4.5-1build3_amd64.deb",
+    "verified_against_signed_apt_index": true
+  },
+  {
+    "file": "libdrm2_2.4.125-1ubuntu0.1~24.04.2_amd64.deb",
+    "metadata": [
+      "Package: libdrm2",
+      "Version: 2.4.125-1ubuntu0.1~24.04.2"
+    ],
+    "sha256": "4d3e858dd57be617c49d87c5ddcdb35df744a4f0a559981256ae2ba174718584",
+    "package": "libdrm2",
+    "version": "2.4.125-1ubuntu0.1~24.04.2",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/libd/libdrm/libdrm2_2.4.125-1ubuntu0.1%7e24.04.2_amd64.deb",
+    "verified_against_signed_apt_index": true
+  },
+  {
+    "file": "libavahi-client3_0.8-13ubuntu6.2_amd64.deb",
+    "metadata": [
+      "Package: libavahi-client3",
+      "Version: 0.8-13ubuntu6.2"
+    ],
+    "sha256": "00609b52ea5a1a9e35fcee4bfba03b6ff743a8015649026cb9109c356762f4d9",
+    "package": "libavahi-client3",
+    "version": "0.8-13ubuntu6.2",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/a/avahi/libavahi-client3_0.8-13ubuntu6.2_amd64.deb",
+    "verified_against_signed_apt_index": true
+  },
+  {
+    "file": "libavahi-common3_0.8-13ubuntu6.2_amd64.deb",
+    "metadata": [
+      "Package: libavahi-common3",
+      "Version: 0.8-13ubuntu6.2"
+    ],
+    "sha256": "edd1f7a4a21e70504d0872c429600f2e13fdff7775c0952145f1afeacede1c82",
+    "package": "libavahi-common3",
+    "version": "0.8-13ubuntu6.2",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/a/avahi/libavahi-common3_0.8-13ubuntu6.2_amd64.deb",
+    "verified_against_signed_apt_index": true
+  },
+  {
+    "file": "libatk1.0-0t64_2.52.0-1build1_amd64.deb",
+    "metadata": [
+      "Package: libatk1.0-0t64",
+      "Version: 2.52.0-1build1"
+    ],
+    "sha256": "42c5d4b00954f17c2c3c4b866844f691eb8b6d57bf08b59203e65f12dc84a4f9",
+    "package": "libatk1.0-0t64",
+    "version": "2.52.0-1build1",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/a/at-spi2-core/libatk1.0-0t64_2.52.0-1build1_amd64.deb",
+    "verified_against_signed_apt_index": true
+  }
+]

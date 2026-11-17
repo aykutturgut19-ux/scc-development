@@ -1,0 +1,88 @@
+{
+  "passed": true,
+  "before": {
+    "frames": 4,
+    "angle": 0.07450000000000001,
+    "running": true,
+    "meshCount": 2,
+    "bounds": [
+      1,
+      1.31,
+      1
+    ],
+    "calls": 2,
+    "triangles": 3456,
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixels": {
+      "foreground": 45380,
+      "total": 480000
+    }
+  },
+  "after": {
+    "frames": 7,
+    "angle": 0.12764999999990687,
+    "running": true,
+    "meshCount": 2,
+    "bounds": [
+      1,
+      1.31,
+      1
+    ],
+    "calls": 2,
+    "triangles": 3456,
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixels": {
+      "foreground": 36422,
+      "total": 480000
+    }
+  },
+  "paused": {
+    "frames": 12,
+    "angle": 0.21199999999953434,
+    "running": false,
+    "meshCount": 2,
+    "bounds": [
+      1,
+      1.31,
+      1
+    ],
+    "calls": 2,
+    "triangles": 3456,
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixels": {
+      "foreground": 22666,
+      "total": 480000
+    }
+  },
+  "resumed": {
+    "frames": 14,
+    "angle": 0.2619999999995343,
+    "running": true,
+    "meshCount": 2,
+    "bounds": [
+      1,
+      1.31,
+      1
+    ],
+    "calls": 2,
+    "triangles": 3456,
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "pixels": {
+      "foreground": 17036,
+      "total": 480000
+    }
+  },
+  "externalRequestsBlocked": true,
+  "errors": [],
+  "networkErrors": [],
+  "requests": [
+    {
+      "url": "/",
+      "status": 200
+    },
+    {
+      "url": "/dist/main.js",
+      "status": 200
+    }
+  ]
+}

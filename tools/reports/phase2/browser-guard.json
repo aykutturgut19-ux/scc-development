@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "tests": [
+    {
+      "flag": "--no-sandbox",
+      "exit": 1,
+      "passed": true
+    },
+    {
+      "flag": "--no-sandbox=true",
+      "exit": 1,
+      "passed": true
+    },
+    {
+      "flag": "--disable-setuid-sandbox",
+      "exit": 1,
+      "passed": true
+    },
+    {
+      "flag": "--disable-web-security",
+      "exit": 1,
+      "passed": true
+    },
+    {
+      "flag": "--disable-gpu-sandbox",
+      "exit": 1,
+      "passed": true
+    },
+    {
+      "flag": "--ignore-certificate-errors",
+      "exit": 1,
+      "passed": true
+    },
+    {
+      "test": "verified browser version",
+      "exit": 0,
+      "passed": true
+    }
+  ]
+}
