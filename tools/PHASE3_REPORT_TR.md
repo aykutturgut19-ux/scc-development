@@ -126,3 +126,5 @@ Planlanan öncelik sırası: kaynak/auth/geri dönüş kapıları → ortak tesi
 Orijinal V5 Dashboard, orijinal harita, Notion CRM kayıtları ve embed değiştirilmedi. Üretim alias'ı, Vercel güvenlik ayarları ve mevcut araç kurulumları korundu. Yeni abonelik, hesap, sağlayıcı anahtarı, ücretli hizmet veya model çağrısı kullanılmadı; güvenlik kısıtlamaları kaldırılmadı.
 
 Yerel adayın geri alınması yalnız yeni aday dizinindeki değişikliklerle sınırlıdır; kaynak pinleri ve kurulu araçlar korunur. Uzak dağıtım değişmediği için bu çalışma kapsamında deployment geri alma gerekmiyor.
+
+- Phase3 kaynak aktarımı tamamlandı: `c3ee0c3a56ba9efe9be9dd87062401fc8a7ca3ad` commit private origin/main dalına push edildi; yerel/uzak SHA eşitliği ve temiz çalışma ağacı doğrulandı. Ürün kaynakları, testler ve Phase3 raporu depoda. Phase4 entegrasyon/yayın tamamlanmadı: tam kaynak yedeği 1/5, CLI oturumsuz ve audit nedeniyle karantinada. Kanıt: tools/reports/phase4/transfer-receipt.json.

@@ -2,9 +2,9 @@
 
 ## Güncel çalışma referansı — Phase 3 aktarımı / Phase 4 erişim kapısı / 2026-11-17
 
-Kurulum tamamlandı; etkin çalışma ürün geliştirmesidir. Son doğrulanmış GitHub SHA: `43c9c6eb1e5b6f1591cfa7f64b53535172062e7b` (yerel = origin/main). Yeni Phase3 ürün adayı yereldir, henüz yayın/commit/push iddiası yok.
+Kurulum tamamlandı; etkin çalışma ürün geliştirmesidir. Phase3 ürün kaynaklarının doğrulanmış aktarım commit'i: `c3ee0c3a56ba9efe9be9dd87062401fc8a7ca3ad` (push sonrası yerel = origin/main). Phase3 kaynakları private GitHub deposundadır; Vercel yayını yapılmadı. Bu kayıt kaynak aktarım SHA'sıdır; ardından yalnız belge/aktarım makbuzu commit'i gelebilir.
 
-Güncel aktarım ve Phase4 durumu: [PHASE4_STATUS_TR.md](tools/reports/phase4/PHASE4_STATUS_TR.md). Phase3 kaynak aktarımı yetkilidir; gerçek Phase4 yayın kapısı tam kaynak yedeği ve güvenli erişim olmadığı için kapalıdır. Son aktarım SHA kaydı işlem sonrasında eklenecektir.
+Güncel aktarım ve Phase4 durumu: [PHASE4_STATUS_TR.md](tools/reports/phase4/PHASE4_STATUS_TR.md). Phase3 kaynak aktarımı yetkilidir; gerçek Phase4 yayın kapısı tam kaynak yedeği ve güvenli erişim olmadığı için kapalıdır. Kaynak aktarım SHA ve doğrulama makbuzu tools/reports/phase4/transfer-receipt.json içindedir.
 
 Başlamadan önce bu bölüm, [Phase3 planı](tools/reports/phase3/PHASE3_PLAN_TR.md) ve [karar eşlemesi](tools/reports/phase3/decisions.json) okunur. Notion geliştirme hafızası ve İkincil Dashboard salt okunur incelendi; erişilebilir geçmiş kapsamı kullanıldı, bütün sohbetlerin arşivlendiği iddia edilmez. Açık supersedes olmadan geçmiş karar geçersizleştirilmez.
 
@@ -203,3 +203,5 @@ Canlı SCC, Notion ve Vercel değiştirilmedi; ücretli hizmet/model çağrısı
 Phase3 yerel kaynakları kullanıcı isteğiyle mevcut güvenlik kapılarından geçirilerek private scc-development deposuna aktarılıyor. Yeni durum ve doğrulama sınırları: tools/reports/phase4/PHASE4_STATUS_TR.md. Vercel tam kaynak yedeği 1/5 dosyada doğrulanabildi; kesilen dosyalar tahmin edilmedi. CLI 65.17.0 yerel denendi, oturumsuz olduğu ve 44 audit bulgusu verdiği için karantinaya alındı. Gerçek entegrasyon/yayın kapısı kapalı; V5/CRM/üretim bağlantıları korunuyor.
 
 - Phase3 aktarım tekrarı: 21 ürün/domain/API, 21 araç güvenlik, 17 temel regresyon ve 15 adımlı doğrulama paketi geçti; beş viewportta 370 tesis/35 bölge seçimi tekrar doğrulandı. Kaynaklar önceki Phase3 SHA-256 değerleriyle aynı. Yeni CLI audit başarısızlığı karantinada korunur ve bu başarı kapsamına dahil değildir. Phase4 tam yedek/entegrasyon/yayın engeli devam eder.
+
+- Phase3 kaynak aktarımı tamamlandı: `c3ee0c3a56ba9efe9be9dd87062401fc8a7ca3ad` commit private origin/main dalına push edildi; yerel/uzak SHA eşitliği ve temiz çalışma ağacı doğrulandı. Ürün kaynakları, testler ve Phase3 raporu depoda. Phase4 entegrasyon/yayın tamamlanmadı: tam kaynak yedeği 1/5, CLI oturumsuz ve audit nedeniyle karantinada. Kanıt: tools/reports/phase4/transfer-receipt.json.

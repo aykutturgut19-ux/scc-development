@@ -1,5 +1,5 @@
 {
-  "phase3SourceTransferGate": "passed-pending-index-audit",
+  "phase3SourceTransferGate": "passed",
   "domainApiTests": 21,
   "browserViewports": 5,
   "factorySelections": 370,
@@ -16,5 +16,8 @@
   "deploymentAllowed": false,
   "deploymentCreated": false,
   "originalProductionLinksChanged": false,
-  "paidServicesUsed": false
+  "paidServicesUsed": false,
+  "phase3SourceCommit": "c3ee0c3a56ba9efe9be9dd87062401fc8a7ca3ad",
+  "phase3Pushed": true,
+  "localRemoteShaMatched": true
 }

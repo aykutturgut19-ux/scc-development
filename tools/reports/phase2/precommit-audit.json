@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "candidate_count": 375,
+  "candidate_count": 376,
   "findings": [],
   "inventory": [
     {
@@ -20,13 +20,13 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 21623,
-      "sha256": "a163048ba2f93a30aa0290875708867bc7b3b9f58dc3b22d65b097d48ec20146"
+      "bytes": 22039,
+      "sha256": "eb4a29740fc239effc09a9a86a254c9deedb876ee74f4e050755702fbe60350a"
     },
     {
       "path": "DEVELOPMENT_MEMORY.md",
-      "bytes": 29074,
-      "sha256": "197d270892b41dc043246df82bfffd1be31193823ab3af22ceb5d1e766673e32"
+      "bytes": 29679,
+      "sha256": "c5f9ac84282e2f259e18fc1afce05970fd4b2d2be0a9adae94d091704eeaebeb"
     },
     {
       "path": "README.md",
@@ -65,8 +65,8 @@
     },
     {
       "path": "tools/PHASE3_REPORT_TR.md",
-      "bytes": 12903,
-      "sha256": "5a72edba6f10f423fd37d62066898ce91034887b43b3746c6a4fedc6d2fe8e2d"
+      "bytes": 13319,
+      "sha256": "70e4315aa8cf6f4ef2be079de41ddc9335c21393a75820c57b039ade825678fa"
     },
     {
       "path": "tools/STATUS_TR.md",
@@ -1655,8 +1655,8 @@
     },
     {
       "path": "tools/reports/phase4/PHASE4_STATUS_TR.md",
-      "bytes": 6662,
-      "sha256": "bb431c2918404565b661424b2e8119b6db68b2230d6e3647db510aa37647ed2b"
+      "bytes": 7078,
+      "sha256": "0dd283779f178cdf24225d88f79845009a94beea532452384c0dcc10cf682bfc"
     },
     {
       "path": "tools/reports/phase4/backup-manifest.json",
@@ -1680,8 +1680,8 @@
     },
     {
       "path": "tools/reports/phase4/gates.json",
-      "bytes": 577,
-      "sha256": "b97abc602d337b3e6345c519fb1089bd0869528c8880a5ff8fc0d290bfd45b5b"
+      "bytes": 682,
+      "sha256": "2169f83d840cf92fdf722947d65504ac7e1a24c3791623111856e86d72426b1b"
     },
     {
       "path": "tools/reports/phase4/impeccable-static.json",
@@ -1702,6 +1702,11 @@
       "path": "tools/reports/phase4/taste-copy.json",
       "bytes": 494,
       "sha256": "5ffd4aca7db805501710b8763449d47bd7d7df6a43ad0892ec677528bf55c6dc"
+    },
+    {
+      "path": "tools/reports/phase4/transfer-receipt.json",
+      "bytes": 448,
+      "sha256": "aa95b215df5b605b6342853429c6c75d3266295605ebf14956c1548da2b2ef7d"
     },
     {
       "path": "tools/reports/phase4/vercel-cli-audit.json",
