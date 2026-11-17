@@ -1,0 +1,34 @@
+{
+  "id": "20261117T211255203018",
+  "tool": "agency-agents",
+  "task": "Korunan baseline kaynaklarını 5/5 doğrula ve test projesi için güvenli entegrasyon hazırlığını değerlendir",
+  "started": "2026-11-17T21:12:55.203053+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "ac7be83e0d72ff6d36be6f2df492bffceab55d7db55e64de05bad956a6036467",
+      "characters_read": 2722
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "ecfa43a6694e106d2a7a0d204c60cc2fba20ec28dadf88715787222cb5cabceb",
+      "characters_read": 30833
+    },
+    "CHANGELOG.md": {
+      "sha256": "83b46b7297fe9217e1d7ac05cd1a0ef6454b3294d98090fc41d63a02fbc16a45",
+      "characters_read": 23350
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [],
+  "checked": false,
+  "finished": "2026-11-17T21:17:00.487888+00:00",
+  "summary": "Korunan baseline yedeği 5/5 tam UID/SHA doğrulamasıyla tamamlandı. Ancak özgün api/ai.js ve api/metrics.js baytları Vercel UID'siyle eşleşmesine rağmen geçersiz UTF-8 ve Node sözdizim kontrolünden geçmedi; maliyet ve canlı entegrasyon test kapıları da açık. Güvenli entegrasyon/yayın başlatılmadı.",
+  "status": "aborted",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}

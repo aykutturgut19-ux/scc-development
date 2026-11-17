@@ -1,18 +1,23 @@
 {
   "projectId": "prj_GzuV4gUW2DfIP6qiDNPGiOEvKGAD",
   "deploymentId": "dpl_6pyCVvDExw6Gu3BbMQiKzBp7bFhj",
-  "role": "preserved production baseline of test project",
-  "complete": false,
+  "role": "preserved original baseline of test project",
+  "complete": true,
   "sourceFilesExpected": 5,
-  "sourceFilesVerified": 3,
+  "sourceFilesVerified": 5,
   "files": [
     {
       "path": "api/ai.js",
       "uid": "cddf68cf68a6cd6f74cb9036c9b1c27814b4c7f3",
-      "truncated": true,
-      "savedTo": null,
-      "uidMatched": false,
-      "note": "preview source UID differs from preserved baseline; original content not present"
+      "truncated": false,
+      "bytes": 1506,
+      "sha1": "cddf68cf68a6cd6f74cb9036c9b1c27814b4c7f3",
+      "sha256": "382af41aca17b673d3d957bc88e28f8b86670ed0a7788375d3f6571e30871524",
+      "uidMatched": true,
+      "savedTo": "tools/state/phase4-backup/dpl_6pyCVvDExw6Gu3BbMQiKzBp7bFhj/api/ai.js",
+      "syntaxValid": false,
+      "textEncodingValidUtf8": false,
+      "validationNote": "byte-exact and UID-matched; Node syntax check failed and UTF-8 decode has invalid byte sequence"
     },
     {
       "path": "api/crm.js",
@@ -27,10 +32,15 @@
     {
       "path": "api/metrics.js",
       "uid": "ad390ae37636ae980439828f502bfdc61f4895fb",
-      "truncated": true,
-      "savedTo": null,
-      "uidMatched": false,
-      "note": "preview source UID differs from preserved baseline; original content not present"
+      "truncated": false,
+      "bytes": 1506,
+      "sha1": "ad390ae37636ae980439828f502bfdc61f4895fb",
+      "sha256": "19c519552db5d1bbe44de803b4a032d583fb7d696aa57decf08edadf7767e9c3",
+      "uidMatched": true,
+      "savedTo": "tools/state/phase4-backup/dpl_6pyCVvDExw6Gu3BbMQiKzBp7bFhj/api/metrics.js",
+      "syntaxValid": false,
+      "textEncodingValidUtf8": false,
+      "validationNote": "byte-exact and UID-matched; Node syntax check failed and UTF-8 decode has invalid byte sequence"
     },
     {
       "path": "harita-kapasite.svg",
@@ -53,5 +63,10 @@
       "savedTo": "tools/state/phase4-backup/dpl_6pyCVvDExw6Gu3BbMQiKzBp7bFhj/index.html"
     }
   ],
-  "deployAllowed": false
+  "deployAllowed": false,
+  "deployBlockers": [
+    "Original api/ai.js and api/metrics.js are not valid UTF-8/Node syntax",
+    "Zero incremental deployment cost not established",
+    "Live CRM/AI path not exercised"
+  ]
 }

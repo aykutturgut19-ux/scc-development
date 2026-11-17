@@ -2,8 +2,8 @@
   "sourceScope": "preview deployment dpl_Hxoyr2h1T43bTrUtuugqv5cszV3Z only",
   "files": "tools/reports/phase4/backup-manifest.json",
   "previewComplete": true,
-  "originalBaselineComplete": false,
-  "originalBaselineVerified": 3,
+  "originalBaselineComplete": true,
+  "originalBaselineVerified": 5,
   "originalBaselineRequired": 5,
   "checks": {
     "fiveBase64EnvelopesDecoded": true,
@@ -24,7 +24,19 @@
     "crmAndMetricsCallExternalSource": true,
     "requiresSecurityReviewBeforeIntegration": true
   },
-  "integrationStatus": "not implemented; existing safe synthetic Phase3 candidate remains unchanged",
-  "deploymentStatus": "not created; baseline backup, product security, and zero-incremental-cost evidence gates remain open",
-  "rawBackupGitIgnored": true
+  "integrationStatus": "not implemented; original AI/metrics source bytes are malformed for Node execution despite UID matches",
+  "deploymentStatus": "not created; malformed API sources and zero-cost requirement block release",
+  "rawBackupGitIgnored": true,
+  "originalSourceChecks": {
+    "apiAiUidMatched": true,
+    "apiMetricsUidMatched": true,
+    "apiAiSyntaxValid": false,
+    "apiMetricsSyntaxValid": false,
+    "apiAiUtf8Valid": false,
+    "apiMetricsUtf8Valid": false,
+    "crmUidMatched": true,
+    "mapUidMatched": true,
+    "indexUidMatched": true
+  },
+  "originalSourceManifest": "tools/reports/phase4/original-backup-manifest.json"
 }

@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "candidate_count": 391,
+  "candidate_count": 392,
   "findings": [],
   "inventory": [
     {
@@ -20,13 +20,13 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 24466,
-      "sha256": "83b46b7297fe9217e1d7ac05cd1a0ef6454b3294d98090fc41d63a02fbc16a45"
+      "bytes": 25333,
+      "sha256": "41aeae00505428ce864ad0f2908c509c8a91a0fba4c5e1982e52f66e322160de"
     },
     {
       "path": "DEVELOPMENT_MEMORY.md",
-      "bytes": 32419,
-      "sha256": "ecfa43a6694e106d2a7a0d204c60cc2fba20ec28dadf88715787222cb5cabceb"
+      "bytes": 32518,
+      "sha256": "de0398ecd6fcd4b16a61bd61507308ed5057d67682630e71665a24b0ccd3001a"
     },
     {
       "path": "README.md",
@@ -1224,6 +1224,11 @@
       "sha256": "36cafdcce869046ca1b6bf920fefcafd46f0315f7648b755e2b4db5d13f4500a"
     },
     {
+      "path": "tools/reports/coordination/20261117T211255203018.json",
+      "bytes": 1441,
+      "sha256": "72bf714ff54674d00161e79e6d353d9ea6e637d88a3011a1a3d47fe31e13aa23"
+    },
+    {
       "path": "tools/reports/img-camera-safety.log",
       "bytes": 974,
       "sha256": "5e5fae0ad19edcb54ced7498bf5044b9f6f7103e47cf29494e055a5baa9bb77a"
@@ -1725,8 +1730,8 @@
     },
     {
       "path": "tools/reports/phase4/PHASE4_STATUS_TR.md",
-      "bytes": 9246,
-      "sha256": "f67f9492ba9e48e3b08df819f830eb3537c3e2789a239d86f1f2122b5ee7839b"
+      "bytes": 10696,
+      "sha256": "62e235d2cb491f6d9b07a3b76402c917808f299be3414c18d8e49ec29f91e0f2"
     },
     {
       "path": "tools/reports/phase4/backup-manifest.json",
@@ -1750,8 +1755,8 @@
     },
     {
       "path": "tools/reports/phase4/gates.json",
-      "bytes": 1533,
-      "sha256": "6cd9ddafd37a0bf79564ce80f3dac9cd5a564ef6557e239b4f44762fd2721bd4"
+      "bytes": 1972,
+      "sha256": "a75c9b5e06eeca124067de86f61a8e9ea35dac8572b5d87b2f9f1004b7109d6c"
     },
     {
       "path": "tools/reports/phase4/impeccable-static.json",
@@ -1760,8 +1765,8 @@
     },
     {
       "path": "tools/reports/phase4/original-backup-manifest.json",
-      "bytes": 2058,
-      "sha256": "7f1b43aee784031b24eee6794b137027adc8c685119f226a660e036c8d4d0c8f"
+      "bytes": 2897,
+      "sha256": "3d85339d1eb589cac2043604f4b751f59a1b7bab963a77306a981c6a8d637384"
     },
     {
       "path": "tools/reports/phase4/phase3-source-verification.json",
@@ -1770,8 +1775,8 @@
     },
     {
       "path": "tools/reports/phase4/source-review.json",
-      "bytes": 1145,
-      "sha256": "25341b3e30614947593a100a87c3f6e0c7d27f0da0c9e555c4b8ecd1d9e3d144"
+      "bytes": 1535,
+      "sha256": "8f16500e503032e6314f32ebaee7f2c06097fb836ac1905dc1691b4fe548ebf4"
     },
     {
       "path": "tools/reports/phase4/taste-copy.json",

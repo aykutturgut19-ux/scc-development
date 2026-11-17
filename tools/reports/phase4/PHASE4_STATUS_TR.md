@@ -1,5 +1,13 @@
 # Phase 3 Git aktarımı / Phase 4 gerçek entegrasyon kapıları
 
+## Yeni özgün kaynak doğrulaması — 2026-11-17
+
+`/tmp/scc-original-backup/ai.response` ve `metrics.response` dosyaları çözüldü. İki dosyanın SHA-1'i eski deployment UID değerleriyle eşleşti; SHA-256 değerleri [original-backup-manifest.json](original-backup-manifest.json) içine yazıldı. Böylece **korunan özgün sürüm yedeği 5/5** tamamlandı; tam kaynak byte'ları yalnız Git dışındaki `tools/state/phase4-backup/dpl_6pyCVvDExw6Gu3BbMQiKzBp7bFhj/` altında tutulur.
+
+Yedek tamlığı çalıştırılabilirlik kanıtı değildir: özgün `api/ai.js` ve `api/metrics.js` UID'leri eşleşmesine rağmen UTF-8 çözülemedi ve `node --check` ikisinde de başarısız oldu. Dosyalar onarılmadı/tahmin edilmedi. Bu nedenle orijinal API kodu ürüne entegre edilmedi; browser/auth/CRM mutabakat ve runtime testleri yapılmadı. Vercel'e istek veya yayın yapılmadı. Önceki dört araç smoke'u yalnız sabit `tools/tests` örneklerindeydi ve gerçek ürünü incelemedi; başarılı smoke'lar tekrarlanmadı. Güvenli ürün üzerinde dört araç doğrulaması henüz sağlanmadı.
+
+**Yayın koşulu sağlanmadı.** Orijinal AI ve metrics kaynakları geçerli sözdizimi/encoding ile yeniden doğrulanmalı ve onarılan kaynak UID'leriyle tutarsızsa orijinal sahibi tarafından onaylanmalıdır. Vercel deployment maliyetinin sıfır olduğu da doğrulanmadı. V5, Notion CRM ve tüm Vercel projeleri değişmeden kaldı.
+
 ## Güncel ek doğrulama — yerel kaynak yanıtları
 
 Kullanıcı tarafından `/tmp/scc-source-backup/{index,harita,crm,ai,metrics}.response` dosyaları sağlandı. Her yanıt tek `data` base64 alanına ayrıştırıldı; dosyalar çözüldü ve SHA-1 değerleri preview Vercel UID değerleriyle birebir eşleşti. Her dosyanın byte uzunluğu, SHA-1 ve SHA-256 değerleri [backup-manifest.json](backup-manifest.json) içinde kayıtlı. Preview yedeği tam 5/5 ve raw kaynaklar Git dışı `tools/state/phase4-backup/` altında.
