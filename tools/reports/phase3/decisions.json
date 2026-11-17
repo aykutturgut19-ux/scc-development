@@ -1,0 +1,161 @@
+[
+  {
+    "id": "SCC-P3-SAFE-001",
+    "title": "Korunan sistemler",
+    "status": "accepted",
+    "effectiveAt": "2026-11-17",
+    "source": {
+      "system": "notion+current-user-instructions",
+      "url": "https://app.notion.com/p/41a22dadc33a81cf83f7cad29d046781",
+      "retrievedAt": "2026-11-17T19:18:50.735861+00:00",
+      "coverage": "accessible development-memory page, not all historical chats"
+    },
+    "supersedes": [],
+    "requirements": [
+      "V5, orijinal harita, Notion CRM ve embed değişmez",
+      "Yalnız test projesi; ücret/güvenlik gevşetmesi yok"
+    ],
+    "verification": {
+      "scope": "local-synthetic",
+      "evidence": [
+        "browser.json",
+        "product-tests.json"
+      ],
+      "realPreviewVerified": false
+    },
+    "conflicts": []
+  },
+  {
+    "id": "SCC-P3-MAP-001",
+    "title": "Harita ve kartlar",
+    "status": "accepted",
+    "effectiveAt": "2026-11-17",
+    "source": {
+      "system": "notion+current-user-instructions",
+      "url": "https://app.notion.com/p/41a22dadc33a81cf83f7cad29d046781",
+      "retrievedAt": "2026-11-17T19:18:50.735861+00:00",
+      "coverage": "accessible development-memory page, not all historical chats"
+    },
+    "supersedes": [],
+    "requirements": [
+      "74 tesis, 7 bölge, kesin tesis seçimi",
+      "Harita/listeden aynı Dashboard kartı",
+      "Geometri ve etiket koordinatları korunur"
+    ],
+    "verification": {
+      "scope": "local-synthetic",
+      "evidence": [
+        "browser.json",
+        "product-tests.json"
+      ],
+      "realPreviewVerified": false
+    },
+    "conflicts": []
+  },
+  {
+    "id": "SCC-P3-DATA-001",
+    "title": "Olay kimliği ve KPI",
+    "status": "accepted",
+    "effectiveAt": "2026-11-17",
+    "source": {
+      "system": "notion+current-user-instructions",
+      "url": "https://app.notion.com/p/41a22dadc33a81cf83f7cad29d046781",
+      "retrievedAt": "2026-11-17T19:18:50.735861+00:00",
+      "coverage": "accessible development-memory page, not all historical chats"
+    },
+    "supersedes": [],
+    "requirements": [
+      "kind:id ve kesin factoryId",
+      "Çakışma karantinası, structured status",
+      "Bilinmeyen kapasite null; deneme paydası yalnız sonuçlananlar"
+    ],
+    "verification": {
+      "scope": "local-synthetic",
+      "evidence": [
+        "browser.json",
+        "product-tests.json"
+      ],
+      "realPreviewVerified": false
+    },
+    "conflicts": []
+  },
+  {
+    "id": "SCC-P3-ACCESS-001",
+    "title": "Kaynak ve erişim",
+    "status": "accepted",
+    "effectiveAt": "2026-11-17",
+    "source": {
+      "system": "notion+current-user-instructions",
+      "url": "https://app.notion.com/p/41a22dadc33a81cf83f7cad29d046781",
+      "retrievedAt": "2026-11-17T19:18:50.735861+00:00",
+      "coverage": "accessible development-memory page, not all historical chats"
+    },
+    "supersedes": [],
+    "requirements": [
+      "Metadata erişimi tam kaynak/yazma erişimi değildir",
+      "Auth/custom-domain/iframe kanıtı olmadan yayına alma yok"
+    ],
+    "verification": {
+      "scope": "local-synthetic",
+      "evidence": [
+        "browser.json",
+        "product-tests.json"
+      ],
+      "realPreviewVerified": false
+    },
+    "conflicts": []
+  },
+  {
+    "id": "SCC-P3-AI-001",
+    "title": "Analyst ve maliyet",
+    "status": "accepted",
+    "effectiveAt": "2026-11-17",
+    "source": {
+      "system": "notion+current-user-instructions",
+      "url": "https://app.notion.com/p/41a22dadc33a81cf83f7cad29d046781",
+      "retrievedAt": "2026-11-17T19:18:50.735861+00:00",
+      "coverage": "accessible development-memory page, not all historical chats"
+    },
+    "supersedes": [],
+    "requirements": [
+      "Deterministik analiz ayrı etiketlenir",
+      "Doğrulanmamış sağlayıcı için çağrı/fallback yok"
+    ],
+    "verification": {
+      "scope": "local-synthetic",
+      "evidence": [
+        "browser.json",
+        "product-tests.json"
+      ],
+      "realPreviewVerified": false
+    },
+    "conflicts": []
+  },
+  {
+    "id": "SCC-P3-MEM-001",
+    "title": "Merkezi hafıza",
+    "status": "accepted",
+    "effectiveAt": "2026-11-17",
+    "source": {
+      "system": "notion+current-user-instructions",
+      "url": "https://app.notion.com/p/41a22dadc33a81cf83f7cad29d046781",
+      "retrievedAt": "2026-11-17T19:18:50.735861+00:00",
+      "coverage": "accessible development-memory page, not all historical chats"
+    },
+    "supersedes": [],
+    "requirements": [
+      "Her değişiklikten önce karar oku",
+      "Kod/test/hash/sınır/geri alma kaydı",
+      "Notion salt okunur kaynak; otomatik çift yönlü sync yok"
+    ],
+    "verification": {
+      "scope": "local-synthetic",
+      "evidence": [
+        "browser.json",
+        "product-tests.json"
+      ],
+      "realPreviewVerified": false
+    },
+    "conflicts": []
+  }
+]

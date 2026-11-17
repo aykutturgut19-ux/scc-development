@@ -1,0 +1,22 @@
+{
+  "localProductCandidateVerified": true,
+  "productDomainApiTests": 21,
+  "browserViewports": 5,
+  "syntheticFactorySelections": 370,
+  "syntheticRegionSelections": 35,
+  "toolSafetyRegressions": 21,
+  "coreRegressions": 17,
+  "toolValidationSteps": 15,
+  "candidateAuditPassed": true,
+  "lastPublishedSha": "43c9c6eb1e5b6f1591cfa7f64b53535172062e7b",
+  "localRemoteShaMatched": true,
+  "newCommitCreated": false,
+  "newPushPerformed": false,
+  "deployed": false,
+  "realMapOrCRMVerified": false,
+  "paidCalls": 0,
+  "blockers": "access.json",
+  "decisions": "decisions.json",
+  "sourceEvidence": "product-tests.json",
+  "whitespaceLimit": "Pre-existing concurrent EOF blank line in PHASE2_REPORT_TR.md preserved; targeted Phase3 checks passed"
+}

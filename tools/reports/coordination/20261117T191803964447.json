@@ -1,0 +1,49 @@
+{
+  "id": "20261117T191803964447",
+  "tool": "img2threejs",
+  "task": "Phase3 3B spike sonrası sabit kanıt tabanında araç regresyonu",
+  "started": "2026-11-17T19:18:03.964487+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "ac7be83e0d72ff6d36be6f2df492bffceab55d7db55e64de05bad956a6036467",
+      "characters_read": 2722
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "01d98c103eb3ed9312fd1c39efa0910744399bd2a75dd454435e04bcea6f0c60",
+      "characters_read": 19990
+    },
+    "CHANGELOG.md": {
+      "sha256": "dd50a0e63c18ae48d2c1a01f434fb2120814e3a3bda18201ba0fffd5253b03c8",
+      "characters_read": 14449
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [
+    {
+      "command": [
+        "/usr/local/share/nvm/versions/node/v24.22.2/bin/node",
+        "/workspaces/scc-development/tools/examples/img2threejs/node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      "exit": 0,
+      "log": "tools/reports/coordination/20261117T191803964447-run.log",
+      "filesystem_sandbox": true,
+      "network_namespace": "isolated"
+    }
+  ],
+  "checked": true,
+  "run_scope_sha256": "62c465fa9e6fe7dfde327d1392a2e7c1a8ca3046990a61c1bf69192cd80c960c",
+  "checked_scope_sha256": "62c465fa9e6fe7dfde327d1392a2e7c1a8ca3046990a61c1bf69192cd80c960c",
+  "verification_sha256": "fa47d3069a2f86dd6c79658a1c45e60c0603c2508e2ea0aaabf0d1f4759068ae",
+  "finished": "2026-11-17T19:18:09.804238+00:00",
+  "summary": "Strict codegen ayrı artifactta ve WebGL2 spike önceki kanıtta geçti; bu görevde kayıtlı tsc/core ve kaynak-kapsam doğrulaması geçti, kurulu model korunuyor",
+  "status": "complete",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}

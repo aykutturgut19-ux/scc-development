@@ -1,0 +1,54 @@
+{
+  "projectId": "prj_GzuV4gUW2DfIP6qiDNPGiOEvKGAD",
+  "deploymentId": "dpl_6pyCVvDExw6Gu3BbMQiKzBp7bFhj",
+  "role": "preserved production baseline of test project",
+  "complete": false,
+  "sourceFilesExpected": 5,
+  "sourceFilesVerified": 1,
+  "files": [
+    {
+      "path": "api/ai.js",
+      "uid": "cddf68cf68a6cd6f74cb9036c9b1c27814b4c7f3",
+      "truncated": true,
+      "omittedChars": 8,
+      "savedTo": null,
+      "uidMatched": false
+    },
+    {
+      "path": "api/crm.js",
+      "uid": "2cbac41109b64a0157c50e3a68ac1088e348dbe2",
+      "truncated": false,
+      "omittedChars": 0,
+      "bytes": 1035,
+      "sha1": "2cbac41109b64a0157c50e3a68ac1088e348dbe2",
+      "sha256": "f4cc93cc4ad0e933d97ebe306091ed56cd58223456072b9db6a9d327552ab37b",
+      "uidMatched": true,
+      "savedTo": "tools/state/phase4-backup/dpl_6pyCVvDExw6Gu3BbMQiKzBp7bFhj/api/crm.js"
+    },
+    {
+      "path": "api/metrics.js",
+      "uid": "ad390ae37636ae980439828f502bfdc61f4895fb",
+      "truncated": true,
+      "omittedChars": 8,
+      "savedTo": null,
+      "uidMatched": false
+    },
+    {
+      "path": "harita-kapasite.svg",
+      "uid": "1ff57fd8448b65bafc4407b8f066cdd9adf19957",
+      "truncated": true,
+      "omittedChars": 772872,
+      "savedTo": null,
+      "uidMatched": false
+    },
+    {
+      "path": "index.html",
+      "uid": "17c7fd64ac7b1667cb82fdd684fcdd8aab92b611",
+      "truncated": true,
+      "omittedChars": 188416,
+      "savedTo": null,
+      "uidMatched": false
+    }
+  ],
+  "deployAllowed": false
+}

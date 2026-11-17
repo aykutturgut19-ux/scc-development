@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "scope": "local synthetic test-project candidate only",
+  "domainApiTests": 21,
+  "browserViewports": 5,
+  "factorySelections": 370,
+  "regionSelections": 35,
+  "sourceHashes": {
+    "PROJECT.md": "30f3d30d8732c66a9ae850cb63a85c2758fb9310b479b4f72dab6f5416d5eed5",
+    "app.mjs": "c5bd020008f96c3172f88645eedce7d5a8457e5572d2b475d031ea3a36df37fd",
+    "browser.test.mjs": "deb0b7aa1553e06bec7aaa7e9b8eee87fc04ec85e47dfe6db359f0c2230d086e",
+    "demo-data.mjs": "a9ef759ed8d803153d4b3fd8013294c84e2aacc88eb94901609106eb0e8efba5",
+    "domain.mjs": "b48e4a5f577df352c15c035d65a458637abff844ce2535dc2232e0fbd917d184",
+    "domain.test.mjs": "2a33fe19a78a17a7d48c123f0ba6d39fc2d1240426f7b132f048d3b70985915c",
+    "index.html": "5759e0e2e39001f819e0d29532eacce20ce6abd004bd94947f7be049b5c412df",
+    "styles.css": "c10a90856b76279cbbcf3c297b99c0dc7c7d41b18f171cab47f6d95be300b438"
+  },
+  "externalRequests": 0,
+  "originalMapGeographyVerified": false,
+  "realCRMReconciled": false,
+  "liveAIConnected": false,
+  "deployed": false
+}

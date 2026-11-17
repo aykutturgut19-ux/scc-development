@@ -1,0 +1,52 @@
+{
+  "id": "20261117T194723141720",
+  "tool": "impeccable",
+  "task": "Phase 2 offline cross-tool coordination smoke",
+  "started": "2026-11-17T19:47:23.141764+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "ac7be83e0d72ff6d36be6f2df492bffceab55d7db55e64de05bad956a6036467",
+      "characters_read": 2722
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "bc0db8d275765bb1a6855d33af59c21b7667bf0afaf5c01cc0dca2d973016800",
+      "characters_read": 26044
+    },
+    "CHANGELOG.md": {
+      "sha256": "217fc74c2b3c498c26644babf8a82a2594c595593b3cc256eab964958fe28331",
+      "characters_read": 19357
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [
+    {
+      "command": [
+        "/bin/sh",
+        "/workspaces/scc-development/tools/profiles/impeccable/.agents/skills/impeccable/scripts/impeccable",
+        "detect",
+        "/workspaces/scc-development/tools/tests/copy-clean.html",
+        "--json",
+        "--no-config"
+      ],
+      "exit": 0,
+      "log": "tools/reports/coordination/20261117T194723141720-run.log",
+      "filesystem_sandbox": true,
+      "network_namespace": "isolated"
+    }
+  ],
+  "checked": true,
+  "run_scope_sha256": "420bcc9cf496d0c784fe93ae7c690af34e1e8550061f005d677e3eedf5678682",
+  "checked_scope_sha256": "420bcc9cf496d0c784fe93ae7c690af34e1e8550061f005d677e3eedf5678682",
+  "verification_sha256": "fa47d3069a2f86dd6c79658a1c45e60c0603c2508e2ea0aaabf0d1f4759068ae",
+  "finished": "2026-11-17T19:47:28.452042+00:00",
+  "summary": "Offline registered smoke and core regressions passed; model invocation not tested",
+  "status": "complete",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}

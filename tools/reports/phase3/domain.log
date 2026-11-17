@@ -1,0 +1,29 @@
+✔ 74 synthetic factories in exactly 7 regions (1.138917ms)
+✔ same city never resolves a factory (1.735513ms)
+✔ Turkish normalization is exact and ambiguous names are rejected (0.388037ms)
+✔ separate event IDs survive identical legacy descriptions (0.953524ms)
+✔ replays are idempotent (0.287378ms)
+✔ same ID across kinds is distinct (0.671229ms)
+✔ conflicts quarantine all versions independent of order (0.388177ms)
+✔ missing IDs and unknown factories are diagnosed (0.258066ms)
+✔ invalid IDs and calendar dates cannot silently pass (0.295406ms)
+✔ free text does not mark completed visits (1.655188ms)
+✔ unknown capacity and zero are preserved separately (3.550738ms)
+✔ trial rate uses resolved denominator only (0.347715ms)
+✔ period boundaries and undated events are explicit (0.407811ms)
+✔ analyst only reports overdue open followups with no model calls (0.205493ms)
+✔ all generated sample records reconcile without loss (1.343181ms)
+✔ unauthenticated and forged request claims never reach data source (0.349347ms)
+✔ verified session without scope is forbidden and verifier errors deny (0.273134ms)
+✔ all write methods are refused before verifier/data calls (0.197391ms)
+✔ invalid queries never select an upstream URL (0.212069ms)
+✔ authorized read returns only scoped records and no-store (1.212585ms)
+✔ upstream errors are sanitized (0.186992ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 116.878003

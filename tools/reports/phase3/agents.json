@@ -1,0 +1,41 @@
+{
+  "mode": "real hosted calls reading SCC role TOML; not native CLI role dispatch",
+  "roles": [
+    {
+      "role": "scc_architect",
+      "task": "/root/phase3_architect",
+      "completed": true,
+      "contribution": "İzole adaptör ve yayın/geri alma kapıları"
+    },
+    {
+      "role": "scc_frontend",
+      "task": "/root/phase3_frontend",
+      "completed": true,
+      "contribution": "Taste izole oturumunda mobil/masaüstü arayüz kabul kriterleri"
+    },
+    {
+      "role": "scc_security",
+      "task": "/root/phase3_security",
+      "completed": true,
+      "contribution": "Server-verified session, no-store, deny-by-default ve sıfır upstream negatif testleri"
+    },
+    {
+      "role": "scc_qa",
+      "task": "/root/phase3_qa",
+      "completed": true,
+      "contribution": "74/7, klavye ve beş viewport test matrisi"
+    },
+    {
+      "role": "scc_data",
+      "task": "/root/phase3_data",
+      "completed": true,
+      "contribution": "kind:id, çatışma karantinası, null kapasite ve doğru payda"
+    },
+    {
+      "role": "scc_memory",
+      "task": "/root/phase3_memory",
+      "completed": true,
+      "contribution": "Karar şeması, kaynak eşlemesi ve çatışma politikası"
+    }
+  ]
+}

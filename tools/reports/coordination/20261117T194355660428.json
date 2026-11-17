@@ -1,0 +1,50 @@
+{
+  "id": "20261117T194355660428",
+  "tool": "impeccable",
+  "task": "Phase3 Git aktarımı öncesi statik arayüz denetimi",
+  "started": "2026-11-17T19:43:55.660475+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "ac7be83e0d72ff6d36be6f2df492bffceab55d7db55e64de05bad956a6036467",
+      "characters_read": 2722
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "5fc48c809574f2c93a0b01ae0b705ea2ba4f564a15534aadfcd5374d3262e7f3",
+      "characters_read": 24520
+    },
+    "CHANGELOG.md": {
+      "sha256": "28d9b379df8a3a92c05023261a6635bd1d4153889ed306deb6e6bf90a517714b",
+      "characters_read": 17833
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [
+    {
+      "command": [
+        "/bin/sh",
+        "/workspaces/scc-development/tools/profiles/impeccable/.agents/skills/impeccable/scripts/impeccable",
+        "detect",
+        "/workspaces/scc-development/tools/tests/copy-clean.html",
+        "--json",
+        "--no-config"
+      ],
+      "exit": 0,
+      "log": "tools/reports/coordination/20261117T194355660428-run.log",
+      "filesystem_sandbox": true,
+      "network_namespace": "isolated"
+    }
+  ],
+  "checked": false,
+  "run_scope_sha256": "420bcc9cf496d0c784fe93ae7c690af34e1e8550061f005d677e3eedf5678682",
+  "finished": "2026-11-17T19:44:32.329856+00:00",
+  "summary": "Yerel CLI kurulumu sürerken package-lock oluştu; kendi eşzamanlı kurulumum kapsam korumasını tetikledi. Kurulum tamamlandı, sabit tabanda yeniden doğrulama yapılacak",
+  "status": "aborted",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}

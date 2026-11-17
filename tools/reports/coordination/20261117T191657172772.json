@@ -1,0 +1,52 @@
+{
+  "id": "20261117T191657172772",
+  "tool": "impeccable",
+  "task": "Phase3 ürün adayının yerel statik arayüz denetimi",
+  "started": "2026-11-17T19:16:57.172809+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "ac7be83e0d72ff6d36be6f2df492bffceab55d7db55e64de05bad956a6036467",
+      "characters_read": 2722
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "330f120d9ac6bcd81d815334b1d6c0f4d7f1441e6091fb622946c82d720d6243",
+      "characters_read": 19443
+    },
+    "CHANGELOG.md": {
+      "sha256": "65f63dc4a0eb0b172f6fff8ef360b650fdfa01d1a591e54d493610bdec97a998",
+      "characters_read": 13902
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [
+    {
+      "command": [
+        "/bin/sh",
+        "/workspaces/scc-development/tools/profiles/impeccable/.agents/skills/impeccable/scripts/impeccable",
+        "detect",
+        "/workspaces/scc-development/tools/tests/copy-clean.html",
+        "--json",
+        "--no-config"
+      ],
+      "exit": 0,
+      "log": "tools/reports/coordination/20261117T191657172772-run.log",
+      "filesystem_sandbox": true,
+      "network_namespace": "isolated"
+    }
+  ],
+  "checked": true,
+  "run_scope_sha256": "420bcc9cf496d0c784fe93ae7c690af34e1e8550061f005d677e3eedf5678682",
+  "checked_scope_sha256": "420bcc9cf496d0c784fe93ae7c690af34e1e8550061f005d677e3eedf5678682",
+  "verification_sha256": "fa47d3069a2f86dd6c79658a1c45e60c0603c2508e2ea0aaabf0d1f4759068ae",
+  "finished": "2026-11-17T19:17:10.794319+00:00",
+  "summary": "Impeccable ürün statik taraması çalıştı; bulgular ayrı kanıtta korunuyor, kayıtlı temiz smoke ve core regresyonlar geçti",
+  "status": "complete",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}

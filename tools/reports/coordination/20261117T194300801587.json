@@ -1,0 +1,34 @@
+{
+  "id": "20261117T194300801587",
+  "tool": "agency-agents",
+  "task": "Kullanıcı onaylı sabit sürümlü yerel Vercel CLI erişim hazırlığı",
+  "started": "2026-11-17T19:43:00.801624+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "ac7be83e0d72ff6d36be6f2df492bffceab55d7db55e64de05bad956a6036467",
+      "characters_read": 2722
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "d04c1963690671969e07c7dd33ed4b301f3f1a53c417b63706d0da0ce0c90edb",
+      "characters_read": 24223
+    },
+    "CHANGELOG.md": {
+      "sha256": "60d55899a1a59701bca8267047ea2d9c5a319931fd4073dc5a76ae8e47d58bcb",
+      "characters_read": 17536
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [],
+  "checked": false,
+  "finished": "2026-11-17T19:43:00.919895+00:00",
+  "summary": "CLI yeni profil kurulumudur, örnek-sınırlı apply kapsamı dışında; yerel sabit sürüm metadata ve bağımlılık incelemesi ayrı kaydedilecek, araç güvenlik kapıları korunacak",
+  "status": "aborted",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}

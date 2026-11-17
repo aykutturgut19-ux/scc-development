@@ -1,0 +1,34 @@
+{
+  "id": "20261117T194608476807",
+  "tool": "agency-agents",
+  "task": "Yeni CLI audit bulgularının karantina ve kayıt işlemi",
+  "started": "2026-11-17T19:46:08.476850+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "ac7be83e0d72ff6d36be6f2df492bffceab55d7db55e64de05bad956a6036467",
+      "characters_read": 2722
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "8916b4f6a6415cc7b08d6a6d80fd30c71499c4b64c41554e981c11be5654f5b0",
+      "characters_read": 25287
+    },
+    "CHANGELOG.md": {
+      "sha256": "7408eef7db7a9f5a6538ce4740e0ace2a18f62abf2ac40e4ee178d47dac4a78c",
+      "characters_read": 18600
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [],
+  "checked": false,
+  "finished": "2026-11-17T19:46:08.597839+00:00",
+  "summary": "CLI 65.17.0 npm audit 44 bulgu (1 kritik, 32 yüksek) verdi; yeni kurulum aktif profilden karantinaya taşınacak, deployment veya auth için kullanılmayacak. Phase3 kaynak aktarımı ayrı güvenlik kapılarıyla sürecek",
+  "status": "aborted",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}

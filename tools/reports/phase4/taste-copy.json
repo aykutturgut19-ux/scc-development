@@ -1,0 +1,26 @@
+{
+ "files": [
+  {
+   "words": 114,
+   "headings": [
+    "Satış faaliyetleri, tek tesis bağlamında",
+    "Ziyaret",
+    "Numune",
+    "Endüstriyel deneme",
+    "Deneme başarısı",
+    "Bölge ve tesis seçimi",
+    "Seçili tesis",
+    "Faaliyetler",
+    "Deterministik Analyst",
+    "Bağlantı durumu"
+   ],
+   "findings": [],
+   "file": "tools/examples/agency-agents/scc-master-dashboard-integration/index.html",
+   "kind": null
+  }
+ ],
+ "cross": {
+  "heroes": [],
+  "shared": []
+ }
+}

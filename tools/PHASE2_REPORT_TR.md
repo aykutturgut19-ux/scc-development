@@ -89,3 +89,8 @@ Yeni tools/run_validation.py her gerekli kanıtı başlangıçta başarısız/be
 Canlı SCC, Notion ve Vercel değiştirilmedi; ücretli hizmet/model çağrısı kullanılmadı. Son test ve yayın sonucu tools/reports/phase2/validation-run.json ve validation-seal.json ile Git ref karşılaştırmasında raporlanır.
 
 - Kalıcı düzeltmelerin son kodunda 21/21 sentetik güvenlik regresyonu, 17/17 temel regresyon ve 15 adımlı tam yerel doğrulama geçti. Dört araç koordinasyonu, yeni hesap/profil izolasyonu, offline restore, tarayıcı ve 3B akışları yeniden doğrulandı. Kod değişikliğinden sonra eski mühür reddi ayrıca gözlendi. Nihai audit bulgusuz; hook etkindir. Kanıt: tools/reports/phase2/hardening-final.json ve validation-seal.json.
+
+
+## Phase3 aktarımı ve Phase4 kaynak kapısı — 17.11.2026
+
+Phase3 yerel kaynakları kullanıcı isteğiyle mevcut güvenlik kapılarından geçirilerek private scc-development deposuna aktarılıyor. Yeni durum ve doğrulama sınırları: tools/reports/phase4/PHASE4_STATUS_TR.md. Vercel tam kaynak yedeği 1/5 dosyada doğrulanabildi; kesilen dosyalar tahmin edilmedi. CLI 65.17.0 yerel denendi, oturumsuz olduğu ve 44 audit bulgusu verdiği için karantinaya alındı. Gerçek entegrasyon/yayın kapısı kapalı; V5/CRM/üretim bağlantıları korunuyor.

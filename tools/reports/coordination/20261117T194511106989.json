@@ -1,0 +1,49 @@
+{
+  "id": "20261117T194511106989",
+  "tool": "img2threejs",
+  "task": "Phase3 aktarım öncesi strict numune-önizleme çıktısı ve araç regresyonu",
+  "started": "2026-11-17T19:45:11.107033+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "ac7be83e0d72ff6d36be6f2df492bffceab55d7db55e64de05bad956a6036467",
+      "characters_read": 2722
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "a4102ff8cba5302ea401cbf2193b919c2ae996423ee6513030d6f0b88a03bfe0",
+      "characters_read": 25035
+    },
+    "CHANGELOG.md": {
+      "sha256": "52f736de66028d3ba6c557852752d58aebc613ccdff6faf7ee6bbf9bde540456",
+      "characters_read": 18348
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [
+    {
+      "command": [
+        "/usr/local/share/nvm/versions/node/v24.22.2/bin/node",
+        "/workspaces/scc-development/tools/examples/img2threejs/node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      "exit": 0,
+      "log": "tools/reports/coordination/20261117T194511106989-run.log",
+      "filesystem_sandbox": true,
+      "network_namespace": "isolated"
+    }
+  ],
+  "checked": true,
+  "run_scope_sha256": "62c465fa9e6fe7dfde327d1392a2e7c1a8ca3046990a61c1bf69192cd80c960c",
+  "checked_scope_sha256": "62c465fa9e6fe7dfde327d1392a2e7c1a8ca3046990a61c1bf69192cd80c960c",
+  "verification_sha256": "fa47d3069a2f86dd6c79658a1c45e60c0603c2508e2ea0aaabf0d1f4759068ae",
+  "finished": "2026-11-17T19:45:17.300328+00:00",
+  "summary": "Ayrı artifactta strict numune-görseli üretimi ve kayıtlı tsc/core regresyonu geçti; gerçek 3B ürün entegrasyonu iddia edilmez",
+  "status": "complete",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}

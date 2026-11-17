@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "scope": "local-synthetic; not original 74 factories or original SVG",
+  "viewports": [
+    {
+      "width": 1440,
+      "overflow": false,
+      "screenshot": "artifacts/agency-agents/phase3/dashboard-1440.png"
+    },
+    {
+      "width": 1024,
+      "overflow": false,
+      "screenshot": "artifacts/agency-agents/phase3/dashboard-1024.png"
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "screenshot": "artifacts/agency-agents/phase3/dashboard-768.png"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "screenshot": "artifacts/agency-agents/phase3/dashboard-390.png"
+    },
+    {
+      "width": 320,
+      "overflow": false,
+      "screenshot": "artifacts/agency-agents/phase3/dashboard-320.png"
+    }
+  ],
+  "factorySelections": 370,
+  "regionSelections": 35,
+  "errors": [],
+  "externalRequests": []
+}

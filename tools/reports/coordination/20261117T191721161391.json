@@ -1,0 +1,47 @@
+{
+  "id": "20261117T191721161391",
+  "tool": "img2threejs",
+  "task": "Phase3 endüstriyel numune 3B önizlemesi için mevcut strict örnek uyumluluğu",
+  "started": "2026-11-17T19:17:21.161420+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "ac7be83e0d72ff6d36be6f2df492bffceab55d7db55e64de05bad956a6036467",
+      "characters_read": 2722
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "92527075970861160565fa7f2c0ff7419379742f9366c24e70dd4e6369325a5f",
+      "characters_read": 19689
+    },
+    "CHANGELOG.md": {
+      "sha256": "8b213ab7c44a4903bdd9c8070f2309df0eb3a3a5309c6f51c01b21f63465b8c3",
+      "characters_read": 14148
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [
+    {
+      "command": [
+        "/usr/local/share/nvm/versions/node/v24.22.2/bin/node",
+        "/workspaces/scc-development/tools/examples/img2threejs/node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      "exit": 0,
+      "log": "tools/reports/coordination/20261117T191721161391-run.log",
+      "filesystem_sandbox": true,
+      "network_namespace": "isolated"
+    }
+  ],
+  "checked": false,
+  "run_scope_sha256": "62c465fa9e6fe7dfde327d1392a2e7c1a8ca3046990a61c1bf69192cd80c960c",
+  "finished": "2026-11-17T19:18:03.835203+00:00",
+  "summary": "3B render başarılı fakat ek tarayıcı testi korunan phase2 raporunu yeniledi; kapsam kapısı checki doğru reddetti. Kanıt korunuyor; sabit rapor tabanıyla yeni doğrulama gerekli",
+  "status": "aborted",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}

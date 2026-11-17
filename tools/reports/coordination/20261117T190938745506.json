@@ -1,0 +1,34 @@
+{
+  "id": "20261117T190938745506",
+  "tool": "agency-agents",
+  "task": "Phase3 geçmiş kararları ve yetkili test projesi keşfi",
+  "started": "2026-11-17T19:09:38.745545+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "ac7be83e0d72ff6d36be6f2df492bffceab55d7db55e64de05bad956a6036467",
+      "characters_read": 2722
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "6b24394db01c88c22941310cbf6821f5aef35af00f028634d6b88177ead6cd07",
+      "characters_read": 18666
+    },
+    "CHANGELOG.md": {
+      "sha256": "90a70154fca030678c50e07ab07f12ac621a90ed84e1a94f8bdc910f38b552c0",
+      "characters_read": 13125
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [],
+  "checked": false,
+  "finished": "2026-11-17T19:11:27.128110+00:00",
+  "summary": "PHASE2_REPORT_TR.md dosyasına eşzamanlı ek boş satır kapsam korumasını tetikledi; değişiklik korunuyor, temiz görev kaydıyla yeniden başlanacak",
+  "status": "aborted",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}

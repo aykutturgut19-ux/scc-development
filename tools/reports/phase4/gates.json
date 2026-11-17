@@ -1,0 +1,20 @@
+{
+  "phase3SourceTransferGate": "passed-pending-index-audit",
+  "domainApiTests": 21,
+  "browserViewports": 5,
+  "factorySelections": 370,
+  "regionSelections": 35,
+  "toolSafetyRegressions": 21,
+  "coreRegressions": 17,
+  "validationSteps": 15,
+  "cliQuarantined": true,
+  "cliAuditPassed": false,
+  "completeOriginalBackup": false,
+  "originalSourceFilesVerified": 1,
+  "originalSourceFilesRequired": 5,
+  "phase4IntegrationComplete": false,
+  "deploymentAllowed": false,
+  "deploymentCreated": false,
+  "originalProductionLinksChanged": false,
+  "paidServicesUsed": false
+}

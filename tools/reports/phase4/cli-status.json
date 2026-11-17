@@ -1,0 +1,19 @@
+{
+  "version": "65.17.0",
+  "tarballIntegrity": "sha512-mmpq6nK8o52K2KU/bHgsD3pba7BRLr9kNe+fs1rNWvFweiC0DQ16XU4B6/b/qiYVt1HbKKwFlTKw1qfXXyZQTA==",
+  "lockSha256": "3893db46c5d470d2b6e47e5d736880c83bb40c7e535f44a284823d9e0fdde561",
+  "installScriptsExecuted": false,
+  "globalInstalled": false,
+  "npmAudit": {
+    "critical": 1,
+    "high": 32,
+    "moderate": 11,
+    "total": 44
+  },
+  "status": "quarantined-not-active",
+  "loggedIn": false,
+  "providerKeysCreated": false,
+  "credentialsCopied": false,
+  "alternative65_2_0": "Metadata inspected only; not installed or considered remediation",
+  "nativeBinaryOnlyAlternative": "Not used: hiding npm dependencies does not prove bundled code safe"
+}

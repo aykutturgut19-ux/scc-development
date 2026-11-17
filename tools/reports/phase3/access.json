@@ -1,0 +1,31 @@
+{
+  "checkedAt": "2026-11-17T19:18:50.735861+00:00",
+  "developmentRepository": "aykutturgut19-ux/scc-development",
+  "lastLocalSha": "43c9c6eb1e5b6f1591cfa7f64b53535172062e7b",
+  "lastRemoteSha": "43c9c6eb1e5b6f1591cfa7f64b53535172062e7b",
+  "shaMatched": true,
+  "testProject": {
+    "id": "prj_GzuV4gUW2DfIP6qiDNPGiOEvKGAD",
+    "name": "scc-master-dashboard-integration",
+    "metadataReadable": true,
+    "latestPreview": "dpl_Hxoyr2h1T43bTrUtuugqv5cszV3Z",
+    "sourceTreeComplete": true,
+    "sourceContentComplete": false,
+    "sourceTruncations": {
+      "indexHtmlOmittedBase64Chars": 188416,
+      "metricsOmittedBase64Chars": 80
+    },
+    "githubRepositoryAccessible": false,
+    "vercelCliAvailable": false,
+    "sso": "all_except_custom_domains"
+  },
+  "blockers": [
+    "Eksiksiz/hash doğrulanmış test-projesi kaynak checkout veya kaynak arşivi yok",
+    "Gerçek preview HTTP/tarayıcı için yetkili oturum bağlantısı doğrulanmadı",
+    "Gerçek CRM sabit kimlik/durum şema mutabakatı yok",
+    "Ücretsizliği ve erişimi doğrulanmış AI sağlayıcı bağlantısı yok"
+  ],
+  "remoteChanges": false,
+  "originalProjectsChanged": false,
+  "customerDataCopiedToFixtures": false
+}

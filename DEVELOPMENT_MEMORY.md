@@ -1,5 +1,21 @@
 # Geliştirme hafızası
 
+## Güncel çalışma referansı — Phase 3 aktarımı / Phase 4 erişim kapısı / 2026-11-17
+
+Kurulum tamamlandı; etkin çalışma ürün geliştirmesidir. Son doğrulanmış GitHub SHA: `43c9c6eb1e5b6f1591cfa7f64b53535172062e7b` (yerel = origin/main). Yeni Phase3 ürün adayı yereldir, henüz yayın/commit/push iddiası yok.
+
+Güncel aktarım ve Phase4 durumu: [PHASE4_STATUS_TR.md](tools/reports/phase4/PHASE4_STATUS_TR.md). Phase3 kaynak aktarımı yetkilidir; gerçek Phase4 yayın kapısı tam kaynak yedeği ve güvenli erişim olmadığı için kapalıdır. Son aktarım SHA kaydı işlem sonrasında eklenecektir.
+
+Başlamadan önce bu bölüm, [Phase3 planı](tools/reports/phase3/PHASE3_PLAN_TR.md) ve [karar eşlemesi](tools/reports/phase3/decisions.json) okunur. Notion geliştirme hafızası ve İkincil Dashboard salt okunur incelendi; erişilebilir geçmiş kapsamı kullanıldı, bütün sohbetlerin arşivlendiği iddia edilmez. Açık supersedes olmadan geçmiş karar geçersizleştirilmez.
+
+Etkin kararlar: SCC-P3-SAFE-001, MAP-001, DATA-001, ACCESS-001, AI-001, MEM-001. Orijinal V5/harita/CRM/embed korunur; yalnız scc-master-dashboard-integration test projesi hedeflenir. Metadata erişimi vardır fakat kaynak dosya içerikleri kesilmiş, aynı adlı GitHub repo erişimi ve gerçek preview oturumu yok/doğrulanmadı. Tam kaynak olmadan uzakta değişiklik yok.
+
+Fiilî yerel çıktı: `tools/examples/agency-agents/scc-master-dashboard-integration/`; ortak domain/API adaptörü, sentetik 74 tesis/7 bölge seçimi, tesis kartı, ziyaret/numune/deneme/KPI ve deterministik Analyst. Bu şema gerçek Türkiye SVG'si veya canlı CRM değildir. 21 domain/API testi ve beş viewportta 370 tesis/35 bölge seçimi geçti. Gerçek SVG/74 kayıt/iframe/CRM mutabakatı ve model bağlantısı açık. Taste metin taraması temiz; Impeccable bir tipografi uyarısı açık; img2threejs strict numune-görseli spike'ı ana ürüne eklenmedi. Altı SCC rolü gerçek hosted çağrıda aktif katkı verdi; native CLI role dispatch iddiası yok.
+
+Kanıtlar: tools/reports/phase3/{access,agents,decisions,product-tests,browser,tools}.json. Kaynak değişince ürün testleri ve temel regresyonlar tekrar zorunlu; her değişiklik sonrası bu hafıza ve changelog güncellenir. Sonraki öncelik eksiksiz test-projesi checkout'u ve yetkili preview erişimi; ardından gerçek harita-kart/API/auth/CRM/mobil entegrasyonu. Notion'a otomatik yazma/sync yok; ek ücret veya güvenlik gevşetmesi yok.
+
+Aşağıdaki kayıtlar tarihseldir; güncel Phase3 durumu bu bölümden izlenir.
+
 Tarih: 2026-11-17 UTC. Görev: dört açık kaynak aracın araştırılması ve bağımsız yerel kurulumlarının hazırlanması.
 
 ## Korunan kapsam
@@ -137,3 +153,53 @@ Canlı SCC, Notion ve Vercel değiştirilmedi; ücretli hizmet/model çağrısı
 - Koordinasyon 20261117T190348256215 / img2threejs / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T190348256215.json
 
 - Kalıcı düzeltmelerin son kodunda 21/21 sentetik güvenlik regresyonu, 17/17 temel regresyon ve 15 adımlı tam yerel doğrulama geçti. Dört araç koordinasyonu, yeni hesap/profil izolasyonu, offline restore, tarayıcı ve 3B akışları yeniden doğrulandı. Kod değişikliğinden sonra eski mühür reddi ayrıca gözlendi. Nihai audit bulgusuz; hook etkindir. Kanıt: tools/reports/phase2/hardening-final.json ve validation-seal.json.
+
+- Koordinasyon 20261117T190938745506 / agency-agents / aborted: PHASE2_REPORT_TR.md dosyasına eşzamanlı ek boş satır kapsam korumasını tetikledi; değişiklik korunuyor, temiz görev kaydıyla yeniden başlanacak. Kanıt: tools/reports/coordination/20261117T190938745506.json
+
+- Koordinasyon 20261117T191127269177 / agency-agents / complete: Phase3 yerel test-proje adayı: 21 domain/API testi ve 5 viewportta 370 tesis/35 bölge seçimi geçti; gerçek SVG/CRM/iframe/AI bağlantısı ve dağıtım doğrulanmadı. Kanıt: tools/reports/coordination/20261117T191127269177.json
+
+- Koordinasyon 20261117T191638166812 / taste-skill / complete: Phase3 ürün adayının Taste copy-lint ve araç regresyonları geçti; tasarım onayı iddiası yok. Kanıt: tools/reports/coordination/20261117T191638166812.json
+
+- Koordinasyon 20261117T191657172772 / impeccable / complete: Impeccable ürün statik taraması çalıştı; bulgular ayrı kanıtta korunuyor, kayıtlı temiz smoke ve core regresyonlar geçti. Kanıt: tools/reports/coordination/20261117T191657172772.json
+
+- Koordinasyon 20261117T191721161391 / img2threejs / aborted: 3B render başarılı fakat ek tarayıcı testi korunan phase2 raporunu yeniledi; kapsam kapısı checki doğru reddetti. Kanıt korunuyor; sabit rapor tabanıyla yeni doğrulama gerekli. Kanıt: tools/reports/coordination/20261117T191721161391.json
+
+- Koordinasyon 20261117T191803964447 / img2threejs / complete: Strict codegen ayrı artifactta ve WebGL2 spike önceki kanıtta geçti; bu görevde kayıtlı tsc/core ve kaynak-kapsam doğrulaması geçti, kurulu model korunuyor. Kanıt: tools/reports/coordination/20261117T191803964447.json
+
+- Koordinasyon 20261117T192027781487 / agency-agents / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T192027781487.json
+
+- Koordinasyon 20261117T192036926054 / taste-skill / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T192036926054.json
+
+- Koordinasyon 20261117T192040537760 / impeccable / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T192040537760.json
+
+- Koordinasyon 20261117T192044375077 / img2threejs / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T192044375077.json
+
+- Phase3 son kontrol: ürün kaynak hashleri test kanıtıyla eşleşti; 21 ürün/domain/API, 21 güvenlik ve 17 temel regresyon ile 15 adımlı araç paketi geçti. Son dosya audit bulgusuz. Yerel/uzak HEAD tekrar 43c9c6eb1e5b6f1591cfa7f64b53535172062e7b olarak eşleşti. Phase3 değişiklikleri yereldir; yeni commit/push/deployment yok. Kanıt: tools/reports/phase3/final.json. Eşzamanlı Phase2 EOF boş satırı korunur; yeni Phase3 hedefli whitespace kontrolü geçti.
+
+- Koordinasyon 20261117T193900214317 / agency-agents / complete: Phase3 aktarım öncesi Agency rol/temel regresyonları geçti; Phase4 kaynak yedeği 1/5 dosyada tam/hash doğrulanmış, 4 kesilmiş dosya nedeniyle yayın kapısı kapalı. Kanıt: tools/reports/coordination/20261117T193900214317.json
+
+- Koordinasyon 20261117T194133538831 / taste-skill / complete: Aktarılacak Phase3 HTML metni copy-lint bulgusuz; kayıtlı Taste/core regresyonları geçti, tasarım onayı değildir. Kanıt: tools/reports/coordination/20261117T194133538831.json
+
+- Koordinasyon 20261117T194300801587 / agency-agents / aborted: CLI yeni profil kurulumudur, örnek-sınırlı apply kapsamı dışında; yerel sabit sürüm metadata ve bağımlılık incelemesi ayrı kaydedilecek, araç güvenlik kapıları korunacak. Kanıt: tools/reports/coordination/20261117T194300801587.json
+
+- Koordinasyon 20261117T194355660428 / impeccable / aborted: Yerel CLI kurulumu sürerken package-lock oluştu; kendi eşzamanlı kurulumum kapsam korumasını tetikledi. Kurulum tamamlandı, sabit tabanda yeniden doğrulama yapılacak. Kanıt: tools/reports/coordination/20261117T194355660428.json
+
+- Koordinasyon 20261117T194432477768 / impeccable / complete: Sabit CLI lock tabanında Impeccable smoke/core kapıları geçti; Phase3 statik tipografi uyarısı açık. Kanıt: tools/reports/coordination/20261117T194432477768.json
+
+- Koordinasyon 20261117T194511106989 / img2threejs / complete: Ayrı artifactta strict numune-görseli üretimi ve kayıtlı tsc/core regresyonu geçti; gerçek 3B ürün entegrasyonu iddia edilmez. Kanıt: tools/reports/coordination/20261117T194511106989.json
+
+- Koordinasyon 20261117T194608476807 / agency-agents / aborted: CLI 65.17.0 npm audit 44 bulgu (1 kritik, 32 yüksek) verdi; yeni kurulum aktif profilden karantinaya taşınacak, deployment veya auth için kullanılmayacak. Phase3 kaynak aktarımı ayrı güvenlik kapılarıyla sürecek. Kanıt: tools/reports/coordination/20261117T194608476807.json
+
+- Koordinasyon 20261117T194703337568 / agency-agents / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T194703337568.json
+
+- Koordinasyon 20261117T194716352877 / taste-skill / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T194716352877.json
+
+- Koordinasyon 20261117T194723141720 / impeccable / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T194723141720.json
+
+- Koordinasyon 20261117T194728660913 / img2threejs / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T194728660913.json
+
+## Phase3 aktarımı ve Phase4 kaynak kapısı — 17.11.2026
+
+Phase3 yerel kaynakları kullanıcı isteğiyle mevcut güvenlik kapılarından geçirilerek private scc-development deposuna aktarılıyor. Yeni durum ve doğrulama sınırları: tools/reports/phase4/PHASE4_STATUS_TR.md. Vercel tam kaynak yedeği 1/5 dosyada doğrulanabildi; kesilen dosyalar tahmin edilmedi. CLI 65.17.0 yerel denendi, oturumsuz olduğu ve 44 audit bulgusu verdiği için karantinaya alındı. Gerçek entegrasyon/yayın kapısı kapalı; V5/CRM/üretim bağlantıları korunuyor.
+
+- Phase3 aktarım tekrarı: 21 ürün/domain/API, 21 araç güvenlik, 17 temel regresyon ve 15 adımlı doğrulama paketi geçti; beş viewportta 370 tesis/35 bölge seçimi tekrar doğrulandı. Kaynaklar önceki Phase3 SHA-256 değerleriyle aynı. Yeni CLI audit başarısızlığı karantinada korunur ve bu başarı kapsamına dahil değildir. Phase4 tam yedek/entegrasyon/yayın engeli devam eder.
