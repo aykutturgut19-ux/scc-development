@@ -84,3 +84,33 @@ Depo düzeyinde core.hooksPath=.githooks etkinleştirildi; hook executable. Hede
 Mevcut kaynak sürümleri/kurulumlar korundu. Canlı SCC Dashboard, Notion ve Vercel değiştirilmedi; yeni ücretli hizmet kullanılmadı. Commit/push sonucu işlem sonrasında Git SHA ve uzak ref karşılaştırmasıyla ayrıca doğrulanacak; bu kayıt henüz push başarısı iddiası değildir.
 
 - Son Taste tekrarında layout baseline 17/negative 26 bulgu; tam consistency 44 FAIL/10 WARN. Araç çalışıyor, örnek tasarım onaylı değildir. Git diff kontrolündeki tek log EOF boşluğu düzeltildi.
+
+- Koordinasyon 20261117T185104291767 / agency-agents / aborted: Örnek-kapsamlı görev kapısı altyapı dosyası düzenleyemez; kullanıcı tarafından istenen denetim altyapısı bakımı ayrı kaydedildi, değişiklik sonrası yeni koordinasyon ve tüm doğrulama zorunlu. Kanıt: tools/reports/coordination/20261117T185104291767.json
+
+- Koordinasyon 20261117T190139416487 / agency-agents / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T190139416487.json
+
+- Koordinasyon 20261117T190148784097 / taste-skill / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T190148784097.json
+
+- Koordinasyon 20261117T190152724343 / impeccable / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T190152724343.json
+
+- Koordinasyon 20261117T190156797545 / img2threejs / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T190156797545.json
+
+## Kalıcı güvenlik kapısı düzeltmeleri — 2026-11-17
+
+Önceki yayının 4c4f731c3004861d291de30f806dfe5adf182570 commit'i private origin/main ile eşleşmişti. Bu bakımda önceden bildirilen denetim eksikleri ele alındı: gerçek index blob taraması ve hook'ta index/çalışma ağacı eşitliği; tam 17 test kimliği/sonuç şeması; kod, config, lock ve rapor hash'lerine bağlı doğrulama mührü; başarısız workflow'ta eski başarıyı geçersizleştirme ve gerekçeli abort; koordinatörün kaynak kilitleri ve diğer raporları koruması; sentetik hesap dizini gizleme ve yabancı profil yazma negatif testleri.
+
+Npm kurulumları paket lock'unun geçişli sürümleri ve tüm dosya/symlink içerikleriyle kontrol edilir. Npm içerik manifestleri mevcut yerel kurulumun açıkça oluşturulmuş başlangıç kaydıdır, bağımsız yayıncı onayı değildir. Sysroot manifesti SHA-256 kilitli .deb dosyalarının temiz geçici çıkarımından türetildi ve mevcut kurulumla eşleşti. setup ve commit kapısı mevcut içerikte sapmayı reddeder; otomatik yeniden baseline/onarım yapmaz.
+
+Yeni tools/run_validation.py her gerekli kanıtı başlangıçta başarısız/bekliyor işaretler, tüm yerel paketi çalıştırır ve yalnız başarıda kesin kod/rapor hash'lerini kaydeder. Sonraki kod veya kanıt değişikliği commit'i engeller. Hook --staged salt okunur çalışır; raporu stage sonrasında değiştirmez. Önceki tarihsel sınırlamalar bu bölümle güncellenir. CLI custom-role oturumu ve Taste tasarım onayı sınırları değişmedi; frontend tasarım kusuru bu güvenlik bakımı kapsamına alınmadı.
+
+Canlı SCC, Notion ve Vercel değiştirilmedi; ücretli hizmet/model çağrısı kullanılmadı. Son test ve yayın sonucu tools/reports/phase2/validation-run.json ve validation-seal.json ile Git ref karşılaştırmasında raporlanır.
+
+- Koordinasyon 20261117T190329699097 / agency-agents / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T190329699097.json
+
+- Koordinasyon 20261117T190339269891 / taste-skill / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T190339269891.json
+
+- Koordinasyon 20261117T190344035953 / impeccable / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T190344035953.json
+
+- Koordinasyon 20261117T190348256215 / img2threejs / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T190348256215.json
+
+- Kalıcı düzeltmelerin son kodunda 21/21 sentetik güvenlik regresyonu, 17/17 temel regresyon ve 15 adımlı tam yerel doğrulama geçti. Dört araç koordinasyonu, yeni hesap/profil izolasyonu, offline restore, tarayıcı ve 3B akışları yeniden doğrulandı. Kod değişikliğinden sonra eski mühür reddi ayrıca gözlendi. Nihai audit bulgusuz; hook etkindir. Kanıt: tools/reports/phase2/hardening-final.json ve validation-seal.json.

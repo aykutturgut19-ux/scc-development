@@ -1,0 +1,39 @@
+{
+  "baseline": [
+    {
+      "width": 1440,
+      "overflow": false,
+      "h1Visible": true,
+      "headingColor": "rgb(28, 48, 41)",
+      "screenshot": "tools/artifacts/taste/viewport-1440.png",
+      "bytes": 37846
+    },
+    {
+      "width": 1024,
+      "overflow": false,
+      "h1Visible": true,
+      "headingColor": "rgb(28, 48, 41)",
+      "screenshot": "tools/artifacts/taste/viewport-1024.png",
+      "bytes": 34350
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "h1Visible": true,
+      "headingColor": "rgb(28, 48, 41)",
+      "screenshot": "tools/artifacts/taste/viewport-768.png",
+      "bytes": 28048
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "h1Visible": true,
+      "headingColor": "rgb(28, 48, 41)",
+      "screenshot": "tools/artifacts/taste/viewport-390.png",
+      "bytes": 24909
+    }
+  ],
+  "negativeOverflow": true,
+  "consoleErrors": [],
+  "passed": true
+}

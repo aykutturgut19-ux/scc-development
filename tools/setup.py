@@ -8,6 +8,7 @@ import platform
 import shutil
 import subprocess
 import tempfile
+from integrity import verify_tree, verify_packages
 
 ROOT = Path(__file__).resolve().parent.parent
 EVENTS = []
@@ -63,10 +64,14 @@ def npm(directory):
         for name, version in dependencies.items():
             actual = json.loads((directory / 'node_modules' / name / 'package.json').read_text())['version']
             if actual != version: raise RuntimeError('Dependency version drift: ' + name)
+        verify_packages(directory)
+        verify_tree(directory / 'node_modules', directory / 'installed-content.lock.json')
         EVENTS.append('reuse npm ' + str(directory.relative_to(ROOT)))
         return
     if not DOWNLOAD: raise RuntimeError('Missing npm dependencies: ' + str(directory))
     run(['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund', '--cache', ROOT / 'tools/cache/npm'], cwd=directory)
+    verify_packages(directory)
+    verify_tree(directory / 'node_modules', directory / 'installed-content.lock.json')
 
 
 def main():
@@ -140,6 +145,7 @@ def main():
             run(['dpkg-deb', '-x', deb, ROOT / 'tools/cache/sysroot'])
     stamp.parent.mkdir(parents=True, exist_ok=True)
     if not extracted: stamp.write_text(sha(libs_lock) + '\n')
+    verify_tree(ROOT / 'tools/cache/sysroot', ROOT / 'tools/browser/sysroot-content.lock.json', exclude=('.scc-libs-lock-sha256',))
     model = ROOT / 'tools/examples/img2threejs/src/model.ts'
     lock = json.loads((ROOT / 'tools/examples/img2threejs/model.lock.json').read_text())
     if not model.exists():

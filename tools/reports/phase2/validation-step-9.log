@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "network_used": false,
+  "source_input": "local shared Git object caches at locked commits",
+  "dependencies_input": "existing exact-version node_modules and Chromium caches",
+  "derived_profiles_regenerated": true,
+  "system_libraries_reextracted_in_scratch": true,
+  "model_regenerated_with_strict_gates": true,
+  "setup_exit": 0,
+  "verification_exit": 0,
+  "scope": "Cached clean-tree restoration; fresh external download availability not retested."
+}

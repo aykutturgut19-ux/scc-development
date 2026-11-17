@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "safety_regressions": 21,
+  "core_regressions": 17,
+  "validation_steps": 15,
+  "hook": "core.hooksPath=.githooks; --staged read-only index scan",
+  "source_report_seal": "tools/reports/phase2/validation-seal.json",
+  "native_cli_dispatch_verified": false,
+  "production_services_changed": false,
+  "paid_services_used": false,
+  "historical_findings": "Security/regression findings resolved; frontend design findings unchanged"
+}

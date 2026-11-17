@@ -1,0 +1,34 @@
+{
+  "id": "20261117T185104291767",
+  "tool": "agency-agents",
+  "task": "Kalıcı güvenlik ve regresyon kapısı düzeltmeleri",
+  "started": "2026-11-17T18:51:04.291805+00:00",
+  "memory_read": {
+    "AGENTS.md": {
+      "sha256": "ac7be83e0d72ff6d36be6f2df492bffceab55d7db55e64de05bad956a6036467",
+      "characters_read": 2722
+    },
+    "DEVELOPMENT_MEMORY.md": {
+      "sha256": "7d3568c33fb51ec36c4b2ac9f225448b94dec27b3a8d7e54f26a15c87527834a",
+      "characters_read": 14533
+    },
+    "CHANGELOG.md": {
+      "sha256": "ed0656358631f2aa0674191004d21abf2bfd44a1dc550f1e6936dbc8b30a5931",
+      "characters_read": 8992
+    }
+  },
+  "risk_review": [
+    "Global tek görev kilidi; diğer profil/kaynaklar salt okunur",
+    "Canlı sistem/ağ yok; yalnız sentetik test girdileri",
+    "Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz"
+  ],
+  "runs": [],
+  "checked": false,
+  "finished": "2026-11-17T18:51:36.505888+00:00",
+  "summary": "Örnek-kapsamlı görev kapısı altyapı dosyası düzenleyemez; kullanıcı tarafından istenen denetim altyapısı bakımı ayrı kaydedildi, değişiklik sonrası yeni koordinasyon ve tüm doğrulama zorunlu",
+  "status": "aborted",
+  "memory_updated": [
+    "DEVELOPMENT_MEMORY.md",
+    "CHANGELOG.md"
+  ]
+}

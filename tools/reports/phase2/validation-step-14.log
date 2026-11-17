@@ -1,0 +1,4 @@
+127.0.0.1 - - [17/Nov/2026 19:04:34] "GET /bad.html HTTP/1.1" 200 -
+127.0.0.1 - - [17/Nov/2026 19:04:34] code 404, message File not found
+127.0.0.1 - - [17/Nov/2026 19:04:34] "GET /favicon.ico HTTP/1.1" 404 -
+{'exit': 2, 'operational': True, 'findings': 3, 'launcher_engine_override': False}

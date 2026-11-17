@@ -78,3 +78,7 @@ python3 tools/precommit_audit.py
 Audit tüm tracked ve Git'e aday untracked dosyaları tarar; secret değerlerini çıktıya yazmaz. Sır dosyaları, bağımlılıklar, cache, büyük ikililer, türetilen dağıtımlar ve ekran görüntüleri ignore edilir. Paket/source lock'ları, özgün test kodu, roller ve metin kanıtları sürüm kontrolüne uygundur. Heuristik tarama güvenlik sertifikasyonu değildir.
 
 `.githooks/pre-commit` hazırdır; bu çalışma .git ayarını değiştirmediği için kalıcı olarak etkinleştirilmemiştir. Gelecekte kullanıcı tarafından başlatılan commit'te `git -c core.hooksPath=.githooks commit` aynı kapıyı kullanabilir. Burada stage, commit veya push yapılmamıştır.
+
+## Kalıcı commit kapısı
+
+Kod veya lock değişikliğinden sonra `python3 tools/run_validation.py` çalıştırın. Bu paket güvenlik negatif testlerini, dört araç koordinasyonunu, izolasyonu, restore ve tarayıcı/3B regresyonlarını yeniden üretir. Kaynak ve kanıt hashleri eşleşmeden audit geçmez. Ardından `python3 tools/precommit_audit.py`, stage ve normal commit sırasını kullanın. Etkin `.githooks/pre-commit` artık `--staged` ile gerçek index bloblarını tarar, index/çalışma ağacı farkını reddeder ve dosya yazmaz. `core.hooksPath=.githooks` bu depoda etkindir; yeni checkout'ta ayrıca etkinleştirilmelidir. İçerik manifestleri değiştirilmiş bir kurulumdan otomatik yenilenmez.

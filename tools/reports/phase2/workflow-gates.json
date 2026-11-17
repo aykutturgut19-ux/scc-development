@@ -11,7 +11,7 @@
       "expected": 0,
       "exit": 0,
       "passed": true,
-      "stdout": "BEGIN 20261117T184424716209 agency-agents\n",
+      "stdout": "BEGIN 20261117T190329699097 agency-agents\n",
       "stderr": ""
     },
     {
@@ -149,7 +149,7 @@
       "expected": 0,
       "exit": 0,
       "passed": true,
-      "stdout": "BEGIN 20261117T184432870326 taste-skill\n",
+      "stdout": "BEGIN 20261117T190339269891 taste-skill\n",
       "stderr": ""
     },
     {
@@ -194,7 +194,7 @@
       "expected": 0,
       "exit": 0,
       "passed": true,
-      "stdout": "BEGIN 20261117T184436231411 impeccable\n",
+      "stdout": "BEGIN 20261117T190344035953 impeccable\n",
       "stderr": ""
     },
     {
@@ -239,7 +239,7 @@
       "expected": 0,
       "exit": 0,
       "passed": true,
-      "stdout": "BEGIN 20261117T184439730646 img2threejs\n",
+      "stdout": "BEGIN 20261117T190348256215 img2threejs\n",
       "stderr": ""
     },
     {
@@ -275,5 +275,6 @@
       "stderr": ""
     }
   ],
-  "memory_updated": true
+  "memory_updated": true,
+  "cleanup": null
 }

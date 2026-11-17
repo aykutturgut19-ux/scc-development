@@ -10,6 +10,7 @@ import tomllib
 ROOT = Path(__file__).resolve().parent.parent
 REPORTS = ROOT / 'tools/reports'
 results = []
+(REPORTS / 'verification.json').write_text('[]\n')
 
 
 def check(name, ok):

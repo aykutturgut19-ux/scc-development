@@ -1,0 +1,9 @@
+{
+  "exit": 0,
+  "passed": true,
+  "foreign_canary_preserved": true,
+  "account_directories_hidden": true,
+  "foreign_profile_write_denied": true,
+  "stdout": "PASS allowed scope; foreign/root write denied; clean env; external network denied\n",
+  "stderr": ""
+}

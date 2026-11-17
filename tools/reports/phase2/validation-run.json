@@ -1,0 +1,131 @@
+{
+  "passed": true,
+  "steps": [
+    {
+      "command": [
+        "python3",
+        "tools/setup.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-0.log"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/verify.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-1.log"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/test_precommit_audit.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-2.log"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/test_safety_gates.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-3.log"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/audit_codex_roles.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-4.log"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/audit_skills.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-5.log"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/browser/test-guard.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-6.log"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/test_workflow_gates.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-7.log"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/test_coordination.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-8.log"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/test_restore.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-9.log"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "typecheck",
+        "--prefix",
+        "tools/examples/img2threejs"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-10.log"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "build",
+        "--prefix",
+        "tools/examples/img2threejs"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-11.log"
+    },
+    {
+      "command": [
+        "node",
+        "tools/browser/test-three.mjs"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-12.log"
+    },
+    {
+      "command": [
+        "node",
+        "tools/browser/test-visual.mjs"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-13.log"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/browser/test-impeccable.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-14.log"
+    }
+  ]
+}

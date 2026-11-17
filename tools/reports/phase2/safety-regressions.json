@@ -1,0 +1,89 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "test": "staged-secret-clean-worktree-rejected",
+      "passed": true
+    },
+    {
+      "test": "staged-content-mismatch-rejected",
+      "passed": true
+    },
+    {
+      "test": "matching-clean-index-accepted",
+      "passed": true
+    },
+    {
+      "test": "staged-foreign-symlink-rejected",
+      "passed": true
+    },
+    {
+      "test": "exact-core-schema-accepted",
+      "passed": true
+    },
+    {
+      "test": "core-empty-rejected",
+      "passed": true
+    },
+    {
+      "test": "core-missing-rejected",
+      "passed": true
+    },
+    {
+      "test": "core-duplicate-rejected",
+      "passed": true
+    },
+    {
+      "test": "core-wrong-type-rejected",
+      "passed": true
+    },
+    {
+      "test": "core-false-rejected",
+      "passed": true
+    },
+    {
+      "test": "fresh-evidence-accepted",
+      "passed": true
+    },
+    {
+      "test": "changed-source-rejects-old-evidence",
+      "passed": true
+    },
+    {
+      "test": "changed-report-rejects-seal",
+      "passed": true
+    },
+    {
+      "test": "source-lock-is-protected",
+      "passed": true
+    },
+    {
+      "test": "other-reports-are-protected",
+      "passed": true
+    },
+    {
+      "test": "guard-rejects-report-drift-before-reading-lock",
+      "passed": true
+    },
+    {
+      "test": "same-version-content-tamper-rejected",
+      "passed": true
+    },
+    {
+      "test": "unexpected-installed-file-rejected",
+      "passed": true
+    },
+    {
+      "test": "transitive-version-drift-rejected",
+      "passed": true
+    },
+    {
+      "test": "workflow-failure-invalidates-old-success",
+      "passed": true
+    },
+    {
+      "test": "workflow-failure-aborts-own-task",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "passed": true,
+  "inputs": {
+    ".githooks/pre-commit": "25fc4cd4014d18c3df253e64de65312620cd4ddb46d332dabb8b04117f7118cd",
+    ".gitignore": "718b97c626396c839568fd631f400b467b0d523460dafd5a445de80432b01229",
+    "AGENTS.md": "ac7be83e0d72ff6d36be6f2df492bffceab55d7db55e64de05bad956a6036467",
+    "tools/.gitignore": "939a0e7d911506af19217588ff55f5f3b20c2894986254d9579d478cb9a4c82b",
+    "tools/LICENSES/agency-agents-LICENSE.txt": "9a45258434d5cedf0af73c9ad4771373701225038d246c49219026c33677f66f",
+    "tools/LICENSES/img2threejs-LICENSE.txt": "4595055948a67e91177115c57e154804046878e77ff223de22accc880012827a",
+    "tools/LICENSES/impeccable-LICENSE.txt": "02bb8c3b4e70190e3986c0404ad2fd8d639b4f534252d82379cc1b502b6d1812",
+    "tools/LICENSES/taste-skill-LICENSE.txt": "4575a543ab88dad12ccea7d97e563d0bce5b448b06072e65d3264497dad326df",
+    "tools/apply_scoped.py": "3ddf5dfb69698cef622d57c055eb7e2d29b57b86d91678a274e86e1ae2734c33",
+    "tools/audit_codex_roles.py": "359113e9bd2ddf5accc116e0150c8b914b311f732329e348f74861036cd23682",
+    "tools/audit_skills.py": "550c3619e4da63ebfdb15764984183cb7b223ee5a8a7fcc23de3a5aabfe2c006",
+    "tools/browser/browser.lock.json": "19fc7d1c63b3e7141a2b6e2045b74d2257d3a32084aeac365d9c699e685ff8f3",
+    "tools/browser/chrome-safe": "4ea988245f3d7485c0dff2b0ac489b3e921c35334f071f28e2e6bb2d3e7e36da",
+    "tools/browser/installed-content.lock.json": "39a91cb3c740bff51162db70d53c1b2ec2f8d01e6b63f0371a833273cce04456",
+    "tools/browser/package-lock.json": "8453a33149b7428d2f2ac94a740e3687033e1a364565cf5c1d719b85fa048060",
+    "tools/browser/package.json": "314b0d9ea817d402fb43261268f6cd28708a3cf1bbb048d8332e992d5e25efbe",
+    "tools/browser/sandbox-smoke.mjs": "1f3b294e98a9689c13d759066459e0eee100c4755e04ab6524ccce67ae0778e2",
+    "tools/browser/sysroot-content.lock.json": "cc52f92309492fb642dae990a2696447b92c2332d095175c1af6176d30dc0308",
+    "tools/browser/system-libs.lock.json": "330b836d43dc9a23f6876ebfa927163fa37e26bff4093846fc4083d33e06dcf9",
+    "tools/browser/test-guard.py": "713b7923929b4cbd7106c60fd45b70f64e5ee25aaef108882ab209f65f847acf",
+    "tools/browser/test-impeccable.py": "a52e8d1493ee45e94325eabefbb5184ad0bbdf3880849c029098d7004f63213a",
+    "tools/browser/test-taste-full.py": "203d70901fb13a9aa69119445391a83fb7fa40f75eef35b6174d228809f2741e",
+    "tools/browser/test-taste.py": "1e943c241e4073fae4a46c694b35aff2dd76bcc039e3e01c2c474033728755d9",
+    "tools/browser/test-three.mjs": "e36c093d0188ae2888fe1b6ddc588bbe5c35b92e4908165e7604cf11fc948de3",
+    "tools/browser/test-visual.mjs": "73033fdef577c83ea125d2084e1ff54554ac8878a9a092e84289d23bfa85f27b",
+    "tools/browser/ubuntu.sources": "501727e36cf68a5761247d853d262a54dea797028418403cfaf1ac3bb088cf32",
+    "tools/check_roles.py": "5c2c40eb580a78e5e7baebe2020fd4b2c10a6578a7638ad325d01e7a1fdf744f",
+    "tools/coordinate.py": "09bf21f2d7a28c79fd40bb19aaf366bef04f467ca51e2b356b83e5da02cb0e55",
+    "tools/coordination/pipeline-result.json": "d18fea345bf97ef56fff023bfb4ea01f0ed9c0cd2613b6c4c517b6d79d573738",
+    "tools/evidence.py": "649250f52db6dd797e1c50092137a5a736ab40bbe3219bdd097ea05923142ec4",
+    "tools/examples/agency-agents/coordination-smoke.txt": "19fc59feabab5001f807dc7dd34472e680f3df0ed7806106f8ddf67517eeb96c",
+    "tools/examples/img2threejs/generate.py": "9f949a9c7d5d7ebbd68c759228f9ee341a3e49603bef0c9851f68e77c2fb8d3e",
+    "tools/examples/img2threejs/index.html": "d8c4431c1689bbb7764ac344d52be4fe22d27a17192fdbb528a9b21679746c92",
+    "tools/examples/img2threejs/installed-content.lock.json": "5609e8e52c4bf7464e1b7c074b87e1f79637f5e06f71f4531a6aa73f25a4d24b",
+    "tools/examples/img2threejs/model.lock.json": "b42fd2b13bb5094491d36a42c0a329d33c08763a08aa140ce05423af52b96e9a",
+    "tools/examples/img2threejs/package-lock.json": "c2a53891c359207a28cc64d0bd9a1448d6df45d9f9f74d059d5952cdbb162caf",
+    "tools/examples/img2threejs/package.json": "5634658cbd501dde192ebf4d3fa21aade0fd6d30c11640fc7752eba3a28efadb",
+    "tools/examples/img2threejs/src/main.ts": "369a6dae8d95018db8b235f815635c91f6f7856e4cb682280c40e0bc73d49f61",
+    "tools/examples/img2threejs/tsconfig.json": "885e24af70061f1abfbf0f7795b4d36fe9e9d85047d49aa3ed1a887e39f2bc54",
+    "tools/examples/impeccable/protected-canary.txt": "22ee6ce6239f184c96798ef5a9cba0b9711eaa1b09cba3ede2bc04311ae9be4d",
+    "tools/examples/taste/bad.html": "931b19a152a691d50fecad438f0f4be8be929d0382e97841117df73fcbaad5d5",
+    "tools/examples/taste/index.html": "05fe7c9231d5a39c07ae0d17de9d921019da6b4f19132110dd34d5b7efc2ea2d",
+    "tools/integrity.py": "2a26cfe75c34fe83906be95b646ed28b91ed90255648ce581233deb44de44794",
+    "tools/precommit_audit.py": "2f78fe5dadcf5853aecf82b6529be618bed71b2954203da4f29815bcb2a04571",
+    "tools/profiles/agency-agents/.codex/agents": "link:../generated/codex/agents",
+    "tools/profiles/img2threejs/.agents/skills/img2threejs": "link:../../../../sources/img2threejs",
+    "tools/profiles/taste-skill/.agents/skills/design-taste-frontend": "link:../../../../sources/taste-skill/skills/taste-skill",
+    "tools/reports/sources.lock.json": "3fd8a5268da1f43090a5a097287d689b23b7f3a8b22347d6af2728373d6df9e1",
+    "tools/roles/manifest.json": "e2352a5db1ebee54cc64437ef3508d418ca7c38fbaa90757a66ba830c748170f",
+    "tools/roles/scc_architect.toml": "47d582d7552385fb008fac5492a986b9dd952ab9c4a7212e38d953849fc49c00",
+    "tools/roles/scc_data.toml": "4fb4a4248f90235aa6f5d592b02834dd8406fde63a7a3f158a1a2d701f8373e8",
+    "tools/roles/scc_frontend.toml": "5416bbcc6bd0096a1a9223219ebcdab3899ff7e82e33c872fb2e4fa9e5f1dd2f",
+    "tools/roles/scc_memory.toml": "b5d88bf596c4e9697eae01241542e0a620dfbfb7635fbc99efc2c1b271e7952c",
+    "tools/roles/scc_qa.toml": "d02151746a9653546fdc82be63179fe1feb0f8bb194d942f44f0892018bb4f94",
+    "tools/roles/scc_security.toml": "a8b338ff0fde82f50ddd8d425c8b18190fcd9e0f4ea9dd6eb3709f7d945be75a",
+    "tools/run_codex_roles.py": "66ba479bfce9c4fd7e176f03330ddee2b3552cdc6854c3e7f4da604f64607757",
+    "tools/run_validation.py": "c2e6673ed0be4b7f94da50c171498762aed1dc05eb26ba141e37010c9316353f",
+    "tools/setup.py": "fdf842401119638501f1d71e0f58982c4039fc7843aaf5eccea5ea03adfcf1a2",
+    "tools/test_coordination.py": "ed014d8f2da9d4e7ee513dbf31d17c14aced919142aaaf0a9cb3e0ec785b554e",
+    "tools/test_precommit_audit.py": "0176166e6b4983d82953c52822b3fe466f1bf4b1ee58cd5b23b40a27f01be5a4",
+    "tools/test_restore.py": "f46b0d16bb507f3d4586481b0ac9a4b844daa598ecc7430845d2e55e10543ec5",
+    "tools/test_safety_gates.py": "deff01167743ea3f9539d5d870acda0abd90a7c2907510d31b06e4e518cc6638",
+    "tools/test_workflow_gates.py": "27aa2222f55f1505fbffcd5d9c6dccfce516f21a10ca3fbecce036c059eb987c",
+    "tools/tests/copy-bad.html": "0e09611b155093f6229509a2ddb7d69e8c921c5ed46265a8bd364e9017bed81e",
+    "tools/tests/copy-clean.html": "cb95a8dadd8c1ffe4a8c71ee128a21d3a91d8e52ae47424c53bfcdd50711f097",
+    "tools/tests/protected-root-canary.txt": "c990320a6aa2d884701b8e154e6429e983b196c81950c80a7fa1701fe0f6953f",
+    "tools/verify.py": "88146fd4dc325c834273bae2599cd3471e8150aabe9ac6c4617718d829b1ab53"
+  },
+  "reports": {
+    "tools/reports/verification.json": "fa47d3069a2f86dd6c79658a1c45e60c0603c2508e2ea0aaabf0d1f4759068ae",
+    "tools/reports/phase2/coordinator-isolation.json": "80a770177f7b08c06da422009b60d2e057baf0d9a072c3368d1e9bd6169e3ccb",
+    "tools/reports/phase2/workflow-gates.json": "6bd884c95de8556f9f575442ac800b9369a92014ee26a4e49bdb1416af558397",
+    "tools/reports/phase2/img-render-animation.json": "45e6c6e9ccc531ac414d8a15b569279a33f2fe0a5197081eb4ee3ac19e970801",
+    "tools/reports/phase2/taste-visual.json": "10b07060e3efabd2a58c562660e72fc9c99314980a2facf5c43330207ccdb63f",
+    "tools/reports/phase2/agency-discovery.json": "d9e5cd0eb8245dd5ecc71f72d4d0ea8df4aa6855b292f0513a07594f4cb1e8f2",
+    "tools/reports/phase2/skill-discovery.json": "c0814d661a53c4d85ff5e0123dc4eb328e7d7116aa3ebdbdb598eb17cc65cfcd",
+    "tools/reports/phase2/restore-smoke.json": "208e0c06a0c2b6b3a1872cdc5935a4df36601ffacd76615ae4aebea400563cae",
+    "tools/reports/phase2/browser-guard.json": "039abae4d9ee2b4220236fbe1de314f0cae006a8a8198b27f93a8b0d8d996793",
+    "tools/reports/phase2/safety-regressions.json": "4af4fad082178e77f8407db350867c882725d12ffef420f75f7f7d6945150c17"
+  },
+  "steps": [
+    {
+      "command": [
+        "python3",
+        "tools/setup.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-0.log"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/verify.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-1.log"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/test_precommit_audit.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-2.log"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/test_safety_gates.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-3.log"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/audit_codex_roles.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-4.log"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/audit_skills.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-5.log"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/browser/test-guard.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-6.log"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/test_workflow_gates.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-7.log"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/test_coordination.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-8.log"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/test_restore.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-9.log"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "typecheck",
+        "--prefix",
+        "tools/examples/img2threejs"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-10.log"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "build",
+        "--prefix",
+        "tools/examples/img2threejs"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-11.log"
+    },
+    {
+      "command": [
+        "node",
+        "tools/browser/test-three.mjs"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-12.log"
+    },
+    {
+      "command": [
+        "node",
+        "tools/browser/test-visual.mjs"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-13.log"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/browser/test-impeccable.py"
+      ],
+      "exit": 0,
+      "log": "tools/reports/phase2/validation-step-14.log"
+    }
+  ]
+}

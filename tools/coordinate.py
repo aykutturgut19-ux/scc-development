@@ -9,12 +9,14 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from evidence import core_passed
 
 ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / 'tools/state/coordinator'
 REPORTS = ROOT / 'tools/reports/coordination'
 MEMORY = ('AGENTS.md', 'DEVELOPMENT_MEMORY.md', 'CHANGELOG.md')
 TOOLS = ('agency-agents', 'taste-skill', 'impeccable', 'img2threejs')
+VERIFY_LOGS = {'tools/reports/verify-' + name + '.log' for name in ('engine-probe', 'impeccable-clean', 'impeccable-positive', 'taste-clean', 'taste-bad', 'test_workflow_state', 'test_camera_fitting_safety')}
 EXAMPLES = {'agency-agents': 'agency-agents', 'taste-skill': 'taste', 'impeccable': 'impeccable', 'img2threejs': 'img2threejs'}
 
 
@@ -37,13 +39,19 @@ def eligible_files():
     files = subprocess.check_output(
         ['git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard'],
         cwd=ROOT).decode().split('\0')
-    return [ROOT / name for name in files if name and not name.startswith('tools/reports/')]
+    return [ROOT / name for name in files if name]
 
 
-def snapshot(tool):
+def snapshot(tool, task_id=None):
     allowed = ROOT / 'tools/examples' / EXAMPLES[tool]
     out = {}
     for file in eligible_files():
+        name = str(file.relative_to(ROOT))
+        # Only this task's logs and the registered regression producer may write reports.
+        if name == 'tools/reports/verification.json' or name in VERIFY_LOGS:
+            continue
+        if task_id and name.startswith('tools/reports/coordination/' + task_id) and file.suffix in ('.json', '.log'):
+            continue
         if file == allowed or allowed in file.parents:
             continue
         if file.is_symlink():
@@ -83,12 +91,12 @@ def active():
 
 
 def guard(record):
-    sources_unchanged()
-    current = snapshot(record['tool'])
+    current = snapshot(record['tool'], record['id'])
     previous = record['protected']
     changed = sorted(k for k in set(current) | set(previous) if current.get(k) != previous.get(k))
     if changed:
         raise RuntimeError('Kapsam dışı değişiklik/çakışma: ' + ', '.join(changed[:12]))
+    sources_unchanged()
 
 
 def begin(tool, task):
@@ -102,7 +110,7 @@ def begin(tool, task):
         readings[name] = {'sha256': digest(ROOT / name), 'characters_read': len(text)}
     # Read the last local results, including their limits, before starting work.
     baseline = json.loads((ROOT / 'tools/reports/verification.json').read_text())
-    if not baseline or not all(test.get('passed') for test in baseline):
+    if not core_passed(baseline):
         raise RuntimeError('Önce temel regresyonları düzeltin')
     sources_unchanged()
     record = {'id': datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%f'),
@@ -110,7 +118,8 @@ def begin(tool, task):
               'risk_review': ['Global tek görev kilidi; diğer profil/kaynaklar salt okunur',
                               'Canlı sistem/ağ yok; yalnız sentetik test girdileri',
                               'Regresyon ve hafıza güncellemesi bitmeden tamamlanamaz'],
-              'protected': snapshot(tool), 'runs': [], 'checked': False}
+              'runs': [], 'checked': False}
+    record['protected'] = snapshot(tool, record['id'])
     dump(STATE / 'active.json', record)
     print('BEGIN', record['id'], tool)
 
@@ -205,7 +214,7 @@ def check():
     p = subprocess.run([sys.executable, str(ROOT / 'tools/verify.py')], cwd=ROOT,
                        capture_output=True, text=True, timeout=120)
     (REPORTS / (record['id'] + '-regression.log')).write_text(p.stdout + p.stderr)
-    if p.returncode:
+    if p.returncode or not core_passed(json.loads((ROOT / 'tools/reports/verification.json').read_text())):
         raise RuntimeError('Regresyonlar geçmedi')
     guard(record)
     record['checked'] = True

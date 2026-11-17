@@ -1,10 +1,15 @@
 """Audit every Git candidate without printing secret values; never stage, commit or push."""
+import argparse
+import os
 import hashlib
 import json
 from pathlib import Path
 import re
 import subprocess
 import sys
+
+from evidence import validation_issues
+from integrity import validate_installations
 
 ROOT = Path(__file__).resolve().parent.parent
 REPORT = ROOT / 'tools/reports/phase2/precommit-audit.json'
@@ -21,9 +26,39 @@ def content_issues(data):
     return [name for name, rule in SECRET_RULES.items() if rule.search(data)]
 
 
-def audit():
-    paths = subprocess.check_output(['git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard'], cwd=ROOT).decode().split('\0')
+def index_findings(root, require_match=False):
+    """Read the actual staged blobs, never substitute working-tree content."""
+    records = subprocess.check_output(['git', 'ls-files', '--stage', '-z'], cwd=root).split(b'\0')
     findings = []
+    for record in filter(None, records):
+        metadata, raw_name = record.split(b'\t', 1)
+        mode, oid, stage = metadata.decode().split()
+        name = os.fsdecode(raw_name)
+        if stage != '0' or mode not in ('100644', '100755', '120000'):
+            findings.append({'path': name, 'rule': 'unsupported-index-entry'})
+            continue
+        data = subprocess.check_output(['git', 'cat-file', 'blob', oid], cwd=root)
+        findings.extend({'path': name, 'rule': 'index-' + x} for x in content_issues(data))
+        if len(data) > 1_000_000 or b'\0' in data[:8192]:
+            findings.append({'path': name, 'rule': 'index-binary-or-large-file'})
+        file = root / name
+        if mode == '120000':
+            target = (file.parent / os.fsdecode(data)).resolve()
+            if not target.is_relative_to(root / 'tools') or not target.exists():
+                findings.append({'path': name, 'rule': 'index-foreign-or-broken-symlink'})
+        if require_match:
+            expected = os.fsencode(file.readlink()) if file.is_symlink() else file.read_bytes() if file.is_file() else None
+            if data != expected:
+                findings.append({'path': name, 'rule': 'index-worktree-mismatch'})
+    return findings
+
+
+def audit(staged=False):
+    paths = subprocess.check_output(['git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard'], cwd=ROOT).decode().split('\0')
+    findings = index_findings(ROOT, require_match=staged)
+    if staged:
+        indexed = set(filter(None, subprocess.check_output(['git', 'ls-files', '-z', '--cached'], cwd=ROOT).decode().split('\0')))
+        findings.extend({'path': name, 'rule': 'unstaged-git-candidate'} for name in sorted(set(filter(None, paths)) - indexed))
     inventory = []
     for name in sorted(set(filter(None, paths))):
         file = ROOT / name
@@ -53,25 +88,24 @@ def audit():
     for name in ('AGENTS.md', 'DEVELOPMENT_MEMORY.md', 'CHANGELOG.md'):
         if not (ROOT / name).exists() or not (ROOT / name).read_text().strip():
             findings.append({'path': name, 'rule': 'missing-memory'})
-    verification = ROOT / 'tools/reports/verification.json'
-    if not verification.exists() or not all(item.get('passed') for item in json.loads(verification.read_text())):
-        findings.append({'path': str(verification.relative_to(ROOT)), 'rule': 'core-regressions-not-passing'})
-    for evidence in ('coordinator-isolation.json', 'workflow-gates.json', 'img-render-animation.json',
-                     'taste-visual.json', 'agency-discovery.json', 'skill-discovery.json',
-                     'restore-smoke.json', 'browser-guard.json'):
-        file = ROOT / 'tools/reports/phase2' / evidence
-        if not file.exists() or not json.loads(file.read_text()).get('passed'):
-            findings.append({'path': str(file.relative_to(ROOT)), 'rule': 'missing-phase2-test-evidence'})
+    try:
+        validate_installations(ROOT)
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+        findings.append({'path': 'tools', 'rule': 'installed-content-or-source-drift'})
+    findings.extend({'path': 'tools/reports/phase2/validation-seal.json', 'rule': issue} for issue in validation_issues(ROOT))
     result = {'passed': not findings, 'candidate_count': len(set(filter(None, paths))),
               'findings': findings, 'inventory': inventory,
               'scope': 'Tracked and nonignored untracked Git candidates, not ignored secrets/caches. Heuristic scanning is not a security certification.',
               'self_report_hash_excluded': str(REPORT.relative_to(ROOT)),
               'commit_created': False, 'push_performed': False}
-    REPORT.parent.mkdir(parents=True, exist_ok=True)
-    REPORT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+    if not staged:  # A hook must not mutate staged evidence or the worktree.
+        REPORT.parent.mkdir(parents=True, exist_ok=True)
+        REPORT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     print(json.dumps({'passed': result['passed'], 'candidate_count': result['candidate_count'], 'findings': findings}, indent=2))
     return not findings
 
 
 if __name__ == '__main__':
-    sys.exit(0 if audit() else 1)
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--staged', action='store_true')
+    sys.exit(0 if audit(parser.parse_args().staged) else 1)

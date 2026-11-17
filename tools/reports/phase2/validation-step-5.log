@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "profiles": [
+    {
+      "cwd": "/workspaces/scc-development/tools/profiles/taste-skill",
+      "errors": [],
+      "skills": [
+        {
+          "name": "taste-skill:design-taste-frontend",
+          "path": "/workspaces/scc-development/tools/sources/taste-skill/skills/taste-skill/SKILL.md",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "cwd": "/workspaces/scc-development/tools/profiles/impeccable",
+      "errors": [],
+      "skills": [
+        {
+          "name": "impeccable",
+          "path": "/workspaces/scc-development/tools/profiles/impeccable/.agents/skills/impeccable/SKILL.md",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "cwd": "/workspaces/scc-development/tools/profiles/img2threejs",
+      "errors": [],
+      "skills": [
+        {
+          "name": "img2threejs",
+          "path": "/workspaces/scc-development/tools/sources/img2threejs/SKILL.md",
+          "enabled": true
+        }
+      ]
+    }
+  ],
+  "model_called": false,
+  "scope": "Fresh isolated Codex home; current disk entries only, not the managed account session or a skill model invocation."
+}
