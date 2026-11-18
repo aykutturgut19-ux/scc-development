@@ -29,12 +29,13 @@ while (( SECONDS < end-180 )); do
      c=absent; g=absent; n=unverified; v=unverified
      timeout 15 codex login status >/dev/null 2>&1 && c=authenticated
      timeout 15 gh auth status >/dev/null 2>&1 && g=authenticated
-     result="codex=$c github=$g notion=$n vercel=$v";;
+     api=$(timeout 30 node "$D/connector-health.mjs" 2>/dev/null) || api="notion=probe_failed vercel=probe_failed"
+     result="codex=$c github=$g $(printf '%s' "$api" | tr '\n' ' ')";;
     candidate-syntax)
      f="$D/work-SCC-V4-001/regression.test.cjs"
      if [[ -f "$f" && ! -L "$f" ]] && timeout 15 node --check "$f"; then result=SYNTAX_PASS_REVIEW_PENDING; fi;;
     install-playwright)
-     if timeout 120 npm install --prefix "$D/tools/playwright" --ignore-scripts --no-audit --no-fund --save-exact @playwright/test@1.56.1 >/dev/null 2>&1 && node -e 'if(require(process.argv[1]).version!=="1.56.1")process.exit(1)' "$D/tools/playwright/node_modules/@playwright/test/package.json"; then result=PACKAGE_INSTALLED_1.56.1; fi;;
+     if timeout 120 env -u NOTION_TOKEN -u VERCEL_TOKEN npm install --prefix "$D/tools/playwright" --ignore-scripts --no-audit --no-fund --save-exact @playwright/test@1.56.1 >/dev/null 2>&1 && node -e 'if(require(process.argv[1]).version!=="1.56.1")process.exit(1)' "$D/tools/playwright/node_modules/@playwright/test/package.json"; then result=PACKAGE_INSTALLED_1.56.1; fi;;
    esac
    printf '%s\n' "$result" > "$D/state/$id.tmp"
    mv "$D/state/$id.tmp" "$D/state/$id.result"
