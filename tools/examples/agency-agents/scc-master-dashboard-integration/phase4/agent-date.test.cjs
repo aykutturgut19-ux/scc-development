@@ -1,0 +1,1 @@
+const assert=require('node:assert/strict'),{plan}=require('./api/agent');const now=Date.parse('2026-11-18');const items=['2026-09-31','2026-02-29','2026-10-01','2026-12-01'].map(extra=>({name:extra,extra:extra+' · Analiz bekliyor'}));assert.deepEqual(plan({trials:items},now).map(x=>x.name),['2026-10-01']);console.log('AGENT_STRICT_DATE_PASS');
