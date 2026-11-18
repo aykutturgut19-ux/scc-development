@@ -1,0 +1,2 @@
+function summarize(m){const c=m.counts; if(!c||!['visits','trials','samples'].every(k=>Number.isSafeInteger(c[k])&&c[k]>=0)||!Number.isSafeInteger(m.completed)||!Number.isSafeInteger(m.periodVisits))throw Error('invalid metrics');return `Toplam ziyaret: ${c.visits}; tamamlanan: ${m.completed}; Haziran–Aralık ziyaret kaydı: ${m.periodVisits}; endüstriyel deneme: ${c.trials}; numune: ${c.samples}. Deneme başarısı ve satış tahmini için ek veri gerekir.`;}
+module.exports=summarize;
