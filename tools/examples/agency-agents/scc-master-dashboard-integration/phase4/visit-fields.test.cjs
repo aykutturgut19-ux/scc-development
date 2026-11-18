@@ -1,1 +1,3 @@
 const assert=require('node:assert/strict');const f=require('./api/visit-fields');for(const [x,month,completed] of [[{"extra":"2026-06-15 Tamamlandı"},6,true],[{"extra":"2026-06-31 Tamamlandı"},null,true],[{"extra":"Takip 2026-07-01 Tamamlandı"},null,false],[{"extra":"2026-07-01 Not: Tamamlandı"},7,false],[{"extra":"2026-12-31","status":"Tamamlandı"},12,true],[{"extra":"2026-05-01 Tamamlandı"},null,true],[{"extra":"2026-09-00"},null,false],[{"extra":"2026-07-01 Tamamlanmadı"},7,false]])assert.deepEqual(f(x),{month,completed});console.log('8/8 visit fields');
+
+require('node:assert/strict').deepEqual(require('./api/visit-fields')({extra:'2026-06-15 · Tamamlandı'}),{month:6,completed:true});
