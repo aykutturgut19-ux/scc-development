@@ -1,0 +1,2 @@
+# 2026-11-18 provider verification
+Vercel preview dpl_8461K4f9QjRqFk1y7viUi68DQ44y: five Node test groups passed; HTTP 200 but no verified model text. Second independent diagnostic preview dpl_3YbWgtEoRPoHR9p1Mh5rFT39D6Ff: HTTP 200, finish stop, nonempty text, model inclusionai/ling-3.2-flash:free, reported cost 0. No company data sent. Timeout increased to 25s and token budget to 400 in candidate; candidate not yet deployed or end-to-end verified.
