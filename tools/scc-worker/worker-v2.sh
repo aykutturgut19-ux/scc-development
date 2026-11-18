@@ -14,7 +14,8 @@ while (( SECONDS < deadline )); do
   while IFS=$'\t' read -r cid encoded; do
     [[ "$cid" =~ ^[0-9]+$ && -n "$encoded" ]] || continue
     body=$(printf '%s' "$encoded" | base64 -d) || continue
-    [[ "$body" =~ ^(SCC-V2-[0-9]{3,8})\ \|\ READY\ \|\ (git-status-v1|tool-inventory-v1)$ ]] || continue
+    pattern='^(SCC-V2-[0-9]{3,8}) [|] READY [|] (git-status-v1|tool-inventory-v1)$'
+    [[ "$body" =~ $pattern ]] || continue
     id=${BASH_REMATCH[1]}
     kind=${BASH_REMATCH[2]}
     [[ ! -e "$D/$id.started" ]] || continue
