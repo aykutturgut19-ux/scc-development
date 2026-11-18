@@ -1,0 +1,2 @@
+function visitFields(x){const extra=String(x.extra||'').trim();const m=extra.match(/^(20\d{2})-(\d{2})-(\d{2})(?=\s|$)/);let month=null;if(m){const y=+m[1],n=+m[2],d=+m[3],dt=new Date(Date.UTC(y,n-1,d));if(dt.getUTCFullYear()===y&&dt.getUTCMonth()===n-1&&dt.getUTCDate()===d&&y===2026&&n>=6&&n<=12)month=n;}const status=typeof x.status==='string'?x.status.trim():extra.replace(/^\d{4}-\d{2}-\d{2}\s*/,'').trim();return {month,completed:status==='Tamamlandı'};}
+module.exports=visitFields;
