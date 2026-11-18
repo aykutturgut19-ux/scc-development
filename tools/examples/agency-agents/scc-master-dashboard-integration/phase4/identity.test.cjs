@@ -1,0 +1,3 @@
+const assert=require('node:assert/strict');const identity=require('./api/record-identity');
+for(const [x,y,w] of [[{"url":"https://app.notion.com/p/0123456789abcdef0123456789abcdef"},{"url":"https://www.notion.so/Title-01234567-89ab-cdef-0123-456789abcdef?pvs=4"},true],[{"url":"https://evil.invalid/0123456789abcdef0123456789abcdef"},{"url":"https://app.notion.com/p/0123456789abcdef0123456789abcdef"},false],[{"name":"a|b","extra":"c"},{"name":"a","extra":"b|c"},false],[{"name":"a","extra":"b"},{"name":"a","extra":"b"},true],[{"url":"https://app.notion.com/p/0123456789abcdef0123456789abcdef"},{"url":"https://app.notion.com/p/0123456789abcdef0123456789abcdef?pvs=4"},true]])assert.equal(identity(x)===identity(y),w);
+console.log('5/5 identity cases');
