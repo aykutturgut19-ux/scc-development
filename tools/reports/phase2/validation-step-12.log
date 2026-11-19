@@ -20,7 +20,7 @@
   },
   "after": {
     "frames": 7,
-    "angle": 0.11315000000037254,
+    "angle": 0.11585000000009313,
     "running": true,
     "meshCount": 2,
     "bounds": [
@@ -32,13 +32,13 @@
     "triangles": 3456,
     "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
     "pixels": {
-      "foreground": 38833,
+      "foreground": 38403,
       "total": 480000
     }
   },
   "paused": {
     "frames": 12,
-    "angle": 0.21305000000074503,
+    "angle": 0.20049999999999998,
     "running": false,
     "meshCount": 2,
     "bounds": [
@@ -50,13 +50,13 @@
     "triangles": 3456,
     "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
     "pixels": {
-      "foreground": 22500,
+      "foreground": 24457,
       "total": 480000
     }
   },
   "resumed": {
     "frames": 14,
-    "angle": 0.263050000000745,
+    "angle": 0.2505,
     "running": true,
     "meshCount": 2,
     "bounds": [
@@ -68,7 +68,7 @@
     "triangles": 3456,
     "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
     "pixels": {
-      "foreground": 17050,
+      "foreground": 17057,
       "total": 480000
     }
   },

@@ -243,3 +243,11 @@ Phase3 yerel kaynakları kullanıcı isteğiyle mevcut güvenlik kapılarından 
 - Koordinasyon 20261117T215928447258 / impeccable / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T215928447258.json
 
 - Koordinasyon 20261117T215932798976 / img2threejs / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261117T215932798976.json
+
+- Koordinasyon 20261119T213624288765 / agency-agents / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261119T213624288765.json
+
+- Koordinasyon 20261119T213632236478 / taste-skill / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261119T213632236478.json
+
+- Koordinasyon 20261119T213635847022 / impeccable / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261119T213635847022.json
+
+- Koordinasyon 20261119T213639296686 / img2threejs / complete: Offline registered smoke and core regressions passed; model invocation not tested. Kanıt: tools/reports/coordination/20261119T213639296686.json
