@@ -1,0 +1,21 @@
+name: SCC four-role KPI regression
+on:
+  push:
+    branches:
+      - scc-four-roles-actual-kpi-fix-20261120
+  pull_request:
+    paths:
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/**'
+  workflow_dispatch:
+jobs:
+  kpi-and-api-tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: API and KPI regression (synthetic, no secrets)
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api.test.cjs
