@@ -1,0 +1,31 @@
+name: SCC dashboard browser visual QA
+on:
+  push:
+    branches: [scc-four-roles-actual-kpi-fix-20261120]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated Playwright browser
+        run: |
+          mkdir -p tools/browser/node_modules
+          npm install --prefix tools/browser --no-save playwright@1.58.2
+          npx --prefix tools/browser playwright install --with-deps chromium
+      - name: Run visual and functional browser tests
+        run: |
+          node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/browser.test.mjs
+      - name: Preserve visual screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scc-dashboard-visual-screenshots
+          path: tools/artifacts/agency-agents/phase4/dashboard-*.png
+          if-no-files-found: warn
