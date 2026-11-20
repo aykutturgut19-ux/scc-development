@@ -22,3 +22,6 @@ jobs:
 
       - name: Mobile UX accessibility contract
         run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/mobile-ux.test.cjs
+
+      - name: Premium dashboard design contract
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/premium-design.test.cjs
