@@ -14,7 +14,7 @@ test('rejects invalid byte sequences and replacement characters',()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'scc-utf8-'));
  try {
   const bad=path.join(dir,'bad.js');fs.writeFileSync(bad,Buffer.from([0x63,0x6f,0x6e,0x73,0x74,0x20,0xff]));assert.equal(inspect(bad),'invalid UTF-8');
-  const replacement=path.join(dir,'replacement.js');fs.writeFileSync(replacement,"const x='�';");assert.equal(inspect(replacement),'Unicode replacement character U+FFFD');
+  const replacement=path.join(dir,'replacement.js');fs.writeFileSync(replacement,"const x='" + String.fromCharCode(0xFFFD) + "';");assert.equal(inspect(replacement),'Unicode replacement character U+FFFD');
   const failures=[];walk(dir,failures);assert.equal(failures.length,2);
  } finally {fs.rmSync(dir,{recursive:true,force:true});}
 });
