@@ -1,0 +1,57 @@
+name: SCC autonomous four-lane review
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+  push:
+    branches:
+      - scc-autonomous-four-lanes-20261120
+permissions:
+  contents: read
+  issues: read
+concurrency:
+  group: scc-four-lanes-review
+  cancel-in-progress: false
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Intake GitHub issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/scc-four-lanes/run.cjs worker
+  design:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/scc-four-lanes/run.cjs design
+  analyst:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Live Notion read-only KPI probe
+        env:
+          SCC_NOTION_READ_TOKEN: ${{ secrets.SCC_NOTION_READ_TOKEN }}
+          SCC_NOTION_KPI_PAGE_ID: 41722dadc33a813d8bafd0cf86cfa787
+        run: node tools/scc-four-lanes/run.cjs analyst
+  auditor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Security static review
+        run: node tools/scc-four-lanes/run.cjs security
+      - name: Existing CRM API regression
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api.test.cjs
