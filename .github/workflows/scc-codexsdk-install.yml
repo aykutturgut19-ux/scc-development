@@ -23,6 +23,8 @@ jobs:
           npm install --no-audit --no-fund @openai/codex-sdk
           npm ls --depth=0
       - name: Validate real package export
-        run: node -e "const p=require('/tmp/scc-codex-sdk/node_modules/@openai/codex-sdk'); if(!p.Codex) throw Error('Codex export missing'); console.log('SCC_CODEX_SDK_IMPORT_PASS')"
+        run: |
+          cd /tmp/scc-codex-sdk
+          node --input-type=module -e "import { Codex } from '@openai/codex-sdk'; if(typeof Codex!=='function') throw Error('Codex export missing'); console.log('SCC_CODEX_SDK_IMPORT_PASS')"
       - name: Scope
         run: echo "No login, model invocation, API charges, CRM data, or production deployment." >> "$GITHUB_STEP_SUMMARY"
