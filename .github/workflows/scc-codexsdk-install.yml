@@ -1,0 +1,28 @@
+name: SCC Codex SDK isolated install
+on:
+  push:
+    branches: [scc-codexsdk-install-20261120]
+  pull_request:
+    branches: [scc-ecosystem-integration-20261120]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install upstream Codex SDK without API call
+        run: |
+          mkdir -p /tmp/scc-codex-sdk
+          cd /tmp/scc-codex-sdk
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund @openai/codex-sdk
+          npm ls --depth=0
+      - name: Validate real package export
+        run: node -e "const p=require('/tmp/scc-codex-sdk/node_modules/@openai/codex-sdk'); if(!p.Codex) throw Error('Codex export missing'); console.log('SCC_CODEX_SDK_IMPORT_PASS')"
+      - name: Scope
+        run: echo "No login, model invocation, API charges, CRM data, or production deployment." >> "$GITHUB_STEP_SUMMARY"
