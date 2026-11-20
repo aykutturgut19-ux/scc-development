@@ -37,3 +37,6 @@ jobs:
 
       - name: Executive presentation visual contract
         run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/executive-presentation.test.cjs
+
+      - name: Executive presentation month drilldown
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/month-drilldown.test.cjs
