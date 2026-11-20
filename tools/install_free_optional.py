@@ -6,7 +6,7 @@ import importlib.util, json, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 TOOLS = [
     ("playwright", "python", "playwright==1.56.0"),
-    ("openlit", "python", "openlit==1.35.0"),
+    ("openlit", "python", "openlit==1.45.0"),
     ("langfuse", "python", "langfuse==3.9.1"),
     ("mcp", "python", "mcp==1.22.0"),
 ]
