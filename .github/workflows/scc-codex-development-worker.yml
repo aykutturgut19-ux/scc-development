@@ -1,0 +1,66 @@
+name: SCC autonomous development worker
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: scc-codex-development-worker
+  cancel-in-progress: false
+jobs:
+  develop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OPENAI_API_KEY: ${{ secrets.SCC_CODEX_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: scc-worker-launcher-hardening-20261120
+          persist-credentials: true
+      - name: Verify isolated source and credential
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${GITHUB_REPOSITORY}" = 'aykutturgut19-ux/scc-development'
+          test -n "${OPENAI_API_KEY}" || { echo 'SCC_CODEX_API_KEY is not configured; development cannot start'; exit 2; }
+          bash -n tools/scc-worker/orchestrator.sh
+          node --check tools/scc-worker/connector-health.mjs
+      - name: Install Codex CLI
+        run: npm install -g @openai/codex
+      - name: Create isolated development branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'scc-codex-worker[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "scc/codex-auto-${GITHUB_RUN_ID}"
+      - name: Execute bounded real development task
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset NOTION_TOKEN VERCEL_TOKEN
+          codex exec --full-auto --sandbox workspace-write "Work only in tools/scc-worker. Improve automated worker reliability with one small, meaningful code change and a focused regression test. Never read credentials, never change GitHub workflow files, Notion, CRM data, main, V5, production, or deploy. Do not run remote scripts. Keep changes strictly within tools/scc-worker and tools/tests. Validate your changes locally. Do not commit or push."
+      - name: Enforce file scope and validate
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -A
+          git diff --cached --quiet && { echo 'No development change produced'; exit 3; }
+          git diff --cached --name-only | while IFS= read -r p; do
+            case "$p" in tools/scc-worker/*|tools/tests/*) ;; *) echo "Out of scope: $p"; exit 4;; esac
+          done
+          bash -n tools/scc-worker/*.sh
+          node --check tools/scc-worker/connector-health.mjs
+          git diff --cached --check
+      - name: Publish candidate PR only
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch=$(git branch --show-current)
+          git commit -m 'worker: automated bounded reliability improvement'
+          git push origin "$branch"
+          gh pr create --base scc-worker-launcher-hardening-20261120 --head "$branch" --title "SCC worker: automated development candidate ${GITHUB_RUN_ID}" --body "Automated Codex candidate. Scope-limited to worker and tests. Requires review; no production deployment."
