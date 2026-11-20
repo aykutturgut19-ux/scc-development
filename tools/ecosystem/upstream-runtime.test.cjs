@@ -25,7 +25,7 @@ async function main() {
   const client = new Client({ name: 'scc-upstream-verification', version: '1.0.0' });
   const transport = new StdioClientTransport({
     command: process.execPath,
-    args: [path.join(__dirname, 'mcp', 'server.cjs')],
+    args: [path.join(__dirname, 'mcp', 'server-sdk.cjs')],
     env: { ...process.env, SCC_MANIFEST_PATH: path.join(__dirname, 'manifest.json') }
   });
   try {
