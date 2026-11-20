@@ -32,7 +32,7 @@ jobs:
       - uses: erlef/setup-beam@v1
         with:
           otp-version: '27'
-          elixir-version: '1.18'
+          elixir-version: '1.19'
       - name: Install Symphony Elixir dependencies and compile
         working-directory: upstream-symphony/elixir
         run: |
