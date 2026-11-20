@@ -1,4 +1,4 @@
-name: SCC autonomous development worker
+name: SCC free autonomous development worker
 on:
   workflow_dispatch:
 permissions:
@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 20
     env:
       GH_TOKEN: ${{ github.token }}
-      OPENAI_API_KEY: ${{ secrets.SCC_CODEX_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,17 +24,11 @@ jobs:
         run: |
           set -euo pipefail
           test "${GITHUB_REPOSITORY}" = 'aykutturgut19-ux/scc-development'
-          test -n "${OPENAI_API_KEY}" || { echo 'SCC_CODEX_API_KEY is not configured; development cannot start'; exit 2; }
+          test -n "${OPENROUTER_API_KEY}" || { echo 'SCC_OPENROUTER_API_KEY is not configured; development cannot start'; exit 2; }
           bash -n tools/scc-worker/orchestrator.sh
           node --check tools/scc-worker/connector-health.mjs
-      - name: Install Codex CLI
-        run: npm install -g @openai/codex
-      - name: Authenticate Codex explicitly with API key
-        shell: bash
-        run: |
-          set -euo pipefail
-          printf '%s' "$OPENAI_API_KEY" | codex login --with-api-key >/dev/null
-          codex login status
+      - name: Install free-model coding agent
+        run: python -m pip install --disable-pip-version-check aider-chat
       - name: Create isolated development branch
         shell: bash
         run: |
@@ -47,7 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           unset NOTION_TOKEN VERCEL_TOKEN
-          codex exec --sandbox workspace-write "Work only in tools/scc-worker. Improve automated worker reliability with one small, meaningful code change and a focused regression test. Never read credentials, never change GitHub workflow files, Notion, CRM data, main, V5, production, or deploy. Do not run remote scripts. Keep changes strictly within tools/scc-worker and tools/tests. Validate your changes locally. Do not commit or push."
+          aider --model openrouter/openrouter/free --no-auto-commits --yes --no-gitignore --file tools/scc-worker/orchestrator.sh --message "Make one small, safe reliability improvement in the supplied worker script. Never access credentials, Notion, Vercel, production, or other files. Do not run remote scripts. Do not commit. Prefer a deterministic fix that can be checked with bash -n."
       - name: Enforce file scope and validate
         shell: bash
         run: |
