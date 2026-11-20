@@ -1,0 +1,32 @@
+name: SCC isolated OpenLIT free installation
+on:
+  push:
+    branches: [scc-openlit-install-20261120]
+    paths:
+      - '.github/workflows/scc-openlit-isolated.yml'
+      - 'tools/ecosystem/openlit/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  openlit-isolated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install real OpenLIT Python SDK in ephemeral runner
+        run: |
+          python -m pip install --disable-pip-version-check openlit
+          python -m pip show openlit
+      - name: Exercise real SDK without exporter or external service
+        env:
+          OTEL_SDK_DISABLED: 'true'
+          OTEL_TRACES_EXPORTER: none
+          OTEL_METRICS_EXPORTER: none
+          OTEL_LOGS_EXPORTER: none
+        run: python tools/ecosystem/openlit/verify.py
+      - name: Scope
+        run: echo "OpenLIT SDK import/metadata only; no external telemetry, production, credentials, or paid account." >> "$GITHUB_STEP_SUMMARY"
