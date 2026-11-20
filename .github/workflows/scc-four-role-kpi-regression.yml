@@ -25,3 +25,6 @@ jobs:
 
       - name: Premium dashboard design contract
         run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/premium-design.test.cjs
+
+      - name: Free read-only analyst regression
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/analyst.test.cjs
