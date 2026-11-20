@@ -1,0 +1,1 @@
+'use strict';const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');const m=JSON.parse(fs.readFileSync(path.join(__dirname,'roles.json')));assert.equal(m.roles.length,6);assert.equal(new Set(m.roles.map(r=>r.id)).size,6);for(const r of m.roles){assert.equal(r.scope,'read-only');assert(r.task)}console.log('SCC_AGENCY_ROLES_PASS 6');
