@@ -1,0 +1,17 @@
+name: SCC Phase4 health endpoint regression
+on:
+  push:
+    branches: [scc-phase4-health-readiness-20261120]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.0'
+      - run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/health.test.cjs
