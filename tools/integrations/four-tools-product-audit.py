@@ -2,7 +2,7 @@
 """SCC real-product source audit. No LLM/agent invocation is claimed."""
 import json, re, sys
 from pathlib import Path
-root=Path(__file__).resolve().parents[2]
+root=Path(__file__).resolve().parents[1]
 product=root/"examples/agency-agents/scc-master-dashboard-integration/phase4"
 html=(product/"index.html").read_text(encoding="utf-8")
 files={p.name:p.read_text(encoding="utf-8") for p in (product/"api").glob("*.js")}
