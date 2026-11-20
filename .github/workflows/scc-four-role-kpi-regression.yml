@@ -31,3 +31,6 @@ jobs:
 
       - name: Dashboard analyst panel integration contract
         run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/analyst-panel.test.cjs
+
+      - name: Dashboard full-screen presentation contract
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/presentation.test.cjs
