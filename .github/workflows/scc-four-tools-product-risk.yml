@@ -1,0 +1,18 @@
+name: SCC four-tool product risk audit
+on:
+  push:
+    branches: [scc-four-tools-product-audit-20261120]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-risk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Audit actual SCC product (fail on missing 3D)
+        run: python tools/integrations/four-tools-product-audit.py
