@@ -1,0 +1,22 @@
+name: SCC shared FreeLLMAPI router
+on:
+  push:
+    branches:
+      - scc-freellmapi-shared-router-20261120
+  pull_request:
+    paths:
+      - 'tools/scc-model-router/**'
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/ai.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  model-router-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/scc-model-router/test.cjs
+      - run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api.test.cjs
