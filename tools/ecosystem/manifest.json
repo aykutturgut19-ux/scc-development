@@ -105,9 +105,9 @@
     },
     {
       "name": "Playwright",
-      "status": "planned",
-      "evidence": "Required in SCC Notion development memory; installation not verified in this run",
-      "next_step": "Check installed runtime, license and zero-cost quota; integrate on isolated branch; run product regression and record source SHA"
+      "status": "verified",
+      "evidence": "2026-11-20: Playwright Python 1.57.0 + system Chromium /usr/bin/chromium executed in isolated assistant runtime. SCC synthetic mobile interaction smoke PASS (390x844; click and overflow); source tools/ecosystem/playwright/smoke.py commit fa86097bb442ee846c4a074d7ad8ecc2fc2942e2. This is not remote Codespaces installation or live CRM E2E.",
+      "next_step": "Run smoke on SCC real preview and Codespaces worker with permitted auth; keep secrets and CRM protected."
     },
     {
       "name": "GitHub Actions Runner",
