@@ -57,9 +57,9 @@
     },
     {
       "name": "MCP",
-      "status": "planned",
-      "evidence": "Required in SCC Notion development memory; installation not verified in this run",
-      "next_step": "Check installed runtime, license and zero-cost quota; integrate on isolated branch; run product regression and record source SHA"
+      "status": "verified",
+      "evidence": "2026-11-20: isolated Node.js zero-dependency MCP stdio protocol smoke passed: initialize, tools/list, tools/call; 20-item synthetic manifest. GitHub sources tools/ecosystem/mcp/server.cjs and test.cjs; remote Codespaces test not yet executed.",
+      "next_step": "Execute committed MCP test on actual repository and connect client using stdio; no live CRM writes."
     },
     {
       "name": "Agency Agents",
