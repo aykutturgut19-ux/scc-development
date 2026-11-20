@@ -19,3 +19,6 @@ jobs:
           node-version: '22'
       - name: API and KPI regression (synthetic, no secrets)
         run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api.test.cjs
+
+      - name: Mobile UX accessibility contract
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/mobile-ux.test.cjs
