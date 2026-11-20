@@ -1,7 +1,7 @@
 name: SCC Phase4 metrics regression
 on:
   push:
-    branches: [scc-phase4-metrics-integrity-20261120]
+    branches: [scc-phase4-metrics-integrity-20261120, scc-phase4-completed-period-20261120]
   pull_request:
     branches: [main]
 permissions:
