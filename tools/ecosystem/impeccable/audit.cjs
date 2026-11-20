@@ -1,0 +1,1 @@
+'use strict';const fs=require('node:fs');const s=fs.readFileSync(process.argv[2],'utf8');const checks={viewport:/name=["']viewport["']/.test(s),main:/<main\b/i.test(s),heading:/<h1\b/i.test(s),lang:/<html[^>]+lang=/i.test(s)};console.log(JSON.stringify(checks));if(Object.values(checks).some(x=>!x))process.exitCode=1;
