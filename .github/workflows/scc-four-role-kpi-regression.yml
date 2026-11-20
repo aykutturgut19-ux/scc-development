@@ -34,3 +34,6 @@ jobs:
 
       - name: Dashboard full-screen presentation contract
         run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/presentation.test.cjs
+
+      - name: Executive presentation visual contract
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/executive-presentation.test.cjs
