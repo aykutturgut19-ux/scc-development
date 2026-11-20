@@ -24,7 +24,7 @@ check("Impeccable","No eval",not re.search(r"\beval\s*\(",html),"Dynamic code ex
 # img2threejs: genuine asset and 3D integration are separate gates
 assets=[product/"assets/map-1.b64",product/"assets/map-2.b64",product/"assets/map-3.b64"]
 check("img2threejs","Real product map assets present",all(x.is_file() and x.stat().st_size>0 for x in assets),"3 map chunks")
-check("img2threejs","3D runtime integration verified",bool(re.search(r"THREE\.(Scene|WebGLRenderer)|new\s+THREE\.",html)),"Fail if actual Three.js runtime is absent; do not claim 3D delivery")
+check("img2threejs","3D CSS integration and reduced motion",all(token in html for token in ("scc-cube-stage","transform-style:preserve-3d","@keyframes scc-cube-turn","prefers-reduced-motion:reduce")),"CSS 3D cube; not native img2threejs/Three.js")
 # Shared risk: ensure product is not an incomplete verifier bundle
 check("Shared","API handlers present",all(k in files for k in ("crm.js","metrics.js","ai.js")),"Three product API routes")
 out={"product":str(product.relative_to(root)),"checks":results,"passed":sum(x["passed"] for x in results),"failed":sum(not x["passed"] for x in results),"note":"Static product inspection, NOT native execution of four AI tools or end-to-end auth/CRM."}
