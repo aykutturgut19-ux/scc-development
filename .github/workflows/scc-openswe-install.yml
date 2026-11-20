@@ -1,0 +1,22 @@
+name: SCC Open SWE upstream source verification
+on:
+  push:
+    branches: [scc-openswe-install-20261120]
+  pull_request:
+    branches: [scc-ecosystem-integration-20261120]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve upstream Open SWE repository in isolated runner
+        run: |
+          git clone --depth 1 https://github.com/langchain-ai/open-swe.git /tmp/scc-open-swe
+          test -f /tmp/scc-open-swe/README.md
+          git -C /tmp/scc-open-swe rev-parse HEAD | tee /tmp/scc-open-swe.sha
+          echo "SCC_OPEN_SWE_SOURCE_CHECK_PASS"
+      - name: Scope
+        run: echo "Upstream source retrieved and SHA captured. No agent runtime, LLM credentials, paid API or production changes." >> "$GITHUB_STEP_SUMMARY"
