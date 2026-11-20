@@ -10,5 +10,19 @@ function run(task,root){
  const checks=(task==='tests'?tests:selected).map(file=>{const args=task==='tests'?['--test',path.join(dir,file)]:['--check',path.join(dir,file)];const p=spawnSync(process.execPath,args,{encoding:'utf8',timeout:20000,env:{PATH:process.env.PATH,HOME:process.env.HOME}});return {file,ok:p.status===0,output:(p.stderr||p.stdout||'').slice(-500)}});
  return {task,checks};
 }
-if(require.main===module){try{const r=run(process.argv[2],process.argv[3]);console.log(JSON.stringify(r,null,2));if(r.checks?.some(x=>!x.ok))process.exitCode=1}catch(e){console.error(e.message);process.exitCode=2}}
+if(require.main===module){
+ const {createSccTelemetry}=require('../observability/scc-ai-telemetry.cjs');
+ let telemetry;
+ try {
+   telemetry=createSccTelemetry({enabled:process.env.SCC_TELEMETRY_ENABLED==='true',modulesPath:process.env.SCC_OBSERVABILITY_NODE_MODULES});
+   telemetry.record('analysis.start',{outcome:'unknown'});
+   const started=Date.now();
+   const r=run(process.argv[2],process.argv[3]);
+   console.log(JSON.stringify(r,null,2));
+   const failed=r.checks?.some(x=>!x.ok);
+   telemetry.record(failed?'analysis.error':'analysis.complete',{durationMs:Date.now()-started,outcome:failed?'error':'ok'});
+   if(failed)process.exitCode=1;
+ }catch(e){console.error(e.message);process.exitCode=2;telemetry?.record('analysis.error',{outcome:'error'})}
+ finally{telemetry?.close().catch(e=>{console.error(e.message);process.exitCode=2})}
+}
 module.exports={run};
