@@ -31,6 +31,12 @@ jobs:
           node --check tools/scc-worker/connector-health.mjs
       - name: Install Codex CLI
         run: npm install -g @openai/codex
+      - name: Authenticate Codex explicitly with API key
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s' "$OPENAI_API_KEY" | codex login --with-api-key >/dev/null
+          codex login status
       - name: Create isolated development branch
         shell: bash
         run: |
