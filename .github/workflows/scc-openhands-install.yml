@@ -1,0 +1,29 @@
+name: SCC OpenHands isolated installation
+on:
+  push:
+    branches: [scc-openhands-install-20261120]
+    paths:
+      - '.github/workflows/scc-openhands-install.yml'
+      - 'tools/ecosystem/openhands/**'
+  workflow_dispatch:
+  pull_request:
+    branches: [scc-ecosystem-integration-20261120]
+permissions:
+  contents: read
+jobs:
+  verify-openhands:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install upstream OpenHands SDK in isolated Python environment
+        run: |
+          python -m pip install --disable-pip-version-check openhands-sdk
+          python -m pip show openhands-sdk
+      - name: Verify installed SDK metadata and imports
+        run: python tools/ecosystem/openhands/verify.py
+      - name: Boundaries
+        run: echo "SDK installation verification only. No hosted OpenHands, paid LLM, CRM data, production or credentials." >> "$GITHUB_STEP_SUMMARY"
