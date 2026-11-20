@@ -15,8 +15,8 @@ async function complete({role,question,aggregates={},env=process.env,fetchImpl=f
  try{
   const r=await fetchImpl(cfg.url,{method:'POST',signal:controller.signal,headers:{Authorization:'Bearer '+cfg.key,'Content-Type':'application/json'},body:JSON.stringify({model:cfg.model,messages:[{role:'system',content:'SCC '+role+': answer in Turkish; use only provided non-identifying aggregates. Do not invent facts. Never request secrets or perform writes.'},{role:'user',content:JSON.stringify({question,aggregates})}],temperature:0.2,max_tokens:500})});
   if(!r.ok)throw Error('model_http_'+r.status);
-  const j=await r.json(),answer=j.choices?.[0]?.message?.content;
-  if(typeof answer!=='string'||!answer.trim())throw Error('model_empty_answer');
+  const j=await r.json();const message=j.choices?.[0]?.message||{};const answer=typeof message.content==='string'?message.content:Array.isArray(message.content)?message.content.filter(x=>x?.type==='text').map(x=>x.text||'').join(''):'';
+  if(typeof answer!=='string'||!answer.trim())throw Error('model_empty_answer_'+String(j.choices?.[0]?.finish_reason||'unknown').replace(/[^a-z_]/g,'').slice(0,24));
   return {answer:answer.trim(),provider:'freellmapi-compatible',model:cfg.model};
  }finally{clearTimeout(timer)}
 }
