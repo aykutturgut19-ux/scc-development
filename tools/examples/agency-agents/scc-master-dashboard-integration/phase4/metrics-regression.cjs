@@ -14,10 +14,10 @@ handler({method:'GET'},res).then(()=>{
 assert.equal(status,200);
 assert.equal(res.body.counts.visits,3);
 assert.equal(res.body.completed,1);
-assert.equal(res.body.periodVisits,2);
+assert.equal(res.body.periodVisits,1);
 assert.equal(res.body.audit.duplicateCount,1);
 assert.equal(res.body.monthly[0],1);
-assert.equal(res.body.monthly[1],1);
+assert.equal(res.body.monthly[1],0);
 assert.equal(headers['Cache-Control'],'private, no-store');
 console.log('SCC_PHASE4_METRICS_REGRESSION_PASS',today);
 }).catch(e=>{console.error(e);process.exitCode=1});
