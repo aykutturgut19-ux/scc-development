@@ -29,4 +29,4 @@ jobs:
           OTEL_LOGS_EXPORTER: none
         run: python tools/ecosystem/openlit/verify.py
       - name: Scope
-        run: echo "OpenLIT SDK import/metadata only; no external telemetry, production, credentials, or paid account." >> "$GITHUB_STEP_SUMMARY"
+        run: echo "OpenLIT SDK import/metadata verification; exporters disabled; no production, credentials, or paid account." >> "$GITHUB_STEP_SUMMARY"
