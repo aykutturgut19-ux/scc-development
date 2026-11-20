@@ -27,6 +27,9 @@ jobs:
           test -n "${OPENROUTER_API_KEY}" || { echo 'SCC_OPENROUTER_API_KEY is not configured; development cannot start'; exit 2; }
           bash -n tools/scc-worker/orchestrator.sh
           node --check tools/scc-worker/connector-health.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - name: Install free-model coding agent
         run: python -m pip install --disable-pip-version-check aider-chat
       - name: Create isolated development branch
