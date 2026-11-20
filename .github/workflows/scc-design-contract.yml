@@ -7,6 +7,12 @@ on:
       - 'tools/ecosystem/design-contract.test.cjs'
       - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/DESIGN.md'
   workflow_dispatch:
+  pull_request:
+    branches: [scc-ecosystem-integration-20261120]
+    paths:
+      - '.github/workflows/scc-design-contract.yml'
+      - 'tools/ecosystem/design-contract.test.cjs'
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/DESIGN.md'
 permissions:
   contents: read
 jobs:
