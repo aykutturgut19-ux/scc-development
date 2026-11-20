@@ -10,8 +10,10 @@ function analyze(m){
  if(m.audit?.duplicateCount>0)insights.push({level:'warning',code:'DUPLICATE_RECORDS',message:'Kaynakta yinelenen kayıtlar tespit edildi; KPI öncesinde tekilleştirme uygulanıyor.',value:safeInt(m.audit.duplicateCount)});
  if(completed>counts.visits)insights.push({level:'warning',code:'COUNT_INCONSISTENCY',message:'Tamamlanan ziyaret sayısı toplam ziyaret sayısını aşıyor; veri mutabakatı gerekli.'});
  if(monthly.reduce((a,b)=>a+b,0)!==periodVisits)insights.push({level:'warning',code:'PERIOD_MISMATCH',message:'Aylık ziyaret toplamı dönem toplamıyla uyuşmuyor.'});
- const last=monthly.map((v,i)=>({month:202606+i,count:v})).filter(x=>x.count>0);
- if(last.length>1){const prev=last[last.length-2],cur=last[last.length-1];insights.push({level:cur.count<prev.count?'attention':'info',code:'VISIT_TREND',message:cur.count<prev.count?'Son veri bulunan ayın ziyaret sayısı önceki veri bulunan aydan düşük.':'Son veri bulunan ayın ziyaret sayısı önceki veri bulunan aydan düşük değil.',current:cur,previous:prev});}
+ const last=monthly.map((v,i)=>({month:202606+i,count:v}));
+ // Compare only adjacent months with recorded activity; never mislabel a multi-month gap as month-on-month change.
+ const active=last.filter(x=>x.count>0);
+ if(active.length>1&&active[active.length-1].month-active[active.length-2].month===1){const prev=active[active.length-2],cur=active[active.length-1];insights.push({level:cur.count<prev.count?'attention':'info',code:'VISIT_TREND',message:cur.count<prev.count?'Son veri bulunan ayın ziyaret sayısı önceki veri bulunan aydan düşük.':'Son veri bulunan ayın ziyaret sayısı önceki veri bulunan aydan düşük değil.',current:cur,previous:prev});}
  if(!counts.trials)insights.push({level:'attention',code:'NO_TRIAL_RECORDS',message:'Kaynakta endüstriyel deneme kaydı görünmüyor; kayıt kapsamını kontrol edin.'});
  if(!counts.samples)insights.push({level:'attention',code:'NO_SAMPLE_RECORDS',message:'Kaynakta numune kaydı görünmüyor; kayıt kapsamını kontrol edin.'});
  return {ok:true,mode:'deterministic-read-only',source:m.source||'existing-metrics-api',asOf:m.asOf||null,counts,completed,periodVisits,monthly,insights,limitations:['Kaynak kart API verileri kullanılır; doğrudan Notion veri tabanı mutabakatı değildir.','Kayıt durumları ve tarihleri kaynak API gösterimine bağlıdır.','Öneriler istatistiksel gözlemdir; yapay zekâ modeli çağrılmaz.']};
