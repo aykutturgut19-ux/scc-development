@@ -1,0 +1,34 @@
+name: SCC isolated free observability installation
+on:
+  push:
+    branches: [scc-new-installations-20261120]
+    paths:
+      - '.github/workflows/scc-free-observability.yml'
+      - 'tools/ecosystem/observability/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install open-source OpenTelemetry and Langfuse SDK in ephemeral runner
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/scc-free-observability
+          cd /tmp/scc-free-observability
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund @opentelemetry/api @opentelemetry/sdk-trace-base langfuse
+          npm ls --depth=0
+      - name: Verify SCC-safe local telemetry without external network or API key
+        env:
+          SCC_OBSERVABILITY_NODE_MODULES: /tmp/scc-free-observability/node_modules
+        run: node tools/ecosystem/observability/verify.cjs
+      - name: State limits
+        run: |
+          echo "Ephemeral GitHub-hosted SDK installation only. No paid telemetry ingestion, external account, API key, production or CRM changes." >> "$GITHUB_STEP_SUMMARY"
