@@ -18,7 +18,7 @@ jobs:
         run: |
           mkdir -p tools/browser/node_modules
           npm install --prefix tools/browser --no-save playwright@1.58.2
-          npx --prefix tools/browser playwright install --with-deps chromium
+          PLAYWRIGHT_BROWSERS_PATH=tools/cache/playwright npx --prefix tools/browser playwright install --with-deps chromium
       - name: Run visual and functional browser tests
         run: |
           node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/browser.test.mjs
