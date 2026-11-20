@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "roles": [
+    {
+      "id": "sales-analyst",
+      "scope": "read-only",
+      "task": "Analyze visit and KPI consistency"
+    },
+    {
+      "id": "trial-analyst",
+      "scope": "read-only",
+      "task": "Summarize industrial trials"
+    },
+    {
+      "id": "sample-analyst",
+      "scope": "read-only",
+      "task": "Reconcile sample to trial links"
+    },
+    {
+      "id": "market-analyst",
+      "scope": "read-only",
+      "task": "Compare factory capacity estimates"
+    },
+    {
+      "id": "ui-reviewer",
+      "scope": "read-only",
+      "task": "Review dashboard usability"
+    },
+    {
+      "id": "security-reviewer",
+      "scope": "read-only",
+      "task": "Review permissions and credentials"
+    }
+  ]
+}
