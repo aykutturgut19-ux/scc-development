@@ -1,0 +1,42 @@
+name: SCC Codex Worker - bounded connection verification
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - scc-worker-launcher-hardening-20261120
+    paths:
+      - '.github/workflows/scc-codex-worker.yml'
+permissions:
+  contents: read
+  issues: read
+concurrency:
+  group: scc-worker-connection-verifier
+  cancel-in-progress: false
+jobs:
+  connection-verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify GitHub job identity and SCC worker sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$GH_REPO" = 'aykutturgut19-ux/scc-development'
+          for f in tools/scc-worker/orchestrator.sh tools/scc-worker/supervisor.sh tools/scc-worker/connector-health.mjs; do
+            test -s "$f"
+            bash -n "$f" 2>/dev/null || { if [[ "$f" == *.mjs ]]; then node --check "$f"; else exit 1; fi; }
+          done
+          gh api "repos/$GH_REPO/issues/1" --jq '.number' | grep -qx '1'
+          printf 'SCC_WORKER_GITHUB_CONNECTION=PASS\nSCC_WORKER_SOURCE_CHECK=PASS\n'
+      - name: Check Codex availability without exposing credentials
+        shell: bash
+        run: |
+          if command -v codex >/dev/null 2>&1 && codex login status >/dev/null 2>&1; then
+            echo 'SCC_CODEX_AUTH=PASS'
+          else
+            echo 'SCC_CODEX_AUTH=NOT_CONFIGURED'
+            echo 'GitHub Actions is connected; a separate Codex credential is required to execute Codex.'
+          fi
