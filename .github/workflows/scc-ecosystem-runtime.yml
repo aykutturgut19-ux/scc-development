@@ -35,7 +35,7 @@ jobs:
           npm install --no-audit --no-fund @modelcontextprotocol/sdk playwright three
           python -m pip install --disable-pip-version-check --quiet playwright
           python -m playwright install --with-deps chromium
-          node -e "for(const p of ['@modelcontextprotocol/sdk','playwright','three']) console.log('UPSTREAM_INSTALLED',p,require.resolve(p))"
+          node -e "for(const p of ['@modelcontextprotocol/sdk/client/index.js','playwright','three']) console.log('UPSTREAM_INSTALLED',p,require.resolve(p))"
           python -c "import playwright; print('PYTHON_PLAYWRIGHT_INSTALLED')"
       - name: Exercise real upstream SDK integration with SCC adapters
         env:
