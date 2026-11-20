@@ -6,6 +6,11 @@ on:
       - '.github/workflows/scc-openlit-isolated.yml'
       - 'tools/ecosystem/openlit/**'
   workflow_dispatch:
+  pull_request:
+    branches: [scc-ecosystem-integration-20261120]
+    paths:
+      - '.github/workflows/scc-openlit-isolated.yml'
+      - 'tools/ecosystem/openlit/**'
 permissions:
   contents: read
 jobs:
