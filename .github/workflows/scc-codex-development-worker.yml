@@ -44,12 +44,12 @@ jobs:
         run: |
           set -euo pipefail
           unset NOTION_TOKEN VERCEL_TOKEN
-          aider --model openrouter/openrouter/free --no-auto-commits --yes --no-gitignore --file tools/scc-worker/orchestrator.sh --message "Make one small, safe reliability improvement in the supplied worker script. Never access credentials, Notion, Vercel, production, or other files. Do not run remote scripts. Do not commit. Prefer a deterministic fix that can be checked with bash -n."
+          aider --chat-history-file /tmp/scc-aider-history.md --input-history-file /tmp/scc-aider-input.md --model openrouter/openrouter/free --no-auto-commits --yes --no-gitignore --file tools/scc-worker/orchestrator.sh --message "Make one small, safe reliability improvement in the supplied worker script. Never access credentials, Notion, Vercel, production, or other files. Do not run remote scripts. Do not commit. Prefer a deterministic fix that can be checked with bash -n."
       - name: Enforce file scope and validate
         shell: bash
         run: |
           set -euo pipefail
-          git add -A
+          git add -A -- tools/scc-worker tools/tests
           git diff --cached --quiet && { echo 'No development change produced'; exit 3; }
           git diff --cached --name-only | while IFS= read -r p; do
             case "$p" in tools/scc-worker/*|tools/tests/*) ;; *) echo "Out of scope: $p"; exit 4;; esac
