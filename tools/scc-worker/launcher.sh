@@ -8,7 +8,16 @@ exec 8>"$D/launcher.lock"
 flock -n 8 || exit 0
 REPO=aykutturgut19-ux/scc-development
 # A locally approved SHA and SHA256 are required for each release.
-read -r sha digest < "$D/approved-release"
+approval="$D/approved-release"
+if [[ ! -f "$approval" || -L "$approval" ]]; then
+ echo "No safe locally approved release; refusing to launch." >&2
+ exit 2
+fi
+read -r sha digest < "$approval" || {
+ echo "Invalid approved-release record." >&2
+ exit 2
+}
+[[ "$(wc -w < "$approval")" -eq 2 ]] || exit 2
 [[ "$sha" =~ ^[a-f0-9]{40}$ && "$digest" =~ ^[a-f0-9]{64}$ ]] || exit 2
 tmp=$(mktemp "$D/releases/.candidate.XXXXXX")
 trap 'rm -f "$tmp"' EXIT
