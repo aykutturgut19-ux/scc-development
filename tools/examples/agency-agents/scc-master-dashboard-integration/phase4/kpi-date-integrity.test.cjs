@@ -9,7 +9,7 @@ visits:[
 {name:'Future completed',extra:'2099-06-16 Tamamlandı',url:'e'},
 {name:'Valid duplicate',extra:'2026-06-15 Tamamlandı',url:'a'}
 ],trials:[],samples:[]};
-global.fetch=async()=>new Response(JSON.stringify({cards:Object.entries(fixtures).map(([key,items])=>({key,items}))}),{status:200}));
+global.fetch=async()=>new Response(JSON.stringify({cards:Object.entries(fixtures).map(([key,items])=>({key,items}))}),{status:200});
 const res={setHeader(){},status(n){this.code=n;return this},json(body){this.body=body;return this}};
 handler({method:'GET'},res).then(()=>{
 assert.equal(res.code,200);
