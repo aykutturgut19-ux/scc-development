@@ -1,0 +1,40 @@
+name: SCC two AI SDK installations
+on:
+  push:
+    branches: [scc-two-ai-sdks-20261120]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  codex-sdk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Codex SDK and verify exported API offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          cd "$work"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund --save-exact @openai/codex-sdk
+          node --input-type=module -e "import {Codex} from '@openai/codex-sdk'; if(typeof Codex !== 'function') process.exit(1); console.log('CODEX_SDK_IMPORT_OK')"
+  openhands-sdk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install OpenHands SDK and verify import offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv /tmp/scc-openhands-sdk
+          /tmp/scc-openhands-sdk/bin/python -m pip install --disable-pip-version-check --no-input openhands-sdk
+          /tmp/scc-openhands-sdk/bin/python -c "import openhands.sdk; print('OPENHANDS_SDK_IMPORT_OK')"
