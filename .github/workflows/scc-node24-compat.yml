@@ -1,0 +1,24 @@
+name: SCC isolated Node 24 compatibility
+on:
+  push:
+    branches:
+      - integration/remaining-tools-20261120
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  node24-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.0'
+          check-latest: false
+      - name: Verify Node 24 and no production side effects
+        shell: bash
+        run: |
+          node --version
+          bash tools/integrations/remaining-tools/preflight.sh
+          node -e 'const [a,b]=process.versions.node.split(".").map(Number); if(a<24 || (a===24 && b<11)) process.exit(1)'
