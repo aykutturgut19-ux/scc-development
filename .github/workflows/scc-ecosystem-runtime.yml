@@ -30,6 +30,10 @@ jobs:
           python -m playwright install --with-deps chromium
           node -e "for(const p of ['@modelcontextprotocol/sdk','playwright','three']) console.log('UPSTREAM_INSTALLED',p,require.resolve(p))"
           python -c "import playwright; print('PYTHON_PLAYWRIGHT_INSTALLED')"
+      - name: Exercise real upstream SDK integration with SCC adapters
+        env:
+          SCC_UPSTREAM_NODE_MODULES: /tmp/scc-upstream/node_modules
+        run: node tools/ecosystem/upstream-runtime.test.cjs
       - name: Validate SCC existing local integrations
         shell: bash
         run: |
