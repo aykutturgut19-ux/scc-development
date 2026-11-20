@@ -2,8 +2,15 @@ name: SCC isolated integration runtime verification
 on:
   push:
     branches: [scc-ecosystem-integration-20261120]
-    paths: ['.github/workflows/scc-ecosystem-runtime.yml']
+    paths:
+      - '.github/workflows/scc-ecosystem-runtime.yml'
+      - 'tools/ecosystem/**'
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/scc-ecosystem-runtime.yml'
+      - 'tools/ecosystem/**'
 permissions:
   contents: read
 jobs:
