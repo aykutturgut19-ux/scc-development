@@ -43,7 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           unset NOTION_TOKEN VERCEL_TOKEN
-          codex exec --full-auto --sandbox workspace-write "Work only in tools/scc-worker. Improve automated worker reliability with one small, meaningful code change and a focused regression test. Never read credentials, never change GitHub workflow files, Notion, CRM data, main, V5, production, or deploy. Do not run remote scripts. Keep changes strictly within tools/scc-worker and tools/tests. Validate your changes locally. Do not commit or push."
+          codex exec --sandbox workspace-write "Work only in tools/scc-worker. Improve automated worker reliability with one small, meaningful code change and a focused regression test. Never read credentials, never change GitHub workflow files, Notion, CRM data, main, V5, production, or deploy. Do not run remote scripts. Keep changes strictly within tools/scc-worker and tools/tests. Validate your changes locally. Do not commit or push."
       - name: Enforce file scope and validate
         shell: bash
         run: |
