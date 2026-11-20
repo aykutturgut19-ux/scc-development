@@ -1,0 +1,18 @@
+name: SCC Phase4 KPI date integrity
+on:
+  push:
+    branches: [scc-phase4-kpi-date-integrity-20261120]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kpi-date-integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/kpi-date-integrity.test.cjs
+      - run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api.test.cjs
