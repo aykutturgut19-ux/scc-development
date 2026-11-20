@@ -26,3 +26,9 @@ test('synthetic CRM analysis emits correct operational event counts and excludes
   assert.throws(() => telemetry.record('analysis.complete', { outcome: 'private' }), /OUTCOME_INVALID/);
   await telemetry.close();
 });
+
+test('default-disabled telemetry accepts no CRM payload and requires no SDK', () => {
+ const telemetry = createSccTelemetry();
+ const result=telemetry.record('analysis.complete', { contact: 'PRIVATE_PERSON', token: 'PRIVATE_TOKEN' });
+ assert.deepEqual(result, { recorded: false, reason: 'disabled' });
+});
