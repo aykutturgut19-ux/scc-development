@@ -13,9 +13,9 @@ test('SCC product design contract preserves production, privacy, and accessibili
 
 test('actual Phase4 dashboard has Turkish language, mobile viewport and accessible motion/focus rules', () => {
  const html=fs.readFileSync(path.resolve(__dirname, '../examples/agency-agents/scc-master-dashboard-integration/phase4/index.html'),'utf8');
- assert.match(html, /<html\\s+lang="tr"/i);
+ assert.match(html, /<html\s+lang="tr"/i);
  assert.match(html, /name="viewport"/i);
  assert.match(html, /:focus-visible/);
  assert.match(html, /prefers-reduced-motion/);
- assert.match(html, /<button\\b/i);
+ assert.match(html, /<button\b/i);
 });
