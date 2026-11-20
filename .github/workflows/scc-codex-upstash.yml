@@ -1,0 +1,40 @@
+name: SCC Codex App Server and Upstash SDK installation
+on:
+  push:
+    branches: [scc-codex-appserver-upstash-20261120]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  codex-app-server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Codex CLI and verify App Server subcommand
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix /tmp/scc-codex --no-audit --no-fund @openai/codex
+          /tmp/scc-codex/node_modules/.bin/codex --version
+          /tmp/scc-codex/node_modules/.bin/codex app-server --help > /tmp/app-server-help.txt
+          grep -Eiq 'app.server|stdio|listen|codex' /tmp/app-server-help.txt
+          echo CODEX_APP_SERVER_CLI_OK
+  upstash-sdk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Upstash Redis and QStash clients; offline import test
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/scc-upstash
+          cd /tmp/scc-upstash
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund @upstash/redis @upstash/qstash
+          node --input-type=module -e "import {Redis} from '@upstash/redis'; import {Client} from '@upstash/qstash'; if(typeof Redis!=='function'||typeof Client!=='function')process.exit(1); console.log('UPSTASH_SDK_IMPORT_OK')"
