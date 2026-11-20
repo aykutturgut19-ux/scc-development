@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: scc-worker-launcher-hardening-20261120
       - name: Verify GitHub job identity and SCC worker sources
         env:
           GH_TOKEN: ${{ github.token }}
