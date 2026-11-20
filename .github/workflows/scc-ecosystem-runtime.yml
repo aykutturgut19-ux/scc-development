@@ -1,0 +1,42 @@
+name: SCC isolated integration runtime verification
+on:
+  push:
+    branches: [scc-ecosystem-integration-20261120]
+    paths: ['.github/workflows/scc-ecosystem-runtime.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install real upstream integration dependencies in isolated runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/scc-upstream
+          cd /tmp/scc-upstream
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund @modelcontextprotocol/sdk playwright three
+          python -m pip install --disable-pip-version-check --quiet playwright
+          python -m playwright install --with-deps chromium
+          node -e "for(const p of ['@modelcontextprotocol/sdk','playwright','three']) console.log('UPSTREAM_INSTALLED',p,require.resolve(p))"
+          python -c "import playwright; print('PYTHON_PLAYWRIGHT_INSTALLED')"
+      - name: Validate SCC existing local integrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test tools/ecosystem/worker/run.test.cjs
+          node tools/ecosystem/mcp/test.cjs
+          node tools/ecosystem/four-tools.test.cjs
+      - name: Record scope
+        run: |
+          echo "Runner-only upstream dependencies verified; no production deployment, secrets, CRM access, or persistent installation." >> "$GITHUB_STEP_SUMMARY"
