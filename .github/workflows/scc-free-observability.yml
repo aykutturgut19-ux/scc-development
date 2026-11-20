@@ -1,7 +1,7 @@
 name: SCC isolated free observability installation
 on:
   push:
-    branches: [scc-new-installations-20261120, scc-telemetry-product-integration-20261120]
+    branches: [scc-new-installations-20261120, scc-telemetry-product-integration-20261120, scc-telemetry-accuracy-20261120]
     paths:
       - '.github/workflows/scc-free-observability.yml'
       - 'tools/ecosystem/observability/**'
@@ -37,7 +37,7 @@ jobs:
           SCC_OBSERVABILITY_NODE_MODULES: /tmp/scc-free-observability/node_modules
         run: |
           node tools/ecosystem/observability/verify.cjs
-          node --test tools/ecosystem/observability/scc-ai-telemetry.test.cjs
+          node --test tools/ecosystem/observability/scc-ai-telemetry.test.cjs tools/ecosystem/observability/scc-accuracy.test.cjs
           SCC_TELEMETRY_ENABLED=true node tools/ecosystem/worker/run.cjs inventory tools/ecosystem/observability
       - name: State limits
         run: |
