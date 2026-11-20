@@ -28,3 +28,6 @@ jobs:
 
       - name: Free read-only analyst regression
         run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/analyst.test.cjs
+
+      - name: Dashboard analyst panel integration contract
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/analyst-panel.test.cjs
