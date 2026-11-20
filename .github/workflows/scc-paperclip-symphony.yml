@@ -1,0 +1,44 @@
+name: SCC Paperclip and Symphony isolated installation
+on:
+  push:
+    branches: [scc-paperclip-symphony-20261120]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paperclip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install Paperclip CLI and verify version/help
+        run: |
+          set -euo pipefail
+          npm install --prefix /tmp/scc-paperclip --no-audit --no-fund paperclipai
+          /tmp/scc-paperclip/node_modules/.bin/paperclipai --help > /tmp/paperclip-help.txt
+          test -s /tmp/paperclip-help.txt
+          echo PAPERCLIP_CLI_OK
+  symphony:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: openai/symphony
+          path: upstream-symphony
+          persist-credentials: false
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: '27'
+          elixir-version: '1.18'
+      - name: Install Symphony Elixir dependencies and compile
+        working-directory: upstream-symphony/elixir
+        run: |
+          set -euo pipefail
+          mix local.hex --force
+          mix local.rebar --force
+          mix deps.get
+          mix compile
+          echo SYMPHONY_COMPILE_OK
