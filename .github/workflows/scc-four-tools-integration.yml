@@ -1,0 +1,83 @@
+name: SCC four-tool real integration gates
+on:
+  push:
+    branches:
+      - feature/nextgen-dashboard-visual-20261121
+    paths:
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/**'
+      - '.github/workflows/scc-four-tools-integration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-four-tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore checksum-pinned tools (never use secrets)
+        id: setup
+        continue-on-error: true
+        run: python3 tools/setup.py --download
+      - name: Four real tool checks and evidence
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          mkdir -p tools/reports/four-tool-ci
+          run_check() {
+            name="$1"; shift
+            "$@" >"tools/reports/four-tool-ci/${name}.log" 2>&1
+            result=$?
+            printf '%s\n' "$result" >"tools/reports/four-tool-ci/${name}.exit"
+            echo "$name exit=$result"
+            tail -n 15 "tools/reports/four-tool-ci/${name}.log"
+          }
+          if [ "${{ steps.setup.outcome }}" != "success" ]; then
+            for name in agency-agents taste-skill impeccable img2threejs; do
+              echo 99 >"tools/reports/four-tool-ci/${name}.exit"
+              echo "BLOCKED: pinned tool restore failed" >"tools/reports/four-tool-ci/${name}.log"
+            done
+          else
+            run_check agency-agents python3 tools/audit_codex_roles.py
+            run_check taste-skill python3 tools/browser/test-taste-full.py
+            run_check impeccable python3 tools/browser/test-impeccable.py
+            run_check img2threejs bash -c 'cd tools/examples/img2threejs && npm run typecheck && npm run build'
+          fi
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('tools/reports/four-tool-ci')
+          names=('agency-agents','taste-skill','impeccable','img2threejs')
+          result={n:{'exit':int((p/(n+'.exit')).read_text()),'log':n+'.log'} for n in names}
+          (p/'status.json').write_text(json.dumps({'tools':result,'all_passed':all(x['exit']==0 for x in result.values()),'note':'Tool execution evidence, not product integration or hosted agent inference.'},indent=2))
+          print((p/'status.json').read_text())
+          PY
+      - name: Upload logs, screenshots and tool evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scc-four-tool-evidence
+          path: |
+            tools/reports/four-tool-ci/
+            tools/reports/phase2/agency-discovery.json
+            tools/reports/phase2/taste-full-summary.json
+            tools/reports/phase2/impeccable-browser-summary.json
+            tools/artifacts/taste-full/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Fail if any tool did not execute successfully
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json
+          data=json.load(open('tools/reports/four-tool-ci/status.json'))
+          assert data['all_passed'], 'Four-tool integration is blocked; inspect the uploaded evidence artifact'
+          PY
