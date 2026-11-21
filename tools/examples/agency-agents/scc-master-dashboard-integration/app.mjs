@@ -17,10 +17,12 @@ function openFactory(factory,event){
   $('factory-card').showModal();
 }
 function render(){
-  const visible=factories.filter(f=>!region||f.region===region),capacity=capacitySummary(visible);
+  const regionFactories=factories.filter(f=>!region||f.region===region);
+  const query=$('search').value.trim().toLocaleLowerCase('tr-TR');
+  const visible=regionFactories.filter(f=>f.name.toLocaleLowerCase('tr-TR').includes(query)),capacity=capacitySummary(visible);
   $('capacity').textContent=`${visible.length} tesis · Bilinen kurulu kapasite: ${fmt.format(capacity.knownTonsPerYear)} ton/yıl · Kapasitesi bilinmeyen: ${capacity.unknownCapacityCount}`;
   $('schematic').replaceChildren(...visible.map(f=>{const b=button(f.id.slice(-2),event=>openFactory(f,event));b.setAttribute('aria-label',f.name);b.dataset.factoryId=f.id;return b;}));
-  $('factory-list').replaceChildren(...visible.filter(f=>f.name.toLocaleLowerCase('tr-TR').includes($('search').value.toLocaleLowerCase('tr-TR'))).map(f=>button(f.name,event=>openFactory(f,event))));
+  $('factory-list').replaceChildren(...visible.map(f=>button(f.name,event=>openFactory(f,event))));
   for(const b of $('regions').children)b.setAttribute('aria-pressed',String(b.textContent===region));
   const ids=new Set(visible.map(f=>f.id)),kpi=summarize(data.events.filter(e=>ids.has(e.factoryId)));
   for(const key of ['visits','samples','trials'])$(key).textContent=fmt.format(kpi[key]);
