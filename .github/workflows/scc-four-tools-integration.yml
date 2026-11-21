@@ -106,7 +106,7 @@ jobs:
             'zoom_interaction': "wheel" in studio,
             'reduced_motion': 'prefers-reduced-motion' in studio,
             'fallback': 'fallback' in studio,
-            'dashboard_link': 'href="./three-studio.html"' in dashboard,
+            'brand_safety': 'scc-cube-stage" aria-hidden' not in dashboard,
           }
           for k,v in checks.items(): print(('PASS' if v else 'FAIL')+' '+k)
           assert all(checks.values()), '3D studio wiring incomplete'
