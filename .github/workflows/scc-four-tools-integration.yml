@@ -8,6 +8,7 @@ on:
       - '.github/workflows/scc-four-tools-integration.yml'
       - 'tools/agency_agents_live_review.py'
       - 'tools/verify_agency_roles.py'
+      - 'tools/dashboard_tool_audit.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -64,6 +65,9 @@ jobs:
           taste=json.loads((pathlib.Path('tools/reports/phase2/taste-full-summary.json')).read_text())
           assert taste.get('operational') is True and not taste.get('timeout'), 'Taste checker did not complete operationally'
           PY
+      - name: Audit real SCC dashboard using installed Taste and Impeccable
+        if: steps.setup.outcome == 'success'
+        run: python3 tools/dashboard_tool_audit.py
       - name: Upload logs, screenshots and tool evidence
         if: always()
         uses: actions/upload-artifact@v4
