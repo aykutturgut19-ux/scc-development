@@ -1,0 +1,1444 @@
+{
+  "source": "Notion Pazar detayı · Çimento ve katkı",
+  "reportDate": "2026-09-29",
+  "sourceRows": 96,
+  "uniquePlants": 73,
+  "classification": "2025 production / estimated suppliers, not confirmed customers",
+  "plants": [
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81d28bd1c415df61b4af",
+      "firma": "Çimsa",
+      "tesis": "Eskişehir",
+      "city": "Eskişehir",
+      "suppliers": [
+        "SCC",
+        "Kalekim Lyksor"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8100963deb6b83d42e46",
+          "type": "CEM II A-LL 42,5 R",
+          "supplier": "SCC",
+          "sccDose": 700
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8193a1a1ed3d0d73bdff",
+          "type": "Beyaz Çimento",
+          "supplier": "Kalekim Lyksor",
+          "sccDose": null
+        }
+      ],
+      "scc": true
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a8144ae96e9640b5b154b",
+      "firma": "Çimko",
+      "tesis": "Bartın",
+      "city": "Bartın",
+      "suppliers": [],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8103ad25e8afeb1fb225",
+          "type": "Belirtilmemiş",
+          "supplier": "",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a8156ae05f380976badf9",
+      "firma": "ADOÇİM",
+      "tesis": "Sultankoy",
+      "city": "Tekirdağ",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a810b92e0ebc75446832f",
+          "type": "CEM II A-LL 42,5 R",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81feb8c0cfd0f0c798e7",
+      "firma": "Baştaş Başkent Çimento",
+      "tesis": "Elmadağ",
+      "city": "Ankara",
+      "suppliers": [
+        "SCC"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a810c8aeacbe3b73e70c6",
+          "type": "Belirtilmemiş",
+          "supplier": "SCC",
+          "sccDose": 800
+        }
+      ],
+      "scc": true
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81d5b4d1ed1653e5d206",
+      "firma": "Kentçim",
+      "tesis": "Ege",
+      "city": "Manisa",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a810dbe17c3cf59810274",
+          "type": "CEM II A-M (W-L) 42,5 R",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a814cbc93c1407777ea2b",
+      "firma": "Aşkale Çimento",
+      "tesis": "Van",
+      "city": "Van",
+      "suppliers": [],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81128546fc3a216a7f0a",
+          "type": "Belirtilmemiş",
+          "supplier": "",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a8124b828ebcb45482acd",
+      "firma": "Çimentaş",
+      "tesis": "Elazığ",
+      "city": "Elazığ",
+      "suppliers": [
+        "Akkim"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a811289ecfa930ffb6dd4",
+          "type": "CEM I 42,5 R",
+          "supplier": "Akkim",
+          "sccDose": null
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a816eadfeee6106d93cb8",
+          "type": "CEM II A-M (P-L) 42,5 R",
+          "supplier": "Akkim",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a817281c1c271d74aedba",
+      "firma": "Votorantim",
+      "tesis": "Sivas",
+      "city": "Sivas",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81139b83f501b8b8ddaf",
+          "type": "Belirtilmemiş",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81868e91e66137eb494a",
+      "firma": "Batıçim",
+      "tesis": "Izmir",
+      "city": "İzmir",
+      "suppliers": [
+        "Onbiron"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8118b003eb810459a875",
+          "type": "CEM I 42,5 R",
+          "supplier": "Onbiron",
+          "sccDose": null
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81d19205d015a4c46dff",
+          "type": "CEM II B-M (W-L) 42,5 R",
+          "supplier": "Onbiron",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a8194ab6df14394621660",
+      "firma": "Akçansa",
+      "tesis": "Buyukcekmece",
+      "city": "İstanbul",
+      "suppliers": [
+        "SCC"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8119950bdd9e4a8871fb",
+          "type": "CEM II A-M (V-L) 52,5 N",
+          "supplier": "SCC",
+          "sccDose": 1500
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81199997feb167df777c",
+          "type": "CEM IV 32,5 N",
+          "supplier": "SCC",
+          "sccDose": 150
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81c199efd9694ae8b5b8",
+          "type": "CEM I 42,5 R",
+          "supplier": "SCC",
+          "sccDose": 380
+        }
+      ],
+      "scc": true
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81cb8ecbe9bd5b9adf5f",
+      "firma": "Çimko",
+      "tesis": "Adıyaman",
+      "city": "Adıyaman",
+      "suppliers": [],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a811dbedee319c43516e6",
+          "type": "Belirtilmemiş",
+          "supplier": "",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a814ebbc9cca215ab592c",
+      "firma": "Nuh Çimento",
+      "tesis": "Hereke",
+      "city": "Kocaeli",
+      "suppliers": [
+        "SCC"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8120a4bbd6d659a6d691",
+          "type": "Belirtilmemiş",
+          "supplier": "SCC",
+          "sccDose": 350
+        }
+      ],
+      "scc": true
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a8137aa45c4fa790133a0",
+      "firma": "Kentçim",
+      "tesis": "Turgutlu",
+      "city": "Manisa",
+      "suppliers": [
+        "Kalekim Lyksor"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8122b035e03cd025b59e",
+          "type": "CEM II A-M (W-L) 42,5 R",
+          "supplier": "Kalekim Lyksor",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a813987b9f17f4643df97",
+      "firma": "Limak",
+      "tesis": "Kilis",
+      "city": "Kilis",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a812995f4e3385c6ac52e",
+          "type": "Belirtilmemiş",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a810c9b5ace7389c1f694",
+      "firma": "Aşkale Çimento",
+      "tesis": "Erzurum",
+      "city": "Erzurum",
+      "suppliers": [],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a812a92b0ceca88188da6",
+          "type": "Belirtilmemiş",
+          "supplier": "",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a812aa3becc615ed698a1",
+      "firma": "Limak",
+      "tesis": "Şanlıurfa",
+      "city": "Şanlıurfa",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a812cac2cca3be65159b7",
+          "type": "CEM IV 32,5 N",
+          "supplier": "Chryso",
+          "sccDose": null
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81548c6feb086892b38f",
+          "type": "CEM II A-M (P-L) 42,5 R",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a8106b596e74c159a65fc",
+      "firma": "Aşkale Çimento",
+      "tesis": "Erzincan",
+      "city": "Erzincan",
+      "suppliers": [],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a812d9d2ac1bfd7027b1b",
+          "type": "Belirtilmemiş",
+          "supplier": "",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81de88cbdacc0f338581",
+      "firma": "Kavçim Çimento",
+      "tesis": "Kavak",
+      "city": "Samsun",
+      "suppliers": [
+        "SCC"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a812ebd4cf7a97e683ec5",
+          "type": "CEM II A-LL 42,5 R",
+          "supplier": "SCC",
+          "sccDose": 500
+        }
+      ],
+      "scc": true
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a817bb08de52484830e00",
+      "firma": "Arkoz Çimento",
+      "tesis": "Kars",
+      "city": "Kars",
+      "suppliers": [
+        "Mapei"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8132a38ef9543d05cf5a",
+          "type": "CEM II A-M (P-L) 42,5 R",
+          "supplier": "Mapei",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a8155b46bcb4dd82390ee",
+      "firma": "OYAK",
+      "tesis": "Adana",
+      "city": "Adana",
+      "suppliers": [
+        "Kalekim Lyksor",
+        "Akkim"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a813383a6fe6b9d75d034",
+          "type": "Belirtilmemiş",
+          "supplier": "Kalekim Lyksor",
+          "sccDose": null
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a816ea657e8938448d1b6",
+          "type": "Belirtilmemiş",
+          "supplier": "Akkim",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a8180aff5dcd40ea7c88f",
+      "firma": "Çimsa",
+      "tesis": "Mersin",
+      "city": "Mersin",
+      "suppliers": [
+        "Kalekim Lyksor",
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8139ad75e7e3c58cf4d0",
+          "type": "Beyaz Çimento",
+          "supplier": "Kalekim Lyksor",
+          "sccDose": null
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a816d919dd77c3753e16e",
+          "type": "CEM IV",
+          "supplier": "Chryso",
+          "sccDose": null
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a818db52cff21959d1279",
+          "type": "CEM II",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a817ea64bf63a5e45074d",
+      "firma": "OYAK",
+      "tesis": "Ankara",
+      "city": "Ankara",
+      "suppliers": [
+        "Onbiron"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8139aefcd85ef92b4394",
+          "type": "Belirtilmemiş",
+          "supplier": "Onbiron",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81c6bde4c256b591f798",
+      "firma": "Çimko",
+      "tesis": "Ereğli",
+      "city": "Zonguldak",
+      "suppliers": [],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8140861eceb6c55de023",
+          "type": "Belirtilmemiş",
+          "supplier": "",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81dba759c72806133996",
+      "firma": "SEZA Çimento",
+      "tesis": "Baskil",
+      "city": "Elazığ",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81419ffed9dc41612082",
+          "type": "Belirtilmemiş",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a8133aae3ca3488d51eb3",
+      "firma": "Konya Çimento",
+      "tesis": "Selçuklu",
+      "city": "Konya",
+      "suppliers": [
+        "Onbiron"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8146b3f4d25ec00e51cc",
+          "type": "Belirtilmemiş",
+          "supplier": "Onbiron",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81079ae5fc4001dfe1be",
+      "firma": "OYAK",
+      "tesis": "İskenderun I–II (ortak kayıt)",
+      "city": "",
+      "suppliers": [
+        "Kalekim Lyksor",
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a814d9d39c7e36c699604",
+          "type": "Beyaz Çimento",
+          "supplier": "Kalekim Lyksor",
+          "sccDose": null
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8163b2d7c37cdfa38a21",
+          "type": "CEM II A-S 42,5 R",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81c69877d0d9094e90f2",
+      "firma": "KÇS Kipaş Çimento",
+      "tesis": "Pazarcık",
+      "city": "Kahramanmaraş",
+      "suppliers": [
+        "Kalekim Lyksor",
+        "Onbiron",
+        "Polisan"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a814e9389f0434a1ca609",
+          "type": "CEM II A-LL 42,5 R",
+          "supplier": "Kalekim Lyksor; Onbiron; Polisan",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a8179ba5dcfcd13a40b2d",
+      "firma": "Limak",
+      "tesis": "Trakya",
+      "city": "Kırklareli",
+      "suppliers": [
+        "Chryso",
+        "Onbiron"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8153af24eaf3cabd6fec",
+          "type": "Belirtilmemiş",
+          "supplier": "Chryso; Onbiron",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a813c8cf7d0f9b108af02",
+      "firma": "ADOÇİM",
+      "tesis": "Tokat",
+      "city": "Tokat",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a815da09ad3fc67c9a5b3",
+          "type": "CEM IV 42,5",
+          "supplier": "Chryso",
+          "sccDose": null
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81b48c71e6b59a236aa7",
+          "type": "CEM II A-LL 42,5 R",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a8142ab87d32530fe6e83",
+      "firma": "Votorantim",
+      "tesis": "Hasanoğlan",
+      "city": "Ankara",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8164bb7be3333edebe4e",
+          "type": "Belirtilmemiş",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81e08312da4cb082187f",
+      "firma": "Marmara Çimento",
+      "tesis": "Düzce / Yığılca",
+      "city": "Düzce",
+      "suppliers": [
+        "SCC",
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81659581eb9c0d1ec3b1",
+          "type": "Belirtilmemiş",
+          "supplier": "SCC",
+          "sccDose": 1000
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81f8b2a1d5f20b542085",
+          "type": "Belirtilmemiş",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": true
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81fb933cc3fe8c734b7b",
+      "firma": "MEDCEM",
+      "tesis": "Silifke",
+      "city": "Mersin",
+      "suppliers": [
+        "SCC",
+        "Chryso",
+        "Mapei",
+        "Polisan"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81668ccbecc7af09f67b",
+          "type": "CEM II - CEM IV",
+          "supplier": "SCC",
+          "sccDose": 350
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81faaacaf0d10c75ed2a",
+          "type": "ASTM TYPE I/II",
+          "supplier": "Chryso; Mapei; Polisan",
+          "sccDose": null
+        }
+      ],
+      "scc": true
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81bdb56cf6dfb65a65f0",
+      "firma": "Batısöke",
+      "tesis": "Soke",
+      "city": "Aydın",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81678182f5544e7c1467",
+          "type": "CEM II B-M (W-L) 42,5 R",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81d885e1ddcbf8bda0e1",
+      "firma": "Yurt Çimento",
+      "tesis": "Mus",
+      "city": "Muş",
+      "suppliers": [
+        "Chryso",
+        "Mapei"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8168a74efae205a787ec",
+          "type": "Belirtilmemiş",
+          "supplier": "Chryso",
+          "sccDose": null
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a817eb256dab2948921ec",
+          "type": "CEM II C 32,5 N",
+          "supplier": "Mapei",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81959c4ee38d1b818a72",
+      "firma": "ADOÇİM",
+      "tesis": "Antalya",
+      "city": "Antalya",
+      "suppliers": [],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8168baa6de9dc6904982",
+          "type": "Belirtilmemiş",
+          "supplier": "",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81e28b43c24f52715894",
+      "firma": "Limak",
+      "tesis": "Kurtalan",
+      "city": "Siirt",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a816bb813c860ebd45b70",
+          "type": "Belirtilmemiş",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81b585ecf10ff7ae2e70",
+      "firma": "Sönmez Çimento",
+      "tesis": "Yumurtalık Serbest Bölgesi",
+      "city": "Adana",
+      "suppliers": [
+        "SCC",
+        "Chryso",
+        "Mapei"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a817281abe3e33f2067b9",
+          "type": "CEM II A-M (P-L) 42,5 R",
+          "supplier": "SCC",
+          "sccDose": 800
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81b9a948c08da4239169",
+          "type": "ASTM TYPE I/II",
+          "supplier": "Chryso; Mapei",
+          "sccDose": null
+        }
+      ],
+      "scc": true
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81deae65ee361684e2bd",
+      "firma": "Vezirhan Çimento",
+      "tesis": "Merkez / Vezirhan",
+      "city": "Bilecik",
+      "suppliers": [
+        "Kalekim Lyksor"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8173ae6bc907681dba87",
+          "type": "Belirtilmemiş",
+          "supplier": "Kalekim Lyksor",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a819a814bfb7705b63b2b",
+      "firma": "Bursa Çimento",
+      "tesis": "Kestel",
+      "city": "Bursa",
+      "suppliers": [
+        "SCC"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8174a8b9f42892a1a7de",
+          "type": "CEM II A-LL 42,5 R",
+          "supplier": "SCC",
+          "sccDose": 1250
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81c59d43c7515c46c6d6",
+          "type": "CEM I 42,5 R",
+          "supplier": "SCC",
+          "sccDose": 700
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81feb221dbd8383a3e9a",
+          "type": "CEM IV 32,5 N",
+          "supplier": "SCC",
+          "sccDose": 400
+        }
+      ],
+      "scc": true
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81d3ad15c38a362e6a24",
+      "firma": "Ferçim",
+      "tesis": "Ankara",
+      "city": "Ankara",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a817a8165cb345daf3711",
+          "type": "Belirtilmemiş",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a818d814cc06a07583d7a",
+      "firma": "Göltaş Çimento",
+      "tesis": "Isparta",
+      "city": "Isparta",
+      "suppliers": [
+        "Chryso",
+        "Onbiron"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a817a9456f3c1db90abf2",
+          "type": "CEM I",
+          "supplier": "Chryso",
+          "sccDose": null
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a817ca315c6ed8bb42754",
+          "type": "CEM II",
+          "supplier": "Chryso; Onbiron",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81b7b3f9f27b5f150458",
+      "firma": "Çimsa",
+      "tesis": "Afyon",
+      "city": "Afyonkarahisar",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a817c9549de2182017d9b",
+          "type": "CEM II B-M (P-L) 42,5 R",
+          "supplier": "Chryso",
+          "sccDose": null
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81d396d1ff18890c0687",
+          "type": "CEM II A-LL 42,5 R",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81aeaf0ed8f64a5c4c58",
+      "firma": "Akçansa",
+      "tesis": "Çanakkale",
+      "city": "Çanakkale",
+      "suppliers": [
+        "SCC",
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a817fa020fe9b71fce5bc",
+          "type": "CEM II A-M (W-L) 42,5 R",
+          "supplier": "SCC",
+          "sccDose": 1250
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81bdb677fbbe3e788a33",
+          "type": "CEM II A-M (W-L) 42,5 R",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": true
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81c0a430c36eabc8486f",
+      "firma": "Çimentaş",
+      "tesis": "İzmir",
+      "city": "İzmir",
+      "suppliers": [
+        "Akkim"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81808c1dfb69e9957034",
+          "type": "CEM II B-M (W-L) 42,5 R",
+          "supplier": "Akkim",
+          "sccDose": null
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81afaf2cec31f787e7e3",
+          "type": "CEM I 42,5 R",
+          "supplier": "Akkim",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81e8aa13c1325c4bc268",
+      "firma": "OYAK",
+      "tesis": "Ereğli",
+      "city": "Zonguldak",
+      "suppliers": [],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8181829df45cfd8792f6",
+          "type": "Belirtilmemiş",
+          "supplier": "",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a812bba49c573f77f106d",
+      "firma": "Limak",
+      "tesis": "Anka",
+      "city": "Ankara",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81888684c117d2935774",
+          "type": "Belirtilmemiş",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81a788acee051a90881c",
+      "firma": "Votorantim",
+      "tesis": "Samsun",
+      "city": "Samsun",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a818898ffec3d62f92952",
+          "type": "Belirtilmemiş",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81b4863bddc213bf6f7d",
+      "firma": "OYAK",
+      "tesis": "Mardin",
+      "city": "Mardin",
+      "suppliers": [
+        "Onbiron"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a818899aef86e59451b6b",
+          "type": "Belirtilmemiş",
+          "supplier": "Onbiron",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81548580ff47f232eb66",
+      "firma": "Limak",
+      "tesis": "Balikesir",
+      "city": "Balıkesir",
+      "suppliers": [],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a818c8dd9def6b8031474",
+          "type": "Belirtilmemiş",
+          "supplier": "",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a8182a8a9fd99f0d0f504",
+      "firma": "Aşkale Çimento",
+      "tesis": "Trabzon",
+      "city": "Trabzon",
+      "suppliers": [],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a8191be22d26cda383bbb",
+          "type": "Belirtilmemiş",
+          "supplier": "",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81a3a7bae3ab310f3b28",
+      "firma": "Limak",
+      "tesis": "Bitlis",
+      "city": "Bitlis",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81988b05ec221058e8b4",
+          "type": "Belirtilmemiş",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81829c5bc3a94cddaf48",
+      "firma": "Safi Çimento",
+      "tesis": "Bilecik",
+      "city": "Bilecik",
+      "suppliers": [
+        "SCC"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a819899d6e129ea97e760",
+          "type": "CEM I 42,5 R - CEM II A-LL 42,5 R",
+          "supplier": "SCC",
+          "sccDose": 850
+        }
+      ],
+      "scc": true
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a812e946ed20b3a0442a5",
+      "firma": "Küpeliler",
+      "tesis": "Eskişehir",
+      "city": "Eskişehir",
+      "suppliers": [
+        "Yapıchem"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a819ab7e0d3b909086025",
+          "type": "Belirtilmemiş",
+          "supplier": "Yapıchem",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81afaadef5b6a6e88278",
+      "firma": "Akçansa",
+      "tesis": "Ladik",
+      "city": "Samsun",
+      "suppliers": [
+        "Onbiron"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a819d8229fcfa943bf4f0",
+          "type": "CEM II A-LL 42,5 R",
+          "supplier": "Onbiron",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a8182b5e5dee3c6ed5e58",
+      "firma": "Soma Çimento",
+      "tesis": "Soma",
+      "city": "Manisa",
+      "suppliers": [
+        "Kalekim Lyksor"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a819db54fd2fe5d6a41f2",
+          "type": "Belirtilmemiş",
+          "supplier": "Kalekim Lyksor",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81d583e5db05ac05152c",
+      "firma": "Ferçim",
+      "tesis": "Niğde",
+      "city": "Niğde",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81a09d87ead2f0b65b9f",
+          "type": "Belirtilmemiş",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81dda53dde915763498a",
+      "firma": "OYAK",
+      "tesis": "Ünye",
+      "city": "Ordu",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81b2b0d3d276c0858405",
+          "type": "Belirtilmemiş",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81388729f06c2d0ea3d6",
+      "firma": "Çimentaş",
+      "tesis": "Edirne",
+      "city": "Edirne",
+      "suppliers": [
+        "Akkim"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81b8b29de53d51bbd56f",
+          "type": "CEM II A-M (V-L) 42,5 R",
+          "supplier": "Akkim",
+          "sccDose": null
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81ccbc6af5dc6632fb74",
+          "type": "CEM I 42,5 R",
+          "supplier": "Akkim",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81fdba0bdcc15179eaa4",
+      "firma": "OYAK",
+      "tesis": "Denizli",
+      "city": "Denizli",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81b99b60d5cf2a845a54",
+          "type": "CEM II A-LL 42,5 R",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81e98251f3d4ba4d066c",
+      "firma": "Ferçim",
+      "tesis": "Kayseri",
+      "city": "Kayseri",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81bab6fbd6da2e7bded7",
+          "type": "Belirtilmemiş",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81e7b167edc462b701ac",
+      "firma": "Çimko",
+      "tesis": "Narlı",
+      "city": "Kahramanmaraş",
+      "suppliers": [],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81c48ed5ec84b38085be",
+          "type": "Belirtilmemiş",
+          "supplier": "",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a810f98bdedf8a69b8fe1",
+      "firma": "Batısöke",
+      "tesis": "Çavdır",
+      "city": "Burdur",
+      "suppliers": [],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81c49db2e3a10c6f3bac",
+          "type": "Belirtilmemiş",
+          "supplier": "",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a8125abacd35f933bc354",
+      "firma": "Limak",
+      "tesis": "Derik",
+      "city": "Mardin",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81cabf85cb95bf0408e1",
+          "type": "Belirtilmemiş",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a815baf15fe3eeb9647a5",
+      "firma": "Limak",
+      "tesis": "Ergani",
+      "city": "Diyarbakır",
+      "suppliers": [
+        "SCC",
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81d8ab58fe18b2b4a696",
+          "type": "CEM IV",
+          "supplier": "SCC",
+          "sccDose": 400
+        },
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81f68f96e3c09baff6d1",
+          "type": "CEM II-ALL 42,5 R",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": true
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a8136a500cd4d416b6ac0",
+      "firma": "Yibitaş",
+      "tesis": "Yozgat",
+      "city": "Yozgat",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81de933fe63e876037e8",
+          "type": "Belirtilmemiş",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a811bb616f4a4744605da",
+      "firma": "OYAK",
+      "tesis": "Bolu",
+      "city": "Bolu",
+      "suppliers": [
+        "Onbiron"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81df8d24eb15506a8555",
+          "type": "Belirtilmemiş",
+          "supplier": "Onbiron",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a8143b265c11819b8ce2e",
+      "firma": "AS Çimento",
+      "tesis": "Bucak",
+      "city": "Burdur",
+      "suppliers": [],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81e0b55ed6ebbacd9dfa",
+          "type": "Belirtilmemiş",
+          "supplier": "",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81ea8fb2d9d7faf14bc2",
+      "firma": "OYAK",
+      "tesis": "Aslan",
+      "city": "Kocaeli",
+      "suppliers": [],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81e5af00d00f664c7cfc",
+          "type": "Belirtilmemiş",
+          "supplier": "",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a8150a952e1e2e1881875",
+      "firma": "Aşkale Çimento",
+      "tesis": "Gümüşhane",
+      "city": "Gümüşhane",
+      "suppliers": [],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81f6a1d9ebd9e0853ce6",
+          "type": "Belirtilmemiş",
+          "supplier": "",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a811fba81c39ccb04e22d",
+      "firma": "Altın",
+      "tesis": "Bandırma",
+      "city": "Balıkesir",
+      "suppliers": [],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81f8b76dd020383d0ac4",
+          "type": "Belirtilmemiş",
+          "supplier": "",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81a9a11af2d83af7b22e",
+      "firma": "Arkoz Çimento",
+      "tesis": "Ağrı",
+      "city": "Ağrı",
+      "suppliers": [],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81fcadacc504988f814f",
+          "type": "Belirtilmemiş",
+          "supplier": "",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81ef9920e74898c6efde",
+      "firma": "Karçimsa",
+      "tesis": "Karabük",
+      "city": "Karabük",
+      "suppliers": [
+        "Polisan"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81fe89f0e32bc98127c4",
+          "type": "Belirtilmemiş",
+          "supplier": "Polisan",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    },
+    {
+      "id": "https://app.notion.com/p/41522dadc33a81d58f3fdb4b568617f3",
+      "firma": "Traçim",
+      "tesis": "Vize",
+      "city": "Kırklareli",
+      "suppliers": [
+        "Chryso"
+      ],
+      "records": [
+        {
+          "url": "https://app.notion.com/p/41622dadc33a81feb47fee2a45f23d6e",
+          "type": "Belirtilmemiş",
+          "supplier": "Chryso",
+          "sccDose": null
+        }
+      ],
+      "scc": false
+    }
+  ]
+}
