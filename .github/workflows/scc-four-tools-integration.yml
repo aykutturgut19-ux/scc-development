@@ -68,6 +68,9 @@ jobs:
       - name: Audit real SCC dashboard using installed Taste and Impeccable
         if: steps.setup.outcome == 'success'
         run: python3 tools/dashboard_tool_audit.py
+      - name: Browser-check isolated dashboard at four widths (synthetic CRM only)
+        if: steps.setup.outcome == 'success'
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/browser.test.mjs
       - name: Upload logs, screenshots and tool evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -79,6 +82,7 @@ jobs:
             tools/reports/phase2/taste-full-summary.json
             tools/reports/verify-impeccable-clean.log
             tools/artifacts/taste-full/
+            tools/artifacts/agency-agents/phase4/
           if-no-files-found: warn
           retention-days: 7
       - name: Fail if any tool did not execute successfully
