@@ -135,6 +135,7 @@ jobs:
           PY
 
   six-agent-free-model-review:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[agent-review]')
     needs: verify-four-tools
     runs-on: ubuntu-latest
     timeout-minutes: 8
