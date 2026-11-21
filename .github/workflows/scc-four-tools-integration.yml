@@ -86,7 +86,7 @@ jobs:
         id: browser
         continue-on-error: true
         if: steps.setup.outcome == 'success'
-        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/browser.test.mjs
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/browser-reference.test.mjs
       - name: Record browser test status without disabling sandbox
         if: always()
         run: |
@@ -123,6 +123,7 @@ jobs:
             tools/reports/verify-impeccable-clean.log
             tools/artifacts/taste-full/
             tools/artifacts/agency-agents/phase4/
+            tools/artifacts/agency-agents/reference/
           if-no-files-found: warn
           retention-days: 7
       - name: Fail if any tool did not execute successfully
