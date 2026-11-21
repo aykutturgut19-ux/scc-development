@@ -6,6 +6,8 @@ on:
     paths:
       - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/**'
       - '.github/workflows/scc-four-tools-integration.yml'
+      - 'tools/agency_agents_live_review.py'
+      - 'tools/verify_agency_roles.py'
   workflow_dispatch:
 permissions:
   contents: read
