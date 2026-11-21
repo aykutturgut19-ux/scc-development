@@ -40,18 +40,25 @@ for role in roles:
           headers={"Authorization": "Bearer " + key, "Content-Type": "application/json",
                    "HTTP-Referer": "https://github.com/aykutturgut19-ux/scc-development",
                    "X-Title": "SCC safe role review"}, method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=40) as resp:
-            data = json.load(resp)
-        raw = data["choices"][0]["message"].get("content")
-        if not isinstance(raw, str) or not raw.strip() or raw.strip().lower() in ("none", "null"):
-            raise ValueError("empty model content")
-        answer = raw.strip()[:1500]
-        results.append({"role": role["role"], "status": "responded", "review": answer})
-        print(role["role"] + ": response received")
-    except (urllib.error.URLError, KeyError, ValueError, TimeoutError) as exc:
-        results.append({"role": role["role"], "status": "blocked", "reason": type(exc).__name__})
-        print(role["role"] + ": blocked (" + type(exc).__name__ + ")")
+    last_error = "unknown"
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=40) as resp:
+                data = json.load(resp)
+            raw = data["choices"][0]["message"].get("content")
+            if not isinstance(raw, str) or not raw.strip() or raw.strip().lower() in ("none", "null"):
+                raise ValueError("empty model content")
+            answer = raw.strip()[:1500]
+            results.append({"role": role["role"], "status": "responded", "review": answer,
+                            "attempts": attempt + 1})
+            print(role["role"] + ": substantive response received")
+            break
+        except (urllib.error.URLError, KeyError, ValueError, TimeoutError) as exc:
+            last_error = type(exc).__name__
+            print(role["role"] + ": attempt " + str(attempt + 1) + " blocked (" + last_error + ")")
+            time.sleep(2)
+    else:
+        results.append({"role": role["role"], "status": "blocked", "reason": last_error, "attempts": 3})
     time.sleep(1)
 passed = len(results) == 6 and all(x["status"] == "responded" for x in results)
 OUT.write_text(json.dumps({"status": "completed" if passed else "partial",
