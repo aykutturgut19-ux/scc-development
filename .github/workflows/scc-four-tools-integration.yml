@@ -92,6 +92,25 @@ jobs:
         run: |
           mkdir -p tools/reports/four-tool-ci
           echo '{"browser_outcome":"${{ steps.browser.outcome }}","security_policy":"never disable Chromium sandbox"}' > tools/reports/four-tool-ci/browser-status.json
+      - name: Check 3D studio integration and accessible fallback
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root=Path('tools/examples/agency-agents/scc-master-dashboard-integration/phase4')
+          studio=(root/'three-studio.html').read_text()
+          dashboard=(root/'index.html').read_text()
+          checks={
+            'actual_threejs_import': "await import('https://esm.sh/three@0.180.0')" in studio,
+            'webgl_renderer': 'new THREE.WebGLRenderer' in studio,
+            'drag_interaction': "pointermove" in studio,
+            'zoom_interaction': "wheel" in studio,
+            'reduced_motion': 'prefers-reduced-motion' in studio,
+            'fallback': 'fallback' in studio,
+            'dashboard_link': 'href="./three-studio.html"' in dashboard,
+          }
+          for k,v in checks.items(): print(('PASS' if v else 'FAIL')+' '+k)
+          assert all(checks.values()), '3D studio wiring incomplete'
+          PY
       - name: Upload logs, screenshots and tool evidence
         if: always()
         uses: actions/upload-artifact@v4
