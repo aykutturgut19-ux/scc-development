@@ -49,7 +49,7 @@ jobs:
           else
             run_check agency-agents python3 tools/verify_agency_roles.py
             run_check taste-skill python3 tools/browser/test-taste-full.py
-            run_check impeccable python3 tools/browser/test-impeccable.py
+            run_check impeccable bash -c 'set -euo pipefail; export IMPECCABLE_HOME="$PWD/tools/profiles/impeccable/state"; engine="$PWD/tools/profiles/impeccable/runtime/impeccable"; "$engine" detect "$PWD/tools/tests/copy-clean.html" --json --no-config; set +e; "$engine" detect "$PWD/tools/sources/impeccable/tests/fixtures/antipatterns/typography-should-flag.html" --json --no-config; code=$?; set -e; test "$code" -eq 2'
             run_check img2threejs bash -c 'cd tools/examples/img2threejs && npm run typecheck && npm run build'
           fi
           python3 - <<'PY'
@@ -58,7 +58,7 @@ jobs:
           names=('agency-agents','taste-skill','impeccable','img2threejs')
           result={n:{'exit':int((p/(n+'.exit')).read_text()),'log':n+'.log'} for n in names}
           (p/'status.json').write_text(json.dumps({'tools':result,'all_passed':all(x['exit']==0 for x in result.values()),'note':'Pinned role verification, Taste and Impeccable tool runs, and img2threejs build; hosted Agency Agent model not invoked.'},indent=2))
-          print((p/'status.json').read_text())
+          print((p/'status.json').read_text())\n          taste=json.loads((pathlib.Path('tools/reports/phase2/taste-full-summary.json')).read_text())\n          assert taste.get('operational') is True and not taste.get('timeout'), 'Taste checker did not complete operationally'
           PY
       - name: Upload logs, screenshots and tool evidence
         if: always()
@@ -69,7 +69,7 @@ jobs:
             tools/reports/four-tool-ci/
             tools/reports/four-tool-ci/agency-roles.json
             tools/reports/phase2/taste-full-summary.json
-            tools/reports/phase2/impeccable-browser-summary.json
+            tools/reports/verify-impeccable-clean.log
             tools/artifacts/taste-full/
           if-no-files-found: warn
           retention-days: 7
