@@ -46,3 +46,6 @@ jobs:
 
       - name: Executive presentation data-quality regression
         run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/presentation-quality.test.cjs
+
+      - name: Executive presentation offline CSV export
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/presentation-csv.test.cjs
