@@ -58,7 +58,9 @@ jobs:
           names=('agency-agents','taste-skill','impeccable','img2threejs')
           result={n:{'exit':int((p/(n+'.exit')).read_text()),'log':n+'.log'} for n in names}
           (p/'status.json').write_text(json.dumps({'tools':result,'all_passed':all(x['exit']==0 for x in result.values()),'note':'Pinned role verification, Taste and Impeccable tool runs, and img2threejs build; hosted Agency Agent model not invoked.'},indent=2))
-          print((p/'status.json').read_text())\n          taste=json.loads((pathlib.Path('tools/reports/phase2/taste-full-summary.json')).read_text())\n          assert taste.get('operational') is True and not taste.get('timeout'), 'Taste checker did not complete operationally'
+          print((p/'status.json').read_text())
+          taste=json.loads((pathlib.Path('tools/reports/phase2/taste-full-summary.json')).read_text())
+          assert taste.get('operational') is True and not taste.get('timeout'), 'Taste checker did not complete operationally'
           PY
       - name: Upload logs, screenshots and tool evidence
         if: always()
