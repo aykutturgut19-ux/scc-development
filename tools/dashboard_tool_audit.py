@@ -34,10 +34,19 @@ for name, cmd, allowed in checks:
                      "error_excerpt": proc.stderr[:350]}
     print(f"{name}: operational={ok}, findings={count}, exit={proc.returncode}")
 html = target.read_text()
-results["3d-product"] = {"operational": all(k in html for k in
-    ("scc-cube-stage", "scc-cube-face", "prefers-reduced-motion", "sccMotion")),
-    "type": "CSS 3D prototype, not img2threejs generated mesh"}
-results["map"] = {"operational": 'id="map"' in html and "const plants=" in html}
+workspace = (target.parent / "workspace.html").read_text()
+data = (target.parent / "scc-data.js").read_text()
+results["reference-layout"] = {"operational": all(k in html for k in (
+    'class="sidebar"', 'class="metrics"', 'class="primary"',
+    'class="bottom"', 'class="mapframe"', 'id="activities"',
+    'id="calendar"', 'id="mapControls"'))}
+results["legacy-workspace"] = {"operational": all(k in workspace for k in (
+    'id="map"', 'id="crmWorkspace"', 'id="calendarWorkspace"',
+    'id="sccRegionChips"', 'const plants='))}
+results["real-factory-data"] = {"operational": 'window.SCC_PLANT_DATA=' in data and
+    '"capacity"' in data and '"city"' in data}
+results["brand-safety"] = {"operational": 'scc-cube-stage' not in html and
+    'img2threejs' not in html}
 out = {"target": "isolated SCC dashboard", "checks": results,
        "all_operational": all(x["operational"] for x in results.values()),
        "note": "Findings are not equivalent to a clean audit. Browser rendering and live CRM remain separately unverified."}
