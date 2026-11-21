@@ -34,7 +34,7 @@ for role in roles:
     payload = {"model": "openrouter/free",
                "messages": [{"role": "system", "content": prompt},
                             {"role": "user", "content": summary}],
-               "temperature": 0.2, "max_tokens": 200}
+               "temperature": 0.2, "max_tokens": 850}
     req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions",
           data=json.dumps(payload).encode("utf-8"),
           headers={"Authorization": "Bearer " + key, "Content-Type": "application/json",
@@ -43,9 +43,10 @@ for role in roles:
     try:
         with urllib.request.urlopen(req, timeout=40) as resp:
             data = json.load(resp)
-        answer = str(data["choices"][0]["message"].get("content", ""))[:1500]
-        if not answer.strip():
-            raise ValueError("empty model output")
+        raw = data["choices"][0]["message"].get("content")
+        if not isinstance(raw, str) or not raw.strip() or raw.strip().lower() in ("none", "null"):
+            raise ValueError("empty model content")
+        answer = raw.strip()[:1500]
         results.append({"role": role["role"], "status": "responded", "review": answer})
         print(role["role"] + ": response received")
     except (urllib.error.URLError, KeyError, ValueError, TimeoutError) as exc:
