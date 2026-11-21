@@ -43,3 +43,6 @@ jobs:
 
       - name: Executive presentation stale CRM data regression
         run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/presentation-stale-data.test.cjs
+
+      - name: Executive presentation data-quality regression
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/presentation-quality.test.cjs
