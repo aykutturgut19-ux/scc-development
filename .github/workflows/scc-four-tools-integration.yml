@@ -81,3 +81,27 @@ jobs:
           data=json.load(open('tools/reports/four-tool-ci/status.json'))
           assert data['all_passed'], 'Four-tool integration is blocked; inspect the uploaded evidence artifact'
           PY
+
+  six-agent-free-model-review:
+    needs: verify-four-tools
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SCC_OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Six real read-only agent role calls (free route, synthetic data only)
+        run: python3 tools/agency_agents_live_review.py
+      - name: Upload sanitized agent recommendations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scc-six-agent-free-review
+          path: tools/reports/four-tool-ci/agency-live-review.json
+          if-no-files-found: warn
+          retention-days: 7
