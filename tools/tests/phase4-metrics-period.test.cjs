@@ -23,3 +23,12 @@ test('future months remain zero without implying performance decline',()=>{
  assert.equal(s.monthly[6],0);
  assert.equal(s.periodVisits,1);
 });
+
+test('impossible calendar dates cannot inflate completed period visits',()=>{
+ const s=summarize([{extra:'Tamamlandı 2026-06-31'},{extra:'Tamamlandı 2026-02-30'},{extra:'Tamamlandı 2026-11-22'}],today);
+ assert.equal(s.completed,3);
+ assert.equal(s.periodVisits,1);
+ assert.equal(s.undated,2);
+ assert.equal(s.future,0);
+ assert.equal(s.monthly[5],1);
+});
