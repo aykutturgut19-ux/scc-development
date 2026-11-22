@@ -1,0 +1,10 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const api=require('../examples/agency-agents/scc-master-dashboard-integration/phase4/api/scc-central.js');
+const {metrics,unique,fetchCards}=api._test;
+const row=(extra,url)=>({extra,url});
+const sets={visits:{items:[row('Tamamlandı 2026-06-10','a'),row('Tamamlandı 2026-12-30','b'),row('Planlandı 2026-07-01','c'),row('Tamamlandı 2026-02-30','d')],rawCount:5},trials:{items:[],rawCount:0},samples:{items:[],rawCount:0}};
+test('completed KPI excludes future, planned and impossible dates',()=>{const m=metrics(sets,new Date('2026-11-22T00:00:00Z'));assert.equal(m.periodVisits,1);assert.equal(m.monthly[0],1);assert.equal(m.audit.invalidDates,1);assert.equal(m.audit.duplicateCount,1)});
+test('stable source ids prevent duplicates',()=>{assert.equal(unique([{url:'x'},{url:'x'},{url:'y'}]).length,2)});
+test('reject malformed upstream cards',async()=>{await assert.rejects(fetchCards('visits',async()=>({ok:true,json:async()=>({cards:[]})})),/schema/)});
+test('reject unauthenticated access without contacting upstream',async()=>{const old=process.env.SCC_DASHBOARD_API_TOKEN;process.env.SCC_DASHBOARD_API_TOKEN='unit-test-token';try{let status,body;await api({method:'GET',headers:{}},{setHeader(){},status(n){status=n;return this},json(v){body=v;return v}});assert.equal(status,401);assert.equal(body.error,'unauthorized')}finally{if(old===undefined)delete process.env.SCC_DASHBOARD_API_TOKEN;else process.env.SCC_DASHBOARD_API_TOKEN=old}});
