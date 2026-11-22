@@ -3,7 +3,7 @@
 'use strict';
 const base=window.SCC_PLANT_DATA,records=window.SCC_CAPACITY_ESTIMATES?.records||[];
 if(!base||!Array.isArray(base.plants))return;
-const additions=[["41522dadc33a812e946ed20b3a0442a5","Küpeliler","Eskişehir"],["41522dadc33a811fba81c39ccb04e22d","Altın","Balıkesir"],["41522dadc33a8137aa45c4fa790133a0","Kentçim","Manisa"],["41522dadc33a813987b9f17f4643df97","Limak","Kilis"],["41522dadc33a811f86eac16da350c339","Bursa Çimento","Kütahya"],["41522dadc33a81ae8576d421fd3e4d85","OYAK İskenderun Tesis II","Hatay"],["41522dadc33a81deae65ee361684e2bd","Vezirhan Çimento","Bilecik"],["41522dadc33a81e08312da4cb082187f","Marmara Çimento","Düzce"],["41522dadc33a81a9a11af2d83af7b22e","Arkoz Çimento","Ağrı"],["41522dadc33a8182b5e5dee3c6ed5e58","Soma Çimento","Manisa"],["41522dadc33a81f0a194d29bf7b37366","OYAK İskenderun Tesis I","Hatay"]];
+const additions=[["41522dadc33a812e946ed20b3a0442a5","Küpeliler","Eskişehir"],["41522dadc33a811fba81c39ccb04e22d","Altın","Balıkesir"],["41522dadc33a8137aa45c4fa790133a0","Kentçim","Manisa"],["41522dadc33a813987b9f17f4643df97","Limak Kilis","Kilis"],["41522dadc33a811f86eac16da350c339","Bursa Çimento","Kütahya"],["41522dadc33a81ae8576d421fd3e4d85","OYAK İskenderun Tesis II","Hatay"],["41522dadc33a81deae65ee361684e2bd","Vezirhan Çimento","Bilecik"],["41522dadc33a81e08312da4cb082187f","Marmara Çimento","Düzce"],["41522dadc33a81a9a11af2d83af7b22e","Arkoz Çimento","Ağrı"],["41522dadc33a8182b5e5dee3c6ed5e58","Soma Çimento","Manisa"],["41522dadc33a81f0a194d29bf7b37366","OYAK İskenderun Tesis I","Hatay"]];
 const ids=new Set(base.plants.map(p=>(String(p.url).match(/\/p\/([a-f0-9]{32})/)||[])[1]));
 const missing=additions.filter(([id])=>!ids.has(id));
 for(const [id,name,city] of missing){
