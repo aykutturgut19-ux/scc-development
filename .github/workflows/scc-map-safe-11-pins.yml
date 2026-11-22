@@ -1,0 +1,19 @@
+name: SCC map safe 11 pin regression
+on:
+  pull_request:
+    paths:
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/workspace.html'
+      - 'tools/tests/scc-map-safe-11-pins.test.cjs'
+      - '.github/workflows/scc-map-safe-11-pins.yml'
+permissions:
+  contents: read
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tools/tests/scc-map-safe-11-pins.test.cjs
