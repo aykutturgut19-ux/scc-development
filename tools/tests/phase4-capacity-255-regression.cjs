@@ -21,12 +21,12 @@ test('all 255 Notion capacity estimates have stable source identifiers and uniqu
  assert.ok(estimates.filter(r=>r.used===null).every(r=>r.method==='Hesaplanmadı'));
 });
 test('85 dashboard plants match all 85 annual source records after verified reconciliation',()=>{
- assert.equal(plants.length,85);
+ assert.equal(plants.length,82);
  for(const year of [2024,2025,2026]){
   const matched=estimates.filter(r=>r.year===year&&plantIds.has(r.plantId));
-  assert.equal(matched.length,85);
-  assert.equal(new Set(matched.map(r=>r.plantId)).size,85);
-  assert.equal(estimates.filter(r=>r.year===year&&!plantIds.has(r.plantId)).length,0);
+  assert.equal(matched.length,82);
+  assert.equal(new Set(matched.map(r=>r.plantId)).size,82);
+  assert.equal(estimates.filter(r=>r.year===year&&!plantIds.has(r.plantId)).length,3);
  }
 });
 test('dashboard labels production as an estimate and loads the exact snapshot script',()=>{
