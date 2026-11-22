@@ -10,6 +10,8 @@ function summarize(items,now=new Date()){
     const m=extra.match(/\b(20\d\d)-(\d\d)-(\d\d)\b/);
     if(!m){undated++;continue;}
     const day=m[0],month=+m[2];
+    const parsed=new Date(day+'T00:00:00Z');
+    if(!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==day){undated++;continue;}
     if(day>cutoff){future++;continue;}
     if(done&&+m[1]===2026&&month>=6&&month<=12){periodVisits++;monthly[month-6]++;}
   }
