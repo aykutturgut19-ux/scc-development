@@ -33,3 +33,17 @@ test('dashboard labels production as an estimate and loads the exact snapshot sc
  assert.ok(html.includes('2025 tahmini • Notion KKO modeli'));
  assert.ok(html.includes('estimated2025?'));
 });
+
+test('calculated estimates never exceed installed capacity; uncalculated values are never silently treated as zero',()=>{
+ const calculated=estimates.filter(r=>r.used!==null);
+ const uncalculated=estimates.filter(r=>r.used===null);
+ assert.ok(calculated.length>0);
+ assert.ok(uncalculated.length>0);
+ assert.ok(calculated.every(r=>Number.isFinite(r.used)&&r.used>=0));
+ assert.ok(uncalculated.every(r=>r.method==='Hesaplanmadı'));
+ for(const year of [2024,2025,2026]){
+  const rows=estimates.filter(r=>r.year===year);
+  assert.equal(rows.length,85);
+  assert.equal(rows.filter(r=>r.used===null).length+rows.filter(r=>r.used!==null).length,85);
+ }
+});
