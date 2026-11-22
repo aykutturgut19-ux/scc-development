@@ -15,7 +15,8 @@ test('all 255 Notion capacity estimates have stable source identifiers and uniqu
  assert.equal(estimates.length,255);
  assert.equal(new Set(estimates.map(r=>r.year+'|'+r.plantId)).size,255);
  for(const year of [2024,2025,2026])assert.equal(estimates.filter(r=>r.year===year).length,85);
- assert.ok(estimates.every(r=>/^[a-f0-9]{32}$/.test(r.plantId)&&r.sourceId&&Number.isFinite(r.used)&&r.used>=0));
+ assert.ok(estimates.every(r=>/^[a-f0-9]{32}$/.test(r.plantId)&&/^[a-f0-9]{32}$/.test(r.sourceId)&&(r.used===null||(Number.isFinite(r.used)&&r.used>=0))));
+ assert.ok(estimates.filter(r=>r.used===null).every(r=>r.method==='Hesaplanmadı'));
 });
 test('74 dashboard plants match 74 of 85 annual source records, never silently count unmatched 11',()=>{
  assert.equal(plants.length,74);

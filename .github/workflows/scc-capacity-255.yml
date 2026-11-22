@@ -1,0 +1,23 @@
+name: SCC capacity 255 data integrity
+on:
+  pull_request:
+    paths:
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/scc-capacity-estimates.js'
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/scc-data.js'
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/index.html'
+      - 'tools/tests/phase4-capacity-255-regression.cjs'
+      - '.github/workflows/scc-capacity-255.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capacity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify 255 capacity estimates and 74 matched dashboard factories
+        run: node --test tools/tests/phase4-capacity-255-regression.cjs
