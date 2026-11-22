@@ -38,3 +38,15 @@ test('upstream failure fails closed',async()=>{
   const r=await run({type:'samples'},async()=>({ok:false}));
   assert.equal(r.code,502);
 });
+
+test('non-GET request rejected without contacting upstream',async()=>{
+  let called=false;
+  const old=global.fetch;
+  global.fetch=async()=>{called=true;throw Error('unexpected network call')};
+  try {
+    const res=response();
+    await handler({method:'POST',query:{type:'visits'}},res);
+    assert.equal(res.code,405);
+    assert.equal(called,false);
+  } finally {global.fetch=old}
+});
