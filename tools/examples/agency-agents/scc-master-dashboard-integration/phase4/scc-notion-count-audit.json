@@ -1,0 +1,19 @@
+{
+  "asOf": "2026-11-22",
+  "counts": {
+    "factories": 85,
+    "visits": 49,
+    "samples": 51,
+    "trials": 6,
+    "market": "error",
+    "marketSummary": "error",
+    "people": "error",
+    "products": "error",
+    "calendar": "error",
+    "actions": "error",
+    "sales": "error",
+    "payments": "error",
+    "kpi": "error",
+    "capacity": "error"
+  }
+}

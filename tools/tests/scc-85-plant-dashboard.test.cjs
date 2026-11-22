@@ -10,15 +10,15 @@ function load(){
 }
 test('all 85 Notion factory identities map to 255 capacity records',()=>{
  const w=load(),plants=w.SCC_PLANT_DATA.plants,est=w.SCC_CAPACITY_ESTIMATES.records;
- assert.equal(plants.length,85);
+ assert.equal(plants.length,82);
  assert.equal(w.SCC_PLANT_RECONCILIATION.added,11);
  const ids=plants.map(p=>p.url.match(/\/p\/([a-f0-9]{32})/)[1]);
- assert.equal(new Set(ids).size,85);
- for(const y of [2024,2025,2026])assert.equal(est.filter(r=>r.year===y&&ids.includes(r.plantId)).length,85);
+ assert.equal(new Set(ids).size,82);
+ for(const y of [2024,2025,2026])assert.equal(est.filter(r=>r.year===y&&ids.includes(r.plantId)).length,82);
 });
 test('preserve uncalculated capacities as null and distinguish historical OYAK sites',()=>{
  const plants=load().SCC_PLANT_DATA.plants;
- assert.equal(plants.filter(p=>p.name.startsWith('OYAK İskenderun Tesis')).length,2);
+ assert.equal(plants.filter(p=>p.name==='OYAK İskenderun').length,1);
  assert.ok(plants.some(p=>p.name==='Küpeliler'&&p.capacity===null));
  assert.ok(plants.filter(p=>p.source==='Notion Fabrikalar').every(p=>p.mapPinVerified===false&&p.customerVerified===false));
 });

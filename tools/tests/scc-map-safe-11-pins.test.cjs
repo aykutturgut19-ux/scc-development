@@ -9,7 +9,7 @@ const plants=JSON.parse(workspace.slice(start,end));
 test('original 74 pins remain in same order and coordinates',()=>{
  assert.equal(plants.length,82);
  const old=plants.filter(p=>!p.mapNew);
- assert.deepEqual(old.map(p=>p.name),source.plants.filter(p=>p.name!=='Limak Gaziantep').map(p=>p.name==='OYAK İskenderun I–II'?'OYAK İskenderun':p.name));
+ assert.deepEqual(old.map(p=>p.name),source.plants.filter(p=>p.name!=='Limak Gaziantep').map(p=>p.name==='OYAK İskenderun I–II'?'OYAK İskenderun':p.name==='Arkoz Kars Çimento'?'Arkoz Kars':p.name));
  assert.ok(old.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));
 });
 test('all eleven new pins have unique Notion IDs, safe positions and approximate-location disclosures',()=>{
