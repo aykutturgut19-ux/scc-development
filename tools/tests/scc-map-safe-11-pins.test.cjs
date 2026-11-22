@@ -25,3 +25,13 @@ test('map background, geometry and original SVG hit regions are preserved',()=>{
  assert.ok(workspace.includes('viewBox="0 80 1177 484"'));
  assert.ok(workspace.includes("b.className='pin'+(p.mapNew?"));
 });
+
+// Frozen fingerprint of the original 74 map labels, cities and pixel coordinates,
+// calculated from the parent map before the eleven additions (2026-11-22).
+// This catches accidental map displacement even if counts and labels still pass.
+test('original 74 map pins are pixel-for-pixel position stable',()=>{
+ const signature=JSON.stringify(plants.slice(0,74).map(p=>[p.name,p.city,p.x,p.y]));
+ let hash=2166136261;
+ for(let i=0;i<signature.length;i++){hash^=signature.charCodeAt(i);hash=Math.imul(hash,16777619)}
+ assert.equal((hash>>>0).toString(16),'51899c57');
+});
