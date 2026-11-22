@@ -41,13 +41,13 @@ function audit(data){
    const p=r.properties||{};
    if(name==='visits'&&p.Durum?.select?.name!=='Tamamlandı'){notApplicable++;continue}
    if(name==='samples'&&!p['Gönderim tarihi']?.date?.start){notApplicable++;continue}
-   if(name==='trials'&&!((p['Tarih']||p['Deneme tarihi'])?.date?.start)){notApplicable++;continue}
+   if(name==='trials'&&!p['Tarih']?.date?.start){notApplicable++;continue}
    if(!r.url){missingSourceUrls++;continue}
    if(urls.has(r.url))matched++;else missing++;
   }
   coverage[name]={calendarType:type,matched,missing,notApplicable,missingSourceUrls};
  }
- return {ok:true,readOnly:true,counts:{...counts,calendar:events.length},coverage,duplicateKeys,invalidEvents,limitations:['Missing calendar events are counted but never created','Trial date field requires source schema verification','Calendar source URL matching does not prove content equality']};
+ return {ok:true,readOnly:true,counts:{...counts,calendar:events.length},coverage,duplicateKeys,invalidEvents,limitations:['Missing calendar events are counted but never created','Trial and sample events are audited but not yet automatically synced','Calendar source URL matching does not prove content equality']};
 }
 async function main(){
  const data={};for(const [k,id] of Object.entries(SOURCES))data[k]=await readAll(id);
