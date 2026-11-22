@@ -47,3 +47,10 @@ Notion SQL ve rows sorguları 22.11.2026 oturumunda workspace kullanım sınır�
 
 ## Tamamlanma ölçütü
 14 kaynak için sayfalı veri erişimi, kalıcı ID eşleştirme, eksik ilişki raporu, canlı okuma, 255 kapasite doğrulaması, KPI/takvim mutabakatı ve mobil uçtan uca test **hep birlikte** geçmeli.
+
+## 22.11.2026 — Canlı önizleme çalışma testi
+Vercel deployment `dpl_22JgBSJcKGd31ReJm16qmWEmAsPU` READY. HTTP 200: `/`, `/workspace.html`, `/scc-factory-details.js`, `/scc-capacity-estimates.js`, `/scc-plant-reconciliation.js`, `/kpi-snapshot.js`, `/assets/map-2.b64`, `/assets/map-3.b64`.
+
+**Kesin hatalar (HTTP 404):** `/api/metrics`, `/api/crm?type=visits`, `/api/crm?type=samples`, `/api/crm?type=trials`, `/api/ai`. Bu önizleme statik dosyalarla deploy edilmiş; API işlevleri paketlenmemiş. Son 3 Aktivite, Notion anlık görüntüsü ile statik olarak onarıldı ama canlı değil. `index.html` içindeki CRM canlı sayaçları ve `workspace.html` içindeki CRM listesi, takvim ziyaret yükleme ve AI model bağlantı göstergesi bu API'lere bağlı. Satış Asistanı'nın metrik tabanlı analizi de `/api/metrics` yanıtını bekliyor.
+
+**Doğrulama bekleyenler:** tarayıcıda kart tıklama, mobil yerleşim, animasyonlar, takvim navigasyonu, kapasite/KPI mutabakatı, 14 Notion kaynağının canlı senkronizasyonu. HTTP 200 bunların başarılı olduğunu kanıtlamaz. Üretim sisteminde değişiklik yapılmadı.
