@@ -8,6 +8,8 @@ const root=path.join(__dirname,'../examples/agency-agents/scc-master-dashboard-i
 const sandbox={window:{}};
 vm.runInNewContext(fs.readFileSync(path.join(root,'scc-data.js'),'utf8'),sandbox);
 vm.runInNewContext(fs.readFileSync(path.join(root,'scc-capacity-estimates.js'),'utf8'),sandbox);
+sandbox.document={addEventListener(){}};
+vm.runInNewContext(fs.readFileSync(path.join(root,'scc-plant-reconciliation.js'),'utf8'),sandbox);
 const plants=sandbox.window.SCC_PLANT_DATA.plants;
 const estimates=sandbox.window.SCC_CAPACITY_ESTIMATES.records;
 const plantIds=new Set(plants.map(p=>p.url.match(/\/p\/([a-f0-9]{32})/)[1]));
@@ -18,13 +20,13 @@ test('all 255 Notion capacity estimates have stable source identifiers and uniqu
  assert.ok(estimates.every(r=>/^[a-f0-9]{32}$/.test(r.plantId)&&/^[a-f0-9]{32}$/.test(r.sourceId)&&(r.used===null||(Number.isFinite(r.used)&&r.used>=0))));
  assert.ok(estimates.filter(r=>r.used===null).every(r=>r.method==='Hesaplanmadı'));
 });
-test('74 dashboard plants match 74 of 85 annual source records, never silently count unmatched 11',()=>{
- assert.equal(plants.length,74);
+test('85 dashboard plants match all 85 annual source records after verified reconciliation',()=>{
+ assert.equal(plants.length,85);
  for(const year of [2024,2025,2026]){
   const matched=estimates.filter(r=>r.year===year&&plantIds.has(r.plantId));
-  assert.equal(matched.length,74);
-  assert.equal(new Set(matched.map(r=>r.plantId)).size,74);
-  assert.equal(estimates.filter(r=>r.year===year&&!plantIds.has(r.plantId)).length,11);
+  assert.equal(matched.length,85);
+  assert.equal(new Set(matched.map(r=>r.plantId)).size,85);
+  assert.equal(estimates.filter(r=>r.year===year&&!plantIds.has(r.plantId)).length,0);
  }
 });
 test('dashboard labels production as an estimate and loads the exact snapshot script',()=>{
