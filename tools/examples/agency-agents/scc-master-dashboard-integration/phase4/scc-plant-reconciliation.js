@@ -11,12 +11,25 @@ for(const [id,name,city] of missing){
  if(!record)throw Error('Missing verified 2025 capacity relation for '+id);
  base.plants.push({name,city,capacity:Number.isFinite(record.installed)?record.installed:null,customer:false,customerVerified:false,url:'https://app.notion.com/p/'+id,source:'Notion Fabrikalar',capacitySource:'Notion 2025 estimate',mapPinVerified:false});
 }
-window.SCC_PLANT_RECONCILIATION={expected:85,added:missing.length,allMapped:base.plants.length===85,notionPageIds:base.plants.map(p=>(String(p.url).match(/\/p\/([a-f0-9]{32})/)||[])[1]),mapPinsVerified:false};
+
+// Display model is not the 85-record Notion source model.
+// OYAK Iskenderun is one CRM/map card; Tesis I and II remain distinct historical source records.
+// Old Limak Gaziantep is retired from active map display, with source history retained.
+const archivedNames=new Set(['Limak Gaziantep','OYAK İskenderun Tesis I','OYAK İskenderun Tesis II']);
+base.plants=base.plants.filter(p=>!archivedNames.has(p.name));
+for(const p of base.plants){
+ if(p.name==='OYAK İskenderun I–II'){p.name='OYAK İskenderun';p.siteGroup=['İskenderun Tesis I','İskenderun Tesis II'];p.capacity=null;p.capacityScope='unverified-consolidated';}
+ if(p.name==='Arkoz Kars Çimento')p.name='Arkoz Kars';
+ if(p.name==='MEDCEM Silifke')p.name='MEDCEM';
+ if(p.name==='Sönmez Çimento Ceyhan')p.name='Sönmez Çimento';
+}
+
+window.SCC_PLANT_RECONCILIATION={sourceRecords:85,expected:82,added:missing.length,allMapped:base.plants.length===82,notionPageIds:base.plants.map(p=>(String(p.url).match(/\/p\/([a-f0-9]{32})/)||[])[1]),mapPinsVerified:false};
 document.addEventListener('DOMContentLoaded',()=>{
  const panel=document.getElementById('mapPanel');if(!panel)return;
  const details=document.createElement('details');details.style.cssText='margin:0 12px 12px;padding:10px;border:1px solid #4b345e;border-radius:8px;color:#e9d7fa;font-size:12px';
- const summary=document.createElement('summary');summary.textContent='11 ek Notion tesisi • fabrika kartları ve kapasite ilişkileri';details.append(summary);
- const description=document.createElement('p');description.textContent='Bu tesisler dashboard veri modeline ve bölgesel kapasite grafiklerine eklendi. Harita üzerindeki coğrafi işaretler henüz doğrulanmadı. Boş kapasite alanları tahmin edilmedi.';details.append(description);
+ const summary=document.createElement('summary');summary.textContent='82 harita kartı • 85 Notion kaynak kaydı';details.append(summary);
+ const description=document.createElement('p');description.textContent='OYAK İskenderun tek karttır (Tesis I–II); eski Limak Gaziantep aktif haritadan çıkarılmıştır. 85 Notion kaynak kaydı ve 255 tarihsel kapasite ilişkisi silinmemiştir. Yaklaşık konumlar ve doğrulanmamış kapasite değerleri ayrı tutulur.';details.append(description);
  for(const [id,name,city] of additions){const a=document.createElement('a');a.href='https://app.notion.com/p/'+id;a.target='_blank';a.rel='noopener noreferrer';a.textContent=name+' · '+city;a.style.cssText='display:inline-block;margin:5px 10px 5px 0;color:#cf9bff';details.append(a)}
  panel.append(details);
 });
