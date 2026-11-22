@@ -13,7 +13,7 @@ test('AI provider contract: auth, mode validation, no customer rows, free model 
   const body=JSON.parse(calls[1].opts.body);assert.equal(body.model,'openrouter/free');
   assert.equal(body.messages[0].role,'system');assert.match(body.messages[0].content,/weekly summary/);
   assert.ok(!JSON.stringify(body).includes('PRIVATE CUSTOMER'));
-  for(const mode of ['analyst','risks','actions']){r=await invoke({mode});assert.equal(r.statusCode,200)}
+  for(const mode of ['analyst','risks','actions','kpi','pipeline','data_quality','forecast']){r=await invoke({mode});assert.equal(r.statusCode,200);assert.equal(r.payload.mode,mode);assert.equal(r.payload.source,'aggregate-metrics');assert.ok(r.payload.limitations.includes('No customer-level records provided'));const sent=JSON.parse(calls.at(-1).opts.body);assert.ok(!JSON.stringify(sent).includes('PRIVATE CUSTOMER'));if(mode==='forecast')assert.match(sent.messages[0].content,/assumptions/);if(mode==='pipeline')assert.match(sent.messages[0].content,/unavailable/)}
   const count=calls.length;r=await invoke({mode:'unknown'});assert.equal(r.statusCode,400);assert.equal(calls.length,count);
   r=res();await ai({method:'POST',headers:{authorization:'Bearer wrong'},body:{question:'hello'}},r);assert.equal(r.statusCode,401);assert.equal(calls.length,count);
   r=res();await ai({method:'GET',headers:{},body:{}},r);assert.equal(r.statusCode,200);assert.equal(r.headers['Cache-Control'],'private, no-store');
