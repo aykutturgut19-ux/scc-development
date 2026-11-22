@@ -2,7 +2,8 @@ const SOURCE='https://atlas-panel-7f4c.vercel.app/api/kart-verileri';
 async function getCard(key){const c=new AbortController();const timer=setTimeout(()=>c.abort(),8500);try{const r=await fetch(SOURCE+'?kart='+key,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error('source');const j=await r.json();const items=j.cards?.find(x=>x.key===key)?.items;if(!Array.isArray(items))throw Error('format');return items;}finally{clearTimeout(timer);}}
 function summarize(items,now=new Date()){
   const monthly=Array(7).fill(0);let completed=0,periodVisits=0,undated=0,future=0;
-  const cutoff=now.toISOString().slice(0,10);
+  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
+  const cutoff=`${parts.year}-${parts.month}-${parts.day}`;
   for(const x of items){
     const extra=String(x.extra||'');
     const done=extra.includes('Tamamlandı');
