@@ -1,0 +1,23 @@
+name: SCC 20-tool evidence gate
+on:
+  pull_request:
+    paths:
+      - 'tools/ecosystem/**'
+      - 'tools/tests/scc-ecosystem-evidence.test.cjs'
+      - '.github/workflows/scc-ecosystem-evidence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify 20 tools and evidence gates without external model calls
+        run: |
+          node --test tools/tests/scc-ecosystem-evidence.test.cjs
+          node tools/ecosystem/evidence-gate.cjs
