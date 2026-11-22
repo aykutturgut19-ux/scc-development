@@ -12,7 +12,7 @@ const select=p=>p?.select?.name||'';
 const date=p=>p?.date?.start||null;
 const title=(p,k)=>text(p?.[k]);
 const key=(type,p)=>'AGENDA-'+type+'-'+id(p.id);
-const validDate=s=>{if(!/^\\d{4}-\\d{2}-\\d{2}(?:T.*)?$/.test(s||''))return false;const day=s.slice(0,10);const d=new Date(day+'T00:00:00Z');return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===day};
+const validDate=s=>{if(!/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(s||''))return false;const day=s.slice(0,10);const d=new Date(day+'T00:00:00Z');return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===day};
 function build(visit,type='Ziyaret'){
  const p=visit.properties||{};const when=date(p[type==='Takip'?'Takip tarihi':'Tarih']);
  if(!validDate(when))return null;
