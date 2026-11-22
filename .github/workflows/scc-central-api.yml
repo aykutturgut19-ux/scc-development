@@ -1,0 +1,22 @@
+name: SCC central API security and KPI contract
+on:
+  pull_request:
+    paths:
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/scc-central.js'
+      - 'tools/tests/scc-central-api.test.cjs'
+      - '.github/workflows/scc-central-api.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/scc-central.js
+          node --test tools/tests/scc-central-api.test.cjs
