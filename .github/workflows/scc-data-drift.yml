@@ -1,0 +1,19 @@
+name: SCC data drift monitor contract
+on:
+  pull_request:
+    paths:
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/data-drift.js'
+      - 'tools/tests/scc-data-drift.test.cjs'
+      - '.github/workflows/scc-data-drift.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tools/tests/scc-data-drift.test.cjs
