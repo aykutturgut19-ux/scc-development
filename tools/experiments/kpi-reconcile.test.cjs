@@ -1,0 +1,11 @@
+const assert = require('node:assert/strict');
+const {reconcile}=require('./kpi-reconcile.cjs');
+const base={'date:Tarih:start':'2026-11-20',Fabrika:'Tesis A',Durum:'Tamamlandı',url:'a'};
+const opts={start:'2026-06-01',cutoff:'2026-11-22',allowedStatuses:['tamamlandı']};
+assert.equal(reconcile([base],opts).count,1);
+assert.equal(reconcile([base,{...base,url:'b'}],opts).count,1);
+assert.equal(reconcile([{...base,'date:Tarih:start':'2026-12-01'}],opts).count,0);
+assert.equal(reconcile([{...base,Durum:'Planlandı'}],opts).count,0);
+assert.equal(reconcile([{...base,Fabrika:''}],opts).verified,false);
+assert.throws(()=>reconcile([base],{}));
+console.log('PASS 6 fail-closed reconciliation assertions');
