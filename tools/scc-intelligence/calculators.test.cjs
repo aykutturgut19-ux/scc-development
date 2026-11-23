@@ -27,3 +27,16 @@ test('missing measurements and zero baseline are not treated as success',()=>{
 test('dosage cost in price currency per cement tonne',()=>{
   assert.equal(dosageCost({dosageGramsPerTonne:300,pricePerKg:2}).costPerCementTonne,0.6);
 });
+
+test('overflow in annual additive scenario is rejected instead of returning Infinity',()=>{
+  const r=opportunity({cementTonnesPerYear:1e308,dosageGramsPerTonne:1e308});
+  assert.equal(r.ok,false);assert.equal(r.error,'numeric_overflow');
+});
+test('overflow in estimated revenue is rejected',()=>{
+  const r=opportunity({cementTonnesPerYear:1e100,dosageGramsPerTonne:1e100,pricePerKg:1e200});
+  assert.equal(r.ok,false);assert.equal(r.error,'numeric_overflow');
+});
+test('overflow in dosage cost is rejected',()=>{
+  const r=dosageCost({dosageGramsPerTonne:1e308,pricePerKg:1e308});
+  assert.equal(r.ok,false);assert.equal(r.error,'numeric_overflow');
+});
