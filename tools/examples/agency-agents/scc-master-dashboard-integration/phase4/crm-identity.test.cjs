@@ -202,3 +202,10 @@ test('calendar exposes persistent per-module synchronization health',()=>{
  assert.match(html,/sync\.textContent='⚠ CRM kaynaklarına erişilemedi/);
  assert.doesNotMatch(html,/detail\.prepend\(note\)/);
 });
+
+test('calendar total CRM outage preserves previous records and marks them stale',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+ assert.match(html,/if\(events\.length\)\{render\(\);sync\.textContent\+=' · Önceki kayıtlar gösteriliyor \(güncel değil\)'\}/);
+ assert.match(html,/else\{detail\.textContent='CRM takvimi yüklenemedi\. Notion bağlantısını kullanabilirsiniz\.'\}/);
+});
