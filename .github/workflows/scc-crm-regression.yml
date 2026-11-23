@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feature/scc-crm-ci-20261123
+      - feature/scc-partial-crm-resilience-20261123
       - fix/scc-crm-activity-identity-20261123
     paths:
       - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/crm.js'
