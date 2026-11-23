@@ -191,3 +191,14 @@ test('calendar activity filters update both daily details and month counters',()
  assert.match(html,/button\.setAttribute\('aria-pressed',String\(button===b\)\)/);
  assert.match(html,/label,type,url:x\.url\|\|''/);
 });
+
+test('calendar exposes persistent per-module synchronization health',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+ assert.match(html,/id="sccCalSyncStatus" role="status" aria-live="polite"/);
+ assert.match(html,/sync\.textContent=\(missing\.length\?'⚠ Kısmi senkronizasyon':'✓ Senkronizasyon başarılı'\)/);
+ assert.match(html,/all\[i\]\.status==='fulfilled'\?all\[i\]\.value\.length:'erişilemedi'/);
+ assert.match(html,/Son kontrol:/);
+ assert.match(html,/sync\.textContent='⚠ CRM kaynaklarına erişilemedi/);
+ assert.doesNotMatch(html,/detail\.prepend\(note\)/);
+});
