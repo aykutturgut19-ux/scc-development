@@ -43,3 +43,14 @@ test('duplicate Notion page keeps newest valid dated version',async t=>{
  ]}]})});t.after(()=>global.fetch=old);
  const r=res();await handler({method:'GET',query:{type:'visits'}},r);assert.equal(r.code,200);assert.equal(r.body.items.length,1);assert.equal(r.body.items[0].date,'2026-11-22');assert.equal(r.body.items[0].name,'Factory A new');
 });
+
+test('CRM quality counters reconcile source rows with retained activities',async t=>{
+ const old=global.fetch;global.fetch=async()=>({ok:true,json:async()=>({cards:[{key:'visits',items:[
+ null,{name:'Factory A',date:'2026-11-20',url:'https://app.notion.com/p/0123456789abcdef0123456789abcdef'},
+ {name:'Factory A updated',date:'2026-11-22',url:'https://app.notion.com/p/0123456789abcdef0123456789abcdef'},
+ {name:'Factory B',date:'2026-11-21'}
+ ]}]})});t.after(()=>global.fetch=old);
+ const r=res();await handler({method:'GET',query:{type:'visits'}},r);assert.equal(r.code,200);
+ assert.deepEqual(r.body.quality,{sourceRows:4,returnedRows:2,skippedInvalid:1,mergedDuplicates:1});
+ assert.equal(r.body.items[0].name,'Factory A updated');
+});
