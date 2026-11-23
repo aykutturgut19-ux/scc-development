@@ -29,3 +29,8 @@ test('different CRM records without Notion IDs are not merged by identical names
  const old=global.fetch;global.fetch=async()=>({ok:true,json:async()=>({cards:[{key:'visits',items:[{name:'Factory A',extra:'Meeting'},{name:'Factory A',extra:'Meeting'}]}]})});t.after(()=>global.fetch=old);
  const r=res();await handler({method:'GET',query:{type:'visits'}},r);assert.equal(r.code,200);assert.equal(r.body.items.length,2);assert.equal(r.body.items[0].sourceId,null);assert.equal(r.body.items[1].sourceId,null);
 });
+
+test('one malformed CRM row cannot break the complete activity feed',async t=>{
+ const old=global.fetch;global.fetch=async()=>({ok:true,json:async()=>({cards:[{key:'samples',items:[null,42,'bad',[],{name:'Sample A',date:'2026-11-20',url:'https://app.notion.com/p/0123456789abcdef0123456789abcdef'},{name:'Sample B',date:'2026-11-21',url:'https://app.notion.com/p/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}]}]})});t.after(()=>global.fetch=old);
+ const r=res();await handler({method:'GET',query:{type:'samples'}},r);assert.equal(r.code,200);assert.deepEqual(r.body.items.map(x=>x.name),['Sample A','Sample B']);
+});
