@@ -82,3 +82,18 @@ test('dashboard calendar consumes normalized visit date rather than note text',(
  assert.match(html,/map\(x=>\(\{date:x\.date,name:/);
  assert.doesNotMatch(html,/String\(x\.extra\|\|''\)\.match/);
 });
+
+test('actual Notion direct page URLs normalize and deduplicate with /p/ links',async t=>{
+ const old=global.fetch;global.fetch=async()=>({ok:true,json:async()=>({cards:[{key:'visits',items:[
+ {name:'Notion direct',date:'2026-11-20',url:'https://app.notion.com/67522dadc33a826f958e81c4a7e784e0'},
+ {name:'Notion p link',date:'2026-11-18',url:'https://app.notion.com/p/67522dadc33a826f958e81c4a7e784e0?pvs=204'},
+ {name:'Other',date:'2026-11-18',url:'https://app.notion.com/4b722dadc33a8371a0f481454442dee9'}
+ ]}]})});t.after(()=>global.fetch=old);
+ const r=res();await handler({method:'GET',query:{type:'visits'}},r);
+ assert.equal(r.code,200);assert.equal(r.body.items.length,2);
+ assert.equal(r.body.items[0].sourceId,'67522dadc33a826f958e81c4a7e784e0');
+ assert.equal(r.body.items[0].url,'https://app.notion.com/p/67522dadc33a826f958e81c4a7e784e0');
+ assert.equal(r.body.items[0].date,'2026-11-20');
+ assert.equal(r.body.quality.mergedDuplicates,1);
+ assert.equal(r.body.items[1].sourceId,'4b722dadc33a8371a0f481454442dee9');
+});
