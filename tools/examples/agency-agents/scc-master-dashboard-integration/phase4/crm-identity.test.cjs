@@ -144,3 +144,15 @@ test('CRM calendar has explicit failure fallback and valid date-only filtering',
  assert.match(html,/typeof x\.date==='string'/);
  assert.match(html,/events=all\.flat\(\)/);
 });
+
+test('partial CRM outages preserve available activity cards and calendar data',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+ const recent=html.slice(html.indexOf('<section id="sccRecentActivities"'),html.indexOf('<section id="crmWorkspace"'));
+ assert.match(recent,/Promise\.allSettled\(types\.map/);
+ assert.match(recent,/if\(!results\.length\)throw Error/);
+ assert.match(recent,/veri kaynağına ulaşılamadı/);
+ assert.match(html,/Promise\.allSettled\(sources\.map/);
+ assert.match(html,/if\(!all\.length\)throw Error/);
+ assert.match(html,/takvim kısmi veri gösteriyor/);
+});
