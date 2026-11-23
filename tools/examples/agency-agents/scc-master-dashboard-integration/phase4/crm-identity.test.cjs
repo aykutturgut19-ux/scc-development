@@ -142,7 +142,7 @@ test('CRM calendar has explicit failure fallback and valid date-only filtering',
  const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
  assert.match(html,/CRM takvimi yüklenemedi/);
  assert.match(html,/typeof x\.date==='string'/);
- assert.match(html,/events=all\.flat\(\)/);
+ assert.match(html,/events=good\.flatMap\(x=>x\.value\)/);
 });
 
 test('one failing CRM module does not hide other calendar or recent records',()=>{
