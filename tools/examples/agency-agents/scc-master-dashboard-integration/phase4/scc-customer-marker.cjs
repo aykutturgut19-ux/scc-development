@@ -9,4 +9,6 @@ function markerForFactory(factory,customerIds){
   const reducedMotion=typeof window!=='undefined'&&typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   return matched?{kind:'scc-cube',animate:!reducedMotion}:{kind:'factory',animate:false};
 }
-module.exports={normalizeId,markerForFactory};
+const api=Object.freeze({normalizeId,markerForFactory});
+if(typeof module!=='undefined'&&module.exports)module.exports=api;
+if(typeof globalThis!=='undefined'&&typeof window!=='undefined')globalThis.SCCCustomerMarker=api;
