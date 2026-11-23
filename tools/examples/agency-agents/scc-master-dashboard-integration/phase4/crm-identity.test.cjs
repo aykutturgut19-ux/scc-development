@@ -7,7 +7,7 @@ const old=global.fetch;global.fetch=async()=>({ok:true,json:async()=>({cards:[{k
 {name:'Visit A renamed',extra:'second',url:'https://app.notion.com/p/0123456789abcdef0123456789abcdef?x=2'},
 {name:'Visit B',extra:'third',url:'https://app.notion.com/p/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}
 ]}]})});t.after(()=>global.fetch=old);
-const r=res();await handler({method:'GET',query:{type:'visits'}},r);assert.equal(r.code,200);assert.equal(r.body.items.length,2);assert.equal(r.body.items[0].sourceId,'0123456789abcdef0123456789abcdef');assert.equal(r.body.items[0].date,null);
+const r=res();await handler({method:'GET',query:{type:'visits'}},r);assert.equal(r.code,200);assert.equal(r.body.items.length,2);assert.equal(r.body.items[0].sourceId,'0123456789abcdef0123456789abcdef');assert.equal(r.body.items[0].date,null);assert.equal(r.body.items[0].url,'https://app.notion.com/p/0123456789abcdef0123456789abcdef');
 });
 test('invalid CRM type is rejected without a network call',async t=>{const old=global.fetch;let called=0;global.fetch=async()=>{called++;throw Error('network')};t.after(()=>global.fetch=old);const r=res();await handler({method:'GET',query:{type:'contacts'}},r);assert.equal(r.code,400);assert.equal(called,0);});
 
