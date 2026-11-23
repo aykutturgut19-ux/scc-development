@@ -13,6 +13,7 @@ function trialComparison({baseline=null,trial=null,lowerIsBetter=false}) {
   if (!finiteNonnegative(baseline)||!finiteNonnegative(trial)) return {ok:false,error:'measurement_missing_or_invalid'};
   if (baseline===0) return {ok:false,error:'zero_baseline'};
   const changePercent=(trial-baseline)/baseline*100;
+  if (!Number.isFinite(changePercent)) return {ok:false,error:'numeric_overflow'};
   return {ok:true,changePercent,improvementPercent:lowerIsBetter?-changePercent:changePercent,kind:'measured_comparison_not_sales'};
 }
 function dosageCost({dosageGramsPerTonne,pricePerKg}) {
