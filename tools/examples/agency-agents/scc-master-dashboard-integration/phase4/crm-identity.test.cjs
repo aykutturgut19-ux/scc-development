@@ -97,3 +97,14 @@ test('actual Notion direct page URLs normalize and deduplicate with /p/ links',a
  assert.equal(r.body.quality.mergedDuplicates,1);
  assert.equal(r.body.items[1].sourceId,'4b722dadc33a8371a0f481454442dee9');
 });
+
+test('dashboard displays three cross-module CRM activities with safe Notion links',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+ assert.match(html,/id="sccRecentActivities"/);
+ assert.match(html,/id="sccRecentList"/);
+ assert.match(html,/results\.flat\(\)/);
+ assert.match(html,/slice\(0,3\)/);
+ assert.match(html,/link\.rel='noopener noreferrer'/);
+ assert.match(html,/status\.textContent='CRM aktiviteleri yüklenemedi/);
+});
