@@ -34,3 +34,12 @@ test('one malformed CRM row cannot break the complete activity feed',async t=>{
  const old=global.fetch;global.fetch=async()=>({ok:true,json:async()=>({cards:[{key:'samples',items:[null,42,'bad',[],{name:'Sample A',date:'2026-11-20',url:'https://app.notion.com/p/0123456789abcdef0123456789abcdef'},{name:'Sample B',date:'2026-11-21',url:'https://app.notion.com/p/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}]}]})});t.after(()=>global.fetch=old);
  const r=res();await handler({method:'GET',query:{type:'samples'}},r);assert.equal(r.code,200);assert.deepEqual(r.body.items.map(x=>x.name),['Sample A','Sample B']);
 });
+
+test('duplicate Notion page keeps newest valid dated version',async t=>{
+ const old=global.fetch;global.fetch=async()=>({ok:true,json:async()=>({cards:[{key:'visits',items:[
+ {name:'Factory A old',date:'2026-11-19',url:'https://app.notion.com/p/0123456789abcdef0123456789abcdef'},
+ {name:'Factory A new',date:'2026-11-22',url:'https://app.notion.com/p/0123456789abcdef0123456789abcdef?updated=1'},
+ {name:'Factory A invalid',date:'2026-02-30',url:'https://app.notion.com/p/0123456789abcdef0123456789abcdef?updated=2'}
+ ]}]})});t.after(()=>global.fetch=old);
+ const r=res();await handler({method:'GET',query:{type:'visits'}},r);assert.equal(r.code,200);assert.equal(r.body.items.length,1);assert.equal(r.body.items[0].date,'2026-11-22');assert.equal(r.body.items[0].name,'Factory A new');
+});
