@@ -1,0 +1,10 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),{trend}=require('./sales-trend.cjs');
+const summary={ok:true,monthly:[3,4,5,8,10,0,0]};
+test('November ignores partial November and future December zero',()=>{const r=trend(summary,'2026-11-23');assert.deepEqual(r.compared.map(x=>x.month),['Eylül','Ekim']);assert.equal(r.delta,2);assert.equal(r.direction,'artış');});
+test('December compares October and fully completed November',()=>{const r=trend(summary,'2026-12-01');assert.deepEqual(r.compared.map(x=>x.month),['Ekim','Kasım']);assert.equal(r.delta,-10);});
+test('January compares November and December',()=>assert.deepEqual(trend(summary,'2027-01-01').compared.map(x=>x.month),['Kasım','Aralık']));
+test('June has no two completed months',()=>assert.equal(trend(summary,'2026-06-30').status,'insufficient_completed_months'));
+test('invalid calendar dates fail closed',()=>assert.equal(trend(summary,'2026-02-30').ok,false));
+test('negative or fractional counts fail closed',()=>assert.equal(trend({...summary,monthly:[3,4,5,8,10,-1,0]},'2026-11-23').ok,false));
+test('missing source summary fails closed',()=>assert.equal(trend({},'2026-11-23').ok,false));
