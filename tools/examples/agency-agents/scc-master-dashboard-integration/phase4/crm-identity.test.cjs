@@ -74,3 +74,11 @@ test('latest three activity field sorts real dates while preserving all CRM reco
  assert.deepEqual(r.body.recent.map(x=>x.name),['Newest','Second','Third']);
  assert.equal(r.body.quality.undatedRows,1);
 });
+
+test('dashboard calendar consumes normalized visit date rather than note text',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+ assert.match(html,/events=items\.filter\(x=>typeof x\.date==='string'/);
+ assert.match(html,/map\(x=>\(\{date:x\.date,name:/);
+ assert.doesNotMatch(html,/String\(x\.extra\|\|''\)\.match/);
+});
