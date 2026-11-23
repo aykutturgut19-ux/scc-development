@@ -15,3 +15,12 @@ test('unsafe and unverified links are not returned as Notion URLs',async t=>{
  const old=global.fetch;global.fetch=async()=>({ok:true,json:async()=>({cards:[{key:'samples',items:[{name:'Sample',extra:'record',url:'https://app.notion.com/p/javascript:alert(1)'},{name:'Other',extra:'record',url:'https://evil.example/p/0123456789abcdef0123456789abcdef'}]}]})});t.after(()=>global.fetch=old);
  const r=res();await handler({method:'GET',query:{type:'samples'}},r);assert.equal(r.code,200);assert.equal(r.body.items.length,2);for(const x of r.body.items){assert.equal(x.url,'');assert.equal(x.sourceId,null);assert.equal(x.date,null);}
 });
+
+test('explicit valid activity date survives CRM API normalization',async t=>{
+ const old=global.fetch;global.fetch=async()=>({ok:true,json:async()=>({cards:[{key:'trials',items:[{name:'Trial A',date:'2026-11-22',url:'https://app.notion.com/p/0123456789abcdef0123456789abcdef'},{name:'Trial B',activityDate:'2026-11-21',url:'https://app.notion.com/p/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}]}]})});t.after(()=>global.fetch=old);
+ const r=res();await handler({method:'GET',query:{type:'trials'}},r);assert.equal(r.code,200);assert.deepEqual(r.body.items.map(x=>x.date),['2026-11-22','2026-11-21']);
+});
+test('invalid and inferred dates are not silently accepted',async t=>{
+ const old=global.fetch;global.fetch=async()=>({ok:true,json:async()=>({cards:[{key:'visits',items:[{name:'Visit A',date:'2026-02-30'},{name:'Visit B',extra:'Visited on 2026-11-21'},{name:'Visit C',date:'21.11.2026'}]}]})});t.after(()=>global.fetch=old);
+ const r=res();await handler({method:'GET',query:{type:'visits'}},r);assert.equal(r.code,200);assert.deepEqual(r.body.items.map(x=>x.date),[null,null,null]);
+});
