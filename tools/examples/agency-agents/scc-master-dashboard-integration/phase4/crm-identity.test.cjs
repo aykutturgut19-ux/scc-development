@@ -117,3 +117,30 @@ test('monthly calendar includes visits, samples and industrial trials with label
  assert.match(html,/events=all\.flat\(\);render\(\)/);
  assert.match(html,/box\.textContent=item\.label\+' · '\+item\.name/);
 });
+
+test('all inline dashboard JavaScript blocks compile without syntax errors',()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+ const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
+ assert.ok(scripts.length>0,'dashboard should have inline scripts');
+ for(let i=0;i<scripts.length;i++)assert.doesNotThrow(()=>new vm.Script(scripts[i][1],{filename:'dashboard-script-'+i+'.js'}));
+});
+test('latest-three widget calls all modules and never injects CRM text as HTML',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+ const start=html.indexOf('<section id="sccRecentActivities"'),end=html.indexOf('<section id="crmWorkspace"');
+ assert.ok(start>=0&&end>start,'recent widget must precede CRM workspace');
+ const widget=html.slice(start,end);
+ for(const type of ['visits','samples','trials'])assert.ok(widget.includes("'"+type+"'"));
+ assert.match(widget,/name\.textContent=item\.name\|\|item\.label/);
+ assert.match(widget,/link\.rel='noopener noreferrer'/);
+ assert.doesNotMatch(widget,/innerHTML\s*=/);
+ assert.match(widget,/button\.addEventListener\('click',load\)/);
+});
+test('CRM calendar has explicit failure fallback and valid date-only filtering',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+ assert.match(html,/CRM takvimi yüklenemedi/);
+ assert.match(html,/typeof x\.date==='string'/);
+ assert.match(html,/events=all\.flat\(\)/);
+});
