@@ -168,3 +168,15 @@ test('calendar day opens only validated Notion page links with safe target',()=>
  assert.match(calendar,/link\.rel='noopener noreferrer'/);
  assert.match(calendar,/link\.textContent='Notion kaydını aç'/);
 });
+
+test('calendar reload refreshes live CRM data while preserving month and day selection',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+ const calendar=html.slice(html.indexOf('id="calendarWorkspace"'),html.indexOf('</section></main>'));
+ assert.match(calendar,/id="sccCalReload"/);
+ assert.match(html,/getElementById\('sccCalReload'\)\.addEventListener\('click',loadEvents\)/);
+ assert.match(html,/reload\.disabled=true/);
+ assert.match(html,/reload\.disabled=false/);
+ assert.match(html,/reload\.textContent='Yükleniyor…'/);
+ assert.doesNotMatch(html,/async function loadEvents\(\)\{[^}]*shown=new Date/);
+});
