@@ -180,3 +180,14 @@ test('calendar reload refreshes live CRM data while preserving month and day sel
  assert.match(html,/reload\.textContent='Yükleniyor…'/);
  assert.doesNotMatch(html,/async function loadEvents\(\)\{[^}]*shown=new Date/);
 });
+
+test('calendar activity filters update both daily details and month counters',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+ for(const filter of ['all','visits','samples','trials'])assert.match(html,new RegExp('data-filter="'+filter+'"'));
+ assert.match(html,/activeFilter="all"/);
+ assert.match(html,/e\.date===iso\(selected\)&&\(activeFilter==="all"\|\|e\.type===activeFilter\)/);
+ assert.match(html,/events\.filter\(e=>activeFilter==="all"\|\|e\.type===activeFilter\)/);
+ assert.match(html,/button\.setAttribute\('aria-pressed',String\(button===b\)\)/);
+ assert.match(html,/label,type,url:x\.url\|\|''/);
+});
