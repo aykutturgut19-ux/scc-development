@@ -1,6 +1,6 @@
 'use strict';
 // Pure product rule for SCC animated map markers. Unknown customer status must never create a sales claim.
-function normalizeId(value){return typeof value==='string'?value.trim().toLowerCase().replace(/[^a-z0-9]/g,''):'';}
+function normalizeId(value){return typeof value==='string'?value.trim().toLowerCase():'';}
 function markerForFactory(factory,customerIds){
   if(!factory||typeof factory!=='object')return {kind:'factory',animate:false};
   const id=normalizeId(factory.id);
