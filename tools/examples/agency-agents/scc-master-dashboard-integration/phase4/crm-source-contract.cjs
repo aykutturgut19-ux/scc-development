@@ -16,8 +16,8 @@ const expected={visits:49,samples:51,trials:6};
    const rows=card.items;
    const dates=rows.filter(x=>typeof x?.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)).length;
    const urls=rows.filter(x=>typeof x?.url==='string'&&/^https:\/\/app\.notion\.com\/(?:p\/)?[a-f0-9]{32}/i.test(x.url)).length;
-   const status=rows.length===notionCount&&dates===rows.length&&urls===rows.length?'PASS':'FAIL';
-   console.log(type+': '+status+' | Atlas rows='+rows.length+' | Notion baseline='+notionCount+' | dated='+dates+' | Notion URLs='+urls);
+   const ids=rows.map(x=>/^https:\/\/app\.notion\.com\/(?:p\/)?([a-f0-9]{32})/i.exec(String(x?.url||''))?.[1]?.toLowerCase()).filter(Boolean);const uniqueIds=new Set(ids);const duplicateIds=ids.length-uniqueIds.size;const identityOk=rows.length===notionCount&&urls===rows.length&&duplicateIds===0;const status=identityOk&&dates===rows.length?'PASS':'FAIL';
+   console.log(type+': '+status+' | Atlas rows='+rows.length+' | Notion baseline='+notionCount+' | dated='+dates+' | Notion URLs='+urls+' | duplicate IDs='+duplicateIds);
    if(status==='FAIL')failures++;
   }catch(e){failures++;console.error(type+': FAIL | '+e.message)}
  }
