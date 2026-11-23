@@ -40,3 +40,8 @@ test('overflow in dosage cost is rejected',()=>{
   const r=dosageCost({dosageGramsPerTonne:1e308,pricePerKg:1e308});
   assert.equal(r.ok,false);assert.equal(r.error,'numeric_overflow');
 });
+
+test('extreme finite trial measurements cannot produce infinite percent gains',()=>{
+  const r=trialComparison({baseline:1e-300,trial:1e300});
+  assert.equal(r.ok,false);assert.equal(r.error,'numeric_overflow');
+});
