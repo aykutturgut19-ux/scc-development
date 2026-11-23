@@ -103,7 +103,7 @@ test('dashboard displays three cross-module CRM activities with safe Notion link
  const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
  assert.match(html,/id="sccRecentActivities"/);
  assert.match(html,/id="sccRecentList"/);
- assert.match(html,/results\.flat\(\)/);
+ assert.match(html,/good\.flatMap\(x=>x\.value\)/);
  assert.match(html,/slice\(0,3\)/);
  assert.match(html,/link\.rel='noopener noreferrer'/);
  assert.match(html,/status\.textContent='CRM aktiviteleri yüklenemedi/);
@@ -114,7 +114,7 @@ test('monthly calendar includes visits, samples and industrial trials with label
  const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
  assert.match(html,/Çalışma Takvimim · Tüm CRM Aktiviteleri/);
  assert.match(html,/const sources=\[\['visits','Ziyaret'\],\['samples','Numune'\],\['trials','Deneme'\]\]/);
- assert.match(html,/events=all\.flat\(\);render\(\)/);
+ assert.match(html,/events=good\.flatMap\(x=>x\.value\);render\(\)/);
  assert.match(html,/box\.textContent=item\.label\+' · '\+item\.name/);
 });
 
@@ -143,4 +143,17 @@ test('CRM calendar has explicit failure fallback and valid date-only filtering',
  assert.match(html,/CRM takvimi yüklenemedi/);
  assert.match(html,/typeof x\.date==='string'/);
  assert.match(html,/events=all\.flat\(\)/);
+});
+
+test('one failing CRM module does not hide other calendar or recent records',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+ const widget=html.slice(html.indexOf('<section id="sccRecentActivities"'),html.indexOf('<section id="crmWorkspace"'));
+ const calendar=html.slice(html.indexOf('async function loadEvents(){'));
+ assert.match(widget,/Promise\.allSettled\(types\.map/);
+ assert.match(widget,/good\.flatMap\(x=>x\.value\)/);
+ assert.match(widget,/Eksik kaynak:/);
+ assert.match(calendar,/Promise\.allSettled\(sources\.map/);
+ assert.match(calendar,/events=good\.flatMap\(x=>x\.value\)/);
+ assert.match(calendar,/if\(!good\.length\)throw Error/);
 });
