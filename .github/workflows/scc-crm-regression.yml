@@ -7,11 +7,13 @@ on:
     paths:
       - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/crm.js'
       - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/crm-identity.test.cjs'
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/index.html'
       - '.github/workflows/scc-crm-regression.yml'
   pull_request:
     paths:
       - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/crm.js'
       - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/crm-identity.test.cjs'
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/index.html'
       - '.github/workflows/scc-crm-regression.yml'
 permissions:
   contents: read
