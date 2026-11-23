@@ -51,6 +51,15 @@ test('CRM quality counters reconcile source rows with retained activities',async
  {name:'Factory B',date:'2026-11-21'}
  ]}]})});t.after(()=>global.fetch=old);
  const r=res();await handler({method:'GET',query:{type:'visits'}},r);assert.equal(r.code,200);
- assert.deepEqual(r.body.quality,{sourceRows:4,returnedRows:2,skippedInvalid:1,mergedDuplicates:1});
+ assert.deepEqual(r.body.quality,{sourceRows:4,returnedRows:2,skippedInvalid:1,mergedDuplicates:1,datedRows:2,undatedRows:0,dateCoveragePercent:100});
  assert.equal(r.body.items[0].name,'Factory A updated');
+});
+
+test('CRM date coverage reports missing dates without inventing values',async t=>{
+ const old=global.fetch;global.fetch=async()=>({ok:true,json:async()=>({cards:[{key:'trials',items:[
+ {name:'Trial A',date:'2026-11-20'},{name:'Trial B',date:'2026-11-21'},{name:'Trial C',extra:'date unknown'}
+ ]}]})});t.after(()=>global.fetch=old);
+ const r=res();await handler({method:'GET',query:{type:'trials'}},r);assert.equal(r.code,200);
+ assert.equal(r.body.quality.datedRows,2);assert.equal(r.body.quality.undatedRows,1);
+ assert.equal(r.body.quality.dateCoveragePercent,67);assert.equal(r.body.items[2].date,null);
 });
