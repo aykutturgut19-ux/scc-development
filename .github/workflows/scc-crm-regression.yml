@@ -1,0 +1,28 @@
+name: SCC CRM regression
+on:
+  push:
+    branches:
+      - feature/scc-crm-ci-20261123
+      - fix/scc-crm-activity-identity-20261123
+    paths:
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/crm.js'
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/crm-identity.test.cjs'
+      - '.github/workflows/scc-crm-regression.yml'
+  pull_request:
+    paths:
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/crm.js'
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/crm-identity.test.cjs'
+      - '.github/workflows/scc-crm-regression.yml'
+permissions:
+  contents: read
+jobs:
+  crm-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run CRM identity tests (offline mocks, no secrets)
+        run: node --test tools/examples/agency-agents/scc-master-dashboard-integration/phase4/crm-identity.test.cjs
