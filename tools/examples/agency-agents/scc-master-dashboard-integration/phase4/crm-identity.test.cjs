@@ -157,3 +157,14 @@ test('one failing CRM module does not hide other calendar or recent records',()=
  assert.match(calendar,/events=good\.flatMap\(x=>x\.value\)/);
  assert.match(calendar,/if\(!good\.length\)throw Error/);
 });
+
+test('calendar day opens only validated Notion page links with safe target',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+ const calendar=html.slice(html.indexOf('const months=['),html.indexOf('render();loadEvents()})();'));
+ assert.match(calendar,/url:x\.url\|\|''/);
+ assert.match(calendar,/if\(item\.url&&\/\^https:/);
+ assert.match(calendar,/link\.href=item\.url/);
+ assert.match(calendar,/link\.rel='noopener noreferrer'/);
+ assert.match(calendar,/link\.textContent='Notion kaydını aç'/);
+});
