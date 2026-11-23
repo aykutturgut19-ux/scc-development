@@ -63,3 +63,14 @@ test('CRM date coverage reports missing dates without inventing values',async t=
  assert.equal(r.body.quality.datedRows,2);assert.equal(r.body.quality.undatedRows,1);
  assert.equal(r.body.quality.dateCoveragePercent,67);assert.equal(r.body.items[2].date,null);
 });
+
+test('latest three activity field sorts real dates while preserving all CRM records',async t=>{
+ const old=global.fetch;global.fetch=async()=>({ok:true,json:async()=>({cards:[{key:'visits',items:[
+ {name:'Old',date:'2026-11-01'}, {name:'Unknown'}, {name:'Newest',date:'2026-11-20'},
+ {name:'Third',date:'2026-11-10'}, {name:'Second',date:'2026-11-18'}
+ ]}]})});t.after(()=>global.fetch=old);
+ const r=res();await handler({method:'GET',query:{type:'visits'}},r);
+ assert.equal(r.code,200);assert.equal(r.body.items.length,5);
+ assert.deepEqual(r.body.recent.map(x=>x.name),['Newest','Second','Third']);
+ assert.equal(r.body.quality.undatedRows,1);
+});
