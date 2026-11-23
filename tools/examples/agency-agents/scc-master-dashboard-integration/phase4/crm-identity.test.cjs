@@ -24,3 +24,8 @@ test('invalid and inferred dates are not silently accepted',async t=>{
  const old=global.fetch;global.fetch=async()=>({ok:true,json:async()=>({cards:[{key:'visits',items:[{name:'Visit A',date:'2026-02-30'},{name:'Visit B',extra:'Visited on 2026-11-21'},{name:'Visit C',date:'21.11.2026'}]}]})});t.after(()=>global.fetch=old);
  const r=res();await handler({method:'GET',query:{type:'visits'}},r);assert.equal(r.code,200);assert.deepEqual(r.body.items.map(x=>x.date),[null,null,null]);
 });
+
+test('different CRM records without Notion IDs are not merged by identical names',async t=>{
+ const old=global.fetch;global.fetch=async()=>({ok:true,json:async()=>({cards:[{key:'visits',items:[{name:'Factory A',extra:'Meeting'},{name:'Factory A',extra:'Meeting'}]}]})});t.after(()=>global.fetch=old);
+ const r=res();await handler({method:'GET',query:{type:'visits'}},r);assert.equal(r.code,200);assert.equal(r.body.items.length,2);assert.equal(r.body.items[0].sourceId,null);assert.equal(r.body.items[1].sourceId,null);
+});
