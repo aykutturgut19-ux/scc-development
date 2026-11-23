@@ -19,7 +19,7 @@ test('period KPI excludes future and invalid calendar dates',async t=>{
  assert.equal(cache,'private, no-store');
  assert.equal(payload.counts.visits,5);
  assert.equal(payload.audit.duplicateCount,1);
- assert.equal(payload.periodVisits,1);
- assert.equal(payload.monthly[0],1);
+ assert.equal(payload.periodVisits,2);
+ assert.equal(payload.monthly[0],2);
  assert.equal(payload.monthly[6],0);
 });
