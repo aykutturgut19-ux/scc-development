@@ -1,5 +1,5 @@
 'use strict';
-const {test}=require('node:test'),assert=require('node:assert/strict'),handler=require('./api/crm.js');
+const {test}=require('node:test'),assert=require('node:assert/strict'),rawHandler=require('./api/crm.js');const handler=(req,res)=>{process.env.SCC_CRM_ACCESS_TOKEN='offline-test-token';return rawHandler({...req,headers:{...req.headers,authorization:'Bearer offline-test-token'}},res)};
 function res(){return {code:200,setHeader(){},status(n){this.code=n;return this},json(body){this.body=body;return this}}}
 test('duplicate Notion pages with different query strings appear once',async t=>{
 const old=global.fetch;global.fetch=async()=>({ok:true,json:async()=>({cards:[{key:'visits',items:[
@@ -208,4 +208,30 @@ test('calendar total CRM outage preserves previous records and marks them stale'
  const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
  assert.match(html,/if\(events\.length\)\{render\(\);sync\.textContent\+=' · Önceki kayıtlar gösteriliyor \(güncel değil\)'\}/);
  assert.match(html,/else\{detail\.textContent='CRM takvimi yüklenemedi\. Notion bağlantısını kullanabilirsiniz\.'\}/);
+});
+
+test('CRM endpoint rejects unauthenticated and wrong-token requests before fetching Atlas',async t=>{
+ const old=global.fetch,prior=process.env.SCC_CRM_ACCESS_TOKEN;let called=0;
+ global.fetch=async()=>{called++;throw Error('must not fetch')};
+ process.env.SCC_CRM_ACCESS_TOKEN='offline-test-token';
+ t.after(()=>{global.fetch=old;if(prior===undefined)delete process.env.SCC_CRM_ACCESS_TOKEN;else process.env.SCC_CRM_ACCESS_TOKEN=prior});
+ for(const headers of [{},{authorization:'Bearer wrong-token'}]){
+  const r=res();await rawHandler({method:'GET',query:{type:'visits'},headers},r);
+  assert.equal(r.code,401);assert.equal(r.body.error,'unauthorized');
+ }
+ assert.equal(called,0);
+});
+test('CRM endpoint fails closed when secret is not configured',async t=>{
+ const prior=process.env.SCC_CRM_ACCESS_TOKEN;delete process.env.SCC_CRM_ACCESS_TOKEN;
+ t.after(()=>{if(prior===undefined)delete process.env.SCC_CRM_ACCESS_TOKEN;else process.env.SCC_CRM_ACCESS_TOKEN=prior});
+ const r=res();await rawHandler({method:'GET',query:{type:'visits'},headers:{authorization:'Bearer any'}},r);
+ assert.equal(r.code,401);
+});
+test('dashboard never embeds CRM access token in source and sends bearer header',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+ assert.match(html,/window\.sccCrmAuthHeaders=function/);
+ assert.match(html,/headers:window\.sccCrmAuthHeaders\(\)/);
+ assert.match(html,/window\.prompt\('SCC CRM erişim anahtarını girin/);
+ assert.doesNotMatch(html,/offline-test-token/);
 });
