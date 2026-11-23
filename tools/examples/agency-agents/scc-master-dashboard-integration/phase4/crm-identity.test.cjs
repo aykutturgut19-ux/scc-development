@@ -108,3 +108,12 @@ test('dashboard displays three cross-module CRM activities with safe Notion link
  assert.match(html,/link\.rel='noopener noreferrer'/);
  assert.match(html,/status\.textContent='CRM aktiviteleri yüklenemedi/);
 });
+
+test('monthly calendar includes visits, samples and industrial trials with labeled entries',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+ assert.match(html,/Çalışma Takvimim · Tüm CRM Aktiviteleri/);
+ assert.match(html,/const sources=\[\['visits','Ziyaret'\],\['samples','Numune'\],\['trials','Deneme'\]\]/);
+ assert.match(html,/events=all\.flat\(\);render\(\)/);
+ assert.match(html,/box\.textContent=item\.label\+' · '\+item\.name/);
+});
