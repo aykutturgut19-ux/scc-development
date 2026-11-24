@@ -93,3 +93,25 @@ jobs:
           else
             echo 'Worker failure: inspect before retry; no automatic unsafe rerun' >> "$GITHUB_STEP_SUMMARY"
           fi
+  retry:
+    needs: [inspect, validate]
+    if: always() && needs.inspect.result == 'success' && needs.validate.result == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Dispatch one bounded repair attempt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ needs.inspect.outputs.run_id }}
+        run: |
+          set -eu
+          attempt=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq .run_attempt)
+          if [ "$attempt" != 1 ]; then
+            echo 'Retry limit reached; no further automatic retry' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/rerun"
+          echo 'One worker retry requested; no production promotion' >> "$GITHUB_STEP_SUMMARY"
