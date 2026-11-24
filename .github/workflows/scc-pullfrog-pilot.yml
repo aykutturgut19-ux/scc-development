@@ -18,6 +18,18 @@ jobs:
       contents: read
       id-token: write
     steps:
+      - name: Read central queue without checking out private source
+        id: queue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh api "repos/$GITHUB_REPOSITORY/contents/tools/scc-worker/integration-queue.json?ref=$GITHUB_SHA" --jq .content | base64 -d > "$RUNNER_TEMP/scc-queue.json"
+          jq -e '.policy.production == false and .policy.paidFallback == false and .policy.privateSourceExternalTransfer == false and .policy.requireTests == true' "$RUNNER_TEMP/scc-queue.json" >/dev/null
+          task=$(jq -er '[.tasks[] | select(.status == "ready" and .worker == "Pullfrog" and (.dependencies|length)==0)][0].id' "$RUNNER_TEMP/scc-queue.json")
+          test "$task" = SCC-INT-001
+          echo "task=$task" >> "$GITHUB_OUTPUT"
+          echo "SCC_QUEUE_SELECTED=$task"
       - name: Synthetic fixture only
         run: |
           mkdir -p "$GITHUB_WORKSPACE/pilot"
@@ -33,7 +45,7 @@ jobs:
           timeout: 5m
           push: disabled
           shell: disabled
-          prompt: 'SCC-INT-001 sanitized factory-card task. Synthetic fixture only: function latest(rows,id){return rows.filter(r=>r.factoryId===id).sort((a,b)=>a.date.localeCompare(b.date))[0]??null}. Return corrected JavaScript in finding, selecting the newest valid ISO date for the exact factory ID, without mutating input, handling null rows and empty arrays. Include three synthetic test cases. Do not access GitHub, private code, credentials or external tools.'
+          prompt: '${{ steps.queue.outputs.task }} sanitized factory-card task. Synthetic fixture only: function latest(rows,id){return rows.filter(r=>r.factoryId===id).sort((a,b)=>a.date.localeCompare(b.date))[0]??null}. Return corrected JavaScript in finding, selecting the newest valid ISO date for the exact factory ID, without mutating input, handling null rows and empty arrays. Include three synthetic test cases. Do not access GitHub, private code, credentials or external tools.'
           output_schema: '{"type":"object","properties":{"finding":{"type":"string"}},"required":["finding"],"additionalProperties":false}'
         env:
           OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
