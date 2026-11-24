@@ -29,7 +29,7 @@ jobs:
       - uses: pullfrog/pullfrog@19ed08a1c60d607423b3096ae625ddb70bc161ca
         with:
           cwd: pilot
-          model: openrouter/dots-studio/dots-3-note-preview:free
+          model: openrouter/openrouter/free
           timeout: 5m
           push: disabled
           shell: disabled
