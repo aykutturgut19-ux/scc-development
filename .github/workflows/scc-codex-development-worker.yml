@@ -1,67 +1,40 @@
-name: SCC free autonomous development worker
+name: SCC queued product development
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 concurrency:
-  group: scc-codex-development-worker
+  group: scc-product-queue
   cancel-in-progress: false
 jobs:
   develop:
+    if: vars.SCC_AUTONOMOUS_ENABLED == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      GH_TOKEN: ${{ github.token }}
-      OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: scc-worker-launcher-hardening-20261120
-          persist-credentials: true
-      - name: Verify isolated source and credential
-        shell: bash
+          persist-credentials: false
+      - name: Select next approved repository task
+        id: task
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          test "${GITHUB_REPOSITORY}" = 'aykutturgut19-ux/scc-development'
-          test -n "${OPENROUTER_API_KEY}" || { echo 'SCC_OPENROUTER_API_KEY is not configured; development cannot start'; exit 2; }
-          bash -n tools/scc-worker/orchestrator.sh
-          node --check tools/scc-worker/connector-health.mjs
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Install free-model coding agent
-        run: python -m pip install --disable-pip-version-check aider-chat
-      - name: Create isolated development branch
-        shell: bash
+          python tools/scc-worker/product-queue.py select
+      - name: Develop and verify
+        if: steps.task.outputs.ready == 'true'
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
         run: |
-          set -euo pipefail
-          git config user.name 'scc-codex-worker[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git switch -c "scc/codex-auto-${GITHUB_RUN_ID}"
-      - name: Execute bounded real development task
-        shell: bash
+          python tools/scc-worker/product-queue.py develop
+      - name: Publish tested candidate only
+        if: steps.task.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          unset NOTION_TOKEN VERCEL_TOKEN
-          aider --chat-history-file /tmp/scc-aider-history.md --input-history-file /tmp/scc-aider-input.md --model openrouter/openrouter/free --no-auto-commits --yes --no-gitignore --file tools/scc-worker/orchestrator.sh --message "Make one small, safe reliability improvement in the supplied worker script. Never access credentials, Notion, Vercel, production, or other files. Do not run remote scripts. Do not commit. Prefer a deterministic fix that can be checked with bash -n."
-      - name: Enforce file scope and validate
-        shell: bash
-        run: |
-          set -euo pipefail
-          git add -A -- tools/scc-worker tools/tests
-          git diff --cached --quiet && { echo 'No development change produced'; exit 3; }
-          git diff --cached --name-only | while IFS= read -r p; do
-            case "$p" in tools/scc-worker/*|tools/tests/*) ;; *) echo "Out of scope: $p"; exit 4;; esac
-          done
-          bash -n tools/scc-worker/*.sh
-          node --check tools/scc-worker/connector-health.mjs
-          git diff --cached --check
-      - name: Publish candidate PR only
-        shell: bash
-        run: |
-          set -euo pipefail
-          branch=$(git branch --show-current)
-          git commit -m 'worker: automated bounded reliability improvement'
-          git push origin "$branch"
-          gh pr create --base scc-worker-launcher-hardening-20261120 --head "$branch" --title "SCC worker: automated development candidate ${GITHUB_RUN_ID}" --body "Automated Codex candidate. Scope-limited to worker and tests. Requires review; no production deployment."
+          python tools/scc-worker/product-queue.py publish
