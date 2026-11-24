@@ -58,7 +58,20 @@ jobs:
           RUN_ID: ${{ needs.inspect.outputs.run_id }}
         run: |
           set -eu
-          gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --log > "$RUNNER_TEMP/worker.log"
+          ready=false
+          for delay in 0 5 10 20 30; do
+            sleep "$delay"
+            if gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --log > "$RUNNER_TEMP/worker.log.tmp" 2>"$RUNNER_TEMP/log-fetch.err" && test -s "$RUNNER_TEMP/worker.log.tmp"; then
+              mv "$RUNNER_TEMP/worker.log.tmp" "$RUNNER_TEMP/worker.log"
+              ready=true
+              break
+            fi
+            echo "SCC_LOG_NOT_READY: retrying after bounded delay"
+          done
+          if [ "$ready" != true ]; then
+            echo 'Worker log unavailable after five attempts; no unsafe dispatch' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           python3 - <<'PY'
           import os,re,base64,json
           from pathlib import Path
@@ -87,7 +100,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ needs.inspect.outputs.run_id }}
         run: |
-          gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --log-failed > "$RUNNER_TEMP/failure.log"
+          ready=false
+          for delay in 0 5 10 20 30; do
+            sleep "$delay"
+            if gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --log-failed > "$RUNNER_TEMP/failure.log.tmp" 2>"$RUNNER_TEMP/log-fetch.err" && test -s "$RUNNER_TEMP/failure.log.tmp"; then
+              mv "$RUNNER_TEMP/failure.log.tmp" "$RUNNER_TEMP/failure.log"
+              ready=true
+              break
+            fi
+            echo "SCC_LOG_NOT_READY: retrying after bounded delay"
+          done
+          if [ "$ready" != true ]; then
+            echo 'Worker log unavailable after five attempts; no unsafe dispatch' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           if grep -qi 'model unavailable' "$RUNNER_TEMP/failure.log"; then
             echo 'Model unavailable: select another verified free model' >> "$GITHUB_STEP_SUMMARY"
           else
@@ -113,7 +139,20 @@ jobs:
             echo 'Retry limit reached; no further automatic retry' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --log > "$RUNNER_TEMP/worker.log"
+          ready=false
+          for delay in 0 5 10 20 30; do
+            sleep "$delay"
+            if gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --log > "$RUNNER_TEMP/worker.log.tmp" 2>"$RUNNER_TEMP/log-fetch.err" && test -s "$RUNNER_TEMP/worker.log.tmp"; then
+              mv "$RUNNER_TEMP/worker.log.tmp" "$RUNNER_TEMP/worker.log"
+              ready=true
+              break
+            fi
+            echo "SCC_LOG_NOT_READY: retrying after bounded delay"
+          done
+          if [ "$ready" != true ]; then
+            echo 'Worker log unavailable after five attempts; no unsafe dispatch' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           # Only the known, sanitized repair category may be dispatched.
           python3 - <<'PY'
           import os,re,json,base64
