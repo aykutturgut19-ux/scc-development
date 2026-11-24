@@ -114,7 +114,10 @@ jobs:
             echo 'Worker log unavailable after five attempts; no unsafe dispatch' >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
-          if grep -qi 'model unavailable' "$RUNNER_TEMP/failure.log"; then
+          if grep -Eqi 'free-models-per-day|rate limit exceeded|\(429\)' "$RUNNER_TEMP/failure.log"; then
+            echo 'SCC_QUOTA_EXHAUSTED: hold; no paid fallback or blind retry' >> "$GITHUB_STEP_SUMMARY"
+            echo 'SCC_QUOTA_EXHAUSTED'
+          elif grep -qi 'model unavailable' "$RUNNER_TEMP/failure.log"; then
             echo 'Model unavailable: select another verified free model' >> "$GITHUB_STEP_SUMMARY"
           else
             echo 'Worker failure: inspect before retry; no automatic unsafe rerun' >> "$GITHUB_STEP_SUMMARY"
