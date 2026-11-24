@@ -167,3 +167,5 @@ jobs:
           PY
           gh workflow run scc-pullfrog-pilot.yml --repo "$GITHUB_REPOSITORY" --ref feature/scc-autonomous-queue-20261124 -f repair_code=null_row_guard
           echo 'One worker retry requested; no production promotion' >> "$GITHUB_STEP_SUMMARY"
+
+# Explicit end-to-end retest 2026-11-24
