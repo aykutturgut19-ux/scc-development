@@ -51,7 +51,8 @@ jobs:
           timeout: 5m
           push: disabled
           shell: disabled
-          prompt: '${{ steps.queue.outputs.task }} sanitized factory-card task. Synthetic fixture only: function latest(rows,id){return rows.filter(r=>r.factoryId===id).sort((a,b)=>a.date.localeCompare(b.date))[0]??null}. Return corrected JavaScript in finding, selecting the newest valid ISO date for the exact factory ID, without mutating input, handling null rows and empty arrays. Include three synthetic test cases. Repair category: ${{ inputs.repair_code == 'null_row_guard' && 'Previous independent validation rejected missing null-row protection. Use r?.factoryId explicitly and test null entries.' || 'Initial attempt' }}. Do not access GitHub, private code, credentials or external tools.'
+          prompt: >-
+            ${{ steps.queue.outputs.task }} sanitized factory-card task. Synthetic fixture only: function latest(rows,id){return rows.filter(r=>r.factoryId===id).sort((a,b)=>a.date.localeCompare(b.date))[0]??null}. Return corrected JavaScript in finding, selecting the newest valid ISO date for the exact factory ID, without mutating input, handling null rows and empty arrays. Include three synthetic test cases. Repair category: ${{ inputs.repair_code == 'null_row_guard' && 'Previous independent validation rejected missing null-row protection. Use r?.factoryId explicitly and test null entries.' || 'Initial attempt' }}. Do not access GitHub, private code, credentials or external tools.
           output_schema: '{"type":"object","properties":{"finding":{"type":"string"}},"required":["finding"],"additionalProperties":false}'
         env:
           OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
