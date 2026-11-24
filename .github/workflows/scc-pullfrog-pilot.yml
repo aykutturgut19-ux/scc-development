@@ -1,6 +1,9 @@
 name: SCC Pullfrog isolated pilot
 on:
   workflow_dispatch:
+  push:
+    branches: [feature/scc-autonomous-queue-20261124]
+    paths: ['.github/workflows/scc-pullfrog-pilot.yml']
 permissions:
   contents: read
 concurrency:
@@ -22,11 +25,11 @@ jobs:
       - uses: pullfrog/pullfrog@512db305e44c284c8034c1b398b7df6352207303
         with:
           cwd: pilot
-          model: openrouter/openrouter/free
+          model: openrouter/dots-studio/dots-3-note-preview:free
           timeout: 5m
           push: disabled
           shell: disabled
-          prompt: 'Synthetic test only. Identify the arithmetic defect in example.js. Return a JSON object with a finding. Do not access GitHub, private code, credentials or external tools.'
+          prompt: 'Synthetic test only. The synthetic function is function add(a,b){return a-b}. Identify the arithmetic defect and return the corrected function in the finding. Return a JSON object with a finding. Do not access GitHub, private code, credentials or external tools.'
           output_schema: '{"type":"object","properties":{"finding":{"type":"string"}},"required":["finding"],"additionalProperties":false}'
         env:
           OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
