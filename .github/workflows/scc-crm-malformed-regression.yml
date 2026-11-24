@@ -1,0 +1,16 @@
+name: SCC CRM malformed regression
+on:
+  push:
+    branches: [feature/scc-autonomous-queue-20261124]
+    paths: ['.github/workflows/scc-crm-malformed-regression.yml','tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/crm.js','tools/examples/agency-agents/scc-master-dashboard-integration/phase4/crm-malformed.test.cjs']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api.test.cjs && node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/crm-malformed.test.cjs
