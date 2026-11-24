@@ -22,7 +22,8 @@ jobs:
         run: |
           mkdir -p "$GITHUB_WORKSPACE/pilot"
           printf 'function add(a,b){return a-b}\n' > "$GITHUB_WORKSPACE/pilot/example.js"
-          git init "$GITHUB_WORKSPACE"
+          git init -b feature/scc-autonomous-queue-20261124 "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
           git -C "$GITHUB_WORKSPACE" add pilot/example.js
           git -C "$GITHUB_WORKSPACE" -c user.name=SCC-Pilot -c user.email=pilot@example.invalid commit -m fixture
       - uses: pullfrog/pullfrog@19ed08a1c60d607423b3096ae625ddb70bc161ca
