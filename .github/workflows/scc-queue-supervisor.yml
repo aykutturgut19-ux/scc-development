@@ -18,8 +18,12 @@ jobs:
   inspect:
     runs-on: ubuntu-latest
     timeout-minutes: 3
+    outputs:
+      decision: ${{ steps.result.outputs.decision }}
+      run_id: ${{ steps.result.outputs.run_id }}
     steps:
       - name: Resolve and validate worker result
+        id: result
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT_RUN: ${{ github.event.workflow_run.id }}
@@ -40,3 +44,52 @@ jobs:
           esac
           printf '### SCC worker result\n\nRun: %s\n\nResult: %s\n\nDecision: %s\n' "$id" "$result" "$decision" >> "$GITHUB_STEP_SUMMARY"
           echo "SCC_SUPERVISOR_DECISION=$decision"
+          echo "decision=$decision" >> "$GITHUB_OUTPUT"
+          echo "run_id=$id" >> "$GITHUB_OUTPUT"
+  validate:
+    needs: inspect
+    if: needs.inspect.outputs.decision == 'independent_validation_required'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Independently test sanitized candidate from worker output
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ needs.inspect.outputs.run_id }}
+        run: |
+          set -eu
+          gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --log > "$RUNNER_TEMP/worker.log"
+          python3 - <<'PY'
+          import os,re,base64,json
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])
+          logs=(p/'worker.log').read_text()
+          matches=re.findall(r'::pullfrog-output::([A-Za-z0-9+/=]+)',logs)
+          if not matches: raise SystemExit('No structured worker output')
+          finding=json.loads(base64.b64decode(matches[-1]))['finding']
+          try: finding=json.loads(finding)['content']
+          except (ValueError,TypeError,KeyError): pass
+          # Never execute arbitrary model output on a privileged runner.
+          # Validate the response contract and flag missing null-row protection.
+          if not isinstance(finding,str) or 'latest' not in finding: raise SystemExit('Missing candidate')
+          if not re.search(r'\br\?\.factoryId|\br\s*&&\s*r\.factoryId',finding):
+              raise SystemExit('Candidate requires null-row protection; no promotion')
+          print('SCC_CANDIDATE_CONTRACT_OK; runtime regression still required')
+          PY
+  diagnose:
+    needs: inspect
+    if: needs.inspect.outputs.decision == 'diagnose_before_retry'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Classify failure without exposing worker logs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ needs.inspect.outputs.run_id }}
+        run: |
+          gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --log-failed > "$RUNNER_TEMP/failure.log"
+          if grep -qi 'model unavailable' "$RUNNER_TEMP/failure.log"; then
+            echo 'Model unavailable: select another verified free model' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Worker failure: inspect before retry; no automatic unsafe rerun' >> "$GITHUB_STEP_SUMMARY"
+          fi
