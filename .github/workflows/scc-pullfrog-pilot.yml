@@ -21,7 +21,7 @@ jobs:
       - name: Synthetic fixture only
         run: |
           mkdir -p "$GITHUB_WORKSPACE/pilot"
-          printf 'function add(a,b){return a-b}\n' > "$GITHUB_WORKSPACE/pilot/example.js"
+          printf 'function latest(rows,id){return rows.filter(r=>r.factoryId===id).sort((a,b)=>a.date.localeCompare(b.date))[0]??null}\n' > "$GITHUB_WORKSPACE/pilot/example.js"
           git init -b feature/scc-autonomous-queue-20261124 "$GITHUB_WORKSPACE"
           git -C "$GITHUB_WORKSPACE" remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
           git -C "$GITHUB_WORKSPACE" add pilot/example.js
@@ -33,7 +33,7 @@ jobs:
           timeout: 5m
           push: disabled
           shell: disabled
-          prompt: 'Synthetic test only. The synthetic function is function add(a,b){return a-b}. Identify the arithmetic defect and return the corrected function in the finding. Return a JSON object with a finding. Do not access GitHub, private code, credentials or external tools.'
+          prompt: 'SCC-INT-001 sanitized factory-card task. Synthetic fixture only: function latest(rows,id){return rows.filter(r=>r.factoryId===id).sort((a,b)=>a.date.localeCompare(b.date))[0]??null}. Return corrected JavaScript in finding, selecting the newest valid ISO date for the exact factory ID, without mutating input, handling null rows and empty arrays. Include three synthetic test cases. Do not access GitHub, private code, credentials or external tools.'
           output_schema: '{"type":"object","properties":{"finding":{"type":"string"}},"required":["finding"],"additionalProperties":false}'
         env:
           OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
