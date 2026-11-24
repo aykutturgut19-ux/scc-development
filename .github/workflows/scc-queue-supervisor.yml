@@ -108,10 +108,23 @@ jobs:
           RUN_ID: ${{ needs.inspect.outputs.run_id }}
         run: |
           set -eu
-          attempt=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq .run_attempt)
-          if [ "$attempt" != 1 ]; then
+          event=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq .event)
+          if [ "$event" != push ]; then
             echo 'Retry limit reached; no further automatic retry' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/rerun"
+          gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --log > "$RUNNER_TEMP/worker.log"
+          # Only the known, sanitized repair category may be dispatched.
+          python3 - <<'PY'
+          import os,re,json,base64
+          from pathlib import Path
+          logs=(Path(os.environ["RUNNER_TEMP"])/"worker.log").read_text()
+          matches=re.findall(r"::pullfrog-output::([A-Za-z0-9+/=]+)",logs)
+          if not matches: raise SystemExit("No repairable output")
+          f=json.loads(base64.b64decode(matches[-1]))["finding"]
+          try: f=json.loads(f)["content"]
+          except (ValueError,TypeError,KeyError): pass
+          if not isinstance(f,str) or "latest" not in f or re.search(r"\br\?\.factoryId|\br\s*&&\s*r\.factoryId",f): raise SystemExit("Not the known null-row failure")
+          PY
+          gh workflow run scc-pullfrog-pilot.yml --repo "$GITHUB_REPOSITORY" --ref feature/scc-autonomous-queue-20261124 -f repair_code=null_row_guard
           echo 'One worker retry requested; no production promotion' >> "$GITHUB_STEP_SUMMARY"
