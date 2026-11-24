@@ -1,0 +1,32 @@
+name: SCC Pullfrog isolated pilot
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scc-pullfrog-pilot
+  cancel-in-progress: false
+jobs:
+  pilot:
+    if: vars.SCC_PULLFROG_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Synthetic fixture only
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/pilot"
+          printf 'function add(a,b){return a-b}\n' > "$GITHUB_WORKSPACE/pilot/example.js"
+      - uses: pullfrog/pullfrog@512db305e44c284c8034c1b398b7df6352207303
+        with:
+          cwd: pilot
+          model: openrouter/openrouter/free
+          timeout: 5m
+          push: disabled
+          shell: disabled
+          prompt: 'Synthetic test only. Identify the arithmetic defect in example.js. Return a JSON object with a finding. Do not access GitHub, private code, credentials or external tools.'
+          output_schema: '{"type":"object","properties":{"finding":{"type":"string"}},"required":["finding"],"additionalProperties":false}'
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
