@@ -1,6 +1,9 @@
 name: SCC free model check
 on:
   workflow_dispatch:
+  push:
+    branches: [feature/scc-autonomous-queue-20261124]
+    paths: ['.github/workflows/scc-free-model-check.yml']
 permissions: {}
 jobs:
   probe:
