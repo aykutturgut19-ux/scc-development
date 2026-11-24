@@ -22,7 +22,7 @@ jobs:
         run: |
           mkdir -p "$GITHUB_WORKSPACE/pilot"
           printf 'function add(a,b){return a-b}\n' > "$GITHUB_WORKSPACE/pilot/example.js"
-      - uses: pullfrog/pullfrog@512db305e44c284c8034c1b398b7df6352207303
+      - uses: pullfrog/pullfrog@v0
         with:
           cwd: pilot
           model: openrouter/dots-studio/dots-3-note-preview:free
