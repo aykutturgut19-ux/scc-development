@@ -1,0 +1,27 @@
+name: SCC free model check
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify free model response
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os,json,urllib.request
+          key=os.environ.get("OPENROUTER_API_KEY")
+          if not key: raise SystemExit("Missing SCC_OPENROUTER_API_KEY")
+          payload={"model":"openrouter/free","messages":[{"role":"user","content":"Reply with SCC_OK"}],"max_tokens":32,"provider":{"max_price":{"prompt":0,"completion":0}}}
+          req=urllib.request.Request("https://openrouter.ai/api/v1/chat/completions",data=json.dumps(payload).encode(),headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"})
+          with urllib.request.urlopen(req,timeout=60) as res: result=json.load(res)
+          assert result.get("choices"), "No model response"
+          assert result["choices"][0]["message"].get("content"), "Empty response"
+          print("Model:",result.get("model"))
+          print("Reported cost:",result.get("usage",{}).get("cost"))
+          assert result.get("usage",{}).get("cost")==0, "Zero cost not confirmed"
+          print("SCC_FREE_MODEL_OK")
+          PY
