@@ -1,0 +1,31 @@
+name: SCC FreeLLMAPI isolated boot
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/scc-autonomous-queue-20261124]
+    paths: ['.github/workflows/scc-freellmapi-boot.yml']
+permissions:
+  contents: read
+jobs:
+  boot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Boot pinned router without credentials
+        env:
+          IMAGE: ghcr.io/tashfeenahmed/freellmapi:sha-a54da2121a2e14d1ea52941018bdbb44a5364b8f
+        run: |
+          set -eu
+          key=$(openssl rand -hex 32)
+          echo "::add-mask::$key"
+          docker pull "$IMAGE"
+          docker run -d --name scc-router -p 127.0.0.1:3001:3001 -e ENCRYPTION_KEY="$key" -e PORT=3001 "$IMAGE"
+          trap 'docker rm -f scc-router >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3001/ >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:3001/ >/dev/null
+          status=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:3001/v1/models)
+          test "$status" = 401 || test "$status" = 403
+          echo SCC_ROUTER_BOOT_AUTH_OK
