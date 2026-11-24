@@ -13,7 +13,7 @@ jobs:
     steps:
       - name: Boot pinned router without credentials
         env:
-          IMAGE: ghcr.io/tashfeenahmed/freellmapi:sha-a54da2121a2e14d1ea52941018bdbb44a5364b8f
+          IMAGE: ghcr.io/tashfeenahmed/freellmapi:v0.16.43
         run: |
           set -eu
           key=$(openssl rand -hex 32)
