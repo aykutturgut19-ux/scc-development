@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "defaultPolicy": "deny",
+  "transport": "streamable-http",
+  "services": {
+    "github": {
+      "url": "https://api.githubcopilot.com/mcp/",
+      "auth": "SCC_GITHUB_MCP_TOKEN",
+      "scope": "read-only"
+    },
+    "notion": {
+      "url": "https://mcp.notion.com/mcp",
+      "auth": "oauth",
+      "scope": "read-only"
+    },
+    "supabase": {
+      "url": "https://mcp.supabase.com/mcp?read_only=true",
+      "auth": "oauth",
+      "scope": "read-only",
+      "requiresProjectScope": true
+    },
+    "vercel": {
+      "url": "https://mcp.vercel.com",
+      "auth": "oauth",
+      "scope": "read-only"
+    }
+  },
+  "roles": {
+    "developer": [
+      "github"
+    ],
+    "analyst": [
+      "notion",
+      "supabase"
+    ],
+    "agent": [
+      "notion",
+      "supabase"
+    ],
+    "auditor": [
+      "github",
+      "notion",
+      "supabase",
+      "vercel"
+    ]
+  },
+  "productionWrites": false,
+  "externalPrivateData": false
+}
