@@ -43,8 +43,8 @@ jobs:
             sleep 2
           done
           jq -e 'any(.data[]; .id == "scc-free")' "$RUNNER_TEMP/models.json"
-          curl -fsS --max-time 90 -H "Authorization: Bearer $SCC_GATEWAY_MASTER_KEY" -H 'Content-Type: application/json' -d '{"model":"scc-free","messages":[{"role":"user","content":"Reply with OK only."}],"max_tokens":128}' http://127.0.0.1:4000/v1/chat/completions > "$RUNNER_TEMP/reply.json"
+          curl -fsS --max-time 90 -H "Authorization: Bearer $SCC_GATEWAY_MASTER_KEY" -H 'Content-Type: application/json' -d '{"model":"scc-free","messages":[{"role":"user","content":"Reply with OK only."}],"max_tokens":2048}' http://127.0.0.1:4000/v1/chat/completions > "$RUNNER_TEMP/reply.json"
           jq -e 'type == "object"' "$RUNNER_TEMP/reply.json" >/dev/null || { echo "Gateway response was empty or invalid JSON"; exit 4; }
           jq -c '{model,choices:[.choices[]? | {finish_reason,content_type:(.message.content|type),reasoning_type:(.message.reasoning_content|type)}],error_type:.error.type}' "$RUNNER_TEMP/reply.json"
-          jq -e '.choices[0].message.content | strings | length > 0' "$RUNNER_TEMP/reply.json"
+          jq -e '(.choices[0].finish_reason == "stop") and ((.choices[0].message.content // "") | test("^\\s*OK[.!]?\\s*$"; "i"))' "$RUNNER_TEMP/reply.json"
           echo 'SCC_GATEWAY_SYNTHETIC_SMOKE_OK'
