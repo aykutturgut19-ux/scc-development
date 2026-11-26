@@ -10,7 +10,7 @@ jobs:
   smoke:
     if: github.ref == 'refs/heads/feature/scc-central-gateway-20261126'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,3 +48,8 @@ jobs:
           jq -c '{model,choices:[.choices[]? | {finish_reason,content_type:(.message.content|type),reasoning_type:(.message.reasoning_content|type)}],error_type:.error.type}' "$RUNNER_TEMP/reply.json"
           jq -e '(.choices[0].finish_reason == "stop") and ((.choices[0].message.content // "") | test("^\\s*OK[.!]?\\s*$"; "i"))' "$RUNNER_TEMP/reply.json"
           echo 'SCC_GATEWAY_SYNTHETIC_SMOKE_OK'
+          export SCC_GATEWAY_URL=http://127.0.0.1:4000/v1/chat/completions
+          export SCC_ALLOW_LOCAL_HTTP=true
+          for role in developer analyst agent auditor; do
+            node tools/scc-gateway/router/run-role.cjs "$role"
+          done
