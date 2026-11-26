@@ -1,0 +1,16 @@
+name: SCC Notion OAuth discovery
+on:
+  push:
+    branches: [feature/scc-central-gateway-20261126]
+    paths: ['tools/scc-gateway/notion-oauth-discovery.cjs', '.github/workflows/scc-notion-oauth.yml']
+permissions:
+  contents: read
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node tools/scc-gateway/notion-oauth-discovery.cjs
