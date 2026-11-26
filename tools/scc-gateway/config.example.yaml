@@ -1,0 +1,15 @@
+model_list:
+  - model_name: scc-free
+    litellm_params:
+      model: openrouter/openrouter/free
+      api_key: os.environ/SCC_OPENROUTER_API_KEY
+litellm_settings:
+  drop_params: false
+  num_retries: 0
+  request_timeout: 60
+  set_verbose: false
+  turn_off_message_logging: true
+general_settings:
+  master_key: os.environ/SCC_GATEWAY_MASTER_KEY
+# Pilot only: synthetic data, no paid fallback, no production traffic.
+# Existing worker workflows remain unchanged until live compatibility tests pass.
