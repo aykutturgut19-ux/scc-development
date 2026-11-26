@@ -1,0 +1,15 @@
+name: SCC OAuth vault
+on:
+  push:
+    paths: ['tools/scc-gateway/oauth-vault.cjs','tools/scc-gateway/oauth-redis.cjs','tools/scc-gateway/test-oauth-vault.cjs','.github/workflows/scc-oauth-vault.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node tools/scc-gateway/test-oauth-vault.cjs
