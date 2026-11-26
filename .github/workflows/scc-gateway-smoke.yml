@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Check MCP registry policy (offline)
+        run: node tools/scc-gateway/test-mcp-policy.cjs
       - name: Install isolated proxy
         run: python -m pip install 'litellm[proxy]==1.81.0'
       - name: Verify policy and start loopback proxy
