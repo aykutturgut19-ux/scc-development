@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "baseline": "dpl_CaRaF8GaAHbk985LaGcp1kk5zizw",
+  "candidate": "dpl_EtHgiMSonXRUQFerYUmsKCEnrE8W",
+  "requiredRestoration": [
+    [
+      "src/scc-capacity-estimates.js",
+      "0eace465f63c8ddc9a6203c5d99a39e194a7a80d"
+    ],
+    [
+      "src/scc-factory-details.js",
+      "9ab61b6d082de853de6135bed5e917ab8c60be5d"
+    ],
+    [
+      "src/scc-plant-reconciliation.js",
+      "c146db00313f030f07301a307f0b6b599144d779"
+    ],
+    [
+      "src/scc-recent-activities.js",
+      "4e4c291cd14c27fe6525de1a7bafb1126ba148b0"
+    ]
+  ],
+  "preserve": [
+    "src/presentation-executive.html",
+    "src/api/ai.js",
+    "src/api/crm.js",
+    "src/api/metrics.js"
+  ],
+  "status": "source export incomplete; do not deploy"
+}
