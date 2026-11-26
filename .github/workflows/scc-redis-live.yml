@@ -1,0 +1,33 @@
+name: SCC Redis live probe
+on:
+  push:
+    paths: ['.github/workflows/scc-redis-live.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      REDIS_URL: ${{ secrets.UPSTASH_REDIS_REST_URL || secrets.SCC_UPSTASH_REDIS_REST_URL || secrets.KV_REST_API_URL }}
+      REDIS_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN || secrets.SCC_UPSTASH_REDIS_REST_TOKEN || secrets.KV_REST_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node <<'JS'
+          const {redisStore}=require('./tools/scc-gateway/oauth-redis.cjs');
+          const crypto=require('node:crypto'),assert=require('node:assert/strict');
+          (async()=>{
+            if(!process.env.REDIS_URL||!process.env.REDIS_TOKEN)throw Error('existing_redis_credentials_unavailable');
+            const store=redisStore(process.env.REDIS_URL,process.env.REDIS_TOKEN);
+            const k='scc:gateway:probe:'+crypto.randomUUID(),v=crypto.randomUUID();
+            await store.putOnce(k,v,60);
+            assert.equal(await store.get(k),v);
+            const results=await Promise.all([store.takeAtomic(k),store.takeAtomic(k)]);
+            assert.equal(results.filter(x=>x===v).length,1);
+            assert.equal(await store.get(k),null);
+            console.log('SCC_REDIS_LIVE_OK');
+          })().catch(e=>{console.error(e.message);process.exitCode=1});
+          JS
