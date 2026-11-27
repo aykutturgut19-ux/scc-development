@@ -14,6 +14,7 @@ const {config,complete}=require('./index.cjs');
  await assert.rejects(()=>complete({role:'auditor',question:'x',env:{OPENROUTER_API_KEY:'test'},fetchImpl:async()=>({ok:false,status:429})}),/model_http_429/);
  assert.equal(config({SCC_OPENROUTER_API_KEY:'x',SCC_FREELLMAPI_MODEL:'paid-model'}).model,'openrouter/free');
  assert.equal(config({SCC_OPENROUTER_API_KEY:'x'}).key,'x');
+ assert.equal(config({SCC_OPENROUTER_API_KEY:'preview',OPENROUTER_API_KEY:'legacy'}).key,'preview');
  assert.throws(()=>config({SCC_MODEL_PROVIDER:'groq',GROQ_API_KEY:'x'}),/free_tier_not_confirmed/);
  assert.throws(()=>config({SCC_MODEL_PROVIDER:'gemini',GEMINI_API_KEY:'x'}),/free_tier_not_confirmed/);
  const g=config({SCC_MODEL_PROVIDER:'groq',SCC_GROQ_FREE_CONFIRMED:'true',SCC_GROQ_MODEL:'llama-test',SCC_GROQ_API_KEY:'x'});
