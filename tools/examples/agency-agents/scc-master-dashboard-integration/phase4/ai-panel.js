@@ -18,7 +18,7 @@
   if(!question.value.trim()){output.textContent='Sorunuzu yazın.';return;}
   controls.forEach(b=>b.disabled=true);output.textContent='Gerçek veriler okunuyor ve model yanıtı hazırlanıyor…';status.textContent='İşlem sürüyor';
   try{
-   if(csrf){const session=await fetch('/api/ai',{cache:'no-store',credentials:'same-origin'}).then(r=>r.json());if(session.session!=='vercel_preview'||typeof session.csrf!=='string')throw Error('Güvenli oturum doğrulanamadı.');csrf=session.csrf;}
+   if(csrf){const session=await fetch('/api/ai',{cache:'no-store',credentials:'same-origin'}).then(r=>r.json());if(!['vercel_preview','vercel_production'].includes(session.session)||typeof session.csrf!=='string')throw Error('Güvenli oturum doğrulanamadı.');csrf=session.csrf;}
    const r=await fetch('/api/ai',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(csrf?{'X-SCC-CSRF':csrf}:{Authorization:'Bearer '+token.value.trim()})},body:JSON.stringify({role,question:question.value.trim()})});
    const d=await r.json();if(!r.ok||d.ok!==true||typeof d.answer!=='string'||d.role!==role||d.source!=='notion_mcp'){const messages={unauthorized:'Erişim anahtarı geçersiz.',not_configured:'AI erişimi henüz yapılandırılmadı.',model_auth_failed:'Model kimlik doğrulaması başarısız.',model_rate_limited:'Ücretsiz model kullanım sınırına ulaşıldı.',notion_read_failed:'Notion erişimi başarısız.',metrics_unavailable:'CRM özetleri alınamadı.'};throw Error(messages[d.error]||'AI yanıtı doğrulanamadı. HTTP '+r.status);}
    output.textContent=d.answer;status.textContent=(role==='analyst'?'AI Analist':'AI Agent')+' · Yanıt doğrulandı';note.textContent='Merkezi MCP ve model yanıtı doğrulandı; kayıtlar değiştirilmedi.';
@@ -27,5 +27,5 @@
  }
  for(const [role,name] of [['analyst','AI Analist · Değerlendir'],['agent','AI Agent · Aksiyon öner']]){const b=document.createElement('button');b.type='button';b.dataset.role=role;b.textContent=name;b.addEventListener('click',()=>ask(role));buttons.append(b);controls.push(b);}
  card.replaceChildren(panel);
- fetch('/api/ai',{cache:'no-store',credentials:'same-origin'}).then(r=>r.json()).then(d=>{if(d.session==='vercel_preview'&&typeof d.csrf==='string'){csrf=d.csrf;token.hidden=true;label.hidden=true;}status.textContent=d.configured?'Sunucu yapılandırıldı':'AI erişimi yapılandırma bekliyor';note.textContent='Gerçek model sonucu, rol seçilip istek gönderildiğinde doğrulanır.'}).catch(()=>{status.textContent='Durum doğrulanamadı';});
+ fetch('/api/ai',{cache:'no-store',credentials:'same-origin'}).then(r=>r.json()).then(d=>{if(['vercel_preview','vercel_production'].includes(d.session)&&typeof d.csrf==='string'){csrf=d.csrf;token.hidden=true;label.hidden=true;}status.textContent=d.configured?'Sunucu yapılandırıldı':'AI erişimi yapılandırma bekliyor';note.textContent='Gerçek model sonucu, rol seçilip istek gönderildiğinde doğrulanır.'}).catch(()=>{status.textContent='Durum doğrulanamadı';});
 })();
