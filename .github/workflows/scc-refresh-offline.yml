@@ -1,0 +1,20 @@
+name: SCC refresh independent tests
+on:
+  push:
+    branches: [feature/scc-central-gateway-20261126]
+    paths: ['tools/scc-gateway/**', '.github/workflows/scc-refresh-offline.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node --check tools/scc-gateway/notion-refresh-coordinator.cjs
+          node tools/scc-gateway/test-refresh-coordinator.cjs
+          node tools/scc-gateway/test-oauth-pkce.cjs
+          node tools/scc-gateway/test-mcp-policy.cjs
