@@ -14,7 +14,8 @@ function supabaseStore(url,key,fetcher=fetch){
  const lock='scc:refresh-lock:'+id,owner=randomUUID();
  // Durable fail-closed lock: no automatic expiry during token rotation.
  await req(table,'POST',{id:lock,ciphertext:owner,expires_at:null},'return=minimal');
- try{return await fn();}finally{await req(table+'?id=eq.'+encodeURIComponent(lock)+'&ciphertext=eq.'+encodeURIComponent(owner),'DELETE',undefined,'return=minimal');}
+ let retain=false;
+ try{return await fn();}catch(e){retain=e?.retainLease===true;throw e;}finally{if(!retain)await req(table+'?id=eq.'+encodeURIComponent(lock)+'&ciphertext=eq.'+encodeURIComponent(owner),'DELETE',undefined,'return=minimal');}
  },
  async compareAndSwap(id,old,next){
  const rows=await req(table+'?id=eq.'+encodeURIComponent(id)+'&ciphertext=eq.'+encodeURIComponent(old),'PATCH',{ciphertext:next},'return=representation');
