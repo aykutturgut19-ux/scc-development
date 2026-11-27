@@ -44,7 +44,7 @@ jobs:
           rc=0
           cat > "$RUNNER_TEMP/scc-home/.aider.model.settings.yml" <<'YAML'
           - name: openrouter/openrouter/free
-            edit_format: whole
+            edit_format: diff
             weak_model_name: openrouter/openrouter/free
             editor_model_name: openrouter/openrouter/free
             extra_params:
@@ -53,7 +53,7 @@ jobs:
                   data_collection: deny
           YAML
           cd "$RUNNER_TEMP/scc-work"
-          timeout 180 "$RUNNER_TEMP/aider-env/bin/aider" --model openrouter/openrouter/free --weak-model openrouter/openrouter/free --edit-format whole --no-git --no-auto-commits --no-auto-lint --no-auto-test --no-suggest-shell-commands --no-analytics --no-stream --no-check-update --yes-always --message "Change only the health probe max_tokens:32 to max_tokens:2048. Leave every other byte unchanged. Edit the supplied file, not a patch description." "provider-health.cjs" >"$RUNNER_TEMP/scc-agent.log" 2>&1 || rc=$?
+          timeout 180 "$RUNNER_TEMP/aider-env/bin/aider" --model openrouter/openrouter/free --weak-model openrouter/openrouter/free --edit-format diff --no-git --no-auto-commits --no-auto-lint --no-auto-test --no-suggest-shell-commands --no-analytics --no-stream --no-check-update --model-settings-file "$RUNNER_TEMP/scc-home/.aider.model.settings.yml" --yes-always --message "Make exactly one SEARCH/REPLACE edit in provider-health.cjs. Copy the entire original line containing max_tokens:32 verbatim into SEARCH, and copy that same line into REPLACE with only max_tokens:32 changed to max_tokens:2048. Do not rewrite or reformat the file. Apply the edit to the file." "provider-health.cjs" >"$RUNNER_TEMP/scc-agent.log" 2>&1 || rc=$?
           if [ "$rc" != 0 ]; then
             echo "SCC_NATIVE_CLIENT_EXIT=$rc"
             python - "$RUNNER_TEMP/scc-agent.log" <<'PY'
