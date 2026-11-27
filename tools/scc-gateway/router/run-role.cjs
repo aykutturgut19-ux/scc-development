@@ -12,6 +12,7 @@ const prompts={
 const aggregates={synthetic:true,visits:3,completed:2,trials:1,samples:1};
 (async()=>{
  if(!Object.hasOwn(prompts,role))throw Error('unknown_role');
+ if(process.env.SCC_ROLE_DATA_MODE==='central'){const result=await require('./remote-worker.cjs').runRemote(role);console.log('SCC_REMOTE_WORKER='+JSON.stringify(result));return;}
  const live=process.env.SCC_ROLE_DATA_MODE==='notion';
  if(live&&!['analyst','agent'].includes(role))throw Error('live_role_denied');
  const result=live?await runRole({role,question:role==='analyst'?'Notion arama kanıtını özetle, kayıt toplamı uydurma.':'Notion arama kanıtına göre sonraki salt okunur kontrolü öner.',aggregates:{}}):await complete({role,question:prompts[role],aggregates});

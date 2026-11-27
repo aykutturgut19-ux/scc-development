@@ -6,64 +6,33 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  id-token: write
+concurrency:
+  group: scc-isolated-central-worker
+  cancel-in-progress: false
 jobs:
   smoke:
     if: github.ref == 'refs/heads/feature/scc-central-gateway-20261126'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Check MCP registry policy (offline)
-        run: node tools/scc-gateway/test-mcp-policy.cjs
-      - name: Diagnose existing model connections without secret disclosure
+      - name: Verify role policy and signed identity offline
+        run: |
+          node tools/scc-gateway/test-mcp-policy.cjs
+          node tools/scc-gateway/test-worker-gateway.cjs
+      - name: Existing GitHub MCP read-only connection
         env:
-          SCC_OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          SCC_GROQ_API_KEY: ${{ secrets.SCC_GROQ_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
-          SCC_GEMINI_API_KEY: ${{ secrets.SCC_GEMINI_API_KEY }}
-          SCC_FREELLMAPI_KEY: ${{ secrets.SCC_FREELLMAPI_KEY }}
-          SCC_FREELLMAPI_URL: ${{ vars.SCC_FREELLMAPI_URL }}
-        run: node tools/scc-gateway/router/provider-health.cjs
-      - name: Install isolated proxy
-        run: python -m pip install 'litellm[proxy]==1.81.0'
-      - name: Verify policy and start loopback proxy
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/scc-gateway/github-mcp-auth.cjs
+      - name: Run four existing roles against central free model and Notion MCP
         env:
-          SCC_OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
+          SCC_ROLE_DATA_MODE: central
         run: |
           set -eu
-          test -n "$SCC_OPENROUTER_API_KEY"
-          export SCC_GATEWAY_MASTER_KEY="sk-$(openssl rand -hex 32)"
-          echo "::add-mask::$SCC_GATEWAY_MASTER_KEY"
-          python - <<'PY'
-          import yaml
-          c=yaml.safe_load(open('tools/scc-gateway/config.example.yaml'))
-          assert len(c['model_list']) == 1
-          assert c['model_list'][0]['litellm_params']['model'] == 'openrouter/openrouter/free'
-          assert not c.get('router_settings', {}).get('fallbacks')
-          PY
-          litellm --config tools/scc-gateway/config.example.yaml --host 127.0.0.1 --port 4000 > "$RUNNER_TEMP/gateway.log" 2>&1 &
-          pid=$!
-          trap 'kill "$pid" 2>/dev/null || true' EXIT
-          for i in $(seq 1 40); do
-            if curl -fsS -H "Authorization: Bearer $SCC_GATEWAY_MASTER_KEY" http://127.0.0.1:4000/v1/models > "$RUNNER_TEMP/models.json"; then break; fi
-            sleep 2
-          done
-          jq -e 'any(.data[]; .id == "scc-free")' "$RUNNER_TEMP/models.json"
-          curl -fsS --max-time 90 -H "Authorization: Bearer $SCC_GATEWAY_MASTER_KEY" -H 'Content-Type: application/json' -d '{"model":"scc-free","messages":[{"role":"user","content":"Reply with OK only."}],"max_tokens":2048}' http://127.0.0.1:4000/v1/chat/completions > "$RUNNER_TEMP/reply.json"
-          jq -e 'type == "object"' "$RUNNER_TEMP/reply.json" >/dev/null || { echo "Gateway response was empty or invalid JSON"; exit 4; }
-          jq -c '{model,choices:[.choices[]? | {finish_reason,content_type:(.message.content|type),reasoning_type:(.message.reasoning_content|type)}],error_type:.error.type}' "$RUNNER_TEMP/reply.json"
-          jq -e '(.choices[0].finish_reason == "stop") and ((.choices[0].message.content // "") | test("^\\s*OK[.!]?\\s*$"; "i"))' "$RUNNER_TEMP/reply.json"
-          echo 'SCC_GATEWAY_SYNTHETIC_SMOKE_OK'
-          export SCC_GATEWAY_URL=http://127.0.0.1:4000/v1/chat/completions
-          export SCC_ALLOW_LOCAL_HTTP=true
           for role in developer analyst agent auditor; do
             node tools/scc-gateway/router/run-role.cjs "$role"
           done
+          echo SCC_CENTRAL_WORKER_GATEWAY_OK
