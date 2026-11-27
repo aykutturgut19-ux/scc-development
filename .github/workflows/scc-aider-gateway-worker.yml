@@ -41,36 +41,62 @@ jobs:
           chmod 700 "$RUNNER_TEMP/scc-home" "$RUNNER_TEMP/scc-work"
           cp "tools/scc-gateway/router/provider-health.cjs" "$RUNNER_TEMP/scc-work/provider-health.cjs"
           export HOME="$RUNNER_TEMP/scc-home"
-          rc=0
-          cat > "$RUNNER_TEMP/scc-home/.aider.model.settings.yml" <<'YAML'
-          - name: openrouter/openrouter/free
+          ORIGINAL="$GITHUB_WORKSPACE/tools/scc-gateway/router/provider-health.cjs"
+          VALIDATOR="$GITHUB_WORKSPACE/tools/scc-gateway/native-worker-validate.cjs"
+          CANDIDATE="$RUNNER_TEMP/scc-work/provider-health.cjs"
+          cd "$RUNNER_TEMP/scc-work"
+          passed=0
+          for model in openrouter/recursive/flint-v1.0:free openrouter/particle-ai/particle-1:free; do
+            cp "$ORIGINAL" "$CANDIDATE"
+            cat > "$RUNNER_TEMP/scc-home/.aider.model.settings.yml" <<YAML
+          - name: $model
             edit_format: diff
-            weak_model_name: openrouter/openrouter/free
-            editor_model_name: openrouter/openrouter/free
+            weak_model_name: $model
+            editor_model_name: $model
             extra_params:
+              max_tokens: 4096
               extra_body:
                 provider:
                   data_collection: deny
           YAML
-          cd "$RUNNER_TEMP/scc-work"
-          timeout 180 "$RUNNER_TEMP/aider-env/bin/aider" --model openrouter/openrouter/free --weak-model openrouter/openrouter/free --edit-format diff --no-git --no-auto-commits --no-auto-lint --no-auto-test --no-suggest-shell-commands --no-analytics --no-stream --no-check-update --model-settings-file "$RUNNER_TEMP/scc-home/.aider.model.settings.yml" --yes-always --message "Make exactly one SEARCH/REPLACE edit in provider-health.cjs. Copy the entire original line containing max_tokens:32 verbatim into SEARCH, and copy that same line into REPLACE with only max_tokens:32 changed to max_tokens:2048. Do not rewrite or reformat the file. Apply the edit to the file." "provider-health.cjs" >"$RUNNER_TEMP/scc-agent.log" 2>&1 || rc=$?
-          if [ "$rc" != 0 ]; then
+            echo "SCC_AIDER_MODEL=$model"
+            rc=0
+            timeout 90 "$RUNNER_TEMP/aider-env/bin/aider" --model "$model" --weak-model "$model" --edit-format diff --no-git --no-auto-commits --no-auto-lint --no-auto-test --no-suggest-shell-commands --no-analytics --no-stream --no-check-update --model-settings-file "$RUNNER_TEMP/scc-home/.aider.model.settings.yml" --yes-always --message "Apply one SEARCH/REPLACE edit to provider-health.cjs. The health probe currently requests max_tokens:32; change only this to max_tokens:2048. Copy the entire matching original line exactly, preserving all other characters. Edit the file." provider-health.cjs >"$RUNNER_TEMP/scc-agent.log" 2>&1 || rc=$?
             echo "SCC_NATIVE_CLIENT_EXIT=$rc"
+            if [ "$rc" = 0 ] && node "$VALIDATOR" aider "$ORIGINAL" "$CANDIDATE" >/dev/null 2>&1; then
+              passed=1
+              echo "SCC_AIDER_EXACT_EDIT_OK=$model"
+              break
+            fi
+            if cmp -s "$ORIGINAL" "$CANDIDATE"; then echo SCC_AIDER_NO_EDIT; else echo SCC_AIDER_OUT_OF_SCOPE_EDIT; fi
             python - "$RUNNER_TEMP/scc-agent.log" <<'PY'
           import re,sys
           s=open(sys.argv[1],errors='replace').read()
-          for label,p in [('auth',r'(?i)401|unauthorized|invalid.api.key'),('quota',r'(?i)429|rate.limit'),('model',r'(?i)model.not.found|no.endpoints|provider.error'),('sandbox',r'(?i)bubblewrap|sandbox|landlock|namespace'),('config',r'(?i)unexpected.argument|unrecognized.arguments|config.*error|unknown.field')]:
+          for label,p in [('auth',r'(?i)401|unauthorized|invalid.api.key'),('quota',r'(?i)429|rate.limit'),('model',r'(?i)model.not.found|no.endpoints|provider.error'),('edit',r'(?i)search.block|failed.to.match|malformed|no.edit|did not edit'),('timeout',r'(?i)timeout|timed.out'),('empty',r'(?i)empty.response|no.content'),('config',r'(?i)unexpected.argument|unrecognized.arguments|config.*error|unknown.field')]:
               if re.search(p,s): print('SCC_NATIVE_DIAGNOSTIC='+label)
           PY
-            exit "$rc"
-          fi
-          echo SCC_NATIVE_CLIENT_EXIT=0
+          done
+          test "$passed" = 1
       - name: Enforce exact patch and run trusted tests
         run: |
           set -euo pipefail
           node tools/scc-gateway/native-worker-validate.cjs aider "tools/scc-gateway/router/provider-health.cjs" "$RUNNER_TEMP/scc-work/provider-health.cjs"
           cp "$RUNNER_TEMP/scc-work/provider-health.cjs" "tools/scc-gateway/router/provider-health.cjs"
           node --check "tools/scc-gateway/router/provider-health.cjs"
+          node - <<'JS'
+          const assert=require('node:assert/strict');
+          const {probe}=require('./tools/scc-gateway/router/provider-health.cjs');
+          (async()=>{
+            const r=await probe({SCC_OPENROUTER_API_KEY:'synthetic'},async(url,opts)=>{
+              const b=JSON.parse(opts.body);
+              assert.equal(b.model,'openrouter/free');
+              assert.equal(b.max_tokens,2048);
+              return new Response(JSON.stringify({choices:[{message:{content:'OK'}}]}));
+            });
+            assert.equal(r.openrouter.generated,true);
+            console.log('SCC_AIDER_HEALTH_REGRESSION_OK');
+          })().catch(()=>{process.exitCode=1;});
+          JS
           node tools/scc-gateway/router/test.cjs
           node tools/scc-gateway/test-mcp-policy.cjs
           git diff --check
