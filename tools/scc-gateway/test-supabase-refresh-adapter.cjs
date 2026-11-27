@@ -22,5 +22,8 @@ async function mock(url,o){
  await assert.rejects(s.withExclusiveLease('pilot',async()=>{throw Error('synthetic failure')}),/synthetic failure/);
  await s.withExclusiveLease('pilot',async()=>{});
  assert.equal(db.size,1);
+ await assert.rejects(s.withExclusiveLease('pilot',async()=>{const e=Error('uncertain');e.retainLease=true;throw e}),/uncertain/);
+ await assert.rejects(s.withExclusiveLease('pilot',async()=>assert.fail()),/409/);
+ assert.equal(db.size,2);
  console.log('SCC_SUPABASE_ADAPTER_MOCK_OK');
 })().catch(e=>{console.error(e);process.exitCode=1;});
