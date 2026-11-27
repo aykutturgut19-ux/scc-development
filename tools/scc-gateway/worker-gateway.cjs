@@ -5,8 +5,9 @@ const {complete,config}=require('./router/index.cjs');
 const {runRole}=require('./notion-role-runtime.cjs');
 const root='https://scc-unified-dashboard-v5.vercel.app';
 const roles=['developer','analyst','agent','auditor'];
+function validSubject(s){const [owner,repo]=policy.repository.split('/');return s==='repo:'+policy.repository+':ref:'+policy.ref||s==='repo:'+owner+'@'+policy.ownerId+'/'+repo+'@'+policy.repositoryId+':ref:'+policy.ref;}
 function claimsOK(c,now=Math.floor(Date.now()/1000)){
- return c.iss===policy.issuer&&c.aud===policy.audience&&c.repository===policy.repository&&c.repository_id===policy.repositoryId&&c.repository_owner_id===policy.ownerId&&c.ref===policy.ref&&c.workflow_ref===policy.workflowRef&&c.sub==='repo:'+policy.repository+':ref:'+policy.ref&&['push','workflow_dispatch'].includes(c.event_name)&&c.runner_environment==='github-hosted'&&Number.isInteger(c.exp)&&Number.isInteger(c.iat)&&Number.isInteger(c.nbf)&&c.exp>now&&c.nbf<=now+30&&c.iat<=now+30&&c.exp-c.iat<=600&&c.iat>=now-600;
+ return c.iss===policy.issuer&&c.aud===policy.audience&&c.repository===policy.repository&&c.repository_id===policy.repositoryId&&c.repository_owner_id===policy.ownerId&&c.ref===policy.ref&&c.workflow_ref===policy.workflowRef&&validSubject(c.sub)&&['push','workflow_dispatch'].includes(c.event_name)&&c.runner_environment==='github-hosted'&&Number.isInteger(c.exp)&&Number.isInteger(c.iat)&&Number.isInteger(c.nbf)&&c.exp>now&&c.nbf<=now+30&&c.iat<=now+30&&c.exp-c.iat<=600&&c.iat>=now-600;
 }
 async function verifyIdentity(token,fetcher=fetch){
  if(typeof token!=='string'||token.length>12000)throw Error('identity_denied');
@@ -43,4 +44,4 @@ function createHandler({env=process.env,fetcher=fetch,identity=verifyIdentity,mo
  }catch(e){const x=String(e.message);return res.status(502).json({ok:false,role,error:/^(model_http_\d{3}|notion_http_\d{3}|metrics_unavailable|incomplete_result|vault_refresh_locked)$/.test(x)?x:'worker_failed'});}
  };
 }
-module.exports={createHandler,claimsOK,verifyIdentity};
+module.exports={createHandler,claimsOK,verifyIdentity,validSubject};
