@@ -22,3 +22,4 @@ jobs:
           node tools/scc-gateway/test-notion-role-runtime.cjs
           node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api.test.cjs
           node tools/scc-gateway/router/test.cjs
+          node tools/scc-gateway/test-ai-api-role.cjs
