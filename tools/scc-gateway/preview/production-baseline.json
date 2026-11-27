@@ -1,0 +1,29 @@
+{
+  "deployment": "dpl_3Mg8gkDv4JYUHcHA649JD1wkRM76",
+  "method": "SHA-1 of UTF-8 source matched Vercel deployment file uid",
+  "files": {
+    "index.html": "8eacae3710c8f5229b4d1db3031096fb291b4081",
+    "workspace.html": "63f6af35314098f6f85d96a8436a16321d587e9f",
+    "presentation-executive.html": "f136266323359d60e4080b3988268a43d2a38bae",
+    "scc-data.js": "3f529f6d2ed1ee0b2d5832c62fc7b2a43615e7e8",
+    "kpi-snapshot.js": "51a869a9a71dda73cb47715131985e592babcc8e",
+    "assets/map-1.b64": "1a88278258a66a1a66735a850e2f2d1fe4f5f205",
+    "assets/map-2.b64": "a27b9daf30429a0f7396e6074fecb0ccf0cd5443",
+    "assets/map-3.b64": "3128624f00a7803d34ebe618e3cd3b1b1d6eb05a",
+    "api/crm.js": "2cbac41109b64a0157c50e3a68ac1088e348dbe2",
+    "api/metrics.js": "07661c83d2c131a33bc2942b7ae50b8796c9230a",
+    "api/ai.js": "2b354f412b42633e1f1cc5b78653912302440753"
+  },
+  "sources": {
+    "index": "feature/nextgen-dashboard-visual-20261121",
+    "presentation": "feature/executive-presentation-20261121",
+    "other": "feature/scc-85-plant-dashboard-20261122"
+  },
+  "changed": [
+    "index.html (navigation entry only)",
+    "workspace.html (existing AI status script replaced)",
+    "api/ai.js (central runtime previously integrated)",
+    "ai-panel.js (new)",
+    "preview/dashboard-auth.cjs (new)"
+  ]
+}
