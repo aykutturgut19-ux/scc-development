@@ -1,0 +1,24 @@
+name: SCC isolated worker candidate checks
+on:
+  push:
+    branches: [feature/scc-worker-health-regression-20261127]
+  pull_request:
+    branches: [feature/scc-central-gateway-20261126]
+    paths: ['tools/scc-gateway/router/**','tools/scc-gateway/test-worker-health.cjs']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node --check tools/scc-gateway/router/provider-health.cjs
+          node --check tools/scc-gateway/router/index.cjs
+          node tools/scc-gateway/test-worker-health.cjs
+          node tools/scc-gateway/router/test.cjs
+          node tools/scc-gateway/test-worker-gateway.cjs
+          node tools/scc-gateway/test-mcp-policy.cjs
