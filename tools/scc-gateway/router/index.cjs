@@ -23,13 +23,20 @@ async function complete({role,question,aggregates={},env=process.env,fetchImpl=f
  if(!['analyst','agent','developer','auditor'].includes(role))throw Error('invalid_role');
  if(typeof question!=='string'||!question.trim()||question.length>1200)throw Error('invalid_question');
  const cfg=config(env);if(cfg.provider==='freellmapi'&&!cfg.freeConfirmed)throw Error('free_tier_not_confirmed');if(!cfg.key)throw Error('model_not_configured');
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
+ const attempts=cfg.provider==='openrouter'?2:1;
+ for(let attempt=0;attempt<attempts;attempt++){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),cfg.provider==='openrouter'?18000:90000);
  try{
-  const r=await fetchImpl(cfg.url,{method:'POST',redirect:'error',signal:controller.signal,headers:{Authorization:'Bearer '+cfg.key,'Content-Type':'application/json'},body:JSON.stringify({model:cfg.model,messages:[{role:'system',content:'SCC '+role+': answer in Turkish; use only provided non-identifying aggregates. Do not invent facts. Never request secrets or perform writes.'},{role:'user',content:JSON.stringify({question,aggregates})}],temperature:0.2,max_tokens:cfg.provider==='litellm'?2048:500})});
+  const r=await fetchImpl(cfg.url,{method:'POST',redirect:'error',signal:controller.signal,headers:{Authorization:'Bearer '+cfg.key,'Content-Type':'application/json'},body:JSON.stringify({model:cfg.model,messages:[{role:'system',content:'SCC '+role+': answer in Turkish; use only provided non-identifying aggregates. Do not invent facts. Never request secrets or perform writes.'},{role:'user',content:JSON.stringify({question,aggregates})}],temperature:0.2,max_tokens:['litellm','openrouter'].includes(cfg.provider)?2048:500})});
   if(!r.ok)throw Error('model_http_'+r.status);
   const j=await r.json();const message=j.choices?.[0]?.message||{};const answer=typeof message.content==='string'?message.content:Array.isArray(message.content)?message.content.filter(x=>x?.type==='text').map(x=>x.text||'').join(''):'';
   if(typeof answer!=='string'||!answer.trim())throw Error('model_empty_answer_'+String(j.choices?.[0]?.finish_reason||'unknown').replace(/[^a-z_]/g,'').slice(0,24));
   return {answer:answer.trim(),provider:cfg.provider,model:cfg.model};
+ }catch(e){
+  const retryable=/^model_(empty_answer_|http_5[0-9]{2}$)/.test(String(e?.message))||e?.name==='AbortError';
+  if(!retryable||attempt+1>=attempts)throw e;
  }finally{clearTimeout(timer)}
+ }
+ throw Error('model_attempts_exhausted');
 }
 module.exports={config,complete};
