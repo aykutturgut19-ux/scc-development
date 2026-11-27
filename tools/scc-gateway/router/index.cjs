@@ -17,7 +17,7 @@ function config(env=process.env){
  const url=new URL(base);
  if(url.protocol!=='https:' && !(env.SCC_ALLOW_LOCAL_HTTP==='true'&&['localhost','127.0.0.1'].includes(url.hostname)))throw Error('unsafe_model_endpoint');
  if(url.username||url.password||url.hash)throw Error('unsafe_model_endpoint');
- return {url:url.toString(),key:useFree?(env.SCC_FREELLMAPI_KEY||''):(env.OPENROUTER_API_KEY||env.SCC_OPENROUTER_API_KEY||''),model:useFree?(env.SCC_FREELLMAPI_MODEL||'auto:reliable'):'openrouter/free',provider:useFree?'freellmapi':'openrouter',freeConfirmed:useFree?env.SCC_FREELLMAPI_FREE_CONFIRMED==='true':true};
+ return {url:url.toString(),key:useFree?(env.SCC_FREELLMAPI_KEY||''):(env.SCC_OPENROUTER_API_KEY||env.OPENROUTER_API_KEY||''),model:useFree?(env.SCC_FREELLMAPI_MODEL||'auto:reliable'):'openrouter/free',provider:useFree?'freellmapi':'openrouter',freeConfirmed:useFree?env.SCC_FREELLMAPI_FREE_CONFIRMED==='true':true};
 }
 async function complete({role,question,aggregates={},env=process.env,fetchImpl=fetch}){
  if(!['analyst','agent','developer','auditor'].includes(role))throw Error('invalid_role');
