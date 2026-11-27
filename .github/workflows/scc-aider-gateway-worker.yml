@@ -29,14 +29,23 @@ jobs:
           python-version: '3.11'
 
       - name: Prepare existing Aider worker
-        run: pip install aider-chat
+        run: pip install aider-chat 'litellm[proxy]==1.81.0'
 
       - name: Execute gateway development
         env:
-          OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
+          SCC_OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
         run: |
+          set -euo pipefail
+          export SCC_GATEWAY_MASTER_KEY="sk-$(openssl rand -hex 32)"
+          echo "::add-mask::$SCC_GATEWAY_MASTER_KEY"
+          litellm --config tools/scc-gateway/config.example.yaml --host 127.0.0.1 --port 4000 >/tmp/scc-gateway.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do curl -fsS -H "Authorization: Bearer $SCC_GATEWAY_MASTER_KEY" http://127.0.0.1:4000/v1/models >/dev/null && break; sleep 2; done
+          export OPENAI_API_BASE=http://127.0.0.1:4000/v1 OPENAI_API_KEY="$SCC_GATEWAY_MASTER_KEY"
+          curl -fsS --max-time 90 -H "Authorization: Bearer $SCC_GATEWAY_MASTER_KEY" -H 'Content-Type: application/json' -d '{"model":"scc-free","messages":[{"role":"user","content":"Reply OK"}],"max_tokens":128}' "$OPENAI_API_BASE/chat/completions" >/dev/null
           aider \
-            --model openrouter/openrouter/free \
+            --model openai/scc-free \
             --no-auto-commits \
             --no-gitignore \
             --yes \
