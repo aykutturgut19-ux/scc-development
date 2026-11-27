@@ -1,4 +1,5 @@
 'use strict';
+const {randomUUID}=require('node:crypto');
 function supabaseStore(url,key,fetcher=fetch){
  const u=new URL(url);if(u.protocol!=='https:'||!u.hostname.endsWith('.supabase.co')||u.username||u.password||u.search||u.hash||u.pathname!=='/')throw Error('invalid_supabase_endpoint');
  if(!key)throw Error('missing_supabase_key');
@@ -9,6 +10,16 @@ function supabaseStore(url,key,fetcher=fetch){
  }
  const table='scc_gateway_vault';
  return {
+ async withExclusiveLease(id,fn){
+ const lock='scc:refresh-lock:'+id,owner=randomUUID();
+ // Durable fail-closed lock: no automatic expiry during token rotation.
+ await req(table,'POST',{id:lock,ciphertext:owner,expires_at:null},'return=minimal');
+ try{return await fn();}finally{await req(table+'?id=eq.'+encodeURIComponent(lock)+'&ciphertext=eq.'+encodeURIComponent(owner),'DELETE',undefined,'return=minimal');}
+ },
+ async compareAndSwap(id,old,next){
+ const rows=await req(table+'?id=eq.'+encodeURIComponent(id)+'&ciphertext=eq.'+encodeURIComponent(old),'PATCH',{ciphertext:next},'return=representation');
+ return Array.isArray(rows)&&rows.length===1;
+ },
  async putOnce(id,ciphertext,ttl){await req(table,'POST',{id,ciphertext,expires_at:new Date(Date.now()+ttl*1000).toISOString()},'return=minimal');},
  takeAtomic:id=>req('rpc/scc_gateway_take','POST',{p_id:id}),
  async put(id,ciphertext){await req(table+'?on_conflict=id','POST',{id,ciphertext,expires_at:null},'resolution=merge-duplicates,return=minimal');},
