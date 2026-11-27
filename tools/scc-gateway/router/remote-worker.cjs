@@ -1,6 +1,6 @@
 'use strict';
 const policy=require('../worker-identity.json');
-const endpoint='https://scc-master-dashboard-integration-cyssa64sz-aykutturgut19-5511.vercel.app/api/worker';
+const endpoint='https://scc-master-dashboard-integration-hagj4guec-aykutturgut19-5511.vercel.app/api/worker';
 async function runRemote(role,{env=process.env,fetcher=fetch,url=endpoint}={}){
  if(!['developer','analyst','agent','auditor'].includes(role))throw Error('unknown_role');
  if(env.GITHUB_ACTIONS!=='true'||env.GITHUB_REPOSITORY!==policy.repository||env.GITHUB_REF!==policy.ref)throw Error('runner_scope_denied');
