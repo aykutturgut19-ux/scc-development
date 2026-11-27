@@ -24,3 +24,10 @@ jobs:
           node tools/scc-gateway/router/test.cjs
           node tools/scc-gateway/test-ai-api-role.cjs
           node tools/scc-gateway/test-ai-panel.cjs
+          node tools/scc-gateway/test-dashboard-auth.cjs
+      - name: Install existing pinned browser test dependency
+        run: npm ci --prefix tools/browser
+      - name: Install Chromium browser
+        run: cd tools/browser && npx playwright install --with-deps chromium
+      - name: Test recovered dashboard on desktop and mobile
+        run: node tools/scc-gateway/test-dashboard-browser.mjs

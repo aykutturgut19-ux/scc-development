@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'../examples/agency-agents/scc-master-dashboard-integration/phase4');
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),script=fs.readFileSync(path.join(root,'ai-panel.js'),'utf8');
+const html=fs.readFileSync(path.join(root,'workspace.html'),'utf8'),script=fs.readFileSync(path.join(root,'ai-panel.js'),'utf8');
 assert.equal((html.match(/src="\/ai-panel\.js"/g)||[]).length,1);
 assert.equal((html.match(/id="agentHub"/g)||[]).length,1);
 assert(!script.includes('localStorage'));assert(!script.includes('innerHTML'));
