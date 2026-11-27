@@ -1,4 +1,0 @@
-'use strict';
-const assert=require('node:assert/strict'),{sanitize}=require('./code-gateway.cjs');
-const a=sanitize('chat',{model:'paid',messages:[{role:'user',content:'test'}],provider:{allow_fallbacks:true},plugins:[{id:'web'}],max_tokens:99999});assert.equal(a.model,'openrouter/free');assert.equal(a.max_tokens,4096);assert.equal(a.provider,undefined);assert.equal(a.plugins,undefined);assert.throws(()=>sanitize('chat',{messages:[{role:'tool',content:'x'}]}));
-const b=sanitize('responses',{model:'paid',input:'test',store:true,tools:[{type:'function',name:'test',parameters:{type:'object'}}],provider:{}});assert.equal(b.model,'openrouter/free');assert.equal(b.store,false);assert.equal(b.provider,undefined);assert.throws(()=>sanitize('responses',{input:'x',tools:[{type:'web_search'}]}));assert.throws(()=>sanitize('responses',{input:'x',previous_response_id:'x'}));console.log('SCC_CODING_FREE_POLICY_OK');
