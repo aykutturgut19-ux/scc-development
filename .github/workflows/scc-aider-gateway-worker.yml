@@ -1,0 +1,57 @@
+name: SCC Aider Gateway Worker
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scc-aider-gateway-worker
+  cancel-in-progress: false
+
+jobs:
+  develop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/scc-central-gateway-20261126
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare existing Aider worker
+        run: pip install aider-chat
+
+      - name: Execute gateway development
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
+        run: |
+          aider \
+            --model openrouter/openrouter/free \
+            --no-auto-commits \
+            --no-gitignore \
+            --yes \
+            --file tools/scc-gateway/notion-oauth-client.cjs \
+            --file tools/scc-gateway/mcp-registry.json \
+            --message "Implement safe OAuth refresh handling and shared MCP agent routing. Add deterministic mock tests. Do not access real credentials, customer data or production. Do not deploy or commit."
+
+      - name: Validate changes
+        run: |
+          git diff --check
+          node --check tools/scc-gateway/notion-oauth-client.cjs
+          node tools/scc-gateway/test-oauth-pkce.cjs
+          node tools/scc-gateway/test-mcp-policy.cjs
+          git diff --binary > /tmp/scc-candidate.patch
+          test -s /tmp/scc-candidate.patch
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scc-gateway-candidate
+          path: /tmp/scc-candidate.patch
+          retention-days: 7
