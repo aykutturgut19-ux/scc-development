@@ -19,3 +19,5 @@ jobs:
           node tools/scc-gateway/test-oauth-pkce.cjs
           node tools/scc-gateway/test-mcp-policy.cjs
           node tools/scc-gateway/test-supabase-refresh-adapter.cjs
+          node tools/scc-gateway/test-notion-role-runtime.cjs
+          node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api.test.cjs
