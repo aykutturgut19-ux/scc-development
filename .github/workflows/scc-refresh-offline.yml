@@ -2,7 +2,7 @@ name: SCC refresh independent tests
 on:
   push:
     branches: [feature/scc-central-gateway-20261126]
-    paths: ['tools/scc-gateway/**', '.github/workflows/scc-refresh-offline.yml']
+    paths: ['tools/scc-gateway/**', 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/**', '.github/workflows/scc-refresh-offline.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,3 +23,4 @@ jobs:
           node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api.test.cjs
           node tools/scc-gateway/router/test.cjs
           node tools/scc-gateway/test-ai-api-role.cjs
+          node tools/scc-gateway/test-ai-panel.cjs
