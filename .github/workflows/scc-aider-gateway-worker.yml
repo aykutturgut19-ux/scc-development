@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
       - name: Authenticate new OpenRouter key without logging it
         env:
-          OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
         run: node tools/scc-gateway/native-worker-preflight.cjs
       - uses: actions/setup-python@v5
         with:
@@ -32,7 +32,7 @@ jobs:
           "$RUNNER_TEMP/aider-env/bin/aider" --version
       - name: Generate real bounded code edit
         env:
-          OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
         shell: bash
         run: |
           set -euo pipefail
