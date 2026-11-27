@@ -39,7 +39,7 @@ async function readRoleContext({role,env=process.env,fetcher=fetch,loadToken=tok
  return {source:'notion_mcp',role,searchEvidence:evidence,notice:'Search hits are not CRM record totals or KPI values; no raw text, identifiers or credentials are forwarded.'};
 }
 async function runRole({role,question,aggregates={},env=process.env,fetcher=fetch,loadToken=token,model=complete}){
- const context=await readRoleContext({role,env,fetcher,loadToken});const cfg=config(env);if(!['scc-free','openrouter/free'].includes(cfg.model))throw Error('free_model_not_verified');
+ const context=await readRoleContext({role,env,fetcher,loadToken});const cfg=config(env);if(!(cfg.provider==='litellm'&&cfg.model==='scc-free')&&cfg.freeConfirmed!==true)throw Error('free_model_not_verified');
  const result=await model({role,question,aggregates:{...aggregates,notionSearch:context},env,fetchImpl:fetcher});return {...result,source:context.source};
 }
 module.exports={readRoleContext,runRole,unpack,assertRole};
