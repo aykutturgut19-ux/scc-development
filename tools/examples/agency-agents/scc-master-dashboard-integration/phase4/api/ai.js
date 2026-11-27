@@ -31,7 +31,8 @@ function createHandler({env=process.env,fetcher=(...args)=>fetch(...args),roleRu
   try{
    const source=await fetcher('https://scc-unified-dashboard-v5.vercel.app/api/metrics',{signal:AbortSignal.timeout(18000),cache:'no-store',redirect:'error'});
    if(!source.ok)throw Error('metrics_unavailable');const m=await source.json();if(!m.ok)throw Error('metrics_invalid');
-   const totals={counts:m.counts||{},completed:m.completed||0,periodVisits:m.periodVisits||0,monthly:m.monthly||[]};
+   const number=v=>Number.isSafeInteger(v)&&v>=0?v:null;
+   const totals={counts:Object.fromEntries(['visits','trials','samples'].map(k=>[k,number(m.counts?.[k])])),completed:number(m.completed),periodVisits:number(m.periodVisits),monthly:Array.from({length:7},(_,i)=>number(m.monthly?.[i]))};
    const result=role?await roleRunner({role,question,aggregates:totals,env,fetcher}):await completeModel({role:'analyst',question,aggregates:totals,env,fetchImpl:fetcher});
    if(!result?.answer)throw Error('empty_answer');
    return res.status(200).json({ok:true,answer:result.answer,...(role?{source:result.source,role}:{})});
