@@ -1,0 +1,9 @@
+{
+  "issuer": "https://token.actions.githubusercontent.com",
+  "audience": "scc-worker-gateway",
+  "repository": "aykutturgut19-ux/scc-development",
+  "repositoryId": "1461712800",
+  "ownerId": "357939051",
+  "ref": "refs/heads/feature/scc-central-gateway-20261126",
+  "workflowRef": "aykutturgut19-ux/scc-development/.github/workflows/scc-gateway-smoke.yml@refs/heads/feature/scc-central-gateway-20261126"
+}
