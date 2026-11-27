@@ -2,6 +2,9 @@ name: SCC Aider Gateway Worker
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/scc-aider-gateway-worker.yml']
 
 permissions:
   contents: read
@@ -37,6 +40,7 @@ jobs:
             --no-auto-commits \
             --no-gitignore \
             --yes \
+            --no-git \
             --file tools/scc-gateway/notion-oauth-client.cjs \
             --file tools/scc-gateway/mcp-registry.json \
             --message "Implement safe OAuth refresh handling and shared MCP agent routing. Add deterministic mock tests. Do not access real credentials, customer data or production. Do not deploy or commit."
