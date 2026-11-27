@@ -1,0 +1,2 @@
+'use strict';
+(async()=>{const key=process.env.OPENROUTER_API_KEY;if(!key)throw Error('missing_key');const r=await fetch('https://openrouter.ai/api/v1/key',{headers:{Authorization:'Bearer '+key},redirect:'error',signal:AbortSignal.timeout(15000)});console.log('SCC_OPENROUTER_AUTH_HTTP='+r.status);if(!r.ok)process.exitCode=1;await r.body?.cancel();})().catch(()=>{console.error('SCC_OPENROUTER_AUTH_FAILED');process.exitCode=1});

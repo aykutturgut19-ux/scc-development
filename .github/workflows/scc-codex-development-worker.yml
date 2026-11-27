@@ -1,67 +1,131 @@
-name: SCC free autonomous development worker
+name: SCC Native Codex Development Worker
 on:
+  push:
+    branches: [feature/scc-native-workers-20261127]
+    paths: ['.github/workflows/scc-codex-development-worker.yml','tools/scc-gateway/native-worker-*.cjs']
   workflow_dispatch:
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 concurrency:
-  group: scc-codex-development-worker
+  group: scc-native-codex
   cancel-in-progress: false
 jobs:
-  develop:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      GH_TOKEN: ${{ github.token }}
-      OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
+  generate:
+    if: github.ref == 'refs/heads/feature/scc-native-workers-20261127'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: scc-worker-launcher-hardening-20261120
-          persist-credentials: true
-      - name: Verify isolated source and credential
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "${GITHUB_REPOSITORY}" = 'aykutturgut19-ux/scc-development'
-          test -n "${OPENROUTER_API_KEY}" || { echo 'SCC_OPENROUTER_API_KEY is not configured; development cannot start'; exit 2; }
-          bash -n tools/scc-worker/orchestrator.sh
-          node --check tools/scc-worker/connector-health.mjs
-      - uses: actions/setup-python@v5
+          persist-credentials: false
+      - name: Authenticate new OpenRouter key without logging it
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
+        run: node tools/scc-gateway/native-worker-preflight.cjs
+      - uses: actions/setup-node@v4
         with:
-          python-version: '3.11'
-      - name: Install free-model coding agent
-        run: python -m pip install --disable-pip-version-check aider-chat
-      - name: Create isolated development branch
+          node-version: '22'
+      - name: Install pinned native Codex
+        run: |
+          npm install --prefix "$RUNNER_TEMP/codex-install" --no-fund --no-audit @openai/codex@0.172.0
+          "$RUNNER_TEMP/codex-install/node_modules/.bin/codex" --version
+      - name: Generate real bounded code edit
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
         shell: bash
         run: |
           set -euo pipefail
+          test -n "$OPENROUTER_API_KEY"
+          mkdir -p "$RUNNER_TEMP/scc-work" "$RUNNER_TEMP/scc-home"
+          chmod 700 "$RUNNER_TEMP/scc-home" "$RUNNER_TEMP/scc-work"
+          cp "tools/scc-gateway/router/index.cjs" "$RUNNER_TEMP/scc-work/index.cjs"
+          export HOME="$RUNNER_TEMP/scc-home"
+          rc=0
+          export CODEX_HOME="$RUNNER_TEMP/scc-home/.codex"
+          mkdir -p "$CODEX_HOME"
+          cat > "$CODEX_HOME/config.toml" <<'TOML'
+          model = "openrouter/free"
+          model_provider = "openrouter"
+          model_reasoning_effort = "low"
+          approval_policy = "never"
+          sandbox_mode = "workspace-write"
+          [model_providers.openrouter]
+          name = "OpenRouter"
+          base_url = "https://openrouter.ai/api/v1"
+          env_key = "OPENROUTER_API_KEY"
+          wire_api = "responses"
+          request_max_retries = 0
+          stream_max_retries = 0
+          [sandbox_workspace_write]
+          network_access = false
+          [shell_environment_policy]
+          inherit = "none"
+          [shell_environment_policy.set]
+          PATH = "/usr/local/bin:/usr/bin:/bin"
+          TOML
+          cd "$RUNNER_TEMP/scc-work"
+          timeout 180 "$RUNNER_TEMP/codex-install/node_modules/.bin/codex" exec --sandbox workspace-write --skip-git-repo-check "Change only the unsafe_model_endpoint condition to also reject url.search. Preserve every other byte. Edit the supplied file. File: index.cjs. Do not use network or access any other files." >"$RUNNER_TEMP/scc-agent.log" 2>&1 || rc=$?
+          if [ "$rc" != 0 ]; then
+            echo "SCC_NATIVE_CLIENT_EXIT=$rc"
+            python - "$RUNNER_TEMP/scc-agent.log" <<'PY'
+          import re,sys
+          s=open(sys.argv[1],errors='replace').read()
+          for label,p in [('auth',r'(?i)401|unauthorized|invalid.api.key'),('quota',r'(?i)429|rate.limit'),('model',r'(?i)model.not.found|no.endpoints|provider.error'),('sandbox',r'(?i)bubblewrap|sandbox|landlock|namespace'),('config',r'(?i)unexpected.argument|unrecognized.arguments|config.*error|unknown.field')]:
+              if re.search(p,s): print('SCC_NATIVE_DIAGNOSTIC='+label)
+          PY
+            exit "$rc"
+          fi
+          echo SCC_NATIVE_CLIENT_EXIT=0
+      - name: Enforce exact patch and run trusted tests
+        run: |
+          set -euo pipefail
+          node tools/scc-gateway/native-worker-validate.cjs codex "tools/scc-gateway/router/index.cjs" "$RUNNER_TEMP/scc-work/index.cjs"
+          cp "$RUNNER_TEMP/scc-work/index.cjs" "tools/scc-gateway/router/index.cjs"
+          node --check "tools/scc-gateway/router/index.cjs"
+          node tools/scc-gateway/router/test.cjs
+          node tools/scc-gateway/test-mcp-policy.cjs
+          git diff --check
+          mkdir -p "$RUNNER_TEMP/scc-artifact"
+          cp "tools/scc-gateway/router/index.cjs" "$RUNNER_TEMP/scc-artifact/candidate.cjs"
+          echo SCC_NATIVE_CODE_TESTS_OK
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scc-codex-validated-candidate
+          path: ${{ runner.temp }}/scc-artifact/candidate.cjs
+          retention-days: 3
+  publish:
+    needs: generate
+    runs-on: ubuntu-22.04
+    timeout-minutes: 4
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: scc-codex-validated-candidate
+          path: ${{ runner.temp }}/scc-candidate
+      - name: Revalidate and open draft PR only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node tools/scc-gateway/native-worker-validate.cjs codex "tools/scc-gateway/router/index.cjs" "$RUNNER_TEMP/scc-candidate/candidate.cjs"
+          git checkout --detach 0aac98c1a784903806abbcb01566410beedb41a4
+          git switch -c "scc/codex-native-${GITHUB_RUN_ID}"
+          cp "$RUNNER_TEMP/scc-candidate/candidate.cjs" "tools/scc-gateway/router/index.cjs"
+          node --check "tools/scc-gateway/router/index.cjs"
+          node tools/scc-gateway/router/test.cjs
+          git diff --check
           git config user.name 'scc-codex-worker[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git switch -c "scc/codex-auto-${GITHUB_RUN_ID}"
-      - name: Execute bounded real development task
-        shell: bash
-        run: |
-          set -euo pipefail
-          unset NOTION_TOKEN VERCEL_TOKEN
-          aider --chat-history-file /tmp/scc-aider-history.md --input-history-file /tmp/scc-aider-input.md --model openrouter/openrouter/free --no-auto-commits --yes --no-gitignore --file tools/scc-worker/orchestrator.sh --message "Make one small, safe reliability improvement in the supplied worker script. Never access credentials, Notion, Vercel, production, or other files. Do not run remote scripts. Do not commit. Prefer a deterministic fix that can be checked with bash -n."
-      - name: Enforce file scope and validate
-        shell: bash
-        run: |
-          set -euo pipefail
-          git add -A -- tools/scc-worker tools/tests
-          git diff --cached --quiet && { echo 'No development change produced'; exit 3; }
-          git diff --cached --name-only | while IFS= read -r p; do
-            case "$p" in tools/scc-worker/*|tools/tests/*) ;; *) echo "Out of scope: $p"; exit 4;; esac
-          done
-          bash -n tools/scc-worker/*.sh
-          node --check tools/scc-worker/connector-health.mjs
-          git diff --cached --check
-      - name: Publish candidate PR only
-        shell: bash
-        run: |
-          set -euo pipefail
-          branch=$(git branch --show-current)
-          git commit -m 'worker: automated bounded reliability improvement'
-          git push origin "$branch"
-          gh pr create --base scc-worker-launcher-hardening-20261120 --head "$branch" --title "SCC worker: automated development candidate ${GITHUB_RUN_ID}" --body "Automated Codex candidate. Scope-limited to worker and tests. Requires review; no production deployment."
+          git add -- "tools/scc-gateway/router/index.cjs"
+          git diff --cached --quiet && exit 3
+          git commit -m 'Codex: reject model endpoint query strings'
+          gh auth setup-git
+          git push origin HEAD
+          gh pr create --draft --base feature/scc-central-gateway-20261126 --head "$(git branch --show-current)" --title 'Codex: reject model endpoint query strings' --body 'Native codex client produced the exact scoped edit. Regression tests passed; review required. No production deployment.'
+          echo SCC_NATIVE_PR_CREATED=codex

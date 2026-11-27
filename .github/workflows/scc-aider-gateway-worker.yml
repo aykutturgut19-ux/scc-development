@@ -1,0 +1,120 @@
+name: SCC Aider Gateway Worker
+on:
+  push:
+    branches: [feature/scc-native-workers-20261127]
+    paths: ['.github/workflows/scc-aider-gateway-worker.yml','tools/scc-gateway/native-worker-*.cjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scc-native-aider
+  cancel-in-progress: false
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/feature/scc-native-workers-20261127'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Authenticate new OpenRouter key without logging it
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
+        run: node tools/scc-gateway/native-worker-preflight.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned Aider
+        run: |
+          python -m venv "$RUNNER_TEMP/aider-env"
+          "$RUNNER_TEMP/aider-env/bin/pip" install --disable-pip-version-check 'aider-chat==0.86.2'
+          "$RUNNER_TEMP/aider-env/bin/aider" --version
+      - name: Generate real bounded code edit
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$OPENROUTER_API_KEY"
+          mkdir -p "$RUNNER_TEMP/scc-work" "$RUNNER_TEMP/scc-home"
+          chmod 700 "$RUNNER_TEMP/scc-home" "$RUNNER_TEMP/scc-work"
+          cp "tools/scc-gateway/router/provider-health.cjs" "$RUNNER_TEMP/scc-work/provider-health.cjs"
+          export HOME="$RUNNER_TEMP/scc-home"
+          rc=0
+          cat > "$RUNNER_TEMP/scc-home/.aider.model.settings.yml" <<'YAML'
+          - name: openrouter/openrouter/free
+            edit_format: whole
+            weak_model_name: openrouter/openrouter/free
+            editor_model_name: openrouter/openrouter/free
+            extra_params:
+              extra_body:
+                provider:
+                  data_collection: deny
+          YAML
+          cd "$RUNNER_TEMP/scc-work"
+          timeout 180 "$RUNNER_TEMP/aider-env/bin/aider" --model openrouter/openrouter/free --weak-model openrouter/openrouter/free --edit-format whole --no-git --no-auto-commits --no-auto-lint --no-auto-test --no-suggest-shell-commands --no-analytics --no-stream --no-check-update --yes-always --message "Change only the health probe max_tokens:32 to max_tokens:2048. Leave every other byte unchanged. Edit the supplied file, not a patch description." "provider-health.cjs" >"$RUNNER_TEMP/scc-agent.log" 2>&1 || rc=$?
+          if [ "$rc" != 0 ]; then
+            echo "SCC_NATIVE_CLIENT_EXIT=$rc"
+            python - "$RUNNER_TEMP/scc-agent.log" <<'PY'
+          import re,sys
+          s=open(sys.argv[1],errors='replace').read()
+          for label,p in [('auth',r'(?i)401|unauthorized|invalid.api.key'),('quota',r'(?i)429|rate.limit'),('model',r'(?i)model.not.found|no.endpoints|provider.error'),('sandbox',r'(?i)bubblewrap|sandbox|landlock|namespace'),('config',r'(?i)unexpected.argument|unrecognized.arguments|config.*error|unknown.field')]:
+              if re.search(p,s): print('SCC_NATIVE_DIAGNOSTIC='+label)
+          PY
+            exit "$rc"
+          fi
+          echo SCC_NATIVE_CLIENT_EXIT=0
+      - name: Enforce exact patch and run trusted tests
+        run: |
+          set -euo pipefail
+          node tools/scc-gateway/native-worker-validate.cjs aider "tools/scc-gateway/router/provider-health.cjs" "$RUNNER_TEMP/scc-work/provider-health.cjs"
+          cp "$RUNNER_TEMP/scc-work/provider-health.cjs" "tools/scc-gateway/router/provider-health.cjs"
+          node --check "tools/scc-gateway/router/provider-health.cjs"
+          node tools/scc-gateway/router/test.cjs
+          node tools/scc-gateway/test-mcp-policy.cjs
+          git diff --check
+          mkdir -p "$RUNNER_TEMP/scc-artifact"
+          cp "tools/scc-gateway/router/provider-health.cjs" "$RUNNER_TEMP/scc-artifact/candidate.cjs"
+          echo SCC_NATIVE_CODE_TESTS_OK
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scc-aider-validated-candidate
+          path: ${{ runner.temp }}/scc-artifact/candidate.cjs
+          retention-days: 3
+  publish:
+    needs: generate
+    runs-on: ubuntu-22.04
+    timeout-minutes: 4
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: scc-aider-validated-candidate
+          path: ${{ runner.temp }}/scc-candidate
+      - name: Revalidate and open draft PR only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node tools/scc-gateway/native-worker-validate.cjs aider "tools/scc-gateway/router/provider-health.cjs" "$RUNNER_TEMP/scc-candidate/candidate.cjs"
+          git checkout --detach 0aac98c1a784903806abbcb01566410beedb41a4
+          git switch -c "scc/aider-native-${GITHUB_RUN_ID}"
+          cp "$RUNNER_TEMP/scc-candidate/candidate.cjs" "tools/scc-gateway/router/provider-health.cjs"
+          node --check "tools/scc-gateway/router/provider-health.cjs"
+          node tools/scc-gateway/router/test.cjs
+          git diff --check
+          git config user.name 'scc-aider-worker[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "tools/scc-gateway/router/provider-health.cjs"
+          git diff --cached --quiet && exit 3
+          git commit -m 'Aider: prevent false model health failures'
+          gh auth setup-git
+          git push origin HEAD
+          gh pr create --draft --base feature/scc-central-gateway-20261126 --head "$(git branch --show-current)" --title 'Aider: prevent false model health failures' --body 'Native aider client produced the exact scoped edit. Regression tests passed; review required. No production deployment.'
+          echo SCC_NATIVE_PR_CREATED=aider
