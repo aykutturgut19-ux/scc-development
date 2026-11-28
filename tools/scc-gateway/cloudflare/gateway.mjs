@@ -34,12 +34,22 @@ export async function runRole({req,env,ledger,fetcher=cloudflareFetch,now=Date.n
   const route=eligible.find(r=>r.url===url);if(!route)throw Error('denied_route');
   const q=ledger.reserve(route.id,now());
   if(!q.ok){retryAt=Math.max(retryAt,q.retryAt);return json({},429,{'retry-after':String(Math.max(1,Math.ceil((q.retryAt-now())/1000)))})}
+  // OpenRouter's free account is an independent quota bucket, never a paid fallback.
+  if(route.id==='openrouter/free'){
+   const body=JSON.parse(opts.body);if(body.model!=='openrouter/free')throw Error('denied_paid_route');
+   opts={...opts,body:JSON.stringify({...body,provider:{max_price:{prompt:0,completion:0},data_collection:'deny',zdr:true,allow_fallbacks:false},usage:{include:true}})};
+  }
   realCalls++;
   let r;
   try{r=await fetcher(url,opts)}catch(err){diagnostic={provider:route.id,stage:'network',kind:err?.name==='AbortError'||err?.name==='TimeoutError'?'timeout':err?.message==='provider_redirect_denied'?'redirect_denied':'fetch_error'};throw Error('provider_network_error')}
   if(!r.ok){
    diagnostic={provider:route.id,stage:'upstream_http',status:r.status};
    try{const j=await r.clone().json();const code=j?.error?.code;const allowed=['invalid_api_key','invalid_request_error','json_validate_failed','model_not_found','model_decommissioned','model_not_available','rate_limit_exceeded','permission_denied','organization_restricted','insufficient_quota','authentication_error','invalid_value','unsupported_value'];if(allowed.includes(code))diagnostic.code=code;}catch{}
+  }
+  if(route.id==='openrouter/free'&&r.ok){
+   // Reject and freeze the route if actual usage cost is unexpectedly nonzero or unreported.
+   let cost;try{cost=(await r.clone().json())?.usage?.cost}catch{}
+   if(typeof cost!=='number'||cost!==0){ledger.block(route.id,now()+86400000);diagnostic={provider:route.id,stage:'response_schema'};throw Error('free_cost_unverified')}
   }
   if(r.status===429){const until=retryUntil(r.headers.get('retry-after'),now());ledger.block(route.id,until);retryAt=Math.max(retryAt,until)}
   return r;
