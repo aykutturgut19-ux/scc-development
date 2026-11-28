@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),a=require('node:assert/strict'),crypto=require('node:crypto');
 const {checks,reconcile}=require('./wide-discovery.cjs');
-const {triage,quota}=require('./wide-worker-adapter.cjs');
+const {triage,workerRoutes}=require('./wide-worker-adapter.cjs');
 const roles=Object.freeze({workers:['Aider','Native Codex','AI Auditor'],crm:['Pullfrog','Native Codex','AI Auditor'],dashboard:['Native Codex','Aider','AI Auditor'],security:['AI Auditor','Native Codex','AI Auditor']});
 const hash=x=>crypto.createHash('sha256').update(x).digest('hex');
 function validate(l){a.equal(l.version,1);a.equal(l.policy.production,false);a.equal(l.policy.paidFallback,false);a.equal(l.policy.maxTasksPerRun,1);a.equal(l.policy.maxAttempts,2);a(l.tasks&&Array.isArray(l.history))}
@@ -18,7 +18,7 @@ function plan(l,observations){
 }
 async function run(l,observations,env,fetcher=fetch,now=new Date()){
  const t=plan(l,observations);if(!t)return {state:'no_ready_task',modelCalls:0,productionWrites:0};
- if(!quota(env,now)||!env.GROQ_API_KEY)return {state:'budget_blocked',task:t,modelCalls:0,productionWrites:0};
+ if(!workerRoutes(env,now).length)return {state:'budget_blocked',task:t,modelCalls:0,productionWrites:0};
  const c=checks.find(c=>c[0]===t.check),scratch={version:1,policy:l.policy,tasks:{},history:[]};
  reconcile(scratch,[{id:c[0],area:c[1],priority:c[2],rel:c[3],status:'fail'}],t.run);
  const result=await triage(scratch,env,fetcher,now);
