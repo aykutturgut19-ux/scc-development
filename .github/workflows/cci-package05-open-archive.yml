@@ -1,4 +1,4 @@
-name: CI-06 bounded open-license archival
+name: CI-06 closure bounded open-license expansion
 on:
   push:
     branches: [development/roadmap2-ci02-20261128]
@@ -25,3 +25,5 @@ jobs:
           git push origin HEAD:refs/heads/development/roadmap2-ci02-20261128
 
 # Package 06: retry only previously missing open-licensed article.
+
+# Five existing source DOI/PMC pairs; no change to license gate or billing.
