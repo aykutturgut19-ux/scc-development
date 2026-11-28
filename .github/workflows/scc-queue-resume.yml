@@ -1,0 +1,83 @@
+name: SCC bounded queue resume
+on:
+  push:
+    branches: [feature/scc-native-workers-20261127]
+    paths: ['.github/workflows/scc-queue-resume.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scc-int-004-resume
+  cancel-in-progress: false
+jobs:
+  retest:
+    if: github.ref == 'refs/heads/feature/scc-native-workers-20261127'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 4
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Confirm original repair job success and artifact provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46126152729/jobs" --jq '.jobs[] | select(.name=="repair") | .conclusion' | grep -qx success
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15255424896" | jq -e '.name=="scc-int-004-repair" and .expired==false and .workflow_run.id==46126152729 and .workflow_run.head_sha=="47211c1928f2fcf1c2bf2b0f1008bbe67c6902d5" and .digest=="sha256:0f32aee810d57589804cdc2e3d1b482604a7ad278f8b29bf709836cf227ba017"' >/dev/null
+          echo SCC_QUEUE_RESUME_PROVENANCE_OK
+      - uses: actions/download-artifact@v4
+        with:
+          name: scc-int-004-repair
+          path: ${{ runner.temp }}/repair
+          run-id: 46126152729
+          github-token: ${{ github.token }}
+      - name: Run independent acceptance and shared router checks
+        run: |
+          node tools/scc-gateway/queue-integration-task.cjs retest "$RUNNER_TEMP/repair/candidate.cjs"
+          node tools/scc-gateway/router/test.cjs
+          node tools/scc-gateway/test-mcp-policy.cjs
+          echo SCC_QUEUE_RETEST_OK
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scc-int-004-retested
+          path: ${{ runner.temp }}/repair/candidate.cjs
+          retention-days: 7
+  publish:
+    needs: retest
+    runs-on: ubuntu-22.04
+    timeout-minutes: 4
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: scc-int-004-retested
+          path: ${{ runner.temp }}/repair
+      - name: Revalidate and create draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          node tools/scc-gateway/queue-integration-task.cjs retest "$RUNNER_TEMP/repair/candidate.cjs"
+          git checkout --detach 0aac98c1a784903806abbcb01566410beedb41a4
+          git switch -c "scc/queue-repair-${GITHUB_RUN_ID}"
+          cp "$RUNNER_TEMP/repair/candidate.cjs" tools/scc-gateway/router/provider-health.cjs
+          git diff --check
+          git config user.name 'scc-queue-worker[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- tools/scc-gateway/router/provider-health.cjs
+          git commit -m 'SCC-INT-004: repair health response detection'
+          gh auth setup-git
+          git push origin HEAD
+          gh pr create --draft --base feature/scc-central-gateway-20261126 --head "$(git branch --show-current)" --title 'SCC-INT-004: Aider candidate repaired by Codex' --body 'Original Aider PR #48. AI auditor and independent regression detected text-part failures in run 46126152729. Native Codex produced a validated repair in that run. This resume verifies the pinned artifact and runs six acceptance cases. Pullfrog was skipped pending BYOK verification. No production merge.'
+          echo SCC_QUEUE_DRAFT_PR_OK
