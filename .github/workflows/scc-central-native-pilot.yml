@@ -1,0 +1,263 @@
+name: SCC isolated native client shared quota pilot
+on:
+  push:
+    branches: [fix/scc-roadmap06-factory-contract-20261128]
+    paths: ['.github/workflows/scc-central-native-pilot.yml']
+permissions: {}
+concurrency:
+  group: scc-cloudflare-gateway-isolated-deploy
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_CF_FREE_PLAN_CONFIRMED == 'true' && vars.SCC_DEV_GROQ_FREE_CONFIRMED == 'true' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      base: ${{ steps.verify.outputs.base }}
+    steps:
+      - name: Verify exact shared gateway and free budget, no writes
+        id: verify
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.SCC_CF_ACCOUNT_ID }}
+          FREE_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const a=process.env.CLOUDFLARE_ACCOUNT_ID,t=process.env.CLOUDFLARE_API_TOKEN,date=process.env.FREE_UNTIL;
+          assert(/^[a-f0-9]{32}$/.test(a||'')&&t&&/^\d{4}-\d{2}-\d{2}$/.test(date||'')&&date>=new Date().toISOString().slice(0,10));
+          const get=async(path)=>{const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+a+'/workers'+path,{headers:{Authorization:'Bearer '+t},redirect:'error',signal:AbortSignal.timeout(15000)}),j=await r.json();assert(r.ok&&j.success===true);return j.result};
+          for(const [name,version,enabled] of [['scc-private-free-gateway-test','323d627b-9e46-4999-8ce5-aa9ef69bd022',false],['scc-private-gateway-bridge-test','d1809bd7-d7f8-47b8-999d-fca1fdf3df76',true]]){const d=await get('/scripts/'+name+'/deployments');assert.deepEqual(d.deployments[0].versions,[{version_id:version,percentage:100}]);const route=await get('/scripts/'+name+'/subdomain');assert.equal(route.enabled,enabled);assert.equal(route.previews_enabled,false)}
+          const sub=(await get('/subdomain')).subdomain;assert(/^[a-z0-9-]{1,63}$/.test(sub));fs.appendFileSync(process.env.GITHUB_OUTPUT,'base=https://scc-private-gateway-bridge-test.'+sub+'.workers.dev\n');console.log('SCC_NATIVE_PREFLIGHT_PASS');
+          NODE
+  aider:
+    needs: [preflight]
+    if: always() && needs.preflight.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      id-token: write
+    steps:
+      - name: Install pinned native Aider without repo checkout or provider key
+        run: |
+          python -m venv "$RUNNER_TEMP/aider-env"
+          "$RUNNER_TEMP/aider-env/bin/pip" install --disable-pip-version-check 'aider-chat==0.86.2' >/dev/null
+      - name: Obtain isolated workload identity after next quota window
+        env:
+          GATEWAY_BASE: ${{ needs.preflight.outputs.base }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const base=process.env.GATEWAY_BASE;assert(/^https:\/\/scc-private-gateway-bridge-test\.[a-z0-9-]+\.workers\.dev$/.test(base||''));
+          const phase=Date.now()%60000;await new Promise(r=>setTimeout(r,60000-phase+2000));
+          const u=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);u.searchParams.set('audience','scc-native-fixture-aider-v1');
+          const r=await fetch(u,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error',signal:AbortSignal.timeout(15000)});assert(r.ok);
+          const token=(await r.json()).value;assert(typeof token==='string'&&/^[A-Za-z0-9_.-]+$/.test(token)&&token.split('.').length===3);
+          console.log('::add-mask::'+token);
+          fs.appendFileSync(process.env.GITHUB_ENV,'SCC_NATIVE_TOKEN='+token+'\nSCC_NATIVE_BASE='+base+'/v1/native/aider\n');
+          const denied=await fetch(base+'/v1/native/aider/models',{redirect:'error'});assert.equal(denied.status,401);
+          const ok=await fetch(base+'/v1/native/aider/models',{headers:{Authorization:'Bearer '+token},redirect:'error'});assert.equal(ok.status,200);
+          console.log('SCC_NATIVE_AUTH_PASS aider');
+          NODE
+      - name: Real native Aider client, synthetic ask-only scope
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/synthetic-home" "$RUNNER_TEMP/synthetic-work"
+          chmod 700 "$RUNNER_TEMP/synthetic-home" "$RUNNER_TEMP/synthetic-work"
+          cd "$RUNNER_TEMP/synthetic-work"
+          rc=0
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP/synthetic-home" OPENAI_API_KEY="$SCC_NATIVE_TOKEN" OPENAI_API_BASE="$SCC_NATIVE_BASE" timeout 90 "$RUNNER_TEMP/aider-env/bin/aider" --model openai/scc-free-native --weak-model openai/scc-free-native --chat-mode ask --no-git --no-auto-commits --no-auto-lint --no-auto-test --no-suggest-shell-commands --no-analytics --no-stream --no-check-update --no-pretty --yes-always --message 'SCC_NATIVE_AIDER_PROBE_V1: Reply exactly SCC_NATIVE_AIDER_OK.' >"$RUNNER_TEMP/aider.log" 2>&1 || rc=$?
+          echo SCC_NATIVE_AIDER_EXIT=$rc
+          test "$rc" = 0
+          grep -Eq '^[[:space:]]*SCC_NATIVE_AIDER_OK[[:space:]]*$' "$RUNNER_TEMP/aider.log"
+          echo SCC_NATIVE_AIDER_CLIENT_PASS
+      - name: Verify independent durable receipt
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          assert(process.env.SCC_NATIVE_BASE&&process.env.SCC_NATIVE_TOKEN);
+          const r=await fetch(process.env.SCC_NATIVE_BASE+'/receipt',{headers:{Authorization:'Bearer '+process.env.SCC_NATIVE_TOKEN},redirect:'error',signal:AbortSignal.timeout(15000)});
+          if(!r.ok){console.log('SCC_NATIVE_RECEIPT_MISSING aider http='+r.status);process.exit(1)}
+          const j=await r.json();console.log('SCC_NATIVE_RECEIPT '+JSON.stringify({worker:j.worker,status:j.status,modelCalls:j.modelCalls,provider:j.provider}));
+          assert.equal(j.worker,'aider');assert.equal(j.status,200);assert.equal(j.modelCalls,1);assert.equal(j.provider,'groq');
+          NODE
+  codex:
+    needs: [preflight, aider]
+    if: always() && needs.preflight.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      id-token: write
+    steps:
+      - name: Install pinned native Codex without repo checkout or provider key
+        run: |
+          npm install --prefix "$RUNNER_TEMP/codex-install" --no-fund --no-audit @openai/codex@0.172.0 >/dev/null
+      - name: Obtain isolated workload identity after next quota window
+        env:
+          GATEWAY_BASE: ${{ needs.preflight.outputs.base }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const base=process.env.GATEWAY_BASE;assert(/^https:\/\/scc-private-gateway-bridge-test\.[a-z0-9-]+\.workers\.dev$/.test(base||''));
+          const phase=Date.now()%60000;await new Promise(r=>setTimeout(r,60000-phase+2000));
+          const u=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);u.searchParams.set('audience','scc-native-fixture-codex-v1');
+          const r=await fetch(u,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error',signal:AbortSignal.timeout(15000)});assert(r.ok);
+          const token=(await r.json()).value;assert(typeof token==='string'&&/^[A-Za-z0-9_.-]+$/.test(token)&&token.split('.').length===3);
+          console.log('::add-mask::'+token);
+          fs.appendFileSync(process.env.GITHUB_ENV,'SCC_NATIVE_TOKEN='+token+'\nSCC_NATIVE_BASE='+base+'/v1/native/codex\n');
+          const denied=await fetch(base+'/v1/native/codex/models',{redirect:'error'});assert.equal(denied.status,401);
+          const ok=await fetch(base+'/v1/native/codex/models',{headers:{Authorization:'Bearer '+token},redirect:'error'});assert.equal(ok.status,200);
+          console.log('SCC_NATIVE_AUTH_PASS codex');
+          NODE
+      - name: Real native Codex Responses client, synthetic text-only scope
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/synthetic-home/.codex" "$RUNNER_TEMP/synthetic-work"
+          chmod 700 "$RUNNER_TEMP/synthetic-home" "$RUNNER_TEMP/synthetic-work"
+          cat > "$RUNNER_TEMP/synthetic-home/.codex/config.toml" <<TOML
+          model = "scc-free-native"
+          model_provider = "scc"
+          model_reasoning_effort = "low"
+          approval_policy = "never"
+          sandbox_mode = "read-only"
+          web_search = "disabled"
+          [model_providers.scc]
+          name = "SCC private fixture gateway"
+          base_url = "$SCC_NATIVE_BASE"
+          env_key = "SCC_NATIVE_TOKEN"
+          wire_api = "responses"
+          request_max_retries = 0
+          stream_max_retries = 0
+          [shell_environment_policy]
+          inherit = "none"
+          [shell_environment_policy.set]
+          PATH = "/usr/local/bin:/usr/bin:/bin"
+          TOML
+          cd "$RUNNER_TEMP/synthetic-work"
+          rc=0
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP/synthetic-home" CODEX_HOME="$RUNNER_TEMP/synthetic-home/.codex" SCC_NATIVE_TOKEN="$SCC_NATIVE_TOKEN" timeout 100 "$RUNNER_TEMP/codex-install/node_modules/.bin/codex" exec --sandbox read-only --skip-git-repo-check --output-last-message "$RUNNER_TEMP/codex-result.txt" 'SCC_NATIVE_CODEX_PROBE_V1: Reply exactly SCC_NATIVE_CODEX_OK. Do not call tools.' > "$RUNNER_TEMP/codex.log" 2>&1 || rc=$?
+          echo SCC_NATIVE_CODEX_EXIT=$rc
+          test "$rc" = 0
+          grep -Eq '^[[:space:]]*SCC_NATIVE_CODEX_OK[[:space:]]*$' "$RUNNER_TEMP/codex-result.txt"
+          echo SCC_NATIVE_CODEX_CLIENT_PASS
+      - name: Verify independent durable receipt
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          assert(process.env.SCC_NATIVE_BASE&&process.env.SCC_NATIVE_TOKEN);
+          const r=await fetch(process.env.SCC_NATIVE_BASE+'/receipt',{headers:{Authorization:'Bearer '+process.env.SCC_NATIVE_TOKEN},redirect:'error',signal:AbortSignal.timeout(15000)});
+          if(!r.ok){console.log('SCC_NATIVE_RECEIPT_MISSING codex http='+r.status);process.exit(1)}
+          const j=await r.json();console.log('SCC_NATIVE_RECEIPT '+JSON.stringify({worker:j.worker,status:j.status,modelCalls:j.modelCalls,provider:j.provider}));
+          assert.equal(j.worker,'codex');assert.equal(j.status,200);assert.equal(j.modelCalls,1);assert.equal(j.provider,'groq');
+          NODE
+  pullfrog:
+    needs: [preflight, codex]
+    if: always() && needs.preflight.result == 'success' && vars.SCC_PULLFROG_BYOK_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      id-token: write
+    steps:
+      - name: Synthetic fixture only, no checkout
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/pilot"
+          printf 'Synthetic route probe only.\n' > "$GITHUB_WORKSPACE/pilot/task.txt"
+          git init -b fixture "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" add pilot/task.txt
+          git -C "$GITHUB_WORKSPACE" -c user.name=SCC-Pilot -c user.email=pilot@example.invalid commit -m fixture >/dev/null
+      - name: Obtain isolated workload identity after next quota window
+        env:
+          GATEWAY_BASE: ${{ needs.preflight.outputs.base }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const base=process.env.GATEWAY_BASE;assert(/^https:\/\/scc-private-gateway-bridge-test\.[a-z0-9-]+\.workers\.dev$/.test(base||''));
+          const phase=Date.now()%60000;await new Promise(r=>setTimeout(r,60000-phase+2000));
+          const u=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);u.searchParams.set('audience','scc-native-fixture-pullfrog-v1');
+          const r=await fetch(u,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error',signal:AbortSignal.timeout(15000)});assert(r.ok);
+          const token=(await r.json()).value;assert(typeof token==='string'&&/^[A-Za-z0-9_.-]+$/.test(token)&&token.split('.').length===3);
+          console.log('::add-mask::'+token);
+          fs.appendFileSync(process.env.GITHUB_ENV,'SCC_NATIVE_TOKEN='+token+'\nSCC_NATIVE_BASE='+base+'/v1/native/pullfrog\n');
+          const denied=await fetch(base+'/v1/native/pullfrog/models',{redirect:'error'});assert.equal(denied.status,401);
+          const ok=await fetch(base+'/v1/native/pullfrog/models',{headers:{Authorization:'Bearer '+token},redirect:'error'});assert.equal(ok.status,200);
+          console.log('SCC_NATIVE_AUTH_PASS pullfrog');
+          NODE
+      - id: route
+        uses: pullfrog/pullfrog@19ed08a1c60d607423b3096ae625ddb70bc161ca
+        with:
+          cwd: pilot
+          model: openai-compatible/byok
+          effort: low
+          timeout: 3m
+          push: disabled
+          shell: disabled
+          prompt: 'SCC_NATIVE_PULLFROG_PROBE_V1: Anonymous fixture. Plain text passed and text parts failed. Return finding text_parts. No tools or private data.'
+          output_schema: '{"type":"object","properties":{"finding":{"type":"string"}},"required":["finding"],"additionalProperties":false}'
+        env:
+          OPENAI_COMPATIBLE_BASE_URL: ${{ env.SCC_NATIVE_BASE }}
+          OPENAI_COMPATIBLE_API_KEY: ${{ env.SCC_NATIVE_TOKEN }}
+          OPENAI_COMPATIBLE_MODEL: scc-free-native
+          OPENAI_COMPATIBLE_CONTEXT: '131072'
+          OPENAI_COMPATIBLE_MAX_OUTPUT: '512'
+          OPENAI_COMPATIBLE_IMAGE_INPUT: 'false'
+      - name: Validate native Pullfrog structured output
+        env:
+          RESULT: ${{ steps.route.outputs.result }}
+        run: node -e 'const a=require("node:assert/strict");a.deepEqual(JSON.parse(process.env.RESULT),{finding:"text_parts"});console.log("SCC_NATIVE_PULLFROG_CLIENT_PASS")'
+      - name: Verify independent durable receipt
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          assert(process.env.SCC_NATIVE_BASE&&process.env.SCC_NATIVE_TOKEN);
+          const r=await fetch(process.env.SCC_NATIVE_BASE+'/receipt',{headers:{Authorization:'Bearer '+process.env.SCC_NATIVE_TOKEN},redirect:'error',signal:AbortSignal.timeout(15000)});
+          if(!r.ok){console.log('SCC_NATIVE_RECEIPT_MISSING pullfrog http='+r.status);process.exit(1)}
+          const j=await r.json();console.log('SCC_NATIVE_RECEIPT '+JSON.stringify({worker:j.worker,status:j.status,modelCalls:j.modelCalls,provider:j.provider}));
+          assert.equal(j.worker,'pullfrog');assert.equal(j.status,200);assert.equal(j.modelCalls,1);assert.equal(j.provider,'groq');
+          NODE
+  auditor:
+    needs: [preflight, pullfrog]
+    if: always() && needs.preflight.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      id-token: write
+    steps:
+      - name: Obtain isolated workload identity after next quota window
+        env:
+          GATEWAY_BASE: ${{ needs.preflight.outputs.base }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const base=process.env.GATEWAY_BASE;assert(/^https:\/\/scc-private-gateway-bridge-test\.[a-z0-9-]+\.workers\.dev$/.test(base||''));
+          const phase=Date.now()%60000;await new Promise(r=>setTimeout(r,60000-phase+2000));
+          const u=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);u.searchParams.set('audience','scc-native-fixture-auditor-v1');
+          const r=await fetch(u,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error',signal:AbortSignal.timeout(15000)});assert(r.ok);
+          const token=(await r.json()).value;assert(typeof token==='string'&&/^[A-Za-z0-9_.-]+$/.test(token)&&token.split('.').length===3);
+          console.log('::add-mask::'+token);
+          fs.appendFileSync(process.env.GITHUB_ENV,'SCC_NATIVE_TOKEN='+token+'\nSCC_NATIVE_BASE='+base+'/v1/native/auditor\n');
+          const denied=await fetch(base+'/v1/native/auditor/models',{redirect:'error'});assert.equal(denied.status,401);
+          const ok=await fetch(base+'/v1/native/auditor/models',{headers:{Authorization:'Bearer '+token},redirect:'error'});assert.equal(ok.status,200);
+          console.log('SCC_NATIVE_AUTH_PASS auditor');
+          NODE
+      - name: Real AI Auditor Chat Completions request
+        run: |
+          node --input-type=module <<'NODE'
+          import a from 'node:assert/strict';
+          const r=await fetch(process.env.SCC_NATIVE_BASE+'/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+process.env.SCC_NATIVE_TOKEN,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(30000),body:JSON.stringify({model:'scc-free-native',stream:false,messages:[{role:'user',content:'SCC_NATIVE_AUDITOR_PROBE_V1: Check failed in run 1, passed in run 2; return checkStatus pass and setRun true.'}]})});
+          console.log('SCC_NATIVE_AUDITOR_HTTP='+r.status);a.equal(r.status,200);a.equal(r.headers.get('x-scc-model-calls'),'1');
+          const j=await r.json(),result=JSON.parse(j.choices[0].message.content);a.deepEqual(result,{checkStatus:'pass',setRun:true});console.log('SCC_NATIVE_AUDITOR_CLIENT_PASS');
+          NODE
+      - name: Verify independent durable receipt
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          assert(process.env.SCC_NATIVE_BASE&&process.env.SCC_NATIVE_TOKEN);
+          const r=await fetch(process.env.SCC_NATIVE_BASE+'/receipt',{headers:{Authorization:'Bearer '+process.env.SCC_NATIVE_TOKEN},redirect:'error',signal:AbortSignal.timeout(15000)});
+          if(!r.ok){console.log('SCC_NATIVE_RECEIPT_MISSING auditor http='+r.status);process.exit(1)}
+          const j=await r.json();console.log('SCC_NATIVE_RECEIPT '+JSON.stringify({worker:j.worker,status:j.status,modelCalls:j.modelCalls,provider:j.provider}));
+          assert.equal(j.worker,'auditor');assert.equal(j.status,200);assert.equal(j.modelCalls,1);assert.equal(j.provider,'groq');
+          NODE
