@@ -67,6 +67,12 @@ async function selftest(){
  assert.equal((await triage(l,env,mock,new Date('2026-12-02'))).state,'budget_blocked');
  assert.equal((await triage(l,env,mock,now)).state,'triaged');assert.equal(calls,1);
  assert.throws(()=>validate({task:envelope(l).id,finding:'unknown',next:'manual_review',command:'execute'},envelope(l)));
+ const second={...env,SCC_WORKER_OPENROUTER_FREE_CONFIRMED:'true',SCC_DEV_OPENROUTER_API_KEY:'synthetic2'};let seen=[];
+ const fallback=await triage(l,second,async(url,o)=>{seen.push(url);const b=JSON.parse(o.body);if(seen.length===1){assert.equal(url,'https://api.groq.com/openai/v1/chat/completions');return new Response('{}',{status:429})}assert.equal(url,'https://openrouter.ai/api/v1/chat/completions');assert.equal(b.model,'openrouter/free');assert.equal(o.headers.Authorization,'Bearer synthetic2');return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({task:envelope(l).id,finding:'unknown',next:'manual_review'})}}]}))},now);
+ assert.equal(fallback.state,'triaged');assert.equal(fallback.provider,'openrouter/free');assert.equal(fallback.modelCalls,2);assert.equal(seen.length,2);
+ assert.equal(workerRoutes({...second,SCC_WORKER_OPENROUTER_FREE_CONFIRMED:'false'},now).length,1);
+ let auth=0;const rejected=await triage(l,second,async()=>{auth++;return new Response('{}',{status:401})},now);assert.equal(rejected.status,401);assert.equal(auth,1);
+ console.log('SCC_WORKER_SHARED_FREE_POOL_FAILOVER_PASS');
  for(const id of ['wide-mcp-policy','wide-crm-api','wide-worker-groq','wide-dashboard-panel']){const e=envelope(l);assert(e);l.tasks[e.id].state='resolved_observation';}
  assert.equal((await triage(l,env,mock,now)).state,'no_ready_task');assert.equal(calls,1);
  console.log('SCC_WIDE_WORKER_ADAPTER_SELFTEST_OK');
