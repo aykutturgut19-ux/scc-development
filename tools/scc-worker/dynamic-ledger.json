@@ -637,5 +637,29 @@
     "modelCalls": 0,
     "productionWrites": 0,
     "budgetUSD": 0
+  },
+  "runtimeValidation": {
+    "pr": 53,
+    "initialRun": "46130210931",
+    "retryRun": "46130338102",
+    "runtimeJob": "140933854561",
+    "isolationJob": "140933854707",
+    "status": "retry_in_progress",
+    "initialBlockers": [
+      "locked Ubuntu archive package unavailable",
+      "runner sandbox denied"
+    ],
+    "isolation": {
+      "status": "pass",
+      "runner": "ubuntu-22.04",
+      "sandboxRelaxed": false
+    },
+    "worker": {
+      "status": "pass",
+      "run": "46130210931",
+      "duplicateSuppressionRun": "46130338102",
+      "modelCalls": 1
+    },
+    "productionWrites": 0
   }
 }
