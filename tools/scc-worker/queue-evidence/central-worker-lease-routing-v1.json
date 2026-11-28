@@ -1,0 +1,22 @@
+{
+  "id": "central-worker-lease-routing-v1",
+  "state": "review_pending",
+  "scope": "private development branch only",
+  "sourceDefect": "Central mode incorrectly rejected expired legacy Groq budget even when central provider-specific lease remained valid.",
+  "implementation": "assistant authored bounded fix",
+  "workerAssignments": {
+    "pullfrog": "scope central route authority",
+    "aider": "review minimal conditional change",
+    "codex": "review independent regression coverage",
+    "auditor": "verify no paid fallback and no expired central lease bypass"
+  },
+  "realNativeTaskVerified": false,
+  "acceptance": [
+    "central-only after legacy expiry",
+    "central 503 remains blocking",
+    "missing explicit budget flag blocks",
+    "direct legacy expired route blocked"
+  ],
+  "productionWrites": 0,
+  "modelCalls": 0
+}

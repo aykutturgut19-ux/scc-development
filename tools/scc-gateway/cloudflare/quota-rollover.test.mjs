@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {reserveState,policy} from './quota-core.mjs';
+const midnight=Date.parse('2026-11-29T00:00:00Z'),day=Math.floor((midnight-1)/86400000),minute=Math.floor((midnight-1)/60000);
+const full={day,minute,daily:policy.day,perMinute:policy.minute,blockedUntil:0};
+let r=reserveState(full,midnight-1);assert.equal(r.ok,false);assert.equal(r.retryAt,midnight);
+r=reserveState(full,midnight);assert.equal(r.ok,true);assert.equal(r.state.daily,1);assert.equal(r.state.perMinute,1);assert.equal(r.state.day,day+1);
+assert.equal(reserveState(r.state,midnight+1).ok,false);
+const hold=Date.parse('2027-01-01T00:00:00.680Z');r=reserveState({...full,blockedUntil:hold},midnight);assert.equal(r.ok,false);assert.equal(r.retryAt,hold);
+assert.equal(full.daily,20);assert.equal(full.day,day);
+console.log('SCC_UTC_ROLLOVER_BOUNDARY_AND_HOLD_CONTRACT_PASS');

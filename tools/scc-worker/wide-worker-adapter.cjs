@@ -35,7 +35,9 @@ function workerRoutes(env,now=new Date()){
  SCC_OPENROUTER_API_KEY:env.SCC_WORKER_OPENROUTER_FREE_CONFIRMED==='true'?env.SCC_DEV_OPENROUTER_API_KEY:undefined,
  SCC_FREELLMAPI_FREE_CONFIRMED:env.SCC_FREELLMAPI_FREE_CONFIRMED,SCC_FREELLMAPI_URL:env.SCC_FREELLMAPI_URL,SCC_FREELLMAPI_KEY:env.SCC_FREELLMAPI_KEY,SCC_FREELLMAPI_MODEL:env.SCC_FREELLMAPI_MODEL},now.getTime());
 }
-function canTriage(env,now=new Date()){if(!quota(env,now))return false;if(env.SCC_CENTRAL_GATEWAY_ENABLED==='true'){try{return Boolean(central.config(env))}catch{return false}}return workerRoutes(env,now).length>0;}
+// The authenticated central gateway owns provider eligibility, lease expiry and persistent quota.
+// Keep the explicit workflow budget approval; never fall back to direct providers in central mode.
+function canTriage(env,now=new Date()){if(env.SCC_CENTRAL_GATEWAY_ENABLED==='true'){if(env.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED!=='true')return false;try{return Boolean(central.config(env))}catch{return false}}return quota(env,now)&&workerRoutes(env,now).length>0;}
 async function triage(l,env,fetchImpl=fetch,now=new Date()){
  const e=envelope(l);if(!e)return {state:'no_ready_task',modelCalls:0};
  if(env.SCC_CENTRAL_GATEWAY_ENABLED==='true'){if(!canTriage(env,now))return {state:'budget_blocked',modelCalls:0};const x=await central.request(e,env,fetchImpl);if(x.state!=='triaged')return x;return {...x,...validate({task:e.id,finding:x.finding,next:x.next},e)};}

@@ -1,0 +1,25 @@
+name: SCC independent UTC quota and central worker routing regressions
+on:
+  push:
+    branches: [fix/scc-roadmap06-factory-contract-20261128]
+    paths: ['.github/workflows/scc-central-next-window-contract.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: No-network independent regression
+        run: |
+          set -euo pipefail
+          for file in tools/scc-gateway/cloudflare/quota-rollover.test.mjs tools/scc-gateway/cloudflare/budget-policy.test.mjs tools/scc-worker/central-dispatch-contract.cjs; do
+            sudo unshare --net -- runuser -u "$(id -un)" -- "$(command -v node)" "$file"
+          done
+          sudo unshare --net -- runuser -u "$(id -un)" -- "$(command -v node)" tools/scc-worker/wide-worker-adapter.cjs selftest
+          sudo unshare --net -- runuser -u "$(id -un)" -- "$(command -v node)" tools/scc-worker/general-dispatch.cjs selftest
+          echo SCC_NO_NETWORK_REGRESSIONS_PASS

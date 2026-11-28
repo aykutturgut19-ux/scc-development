@@ -1,4 +1,4 @@
-name: SCC two native clients with owner-confirmed Workers Free shared quota
+name: SCC Pullfrog and Auditor next UTC quota window
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -22,14 +22,19 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.SCC_CF_ACCOUNT_ID }}
           FREE_UNTIL: '2026-12-05'
+          NOT_BEFORE: '2026-11-29T00:00:00Z'
+          LEASE_END: '2026-12-05T16:29:00Z'
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';import assert from 'node:assert/strict';
           const a=process.env.CLOUDFLARE_ACCOUNT_ID,t=process.env.CLOUDFLARE_API_TOKEN,date=process.env.FREE_UNTIL;
           assert(/^[a-f0-9]{32}$/.test(a||'')&&t&&/^\d{4}-\d{2}-\d{2}$/.test(date||'')&&date>=new Date().toISOString().slice(0,10));
+          if(Date.now()<Date.parse(process.env.NOT_BEFORE)){fs.appendFileSync(process.env.GITHUB_OUTPUT,'roles=none\n');console.log('SCC_NATIVE_DAILY_QUOTA_NOT_RESET_NO_INFERENCE');process.exit(0)}
+          assert(Date.now()<Date.parse(process.env.LEASE_END),'lease_expired');
+          const billing=await fetch('https://api.cloudflare.com/client/v4/accounts/'+a+'/subscriptions',{headers:{Authorization:'Bearer '+t},redirect:'error',signal:AbortSignal.timeout(10000)});const bj=await billing.json();assert(billing.ok&&bj.success===true&&Array.isArray(bj.result)&&bj.result.length===0);
           const get=async(path)=>{const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+a+'/workers'+path,{headers:{Authorization:'Bearer '+t},redirect:'error',signal:AbortSignal.timeout(15000)}),j=await r.json();assert(r.ok&&j.success===true);return j.result};
           for(const [name,version,enabled] of [['scc-private-free-gateway-test','0806ac9d-39dc-49c9-bd53-5e5aad530a5f',false],['scc-private-gateway-bridge-test','3c0d4557-4198-4e1e-9cc2-a1a38ae20799',true]]){const d=await get('/scripts/'+name+'/deployments');assert.deepEqual(d.deployments[0].versions,[{version_id:version,percentage:100}]);const route=await get('/scripts/'+name+'/subdomain');assert.equal(route.enabled,enabled);assert.equal(route.previews_enabled,false)}
-          const sub=(await get('/subdomain')).subdomain;assert(/^[a-z0-9-]{1,63}$/.test(sub));fs.appendFileSync(process.env.GITHUB_OUTPUT,'base=https://scc-private-gateway-bridge-test.'+sub+'.workers.dev\n');fs.appendFileSync(process.env.GITHUB_OUTPUT,'roles=aider,codex\n');console.log('SCC_NATIVE_PREFLIGHT_PASS');
+          const sub=(await get('/subdomain')).subdomain;assert(/^[a-z0-9-]{1,63}$/.test(sub));fs.appendFileSync(process.env.GITHUB_OUTPUT,'base=https://scc-private-gateway-bridge-test.'+sub+'.workers.dev\n');fs.appendFileSync(process.env.GITHUB_OUTPUT,'roles=pullfrog,auditor\n');console.log('SCC_NATIVE_PREFLIGHT_PASS');
           NODE
   aider:
     needs: [preflight]

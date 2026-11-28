@@ -15,5 +15,14 @@ const env={SCC_CENTRAL_GATEWAY_ENABLED:'true',SCC_CENTRAL_GATEWAY_URL:url,SCC_CE
   console.log('SCC_CENTRAL_WORKER_ROUTE_PASS '+worker+' (synthetic transport)');
  }
  a.equal((await run(l,[{id:'worker-gateway',status:'pass',run:'123',commit}],env,()=>{throw Error('no model call')},now)).state,'no_ready_task');
+ const after=new Date('2026-12-01T00:00:00Z'),obs=[{id:'worker-gateway',status:'fail',run:'124',commit}];let calls=0;
+ const cf={...env,SCC_DEV_GROQ_FREE_CONFIRMED:'false',GROQ_API_KEY:undefined};
+ const mock=async(u,o)=>{calls++;a.equal(u,url);a.equal(o.headers.Authorization,'Bearer test.synthetic.jwt');return new Response(JSON.stringify({ok:true,role:'triage',finding:'configuration',next:'manual_review',provider:'cloudflare/ai',modelCalls:1}))};
+ a.equal((await run(l,obs,cf,mock,after)).triage.provider,'cloudflare/ai');a.equal(calls,1);
+ const denied=await run(l,obs,cf,async(u)=>{calls++;a.equal(u,url);return new Response(JSON.stringify({ok:false,error:'free_budget_not_confirmed'}),{status:503})},after);
+ a.equal(denied.state,'provider_blocked');a.equal(denied.triage.status,503);a.equal(calls,2);
+ a.equal((await run(l,obs,{...cf,SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED:'false'},mock,after)).state,'budget_blocked');a.equal(calls,2);
+ a.equal((await run(l,obs,{...cf,SCC_CENTRAL_GATEWAY_ENABLED:'false'},mock,after)).state,'budget_blocked');a.equal(calls,2);
+ console.log('SCC_CENTRAL_ONLY_AFTER_LEGACY_EXPIRY_NO_FALLBACK_PASS');
  console.log('SCC_ALL_FOUR_CENTRAL_DISPATCH_CONTRACT_PASS');
 })().catch(e=>{console.error(e.message);process.exitCode=1});
