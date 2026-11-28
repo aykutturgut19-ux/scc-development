@@ -1,0 +1,98 @@
+name: SCC Pullfrog queue verification
+on:
+  push:
+    branches: [feature/scc-native-workers-20261127]
+    paths: ['.github/workflows/scc-pullfrog-queue-verification.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scc-int-004-pullfrog-verification
+  cancel-in-progress: false
+jobs:
+  claim:
+    if: github.ref == 'refs/heads/feature/scc-native-workers-20261127' && vars.SCC_PULLFROG_BYOK_CONFIRMED == 'true' && vars.SCC_DEV_GROQ_FREE_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify actual queued candidate, audit and repair provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          node tools/scc-gateway/queue-integration-task.cjs claim
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46126152729/jobs" --jq '[.jobs[]|select(.name=="audit" or .name=="repair")|.conclusion]|length==2 and all(.=="success")' | grep -qx true
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46126359608" --jq .conclusion | grep -qx success
+          gh api "repos/$GITHUB_REPOSITORY/pulls/49" | jq -e '.head.sha=="57dd445c247c67aed8869b1075e6b5394425013f" and .draft==true and .merged==false' >/dev/null
+          echo SCC_PULLFROG_QUEUE_PROVENANCE_OK
+  route:
+    needs: claim
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      category: ${{ steps.verify.outputs.category }}
+    steps:
+      - name: Initialize sanitized task only
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/pilot"
+          printf '%s\n' 'SCC-INT-004: Independent checks: plain pass; parts fail; reasoning-only pass; empty pass; mixed fail; null pass. No private source or customer data.' > "$GITHUB_WORKSPACE/pilot/task.txt"
+          git init -b feature/scc-native-workers-20261127 "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -C "$GITHUB_WORKSPACE" add pilot/task.txt
+          git -C "$GITHUB_WORKSPACE" -c user.name=SCC-Pilot -c user.email=pilot@example.invalid commit -m fixture
+      - id: agent
+        uses: pullfrog/pullfrog@19ed08a1c60d607423b3096ae625ddb70bc161ca
+        with:
+          cwd: pilot
+          model: groq/openai/gpt-oss-120b
+          timeout: 3m
+          push: disabled
+          shell: disabled
+          prompt: 'Act as the queue router for SCC-INT-004. Anonymous regression results: plain pass, text parts fail, reasoning-only pass, empty pass, mixed text/reasoning fail, null pass. Choose the repair category from text_parts, quota, no_repair. Choose the worker from Native Codex, Aider, none. Require independent retesting for any repair. Use set_output to return the JSON fields category, worker, retest. Do not access other tools, source, secrets or data.'
+          output_schema: '{"type":"object","properties":{"category":{"type":"string","enum":["text_parts","quota","no_repair"]},"worker":{"type":"string","enum":["Native Codex","Aider","none"]},"retest":{"type":"boolean"}},"required":["category","worker","retest"],"additionalProperties":false}'
+        env:
+          GROQ_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
+      - name: Validate bounded routing decision
+        id: verify
+        env:
+          ROUTE: ${{ steps.agent.outputs.result }}
+        run: |
+          node - <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const r=JSON.parse(process.env.ROUTE);
+          assert.deepEqual(r,{category:'text_parts',worker:'Native Codex',retest:true});
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,'category=text_parts\n');
+          console.log('SCC_PULLFROG_ROUTE_OK');
+          JS
+  verify:
+    needs: route
+    if: needs.route.outputs.category == 'text_parts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Independently reproduce before and after from pinned commits
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/check"
+          node tools/scc-gateway/queue-integration-task.cjs audit "$RUNNER_TEMP/before.cjs" "$RUNNER_TEMP/check/audit.json"
+          git show 57dd445c247c67aed8869b1075e6b5394425013f:tools/scc-gateway/router/provider-health.cjs > "$RUNNER_TEMP/after.cjs"
+          node tools/scc-gateway/queue-integration-task.cjs retest "$RUNNER_TEMP/after.cjs"
+          node tools/scc-gateway/router/test.cjs
+          node tools/scc-gateway/test-mcp-policy.cjs
+          echo SCC_PULLFROG_QUEUE_RETEST_OK
+          echo 'SCC-INT-004: verified actual Aider, AI Auditor, Codex and Pullfrog evidence. Existing draft PR #49 remains unmerged.' >> "$GITHUB_STEP_SUMMARY"
