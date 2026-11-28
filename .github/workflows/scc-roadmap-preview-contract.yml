@@ -1,4 +1,4 @@
-name: SCC roadmap 06 free AI quota recovery and retry-after regression
+name: SCC roadmap 06 shared free provider pool and protected role regression
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -20,8 +20,9 @@ jobs:
           node tools/scc-roadmap-preview/context-contract.cjs
           node tools/scc-roadmap-preview/live-context-test.cjs
           node tools/scc-roadmap-preview/notion-auto-auth-test.cjs
+          node tools/scc-gateway/router/free-pool.test.cjs
           node tools/scc-roadmap-preview/role-advisor.test.cjs
-          node -e 'const a=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs"),b=require("./tools/scc-roadmap-preview/main-roadmap06-bundle.json");const src=fs.readFileSync("tools/scc-roadmap-preview/role-advisor.cjs","utf8");const api=b.files.find(x=>x.file==="api/context.js").data;a(api.includes(src));new vm.Script(api);new vm.Script(b.files.find(x=>x.file==="ai-panel.js").data);console.log("SCC_PREVIEW_AI_BUNDLE_PARITY_PASS")'
+          node -e 'const a=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs"),b=require("./tools/scc-roadmap-preview/main-roadmap06-bundle.json");const src=fs.readFileSync("tools/scc-roadmap-preview/role-advisor.cjs","utf8");const api=b.files.find(x=>x.file==="api/context.js").data;a(api.includes(src));a(api.includes(fs.readFileSync("tools/scc-gateway/router/free-pool.cjs","utf8")));new vm.Script(api);new vm.Script(b.files.find(x=>x.file==="ai-panel.js").data);console.log("SCC_PREVIEW_AI_BUNDLE_PARITY_PASS")'
           node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/live-capacity.test.cjs
           node --check tools/examples/agency-agents/scc-master-dashboard-integration/phase4/ai-panel-protected.js
           node tools/scc-gateway/test-refresh-coordinator.cjs
