@@ -5,9 +5,9 @@ const t=Date.parse('2026-11-28T00:00:01Z'),key='a'.repeat(64),env={SCC_GATEWAY_A
 const req=(id,role='analyst',token=key,extra={})=>new Request('https://example.invalid/v1/role-order',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({id,role,...extra})});
 const states=new Map(),seen=new Set();
 const ledger={claim(id){if(seen.has(id))return false;seen.add(id);return true;},reserve(id,now){const r=reserveState(states.get(id),now);if(r.ok)states.set(id,r.state);return r},block(id,until){states.get(id).blockedUntil=until}};
-const ok=()=>new Response(JSON.stringify({choices:[{message:{content:'{"order":["activity","coverage","capacity"]}'}}]}));
+const ok=()=>new Response(JSON.stringify({choices:[{message:{content:'{"order":["activity","coverage","capacity"]}'}}],usage:{cost:0}}));
 let calls=[];
-const fetcher=async(url,options)=>{calls.push(url);assert(!options.body.includes('synthetic'));assert(!options.body.includes('factory'));if(url.includes('groq.com'))return new Response('{}',{status:429,headers:{'retry-after':'1800'}});return ok()};
+const fetcher=async(url,options)=>{calls.push(url);assert(!options.body.includes('synthetic'));assert(!options.body.includes('factory'));if(url.includes('groq.com'))return new Response('{}',{status:429,headers:{'retry-after':'1800'}});const b=JSON.parse(options.body);assert.equal(b.model,'openrouter/free');assert.deepEqual(b.provider,{max_price:{prompt:0,completion:0},data_collection:'deny',zdr:true,allow_fallbacks:false});assert.equal(b.usage.include,true);return ok()};
 const run=(r,e=env,clock=t)=>runRole({req:r,env:e,ledger,fetcher,now:()=>clock});
 let r=await run(req('1'.repeat(32),'analyst','b'.repeat(64)));assert.equal(r.status,401);assert.equal(calls.length,0);
 r=await run(req('1'.repeat(32),'analyst',key,{customer:'private'}));assert.equal(r.status,400);assert.equal(calls.length,0);
@@ -23,3 +23,6 @@ assert.equal(reserveState(s,t+20*60000).ok,false);assert.equal(reserveState(s,t+
 assert.equal(retryUntil('1200',t),t+1200000);
 assert.equal(validRequest({role:'developer',id:'4'.repeat(32)}),false);
 console.log('SCC_CENTRAL_GATEWAY_CONTRACT_PASS');
+
+let refused=0;const altState=new Map();const alt={claim:()=>true,reserve(id,now){if(id==='groq')return {ok:false,retryAt:now+60000};return {ok:true}},block(id){assert.equal(id,'openrouter/free');refused++}};
+const unsafe=await runRole({req:req('8'.repeat(32)),env,ledger:alt,now:()=>t,fetcher:async()=>new Response(JSON.stringify({choices:[{message:{content:'{"order":["activity","coverage","capacity"]}'}}],usage:{cost:0.01}}))});assert.notEqual(unsafe.status,200);assert.equal(refused,1);console.log('SCC_OPENROUTER_ZERO_COST_PRIVACY_CONTRACT_PASS');
