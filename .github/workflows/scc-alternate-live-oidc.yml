@@ -1,4 +1,4 @@
-name: SCC Supabase live OIDC exact route prefix regression
+name: SCC Supabase live OIDC and read-only database status
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -41,8 +41,8 @@ jobs:
           const body={id:'1'.repeat(32),role:'triage',area:'security',priority:100};
           async function verify(path,jwt,body,role){
             const r=await post(path,jwt,body);let j;try{j=await r.json()}catch{}
-            console.log('SCC_SUPABASE_LIVE_OIDC '+JSON.stringify({role,http:r.status,verified:j?.oidcVerified===true,modelCalls:j?.modelCalls??null,error:typeof j?.error==='string'&&['alternate_host_cutover_required','unauthorized','invalid_request','not_found'].includes(j.error)?j.error:'other'}));
-            assert.equal(r.status,503);assert.equal(j.error,'alternate_host_cutover_required');assert.equal(j.oidcVerified,true);assert.equal(j.modelCalls,0);
+            console.log('SCC_SUPABASE_LIVE_OIDC '+JSON.stringify({role,http:r.status,verified:j?.oidcVerified===true,databaseVerified:j?.databaseVerified===true,cutoverActive:j?.cutoverActive??null,modelCalls:j?.modelCalls??null,error:typeof j?.error==='string'&&['alternate_host_cutover_required','unauthorized','invalid_request','not_found'].includes(j.error)?j.error:'other'}));
+            assert.equal(r.status,503);assert.equal(j.error,'alternate_host_cutover_required');assert.equal(j.oidcVerified,true);assert.equal(j.databaseVerified,true);assert.equal(j.cutoverActive,false);assert(j.ovhHoldSeconds>0);assert.equal(j.modelCalls,0);
           }
           await verify('/v1/triage',triage,body,'triage');
           assert.equal((await post('/v1/role-order',triage,{id:'2'.repeat(32),role:'analyst'})).status,401);
