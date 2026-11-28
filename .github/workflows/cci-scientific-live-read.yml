@@ -1,0 +1,43 @@
+name: CI-01 real scientific role read verification
+on:
+  push:
+    branches: [fix/scc-roadmap06-factory-contract-20261128]
+    paths: ['.github/workflows/cci-scientific-live-read.yml']
+permissions:
+  contents: read
+jobs:
+  contract:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Offline scopes
+        run: node tools/cci-agent/handler.test.mjs
+  live:
+    needs: contract
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      id-token: write
+    steps:
+      - name: Real signed OIDC and bounded private scientific reads
+        run: |
+          node --input-type=module <<'NODE'
+          import a from 'node:assert/strict';
+          const base='https://ejprvnsbptlrjyitlazl.supabase.co/functions/v1/cci-science-read/v1/';
+          const post=(role,token,body)=>fetch(base+role,{method:'POST',redirect:'error',signal:AbortSignal.timeout(15000),headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
+          const mint=async role=>{const u=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);a.equal(u.protocol,'https:');u.searchParams.set('audience','cci-science-read-'+role+'-v1');const r=await fetch(u,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error'});a(r.ok);return (await r.json()).value;};
+          a.equal((await post('researcher',null,{topic:'pce'})).status,401);
+          for(const [role,topic] of [['researcher','pce'],['analyst','amine'],['formulator','pce'],['reviewer','mineralogy']]){
+            const t=await mint(role),r=await post(role,t,{topic});a.equal(r.status,200);const j=await r.json();a.equal(j.domain,'chemical_intelligence');a.equal(j.role,role);a.equal(j.source,'live_cci');a.equal(j.modelCalls,0);a.equal(j.writes,0);
+            if(role==='reviewer'){a(j.data.sources>=65&&j.data.findings>=534&&j.data.experiments>=16&&j.data.paired_results>=61);console.log('CCI_ROLE_LIVE '+JSON.stringify({role,http:r.status,sources:j.data.sources,findings:j.data.findings,experiments:j.data.experiments,paired:j.data.paired_results,modelCalls:0,writes:0}));}
+            else{a(Array.isArray(j.data)&&j.data.length>0&&j.data.length<={researcher:6,analyst:8,formulator:4}[role]);console.log('CCI_ROLE_LIVE '+JSON.stringify({role,http:r.status,count:j.data.length,modelCalls:0,writes:0}));}
+            a.equal((await post(role==='researcher'?'analyst':'researcher',t,{topic:'pce'})).status,401);
+            a.equal((await post(role,t,{topic:'crm'})).status,400);
+          }
+          console.log('CCI_REAL_FOUR_SCIENTIFIC_SCOPES_ZERO_INFERENCE_PASS');
+          NODE
