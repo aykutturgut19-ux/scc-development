@@ -1,4 +1,4 @@
-name: SCC verified plan field and OVH strict structured output
+name: SCC plan attestation and actual worker usage verification
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -54,7 +54,7 @@ jobs:
           node --input-type=module <<'NODE'
           const a=process.env.CF_ACCOUNT,t=process.env.CF_TOKEN;
           if(/^[a-f0-9]{32}$/.test(a||'')&&t){
-            for(const path of ['/subscriptions','/workers/account-settings']){
+            for(const path of ['/subscriptions','/workers/account-settings','/workers/scripts/scc-private-free-gateway-test/settings','/workers/scripts/scc-private-gateway-bridge-test/settings']){
               try{
                 const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+a+path,{headers:{Authorization:'Bearer '+t},redirect:'error',signal:AbortSignal.timeout(10000)});
                 const j=await r.json();
@@ -64,6 +64,7 @@ jobs:
                     const plans=j.result.map(s=>({plan:String(s.rate_plan?.id||'').replace(/[^a-z0-9_-]/gi,'').slice(0,80),name:String(s.rate_plan?.public_name||'').replace(/[^a-z0-9 _-]/gi,'').slice(0,80),price:typeof s.price==='number'?s.price:null,state:['Paid','Trial','Free','active','Active'].includes(s.state)?s.state:null}));
                     console.log('SCC_CF_PLAN_METADATA='+JSON.stringify(plans));
                   }
+                  if(path.endsWith('/settings'))console.log('SCC_CF_SCRIPT_USAGE_MODEL='+(['free','standard','bundled','unbound'].includes(j.result?.usage_model)?j.result.usage_model:'unverified'));
                   if(path==='/workers/account-settings')console.log('SCC_CF_WORKERS_USAGE_MODEL='+(['free','standard','bundled','unbound'].includes(j.result?.default_usage_model)?j.result.default_usage_model:'unverified'));
                 }
               }catch{console.log('SCC_CF_PLAN_READ_UNAVAILABLE '+path)}
