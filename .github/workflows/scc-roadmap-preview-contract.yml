@@ -1,4 +1,4 @@
-name: SCC native fixture protocol and shared central quota contracts
+name: SCC Preview authentication recovery contracts
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
