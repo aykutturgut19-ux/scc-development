@@ -1,13 +1,13 @@
 name: SCC roadmap 06 protected AI role and live capacity contracts
 on:
   push:
-    branches: [feature/scc-runtime-validation-20261128]
+    branches: [fix/scc-roadmap06-factory-contract-20261128]
     paths: ['.github/workflows/scc-roadmap-preview-contract.yml']
 permissions:
   contents: read
 jobs:
   contract:
-    if: vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    if: github.ref == 'refs/heads/fix/scc-roadmap06-factory-contract-20261128' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -21,6 +21,7 @@ jobs:
           node tools/scc-roadmap-preview/live-context-test.cjs
           node tools/scc-roadmap-preview/notion-auto-auth-test.cjs
           node tools/scc-roadmap-preview/role-advisor.test.cjs
+          node -e 'const a=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs"),b=require("./tools/scc-roadmap-preview/main-roadmap06-bundle.json");const src=fs.readFileSync("tools/scc-roadmap-preview/role-advisor.cjs","utf8");const api=b.files.find(x=>x.file==="api/context.js").data;a(api.includes(src));new vm.Script(api);new vm.Script(b.files.find(x=>x.file==="ai-panel.js").data);console.log("SCC_PREVIEW_AI_BUNDLE_PARITY_PASS")'
           node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/live-capacity.test.cjs
           node --check tools/examples/agency-agents/scc-master-dashboard-integration/phase4/ai-panel-protected.js
           node tools/scc-gateway/test-refresh-coordinator.cjs
