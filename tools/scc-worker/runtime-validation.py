@@ -27,7 +27,7 @@ def run(cmd,seconds,env):
 def report_ok(id,report):
     if id=='impeccable-browser': return report.get('operational') is True and report.get('findings',0)>0
     if id=='taste-layout': return isinstance(report,list) and len(report)==3 and all(x.get('operational') is True for x in report) and report[1].get('overflow_detected') is True
-    if id=='taste-full': return report.get('operational') is True and report.get('timeout') is False and report.get('quick_mode') is False and 'counts' in report
+    if id=='taste-full': return report.get('operational') is True and report.get('timeout') is False and report.get('quick_mode') is False and isinstance(report.get('counts'),dict)
     return report.get('passed') is True
 def main():
     out=pathlib.Path(sys.argv[1]);setup_ok=sys.argv[2]=='true'
@@ -65,4 +65,6 @@ def main():
         results.append(result); print('SCC_RUNTIME_CHECK='+json.dumps(result),flush=True)
     payload={'setupVerified':setup_ok,'browserSetupVerified':browser_ok,'checks':results,'network':'isolated_namespace_loopback_only','productionWrites':0,'modelCalls':0}
     out.write_text(json.dumps(payload,indent=2)+'\n'); print('SCC_RUNTIME_RESULT='+json.dumps(payload),flush=True)
-if __name__=='__main__': main()
+    # A successful workflow must not conceal failed/inconclusive suite evidence.
+    return 0 if len(results)==len(selected) and all(x['status']=='pass' for x in results) else 1
+if __name__=='__main__': sys.exit(main())
