@@ -358,6 +358,21 @@
       "verifiedJob": "140933472586",
       "modelCalls": 1,
       "productionWrites": 0
+    },
+    "scoped-ledger-resolution-evidence": {
+      "id": "scoped-ledger-resolution-evidence",
+      "description": "Resolved check retains stale failure status and run",
+      "priority": 90,
+      "worker": "AI Auditor",
+      "repairWorker": "Native Codex",
+      "reviewer": "AI Auditor",
+      "executionMode": "bounded_groq_candidate_not_native_cli",
+      "state": "claimed",
+      "attempts": 1,
+      "claim": "roadmap02-single-dispatch",
+      "before": "5b55d1ea7a49715542672eac7667d429d83c4ccd",
+      "candidateCommit": "667d082a781a4f7b59a910a57ac73ac3334acb04",
+      "production": false
     }
   },
   "history": [
@@ -487,6 +502,12 @@
       "event": "review_pending",
       "run": "46130210931",
       "pr": 53
+    },
+    {
+      "id": "scoped-ledger-resolution-evidence",
+      "event": "claimed",
+      "run": "roadmap02-single-dispatch",
+      "attempt": 1
     }
   ],
   "policy": {
@@ -835,8 +856,16 @@
     "distinctVerified": 23,
     "distinctTotal": 32,
     "compatibleRetryRun": "46131888623",
-    "compatibleRetryStatus": "in_progress",
-    "recordedAt": "2026-11-28"
+    "compatibleRetryStatus": "failed",
+    "recordedAt": "2026-11-28",
+    "compatibleRetry2Run": "46132893340",
+    "compatibleRetry2Status": "in_progress",
+    "lastBlockers": [
+      "Ubuntu 22.04 Python 3.10 / TOML role setup",
+      "five browser tests failed without detailed classification"
+    ],
+    "newContractRun": "46132893340",
+    "newContractStatus": "pass"
   },
   "roadmapExecution": {
     "date": "2026-11-28",
@@ -862,6 +891,37 @@
       "scopedRepairPreviouslyVerified": true,
       "centralGeneralDispatch": "not_verified",
       "compatibleRetryRun": "46131888623"
+    },
+    "productionWrites": 0
+  },
+  "roadmapExecution2": {
+    "date": "2026-11-28",
+    "crm": {
+      "marketMatched": 73,
+      "capacityMatched": 255,
+      "capacityYears": [
+        2024,
+        2025,
+        2026
+      ],
+      "marketProduction": 90592000,
+      "marketConsumption": 68423,
+      "preview": "not_deployed",
+      "productionWrites": 0
+    },
+    "research": {
+      "newSources": 10,
+      "newFindings": 113,
+      "totalSources": 15,
+      "totalFindings": 176,
+      "fieldSources": 4,
+      "partialFullText": 5,
+      "privateSchema": true
+    },
+    "runtime": {
+      "run": "46132893340",
+      "contracts": "pass",
+      "runtime": "in_progress"
     },
     "productionWrites": 0
   }
