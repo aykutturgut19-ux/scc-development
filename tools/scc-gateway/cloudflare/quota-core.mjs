@@ -13,6 +13,6 @@ export function reserveState(state,now){
  if(s.perMinute>=policy.minute)return {ok:false,retryAt:(minute+1)*60000,state:s};
  s.daily++;s.perMinute++;return {ok:true,state:s};
 }
-export function validRequest(x){return !!x&&Object.keys(x).sort().join(',')==='id,role'&&/^[a-f0-9]{32}$/.test(x.id)&&['analyst','agent'].includes(x.role);}
+export function validRequest(x){if(!x||typeof x.id!=='string'||!/^[a-f0-9]{32}$/.test(x.id))return false;const keys=Object.keys(x).sort().join(',');return ['analyst','agent'].includes(x.role)?keys==='id,role':x.role==='triage'&&keys==='area,id,priority,role'&&['workers','security','crm','dashboard'].includes(x.area)&&[75,80,85,90,95,100].includes(x.priority);}
 export function validToken(x){return typeof x==='string'&&/^[a-fA-F0-9]{64}$/.test(x);}
 export function equalToken(a,b){if(!validToken(a)||!validToken(b))return false;let z=0;for(let i=0;i<64;i++)z|=a.charCodeAt(i)^b.charCodeAt(i);return z===0;}
