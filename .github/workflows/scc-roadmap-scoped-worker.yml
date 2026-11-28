@@ -1,0 +1,73 @@
+name: SCC roadmap scoped ledger repair validation
+on:
+  push:
+    branches: [feature/scc-runtime-validation-20261128]
+    paths: ['.github/workflows/scc-roadmap-scoped-worker.yml']
+permissions:
+  contents: read
+concurrency:
+  group: scc-dynamic-queue-ledger
+  cancel-in-progress: false
+jobs:
+  bounded:
+    if: github.ref == 'refs/heads/feature/scc-runtime-validation-20261128' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify persistent claim and actual before-after regression
+        id: claim
+        run: |
+          set -euo pipefail
+          git show origin/scc/dynamic-queue-ledger:tools/scc-worker/dynamic-ledger.json > "$RUNNER_TEMP/ledger.json"
+          git show 5b55d1ea7a49715542672eac7667d429d83c4ccd:tools/scc-worker/wide-discovery.cjs > "$RUNNER_TEMP/before.cjs"
+          git merge-base --is-ancestor 667d082a781a4f7b59a910a57ac73ac3334acb04 HEAD
+          node <<'NODE'
+          const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+          const l=JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP,'ledger.json')));
+          a.equal(l.policy.production,false);a.equal(l.policy.paidFallback,false);a.equal(l.policy.maxTasksPerRun,1);
+          const t=l.tasks['scoped-ledger-resolution-evidence'];a.equal(t.state,'claimed');a.equal(t.claim,'roadmap02-single-dispatch');a.equal(t.attempts,1);
+          function probe(mod){const l={version:1,policy:{production:false,paidFallback:false,maxTasksPerRun:1,maxAttempts:2},tasks:{},history:[]};const c=mod.checks[0];const x={id:c[0],area:c[1],priority:c[2],rel:c[3],status:'fail'};mod.reconcile(l,[x],'1');mod.reconcile(l,[{...x,status:'pass'}],'2');const t=l.tasks['wide-'+x.id];return t.state==='resolved_observation'&&t.checkStatus==='pass'&&t.run==='2'}
+          a.equal(probe(require(path.join(process.env.RUNNER_TEMP,'before.cjs'))),false);
+          a.equal(probe(require('./tools/scc-worker/wide-discovery.cjs')),true);
+          console.log('SCC_ROADMAP_LEDGER_BEFORE_AFTER_PASS');
+          NODE
+      - name: Request one anonymous free-model candidate for the claimed task
+        env:
+          SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED: ${{ vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED }}
+          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+          SCC_DEV_GROQ_FREE_CONFIRMED: ${{ vars.SCC_DEV_GROQ_FREE_CONFIRMED }}
+          GROQ_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs=require('node:fs'),path=require('node:path'),a=require('node:assert/strict');
+          const {quota}=require('./tools/scc-worker/wide-worker-adapter.cjs');
+          (async()=>{
+            if(!quota(process.env)||!process.env.GROQ_API_KEY){console.log('SCC_ROADMAP_MODEL_BUDGET_BLOCKED');process.exitCode=1;return;}
+            const body={model:'openai/gpt-oss-120b',temperature:0,max_tokens:256,response_format:{type:'json_object'},messages:[{role:'system',content:'Classify a synthetic code repair. Reply only JSON with checkStatus (pass or fail) and setRun (boolean). No code or tools.'},{role:'user',content:'A check initially failed in run 1. A later probe passed in run 2. Existing ledger sets state=resolved_observation but retains checkStatus=fail and run=1. What should checkStatus be and should run be updated?'}]};
+            console.log('SCC_ROADMAP_MODEL_CALL_ATTEMPT=1');
+            const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),headers:{Authorization:'Bearer '+process.env.GROQ_API_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+            if(!r.ok){console.log('SCC_ROADMAP_MODEL_HTTP='+r.status);process.exitCode=1;return;}
+            const j=await r.json(),x=JSON.parse(j.choices[0].message.content);
+            a.deepEqual(Object.keys(x).sort(),['checkStatus','setRun']);a.equal(x.checkStatus,'pass');a.equal(x.setRun,true);
+            fs.writeFileSync(path.join(process.env.RUNNER_TEMP,'candidate.json'),JSON.stringify(x));
+            console.log('SCC_ROADMAP_MODEL_CANDIDATE_VALID');
+          })().catch(()=>{console.log('SCC_ROADMAP_MODEL_REJECTED');process.exitCode=1});
+          NODE
+      - name: Independently apply allowlisted candidate and verify real regression offline
+        run: |
+          set -euo pipefail
+          sudo unshare --net -- runuser -u "$(id -un)" -- "$(command -v node)" - "$RUNNER_TEMP" <<'NODE'
+          const fs=require('node:fs'),path=require('node:path'),a=require('node:assert/strict');
+          const dir=process.argv[2],x=JSON.parse(fs.readFileSync(path.join(dir,'candidate.json')));a.deepEqual(x,{checkStatus:'pass',setRun:true});
+          const old="task.state='resolved_observation';l.history.push({id,event:'probe_passed_not_worker_verified',run});";
+          const next="task.state='resolved_observation';task.checkStatus='pass';task.run=run;l.history.push({id,event:'probe_passed_not_worker_verified',run});";
+          const src=fs.readFileSync(path.join(dir,'before.cjs'),'utf8');a.equal(src.split(old).length,2);const f=path.join(dir,'candidate.cjs');fs.writeFileSync(f,src.replace(old,next));
+          const m=require(f),l={version:1,policy:{production:false,paidFallback:false,maxTasksPerRun:1,maxAttempts:2},tasks:{},history:[]};const c=m.checks[0],v={id:c[0],area:c[1],priority:c[2],rel:c[3],status:'fail'};m.reconcile(l,[v],'1');m.reconcile(l,[{...v,status:'pass'}],'2');const t=l.tasks['wide-'+v.id];a.equal(t.state,'resolved_observation');a.equal(t.checkStatus,'pass');a.equal(t.run,'2');
+          console.log('SCC_ROADMAP_WORKER_REPAIR_ACCEPTED');
+          NODE
+          git diff --exit-code
