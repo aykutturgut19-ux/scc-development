@@ -34,7 +34,7 @@ jobs:
           a.equal((await post('researcher',null,{topic:'pce'})).status,401);
           for(const [role,topic] of [['researcher','pce'],['analyst','amine'],['formulator','pce'],['reviewer','mineralogy']]){
             const t=await mint(role),r=await post(role,t,{topic});a.equal(r.status,200);const j=await r.json();a.equal(j.domain,'chemical_intelligence');a.equal(j.role,role);a.equal(j.source,'live_cci');a.equal(j.modelCalls,0);a.equal(j.writes,0);
-            if(role==='reviewer'){a(j.data.sources>=65&&j.data.findings>=534&&j.data.experiments>=16&&j.data.paired_results>=61);console.log('CCI_ROLE_LIVE '+JSON.stringify({role,http:r.status,sources:j.data.sources,findings:j.data.findings,experiments:j.data.experiments,paired:j.data.paired_results,modelCalls:0,writes:0}));}
+            if(role==='reviewer'){a(j.data.sources>=105&&j.data.findings>=1128&&j.data.experiments>=16&&j.data.paired_results>=61);console.log('CCI_ROLE_LIVE '+JSON.stringify({role,http:r.status,sources:j.data.sources,findings:j.data.findings,experiments:j.data.experiments,paired:j.data.paired_results,modelCalls:0,writes:0}));}
             else{a(Array.isArray(j.data)&&j.data.length>0&&j.data.length<={researcher:6,analyst:8,formulator:4}[role]);console.log('CCI_ROLE_LIVE '+JSON.stringify({role,http:r.status,count:j.data.length,modelCalls:0,writes:0}));}
             a.equal((await post(role==='researcher'?'analyst':'researcher',t,{topic:'pce'})).status,401);
             a.equal((await post(role,t,{topic:'crm'})).status,400);
