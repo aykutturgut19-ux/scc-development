@@ -1871,9 +1871,22 @@
         "model": "openai/gpt-oss-120b",
         "freeConfirmed": true,
         "validUntil": "2026-11-30",
-        "secretPresent": false,
+        "secretPresent": true,
         "priorRealModelRun": "46140426057",
-        "newDeploymentNeededAfterSecret": true
+        "newDeploymentNeededAfterSecret": false,
+        "secretScope": "preview only, sensitive, metadata verified, value not read",
+        "preview": {
+          "deploymentId": "dpl_EFqJotpXejrrBdQ8QJSVeCv1w9wV",
+          "url": "https://scc-master-dashboard-integration-afv1om404-aykutturgut19-5511.vercel.app",
+          "ready": true,
+          "commit": "0af04ee4557c23af0ae3b62762ac3f0f5a90fd9a",
+          "ci": "46141258178",
+          "changedOnly": [
+            "src/api/context.js"
+          ],
+          "actualProviderResponseVerified": false,
+          "providerLog": "role success + allowlisted provider only"
+        }
       },
       "worker": {
         "sharedRoutes": true,
@@ -1897,7 +1910,26 @@
         "commercialTermsReviewRequired": true,
         "vercelHobbyNonCommercial": true,
         "providerAccountsNotMultiplied": true,
-        "globalQuotaLedgerPending": true
+        "globalQuotaLedgerPending": true,
+        "gatewayPrototype": {
+          "path": "tools/scc-gateway/cloudflare/",
+          "commit": "b0dc1bd4c693d783765adfeece88673a664ef286",
+          "ci": "46141396773",
+          "testPassed": true,
+          "platformRuntimeVerified": false,
+          "hostDeployed": false,
+          "enabledByDefault": false,
+          "publicUrlEnabled": false,
+          "scope": "anonymous analyst/agent order requests only; worker and dashboard gateway-client switching pending",
+          "sqliteDesign": "single durable object, synchronous atomic reservations, 128 request IDs max, 24h dedupe",
+          "caps": {
+            "requestsPerProviderPerMinute": 1,
+            "requestsPerProviderPerUtcDay": 20
+          },
+          "noExternalCallsInCI": true,
+          "secretRead": false,
+          "paidFallback": false
+        }
       },
       "production": {
         "deploymentId": "dpl_FyhzXKgSCCk9TS6R5DK6pXJCU2nb",
