@@ -1,0 +1,45 @@
+name: Issue 59 native MCP anonymous fixture
+on:
+  push:
+    branches: [development/issue59-tool-pilot-20261129]
+    paths: ['.github/workflows/issue59-native-mcp.yml']
+permissions:
+  contents: read
+concurrency:
+  group: issue59-native-mcp-offline
+  cancel-in-progress: false
+jobs:
+  native:
+    if: github.ref == 'refs/heads/development/issue59-tool-pilot-20261129' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Check independent namespace and existing offline regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile tools/ecosystem/mcp/native-jail.py tools/ecosystem/mcp/native-proc-acceptance.py tools/ecosystem/mcp/native-host-preflight.py
+          node tools/ecosystem/mcp/context-benchmark.cjs
+          node tools/ecosystem/mcp/code-memory-pilot.cjs
+          node --test tools/ecosystem/worker/run.test.cjs
+          node tools/ecosystem/mcp/test.cjs
+          sudo -n env -i PATH=/usr/bin:/bin LANG=C "$(command -v python3)" tools/ecosystem/mcp/native-host-preflight.py
+      - name: Download pinned public release only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -m 700 "$RUNNER_TEMP/cbm59"
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --retry 1 --max-time 75 -o "$RUNNER_TEMP/cbm59/release.tar.gz" 'https://github.com/DeusData/codebase-memory-mcp/releases/download/v0.12.1/codebase-memory-mcp-linux-amd64-portable.tar.gz'
+          echo "8c3d0341064301e78ecc84cf7348d4e2c6562a0f57448243ea560aaa34de36c1  $RUNNER_TEMP/cbm59/release.tar.gz" | sha256sum -c -
+      - name: Native synthetic MCP and persistent restart, no model or private code
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo -n env -i PATH=/usr/bin:/bin LANG=C "$(command -v python3)" tools/ecosystem/mcp/native-proc-acceptance.py "$RUNNER_TEMP/cbm59/release.tar.gz"
+      - name: Cleanup release
+        if: always()
+        run: rm -f "$RUNNER_TEMP/cbm59/release.tar.gz"
