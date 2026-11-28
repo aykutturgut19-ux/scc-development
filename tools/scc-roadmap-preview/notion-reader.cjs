@@ -1,7 +1,7 @@
 'use strict';
 const crypto=require('node:crypto');
-const policy=require('./mcp-registry.json');
-const {supabaseStore}=require('./oauth-supabase.cjs');
+const policy=require('../scc-gateway/mcp-registry.json');
+const {supabaseStore}=require('../scc-gateway/oauth-supabase.cjs');
 const base='https://ejprvnsbptlrjyitlazl.supabase.co';
 function assertRole(role){if(!['analyst','agent'].includes(role)||policy.defaultPolicy!=='deny'||!policy.roles[role]?.includes('notion')||policy.services.notion.scope!=='read-only')throw Error('role_denied');}
 async function token(env,fetcher){
@@ -32,7 +32,7 @@ const access=await loadToken(env,fetcher),headers={Authorization:'Bearer '+acces
 }
 async function readFactoryContext({env=process.env,fetcher=fetch,loadToken=token}={}){
  assertRole('analyst');
- const {views,build}=require('./factory-context.cjs');
+ const {views,build}=require('../scc-gateway/factory-context.cjs');
  const {rpc,tools}=await createReadSession({env,fetcher,loadToken});
  const name='notion-query-data-sources';
  if(!tools.some(t=>t.name===name))throw Error('notion_rows_tool_unavailable');
