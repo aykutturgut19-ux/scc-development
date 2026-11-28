@@ -21,8 +21,8 @@ function unpack(result){
  for(const v of candidates){if(Array.isArray(v?.results))return v.results;if(Array.isArray(v?.data?.results))return v.data.results;}
  throw Error('notion_result_shape');
 }
-async function readRoleContext({role,env=process.env,fetcher=fetch,loadToken=token}){
- assertRole(role);const access=await loadToken(env,fetcher),headers={Authorization:'Bearer '+access,'Content-Type':'application/json',Accept:'application/json, text/event-stream'};
+async function createReadSession({env=process.env,fetcher=fetch,loadToken=token}={}){
+const access=await loadToken(env,fetcher),headers={Authorization:'Bearer '+access,'Content-Type':'application/json',Accept:'application/json, text/event-stream'};
  async function rpc(method,params,id){
   const r=await fetcher(policy.services.notion.url,{method:'POST',headers,body:JSON.stringify({jsonrpc:'2.0',method,params,...(id?{id}:{})}),redirect:'error',signal:AbortSignal.timeout(15000)});
   if(!r.ok)throw Error('notion_http_'+r.status);const session=r.headers.get('mcp-session-id');if(session)headers['Mcp-Session-Id']=session;if(!id)return;
@@ -30,7 +30,10 @@ async function readRoleContext({role,env=process.env,fetcher=fetch,loadToken=tok
   if(!j||j.error||j.id!==id)throw Error('notion_rpc_error');return j.result;
  }
  const init=await rpc('initialize',{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'SCC central role runtime',version:'1'}},1);headers['MCP-Protocol-Version']=init.protocolVersion;
- await rpc('notifications/initialized',{},null);const list=await rpc('tools/list',{},2);if(!list.tools?.some(t=>t.name==='notion-search'))throw Error('notion_search_missing');
+ await rpc('notifications/initialized',{},null);const list=await rpc('tools/list',{},2);return {rpc,tools:list.tools||[]};
+}
+async function readRoleContext({role,env=process.env,fetcher=fetch,loadToken=token}){
+ assertRole(role);const {rpc,tools}=await createReadSession({env,fetcher,loadToken});if(!tools.some(t=>t.name==='notion-search'))throw Error('notion_search_missing');
  const evidence={};let seq=3;
  for(const [category,query] of Object.entries(terms)){
   const result=await rpc('tools/call',{name:'notion-search',arguments:{query,query_type:'internal'}},seq++);
@@ -42,4 +45,22 @@ async function runRole({role,question,aggregates={},env=process.env,fetcher=fetc
  const context=await readRoleContext({role,env,fetcher,loadToken});const cfg=config(env);if(!(cfg.provider==='litellm'&&cfg.model==='scc-free')&&cfg.freeConfirmed!==true)throw Error('free_model_not_verified');
  const result=await model({role,question,aggregates:{...aggregates,notionSearch:context},env,fetchImpl:fetcher});return {...result,source:context.source};
 }
-module.exports={readRoleContext,runRole,unpack,assertRole};
+async function readFactoryContext({env=process.env,fetcher=fetch,loadToken=token}={}){
+ const {ids,build}=require('./factory-context.cjs');
+ const {rpc,tools}=await createReadSession({env,fetcher,loadToken});
+ const name='notion-query-data-sources';
+ if(!tools.some(t=>t.name===name))throw Error('notion_rows_tool_unavailable');
+ const sets={};let seq=3;
+ for(const [key,id] of Object.entries(ids)){
+  const result=await rpc('tools/call',{name,arguments:{data:{mode:'rows',data_source_url:'collection://'+id,limit:100}}},seq++);
+  if(result?.isError)throw Error('notion_rows_error');
+  const candidates=[result?.structuredContent,result];
+  for(const part of result?.content||[])if(part.type==='text')try{candidates.push(JSON.parse(part.text))}catch{}
+  for(const part of [...candidates])if(typeof part?.text==='string')try{candidates.push(JSON.parse(part.text))}catch{}
+  const page=candidates.find(x=>Array.isArray(x?.results)&&x.has_more===false);
+  if(!page)throw Error('notion_rows_incomplete_'+key);
+  sets[key]=page.results;
+ }
+ return build(sets);
+}
+module.exports={readRoleContext,runRole,unpack,assertRole,readFactoryContext};
