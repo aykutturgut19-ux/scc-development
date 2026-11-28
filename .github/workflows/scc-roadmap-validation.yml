@@ -1,7 +1,7 @@
-name: SCC roadmap 06 verified detail and unobscured picker regression
+name: SCC roadmap 06 isolated factory and active mobile navigation regression
 on:
   push:
-    branches: [feature/scc-runtime-validation-20261128]
+    branches: [fix/scc-roadmap06-factory-contract-20261128]
     paths: ['.github/workflows/scc-roadmap-validation.yml']
 permissions:
   contents: read
@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   contracts:
-    if: github.ref == 'refs/heads/feature/scc-runtime-validation-20261128' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    if: github.ref == 'refs/heads/fix/scc-roadmap06-factory-contract-20261128' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -20,6 +20,7 @@ jobs:
       - name: Offline factory, authorization and worker contracts
         run: |
           set -euo pipefail
+          node --check tools/examples/agency-agents/scc-master-dashboard-integration/phase4/browser.test.mjs
           node tools/scc-gateway/factory-context.cjs
           node tools/scc-gateway/factory-context-contract.cjs
           node tools/scc-gateway/test-notion-role-runtime.cjs
@@ -32,7 +33,7 @@ jobs:
           node --check tools/examples/agency-agents/scc-master-dashboard-integration/phase4/research-summary.js
           node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/live-capacity.test.cjs
   runtime:
-    if: github.ref == 'refs/heads/feature/scc-runtime-validation-20261128' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    if: github.ref == 'refs/heads/fix/scc-roadmap06-factory-contract-20261128' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     steps:
@@ -103,19 +104,3 @@ jobs:
           name: scc-runtime-normalized-evidence
           path: ${{ runner.temp }}/runtime.json
           retention-days: 1
-  budget-diagnostics:
-    if: github.ref == 'refs/heads/feature/scc-runtime-validation-20261128' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - name: Inspect boolean-only free model gates without calling a model
-        env:
-          SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED: ${{ vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED }}
-          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
-          SCC_DEV_GROQ_FREE_CONFIRMED: ${{ vars.SCC_DEV_GROQ_FREE_CONFIRMED }}
-          GROQ_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
-        run: |
-          node -e 'const {quotaDiagnostics}=require("./tools/scc-worker/wide-worker-adapter.cjs");const issues=quotaDiagnostics(process.env);if(!process.env.GROQ_API_KEY)issues.push("groq_key_missing");console.log("SCC_BUDGET_DIAGNOSTICS="+JSON.stringify({issues,modelCalls:0,paidFallback:false}));if(issues.length)process.exitCode=1'
