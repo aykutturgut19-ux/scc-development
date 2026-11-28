@@ -17,10 +17,11 @@ export async function readNative(req,worker,endpoint){
   const reader=req.body.getReader(),decoder=new TextDecoder();let length=0,s='';
   while(true){const {done,value}=await reader.read();if(done)break;length+=value.byteLength;if(length>65536){await reader.cancel();return null}s+=decoder.decode(value,{stream:true})}
   s+=decoder.decode();const x=JSON.parse(s);
-  if(!x||typeof x!=='object'||Array.isArray(x)||!['scc-free-native',model].includes(x.model)||!s.includes(fixtures[worker].marker))return null;
+  if(!x||typeof x!=='object'||Array.isArray(x)||!['scc-free-native',model].includes(x.model))return null;
   // Do not forward the native payload, messages, tools, file contents, paths or metadata.
   // Only the pre-registered fixture and protocol mode are sent to the private core.
-  if(worker==='pullfrog'){const phase=pullfrogPhase(x);return phase?{worker,stream:x.stream===true,phase}:null}
+  if(worker==='pullfrog'){const phase=pullfrogPhase(x);return phase==='ack'||(phase==='output'&&s.includes(fixtures[worker].marker))?{worker,stream:x.stream===true,phase}:null}
+  if(!s.includes(fixtures[worker].marker))return null;
   return {worker,stream:x.stream===true};
  }catch{return null}
 }
