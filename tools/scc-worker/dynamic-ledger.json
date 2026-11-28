@@ -118,8 +118,8 @@
           "operational": false
         },
         "reason": "assertion_or_runtime_failure",
-        "run": "46132893340",
-        "runner": "ubuntu-22.04"
+        "run": "46133709048",
+        "runner": "ubuntu-24.04"
       }
     },
     "wide-taste-full": {
@@ -146,8 +146,8 @@
           "quick_mode": false
         },
         "reason": "assertion_or_runtime_failure",
-        "run": "46132893340",
-        "runner": "ubuntu-22.04"
+        "run": "46133709048",
+        "runner": "ubuntu-24.04"
       }
     },
     "wide-taste-layout": {
@@ -169,8 +169,8 @@
         "exit": 0,
         "diagnostics": [],
         "reason": "assertion_or_runtime_failure",
-        "run": "46132893340",
-        "runner": "ubuntu-22.04"
+        "run": "46133709048",
+        "runner": "ubuntu-24.04"
       }
     },
     "wide-three-animation": {
@@ -191,15 +191,15 @@
         "status": "fail",
         "exit": 1,
         "diagnostics": [
-          "glibc_version",
-          "chromium_launch"
+          "chromium_launch",
+          "chromium_sandbox"
         ],
         "reportFlags": {
           "passed": false
         },
-        "reason": "assertion_or_runtime_failure",
-        "run": "46132893340",
-        "runner": "ubuntu-22.04"
+        "reason": "sandbox_denied",
+        "run": "46133709048",
+        "runner": "ubuntu-24.04"
       }
     },
     "wide-visual-layout": {
@@ -220,12 +220,12 @@
         "status": "fail",
         "exit": 1,
         "diagnostics": [
-          "glibc_version",
-          "chromium_launch"
+          "chromium_launch",
+          "chromium_sandbox"
         ],
-        "reason": "assertion_or_runtime_failure",
-        "run": "46132893340",
-        "runner": "ubuntu-22.04"
+        "reason": "sandbox_denied",
+        "run": "46133709048",
+        "runner": "ubuntu-24.04"
       }
     },
     "wide-synthetic-dashboard-browser": {
@@ -246,12 +246,12 @@
         "status": "fail",
         "exit": 1,
         "diagnostics": [
-          "glibc_version",
-          "chromium_launch"
+          "chromium_launch",
+          "chromium_sandbox"
         ],
-        "reason": "assertion_or_runtime_failure",
-        "run": "46132893340",
-        "runner": "ubuntu-22.04"
+        "reason": "sandbox_denied",
+        "run": "46133709048",
+        "runner": "ubuntu-24.04"
       }
     },
     "wide-legacy-phase4-browser": {
@@ -275,8 +275,8 @@
           "assertion"
         ],
         "reason": "assertion_or_runtime_failure",
-        "run": "46132893340",
-        "runner": "ubuntu-22.04"
+        "run": "46133709048",
+        "runner": "ubuntu-24.04"
       }
     },
     "wide-current-dashboard-browser": {
@@ -297,12 +297,12 @@
         "status": "fail",
         "exit": 1,
         "diagnostics": [
-          "glibc_version",
-          "chromium_launch"
+          "chromium_launch",
+          "chromium_sandbox"
         ],
-        "reason": "assertion_or_runtime_failure",
-        "run": "46132893340",
-        "runner": "ubuntu-22.04"
+        "reason": "sandbox_denied",
+        "run": "46133709048",
+        "runner": "ubuntu-24.04"
       }
     },
     "wide-coordinator-isolation": {
@@ -1004,11 +1004,94 @@
       "three design report contracts"
     ],
     "roadmap3Run": "46133709048",
-    "roadmap3Status": "in_progress",
+    "roadmap3Status": "completed_failed_eight_unresolved",
     "quotaDiagnosticRun": "46133709048",
     "quotaIssues": [
       "wide_budget_confirmation_missing",
       "budget_expiry_missing_or_invalid"
+    ],
+    "roadmap3Checks": [
+      {
+        "id": "impeccable-browser",
+        "status": "fail",
+        "exit": 0,
+        "diagnostics": [],
+        "reportFlags": {
+          "operational": false
+        },
+        "reason": "assertion_or_runtime_failure"
+      },
+      {
+        "id": "taste-full",
+        "status": "fail",
+        "exit": 0,
+        "diagnostics": [],
+        "reportFlags": {
+          "operational": true,
+          "timeout": false,
+          "quick_mode": false
+        },
+        "reason": "assertion_or_runtime_failure"
+      },
+      {
+        "id": "taste-layout",
+        "status": "fail",
+        "exit": 0,
+        "diagnostics": [],
+        "reason": "assertion_or_runtime_failure"
+      },
+      {
+        "id": "three-animation",
+        "status": "fail",
+        "exit": 1,
+        "diagnostics": [
+          "chromium_launch",
+          "chromium_sandbox"
+        ],
+        "reportFlags": {
+          "passed": false
+        },
+        "reason": "sandbox_denied"
+      },
+      {
+        "id": "visual-layout",
+        "status": "fail",
+        "exit": 1,
+        "diagnostics": [
+          "chromium_launch",
+          "chromium_sandbox"
+        ],
+        "reason": "sandbox_denied"
+      },
+      {
+        "id": "synthetic-dashboard-browser",
+        "status": "fail",
+        "exit": 1,
+        "diagnostics": [
+          "chromium_launch",
+          "chromium_sandbox"
+        ],
+        "reason": "sandbox_denied"
+      },
+      {
+        "id": "legacy-phase4-browser",
+        "status": "fail",
+        "exit": 1,
+        "diagnostics": [
+          "assertion"
+        ],
+        "reason": "assertion_or_runtime_failure"
+      },
+      {
+        "id": "current-dashboard-browser",
+        "status": "fail",
+        "exit": 1,
+        "diagnostics": [
+          "chromium_launch",
+          "chromium_sandbox"
+        ],
+        "reason": "sandbox_denied"
+      }
     ]
   },
   "roadmapExecution": {
@@ -1120,7 +1203,7 @@
     "runtime": {
       "run": "46133709048",
       "contracts": "pass",
-      "runtime": "in_progress",
+      "runtime": "completed_failed",
       "distinctVerifiedPrior": 24,
       "distinctTotal": 32,
       "legacyFixtureCorrected": true,
@@ -1131,7 +1214,96 @@
       ],
       "modelCalls": 0,
       "paidFallback": false,
-      "centralGeneralDispatch": "not_verified"
+      "centralGeneralDispatch": "not_verified",
+      "checks": [
+        {
+          "id": "impeccable-browser",
+          "status": "fail",
+          "exit": 0,
+          "diagnostics": [],
+          "reportFlags": {
+            "operational": false
+          },
+          "reason": "assertion_or_runtime_failure"
+        },
+        {
+          "id": "taste-full",
+          "status": "fail",
+          "exit": 0,
+          "diagnostics": [],
+          "reportFlags": {
+            "operational": true,
+            "timeout": false,
+            "quick_mode": false
+          },
+          "reason": "assertion_or_runtime_failure"
+        },
+        {
+          "id": "taste-layout",
+          "status": "fail",
+          "exit": 0,
+          "diagnostics": [],
+          "reason": "assertion_or_runtime_failure"
+        },
+        {
+          "id": "three-animation",
+          "status": "fail",
+          "exit": 1,
+          "diagnostics": [
+            "chromium_launch",
+            "chromium_sandbox"
+          ],
+          "reportFlags": {
+            "passed": false
+          },
+          "reason": "sandbox_denied"
+        },
+        {
+          "id": "visual-layout",
+          "status": "fail",
+          "exit": 1,
+          "diagnostics": [
+            "chromium_launch",
+            "chromium_sandbox"
+          ],
+          "reason": "sandbox_denied"
+        },
+        {
+          "id": "synthetic-dashboard-browser",
+          "status": "fail",
+          "exit": 1,
+          "diagnostics": [
+            "chromium_launch",
+            "chromium_sandbox"
+          ],
+          "reason": "sandbox_denied"
+        },
+        {
+          "id": "legacy-phase4-browser",
+          "status": "fail",
+          "exit": 1,
+          "diagnostics": [
+            "assertion"
+          ],
+          "reason": "assertion_or_runtime_failure"
+        },
+        {
+          "id": "current-dashboard-browser",
+          "status": "fail",
+          "exit": 1,
+          "diagnostics": [
+            "chromium_launch",
+            "chromium_sandbox"
+          ],
+          "reason": "sandbox_denied"
+        }
+      ],
+      "distinctVerified": 24,
+      "blockers": [
+        "Chromium sandbox unavailable on Ubuntu 24.04 after GLIBC resolved",
+        "Three design reports not validated",
+        "Legacy browser fixture corrected after tested SHA; syntax only"
+      ]
     },
     "productionWrites": 0
   }
