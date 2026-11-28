@@ -1,4 +1,4 @@
-name: CI-03 bounded open-license archival
+name: CI-06 bounded open-license archival
 on:
   push:
     branches: [development/roadmap2-ci02-20261128]
@@ -23,3 +23,5 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'CI-03: archive verified CC BY scientific article XML'
           git push origin HEAD:refs/heads/development/roadmap2-ci02-20261128
+
+# Package 06: retry only previously missing open-licensed article.
