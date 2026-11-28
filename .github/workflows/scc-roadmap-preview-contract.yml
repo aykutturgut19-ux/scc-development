@@ -1,4 +1,4 @@
-name: SCC roadmap 06 central worker free route integration
+name: SCC roadmap 06 provider evidence for live Groq preview
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
