@@ -1409,6 +1409,30 @@
       "userDisplayConfirmed": true,
       "observedRuntime": "session_ready_200; notion_http_401; dated_snapshot_served_200",
       "observedAt": "2026-11-28T10:33:21.475Z"
+    },
+    "oauthRecovery": {
+      "date": "2026-11-28",
+      "sourceIncident": "notion_http_401",
+      "cause": "read path had no auto refresh",
+      "sourceCommit": "2ed75b564e1ec9e8fc82f9a7be38bcc8c515d017",
+      "ci": "46136294203",
+      "ciStatus": "pass",
+      "deployment": "dpl_6fD2Q9YnC6wdkNvFyn8jzL9vtyPA",
+      "url": "https://scc-master-dashboard-integration-c9jqimrbw-aykutturgut19-5511.vercel.app",
+      "ready": true,
+      "previousPreviewPreserved": true,
+      "liveRefreshVerified": false,
+      "productionDeploy": false,
+      "paidModelCalls": 0,
+      "tests": [
+        "proactive expiry",
+        "401 full session retry",
+        "encrypted rotation",
+        "concurrent token reuse",
+        "terminal grant rejection",
+        "ambiguous exchange durable lock",
+        "fallback access gate"
+      ]
     }
   }
 }
