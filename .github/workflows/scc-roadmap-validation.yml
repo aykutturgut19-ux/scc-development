@@ -1,4 +1,4 @@
-name: SCC roadmap 06 last factory card explicit identity retest
+name: SCC roadmap 06 verified detail and unobscured picker regression
 on:
   push:
     branches: [feature/scc-runtime-validation-20261128]
@@ -25,6 +25,7 @@ jobs:
           node tools/scc-gateway/test-notion-role-runtime.cjs
           node tools/scc-worker/wide-discovery.cjs selftest
           node tools/scc-worker/wide-worker-adapter.cjs selftest
+          node tools/scc-worker/general-dispatch.cjs selftest
           node tools/scc-roadmap-preview/live-context-test.cjs
           node tools/scc-roadmap-preview/notion-auto-auth-test.cjs
           node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/main-live-bridge.test.cjs
