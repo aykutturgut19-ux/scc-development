@@ -1,0 +1,56 @@
+name: SCC isolated Cloudflare gateway validation
+on:
+  push:
+    branches: [fix/scc-roadmap06-factory-contract-20261128]
+    paths: ['.github/workflows/scc-cloudflare-gateway.yml']
+permissions:
+  contents: read
+concurrency:
+  group: scc-cloudflare-gateway-isolated
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/fix/scc-roadmap06-factory-contract-20261128' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify disabled-by-default gateway and bundle
+        run: |
+          set -euo pipefail
+          node tools/scc-gateway/cloudflare/gateway.test.mjs
+          cd tools/scc-gateway/cloudflare
+          grep -Fx 'workers_dev = false' wrangler.toml
+          grep -Fx 'preview_urls = false' wrangler.toml
+          grep -Fx 'SCC_FREE_GATEWAY_ENABLED = "false"' wrangler.toml
+          npx --yes wrangler@4.168.0 deploy --dry-run --outdir "$RUNNER_TEMP/scc-cf-bundle"
+          echo SCC_CLOUDFLARE_BUNDLE_PASS
+      - name: Real local workerd private SQLite binding and HTTP gate smoke test
+        run: |
+          set -euo pipefail
+          cd tools/scc-gateway/cloudflare
+          printf 'SCC_GATEWAY_ACCESS_KEY=%s\n' "$(printf 'a%.0s' {1..64})" > .dev.vars
+          npx --yes wrangler@4.168.0 dev --local --ip 127.0.0.1 --port 8787 --persist-to "$RUNNER_TEMP/scc-cf-sqlite" > "$RUNNER_TEMP/scc-cf-runtime.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; rm -f .dev.vars' EXIT
+          for i in $(seq 1 40); do
+            if curl --silent --max-time 2 --output /dev/null http://127.0.0.1:8787/; then break; fi
+            sleep 1
+          done
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          const url='http://127.0.0.1:8787/v1/role-order';
+          const body=JSON.stringify({id:'1'.repeat(32),role:'analyst'});
+          const req=(auth,b=body)=>fetch(url,{method:'POST',headers:{authorization:auth,'content-type':'application/json'},body:b});
+          assert.equal((await req('Bearer '+'b'.repeat(64))).status,401);
+          assert.equal((await req('Bearer '+'a'.repeat(64),JSON.stringify({id:'1'.repeat(32),role:'analyst',extra:'private'}))).status,400);
+          const disabled=await req('Bearer '+'a'.repeat(64));
+          assert.equal(disabled.status,503);
+          assert.equal((await disabled.json()).error,'free_budget_not_confirmed');
+          console.log('SCC_CLOUDFLARE_WORKERD_SQLITE_SMOKE_PASS');
+          NODE
