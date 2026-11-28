@@ -9,7 +9,7 @@ function createHandler({env=process.env,read=readFactoryContext,fallback=null,lo
  return async(req,res)=>{
  res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
  const host=req.headers.host,canonical=env.VERCEL_URL;
- const finish=(status,payload,stage)=>{logger({stage,status});return res.status(status).json(payload)};
+ const finish=(status,payload,stage)=>{const provider=status===200&&payload?.mode==='model_assisted_local_analysis'&&['groq','freellmapi','openrouter/free'].includes(payload.provider)?payload.provider:undefined;logger({stage,status,...(provider?{provider}:{})});return res.status(status).json(payload)};
  if(env.VERCEL_ENV!=='preview'||host!==canonical||!/^scc-master-dashboard-integration-[a-z0-9-]+-aykutturgut19-5511\.vercel\.app$/.test(canonical||''))return finish(403,{ok:false,error:'preview_denied'},'preview_denied');
  if(req.method==='GET'){const nonce=randomBytes(32).toString('hex');res.setHeader('Set-Cookie','__Host-sccread='+nonce+'; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=900');return finish(200,{csrf:nonce,research,researchAsOf:'2026-11-28',aiConfigured:configured(env)},'session_ready');}
  if(req.method!=='POST'||req.headers.origin!=='https://'+host||req.headers['sec-fetch-site']!=='same-origin'||!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type']||''))return finish(403,{ok:false,error:'request_denied'},'request_denied');
