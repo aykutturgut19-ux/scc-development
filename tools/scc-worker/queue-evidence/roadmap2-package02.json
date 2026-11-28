@@ -1,0 +1,16 @@
+{
+  "task": "roadmap2-package02",
+  "state": "assistant_implemented_pending_independent_acceptance",
+  "roles": {
+    "pullfrog": "scope and prioritization review",
+    "aider": "review relation validation and missingness",
+    "codex": "review API and UI regression",
+    "auditor": "verify evidence and no private external model data",
+    "agency": "commercial/technical specialist review",
+    "impeccable": "visual review",
+    "playwright": "browser acceptance"
+  },
+  "nativeExecution": false,
+  "modelCalls": 0,
+  "productionWrites": 0
+}

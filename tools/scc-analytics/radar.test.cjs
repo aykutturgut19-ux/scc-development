@@ -1,0 +1,11 @@
+'use strict';
+const a=require('node:assert/strict'),{radar}=require('./radar.cjs');
+const url=n=>'https://app.notion.com/p/'+n.repeat(32),row=(n,x)=>({url:url(n),...x}),rel=(...n)=>JSON.stringify(n.map(url));
+const p=row('a',{Firma:'Test <script>', 'Kayıt kapsamı':'Doğrulanmış tesis','Kullanılan kapasite kayıtları':rel('1'),'Pazar tahmini':'[]'});
+const p2=row('b',{Firma:'Other','Kayıt kapsamı':'İnceleme gerekiyor','Kullanılan kapasite kayıtları':'[]','Pazar tahmini':'[]'});
+const sets={plants:[p,p2],visits:[row('c',{Fabrika:rel('a'),'date:Tarih:start':'2026-10-01',Durum:'Tamamlandı'})],samples:[row('d',{Fabrika:rel('a'),'date:Gönderim tarihi:start':'2026-10-10',Durum:'Gönderildi'}),row('e',{Fabrika:rel('a','b'),'date:Gönderim tarihi:start':'2026-10-10',Durum:'Gönderildi'})],trials:[row('f',{Fabrika:rel('a'),'date:Tarih:start':'2026-11-01',Durum:'Analiz bekliyor','Baz 28g MPa':40,'Deneme 28g MPa':42})],sales:[],market:[],capacity:[row('1',{Fabrika:rel('a'),Yıl:2025,'Dönem son ay':12,'Kullanılan kapasite üretim t':100000,'Üretim yöntemi':'Bölgesel KKO tahmini'})]};
+const r=radar(sets,{asOf:'2026-11-28'});a.equal(r.rows[0].score,55);a.equal(r.rows[1].score,null);a.equal(r.rows[0].technical.strength28.delta,2);a.equal(r.rows[0].technical.energy,null);a.equal(r.rows[0].production2025,100000);a.equal(r.rows[1].production2025,null);a.equal(r.stages.find(x=>x.key==='samples').excluded,1);a.equal(r.stages.find(x=>x.key==='samples').facilities,1);a.equal(r.overlaps[0].chronological,1);a.equal(r.conversion,null);a.equal(r.modelCalls,0);
+a.throws(()=>radar({...sets,sales:null}));a.throws(()=>radar({...sets,sales:[row('2',{}),row('2',{})]}));
+const future=radar({...sets,trials:[{...sets.trials[0],'date:Tarih:start':'2027-01-01'}]},{asOf:'2026-11-28'});a.equal(future.rows[0].technical,null);a.equal(future.rows[0].score,30);
+const sold=radar({...sets,sales:[row('2',{Fabrika:rel('a'),'date:Teklif tarihi:start':'2026-11-01','Kayıt türü':'Satış',Aşama:'Kazanıldı'})]},{asOf:'2026-11-28'});a.equal(sold.stages.find(x=>x.key==='sales').facilities,1);a.equal(sold.stages.find(x=>x.key==='offers').facilities,0);a.equal(sold.conversion,null);
+console.log('SCC_RADAR_INDEPENDENT_CONTRACT_PASS');
