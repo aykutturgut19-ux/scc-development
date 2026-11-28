@@ -1,4 +1,4 @@
-name: SCC Preview authentication recovery contracts
+name: SCC safe renewable free plan and real native dependency regression
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -21,9 +21,11 @@ jobs:
           node tools/scc-roadmap-preview/live-context-test.cjs
           node tools/scc-roadmap-preview/notion-auto-auth-test.cjs
           node tools/scc-gateway/router/free-pool.test.cjs
+          node tools/scc-gateway/cloudflare/budget-policy.test.mjs
           node tools/scc-gateway/cloudflare/gateway.test.mjs
           node tools/scc-gateway/cloudflare/vercel-role.test.mjs
           node tools/scc-gateway/cloudflare/native-fixtures.test.mjs
+          node tools/scc-gateway/cloudflare/native-cloudflare.test.mjs
           node tools/scc-gateway/cloudflare/oidc-triage.test.mjs
           node tools/scc-worker/central-dispatch-contract.cjs
           node --check tools/scc-gateway/cloudflare/worker.mjs

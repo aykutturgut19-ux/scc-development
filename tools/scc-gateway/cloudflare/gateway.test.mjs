@@ -50,3 +50,14 @@ assert.equal(earliestRetry(t+60000,t+86400000),t+60000);
 assert.equal(retryUntil('15',t),t+15000);
 assert.equal(retryUntil(null,t),t+600000);
 console.log('SCC_EARLIEST_ELIGIBLE_QUOTA_RETRY_PASS');
+
+{
+ const {makeCloudflareLease}=await import('./budget-policy.mjs');
+ const future=Date.parse('2026-12-01T00:00:01Z');
+ const evidence={subscriptionsVerified:true,subscriptions:[],accountUsageModel:'free',coreUsageModel:'free',bridgeUsageModel:'free'};
+ const env={...cfEnv,SCC_GROQ_FREE_CONFIRMED:'false',SCC_GROQ_API_KEY:undefined,SCC_FREE_BUDGET_VALID_UNTIL:'2026-11-30',SCC_CF_PLAN_LEASE:JSON.stringify(makeCloudflareLease(evidence,future))};
+ const result=await sharedRun('e'.repeat(32),'analyst',env,future);
+ assert.equal(result.status,200);assert.equal((await result.json()).provider,'cloudflare/ai');assert.equal(groqCalls,1);
+ const stale=await sharedRun('f'.repeat(32),'analyst',env,future+48*3600000);assert.equal(stale.status,503);
+ console.log('SCC_DASHBOARD_RENEWABLE_CF_ONLY_CONTRACT_PASS');
+}

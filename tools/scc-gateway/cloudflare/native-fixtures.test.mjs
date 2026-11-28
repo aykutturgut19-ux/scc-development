@@ -41,3 +41,19 @@ for(const [worker,fixture] of Object.entries(fixtures)){
 }
 assert.equal(calls,4);assert.equal(state.daily,4);assert.equal(receipts.filter(r=>r[2]===200&&r[3]===1).length,4);
 console.log('SCC_NATIVE_SHARED_QUOTA_CONTRACT_PASS');
+
+// Real bug: a confirmed Cloudflare route must not depend on a Groq credential.
+{
+ const {makeCloudflareLease}=await import('./budget-policy.mjs');
+ const future=Date.parse('2026-12-01T00:00:01Z');
+ const evidence={subscriptionsVerified:true,subscriptions:[],accountUsageModel:'free',coreUsageModel:'free',bridgeUsageModel:'free'};
+ let modelCalls=0;const receipts=[];const ledger={claim:()=>true,reserve(p){assert.equal(p,'cloudflare/ai');return {ok:true}},recordNative(...x){receipts.push(x)},block(){throw Error('unexpected')}};
+ const env={SCC_FREE_GATEWAY_ENABLED:'true',SCC_GROQ_FREE_CONFIRMED:'false',SCC_FREE_BUDGET_VALID_UNTIL:'2026-11-30',SCC_CF_AI_FREE_CONFIRMED:'true',SCC_CF_NATIVE_FREE_CONFIRMED:'true',AI:{async run(){modelCalls++;return {response:{answer:'SCC_NATIVE_AIDER_OK'}}}}};
+ const input={id:'b'.repeat(32),worker:'aider',stream:false};
+ assert.equal((await runNative(input,{env,ledger,now:()=>future})).status,503);assert.equal(modelCalls,0);
+ const renewed={...env,SCC_CF_PLAN_LEASE:JSON.stringify(makeCloudflareLease(evidence,future))};
+ const result=await runNative(input,{env:renewed,ledger,now:()=>future,fetcher:()=>{throw Error('must not call Groq')}});
+ assert.equal(result.status,200);assert.equal(result.modelCalls,1);assert.equal(receipts[0][5],'cloudflare/ai');assert.equal(modelCalls,1);
+ assert.equal((await runNative(input,{env:renewed,ledger,now:()=>future+48*3600000})).status,503);
+ console.log('SCC_NATIVE_CF_INDEPENDENT_OF_GROQ_CONTRACT_PASS');
+}

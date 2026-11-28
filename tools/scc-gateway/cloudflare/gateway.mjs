@@ -3,6 +3,7 @@ import {equalToken,validRequest,retryUntil,earliestRetry} from './quota-core.mjs
 import {verifyGithub} from './github-oidc.mjs';
 import {cloudflareFetch} from './safe-fetch.mjs';
 import {workersAi,eligible as workersAiEligible,providerId as cfProvider} from './workers-ai-fallback.mjs';
+import {legacyBudget,cloudflareBudget} from './budget-policy.mjs';
 const {createPool,routes}=pool;
 export const json=(body,status=200,extra={})=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json','cache-control':'private, no-store','x-content-type-options':'nosniff',...extra}});
 export function auth(req,env){
@@ -26,12 +27,13 @@ export async function runRole({req,env,ledger,fetcher=cloudflareFetch,now=Date.n
  const e={SCC_PREVIEW_FREE_POOL_VALID_UNTIL:env.SCC_FREE_BUDGET_VALID_UNTIL,
  SCC_GROQ_FREE_CONFIRMED:env.SCC_GROQ_FREE_CONFIRMED,SCC_GROQ_API_KEY:env.SCC_GROQ_API_KEY,SCC_GROQ_MODEL:'openai/gpt-oss-120b'};
  if(env.SCC_OPENROUTER_FREE_CONFIRMED==='true')e.SCC_OPENROUTER_API_KEY=env.SCC_OPENROUTER_API_KEY;
- const until=e.SCC_PREVIEW_FREE_POOL_VALID_UNTIL;const date=Date.parse(until+'T00:00:00Z');if(!Number.isFinite(date)||new Date(date).toISOString().slice(0,10)!==until)return json({ok:false,error:'free_budget_not_confirmed'},503);
- if(env.SCC_FREE_GATEWAY_ENABLED!=='true'||!/^\d{4}-\d{2}-\d{2}$/.test(e.SCC_PREVIEW_FREE_POOL_VALID_UNTIL||'')||new Date(now()).toISOString().slice(0,10)>e.SCC_PREVIEW_FREE_POOL_VALID_UNTIL||(!routes(e,now()).length&&!workersAiEligible(env)))return json({ok:false,error:'free_budget_not_confirmed'},503);
+ const oldBudget=legacyBudget(env,now()),cfAllowed=cloudflareBudget(env,now())&&workersAiEligible(env);
+ if(!oldBudget){delete e.SCC_GROQ_API_KEY;delete e.SCC_OPENROUTER_API_KEY;}
+ if(env.SCC_FREE_GATEWAY_ENABLED!=='true'||(!routes(e,now()).length&&!cfAllowed))return json({ok:false,error:'free_budget_not_confirmed'},503);
  if(!ledger.claim(x.id,now()))return json({ok:false,error:'duplicate_request'},409);
  const eligible=routes(e,now());let realCalls=0;let retryAt=0;let diagnostic=null;let backupReason=null;
  const fallback=async()=>{
-  if(realCalls>=2||!workersAiEligible(env))return null;
+  if(realCalls>=2||!cfAllowed)return null;
   const r=await workersAi({input:x,env,ledger,now});realCalls+=r.calls;retryAt=earliestRetry(retryAt,r.retryAt||0);backupReason=r.ok?null:r.reason;
   return r.ok?json({ok:true,role:x.role,...r.value,provider:cfProvider,modelCalls:realCalls}):null;
  };

@@ -2,6 +2,7 @@ import {cloudflareFetch} from './safe-fetch.mjs';
 import {retryUntil,earliestRetry} from './quota-core.mjs';
 import {nativeCloudflare} from './native-cloudflare.mjs';
 import {eligible as cfEligible} from './workers-ai-fallback.mjs';
+import {groqBudget,cloudflareBudget} from './budget-policy.mjs';
 import {pullfrogPhase,validateFinding,outputResponse} from './pullfrog-output.mjs';
 export const workerNames=Object.freeze(['aider','codex','pullfrog','auditor']);
 const model='openai/gpt-oss-120b';
@@ -30,18 +31,18 @@ export async function readNative(req,worker,endpoint){
 const failure=(status,error,modelCalls=0,retryAfter=null)=>({status,contentType:'application/json',body:JSON.stringify({error:{message:error,type:'scc_gateway_error',code:error}}),modelCalls,retryAfter});
 export async function runNative(input,{env,ledger,now=Date.now,fetcher=cloudflareFetch}){
  if(!validNative(input))return failure(400,'invalid_native_fixture');
- const t=now(),date=env.SCC_FREE_BUDGET_VALID_UNTIL;
- if(env.SCC_FREE_GATEWAY_ENABLED!=='true'||env.SCC_GROQ_FREE_CONFIRMED!=='true'||typeof env.SCC_GROQ_API_KEY!=='string'||!env.SCC_GROQ_API_KEY.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||!Number.isFinite(Date.parse(date+'T00:00:00Z'))||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date||date<new Date(t).toISOString().slice(0,10))return failure(503,'free_budget_not_confirmed');
+ const t=now(),groqAllowed=groqBudget(env,t),cfAllowed=cloudflareBudget(env,t)&&cfEligible(env)&&env.SCC_CF_NATIVE_FREE_CONFIRMED==='true';
+ if(env.SCC_FREE_GATEWAY_ENABLED!=='true'||(!groqAllowed&&!cfAllowed))return failure(503,'free_budget_not_confirmed');
  if(input.worker==='pullfrog'&&input.phase==='ack'){
   const prior=ledger.readNativeReceipt(input.id,'pullfrog',t);if(prior?.status!==200||prior?.modelCalls!==1)return failure(409,'output_not_verified');
   return outputResponse({id:input.id,stream:input.stream,now:t,finding:{finding:'text_parts'},ack:true});
  }
  if(!ledger.claim(input.id,t))return failure(409,'duplicate_request');
- const q=ledger.reserve('groq',t);if(!q.ok){
-  if(cfEligible(env)&&env.SCC_CF_NATIVE_FREE_CONFIRMED==='true'){
+ const q=groqAllowed?ledger.reserve('groq',t):{ok:false,retryAt:0};if(!q.ok){
+  if(cfAllowed){
    const backup=await nativeCloudflare({input,env,ledger,now,fixture:fixtures[input.worker]});
    if(backup.status===200){ledger.recordNative(input.id,input.worker,200,1,t,'cloudflare/ai');return backup;}
-   const retryAt=earliestRetry(q.retryAt,backup.retryAt);ledger.recordNative(input.id,input.worker,backup.status,backup.modelCalls,t,'cloudflare/ai');
+   const retryAt=earliestRetry(q.retryAt,backup.retryAt)||now()+60000;ledger.recordNative(input.id,input.worker,backup.status,backup.modelCalls,t,'cloudflare/ai');
    return failure(backup.status,backup.error,backup.modelCalls,String(Math.max(1,Math.ceil((retryAt-now())/1000))));
   }
   ledger.recordNative(input.id,input.worker,429,0,t);return failure(429,'free_quota_unavailable',0,String(Math.max(1,Math.ceil((q.retryAt-t)/1000))))}
