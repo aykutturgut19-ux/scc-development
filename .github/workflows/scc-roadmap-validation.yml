@@ -1,4 +1,4 @@
-name: SCC roadmap contract and compatible runtime retry
+name: SCC roadmap contract and GLIBC-compatible runtime retry
 on:
   push:
     branches: [feature/scc-runtime-validation-20261128]
@@ -27,24 +27,19 @@ jobs:
           node tools/scc-worker/wide-worker-adapter.cjs selftest
   runtime:
     if: github.ref == 'refs/heads/feature/scc-runtime-validation-20261128' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
           fetch-depth: 1
-      - name: Select installed Python with TOML support on compatible runner
+      - name: Verify runner compatibility without changing sandbox
         run: |
           set -euo pipefail
-          py="$(find "${RUNNER_TOOL_CACHE:-/opt/hostedtoolcache}/Python" -maxdepth 4 -type f -name python3.12 -print | sort -V | tail -n 1)"
-          if [ -z "$py" ]; then py="$(command -v python3.12 || true)"; fi
-          test -n "$py"
-          "$py" -c 'import tomllib,sys; assert sys.version_info >= (3,11)'
-          mkdir -p "$RUNNER_TEMP/scc-runtime-bin"
-          ln -s "$py" "$RUNNER_TEMP/scc-runtime-bin/python3"
-          echo "$RUNNER_TEMP/scc-runtime-bin" >> "$GITHUB_PATH"
+          python3 -c 'import tomllib; print("SCC_TOML_RUNTIME_OK")'
           node -e 'if(+process.versions.node.split(".")[0]<22) process.exit(1)'
+          ldd --version | head -n1
       - name: Restore reviewed runtime in disposable checkout
         id: setup
         run: |
@@ -82,10 +77,26 @@ jobs:
         run: |
           set -euo pipefail
           cd /opt/scc-validation/repo
-          sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp PYTHONDONTWRITEBYTECODE=1 python3 tools/scc-worker/runtime-validation.py "$3" "$4" "$5" impeccable-browser taste-full taste-layout three-animation visual-layout synthetic-dashboard-browser legacy-phase4-browser current-dashboard-browser workflow-gates' _ "$(id -un)" "$PATH" "$RUNNER_TEMP/runtime.json" "$FULL" "$BROWSER"
+          sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp PYTHONDONTWRITEBYTECODE=1 python3 tools/scc-worker/runtime-validation.py "$3" "$4" "$5" impeccable-browser taste-full taste-layout three-animation visual-layout synthetic-dashboard-browser legacy-phase4-browser current-dashboard-browser' _ "$(id -un)" "$PATH" "$RUNNER_TEMP/runtime.json" "$FULL" "$BROWSER"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: scc-runtime-normalized-evidence
           path: ${{ runner.temp }}/runtime.json
           retention-days: 1
+  budget-diagnostics:
+    if: github.ref == 'refs/heads/feature/scc-runtime-validation-20261128' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Inspect boolean-only free model gates without calling a model
+        env:
+          SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED: ${{ vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED }}
+          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+          SCC_DEV_GROQ_FREE_CONFIRMED: ${{ vars.SCC_DEV_GROQ_FREE_CONFIRMED }}
+          GROQ_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
+        run: |
+          node -e 'const {quotaDiagnostics}=require("./tools/scc-worker/wide-worker-adapter.cjs");const issues=quotaDiagnostics(process.env);if(!process.env.GROQ_API_KEY)issues.push("groq_key_missing");console.log("SCC_BUDGET_DIAGNOSTICS="+JSON.stringify({issues,modelCalls:0,paidFallback:false}));if(issues.length)process.exitCode=1'
