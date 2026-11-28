@@ -19,7 +19,7 @@ function render(role,x,order){
  const actions={coverage:'Eksik tedarikçi ve veri kapsamı kayıtlarını kaynak kartından doğrula.',activity:'Tamamlanan ve planlanan aktiviteleri ayrı takip et; son numune ve deneme sonuçlarını gözden geçir.',capacity:'Kapasite ve üretim tahmini eksik olan tesisleri kontrol et; gerçekleşen üretim ile tahmini ayır.'};
  return (role==='analyst'?'AI Analist — kaynaklı durum değerlendirmesi':'AI Agent — salt okunur aksiyon önerisi')+'\n\n'+order.map(k=>blocks[k]+(role==='agent'?'\nÖneri: '+actions[k]:'')).join('\n\n')+'\n\nKaynak: canlı Notion. Sayısal değerler sunucuda hesaplandı. Model yalnız genel bölüm sırasını önerdi; özel kayıtlar dış sağlayıcıya gönderilmedi. Herhangi bir kayıt değiştirilmedi.';
 }
-function configured(env){return env.SCC_FREE_AI_ENABLED==='true'&&typeof env.SCC_OPENROUTER_API_KEY==='string'&&env.SCC_OPENROUTER_API_KEY.length>0}
+function configured(env){const enabled=env.SCC_PREVIEW_FREE_AI_ENABLED===undefined?env.SCC_FREE_AI_ENABLED==='true':env.SCC_PREVIEW_FREE_AI_ENABLED==='true';return env.VERCEL_ENV==='preview'&&enabled&&typeof env.SCC_OPENROUTER_API_KEY==='string'&&env.SCC_OPENROUTER_API_KEY.trim().length>0}
 function createAdvisor({env=process.env,fetcher=fetch,now=Date.now}={}){
  const cache=new Map(),pending=new Map();
  return async(role,data)=>{
