@@ -1,4 +1,4 @@
-name: SCC repeatable private SQLite snapshot read only
+name: SCC read-only SQLite verification before UTC rollover
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
