@@ -1,0 +1,18 @@
+// Central, account-wide quota ledger. No prompt, secret or customer data stored.
+export const providers=['groq','openrouter/free'];
+export const policy=Object.freeze({minute:1,day:20,leaseMs:60_000});
+export function retryUntil(value,now){
+ const ms=typeof value==='string'&&/^\d+$/.test(value)?Number(value)*1000:typeof value==='string'?Date.parse(value)-now:0;
+ return now+Math.max(600_000,Number.isFinite(ms)?ms:0);
+}
+export function reserveState(state,now){
+ const day=Math.floor(now/86400000),minute=Math.floor(now/60000);
+ const s={day,minute,daily:state?.day===day?state.daily:0,perMinute:state?.minute===minute?state.perMinute:0,blockedUntil:state?.blockedUntil||0};
+ if(s.blockedUntil>now)return {ok:false,retryAt:s.blockedUntil,state:s};
+ if(s.daily>=policy.day)return {ok:false,retryAt:(day+1)*86400000,state:s};
+ if(s.perMinute>=policy.minute)return {ok:false,retryAt:(minute+1)*60000,state:s};
+ s.daily++;s.perMinute++;return {ok:true,state:s};
+}
+export function validRequest(x){return !!x&&Object.keys(x).sort().join(',')==='id,role'&&/^[a-f0-9]{32}$/.test(x.id)&&['analyst','agent'].includes(x.role);}
+export function validToken(x){return typeof x==='string'&&/^[a-fA-F0-9]{64}$/.test(x);}
+export function equalToken(a,b){if(!validToken(a)||!validToken(b))return false;let z=0;for(let i=0;i<64;i++)z|=a.charCodeAt(i)^b.charCodeAt(i);return z===0;}
