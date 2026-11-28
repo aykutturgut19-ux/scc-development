@@ -2103,11 +2103,32 @@
                 ],
                 "liveBuildProbe": "dpl_2LuEfqGe8q58xBEHF1scPGLgeSyk",
                 "liveBuildProof": "forced invalid OIDC 401 -> actual scoped authorization 200 with Groq; scope role malformed 400, triage/native 401; no CRM",
-                "actualUserRuntimeVerified": false,
+                "actualUserRuntimeVerified": true,
                 "productionUnchanged": true,
                 "paidFallback": false,
                 "stableDispatcherCommit": "890c54d7dce9602c2773b7597b1b9ebc76a7d6e3",
-                "nativePilotVersionPinNeedsRefresh": true
+                "nativePilotVersionPinNeedsRefresh": true,
+                "actualUserRuntimeEvidence": {
+                  "checkedAt": "2026-11-28T14:26:57.740Z",
+                  "analyst": {
+                    "stage": "role_analyst_ok",
+                    "status": 200,
+                    "provider": "groq",
+                    "transport": "central_gateway",
+                    "authMode": "scoped_preview_key"
+                  },
+                  "agent": {
+                    "stage": "role_agent_local_quota_fallback",
+                    "status": 200,
+                    "externalModelResponse": false
+                  },
+                  "notion": {
+                    "stage": "notion_read_ok",
+                    "status": 200
+                  },
+                  "authorizationErrorsObservedInCheckedWindow": false,
+                  "agentExternalModelVerified": false
+                }
               }
             },
             "cloudRoleUpgrade": {
