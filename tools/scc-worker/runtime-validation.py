@@ -61,6 +61,14 @@ def main():
         result={'id':id,'status':'pass' if ok else 'inconclusive' if code==124 else 'fail','exit':code}
         if not ok:
             lower=log.lower()
+            # Only bounded known error markers, never raw logs or customer content.
+            markers={'python_tomllib':'no module named \'tomllib\'','glibc_version':'glibc_2.','node_import_meta':'import.meta.dirname','node_undefined_path':'received undefined','chromium_launch':'browserType.launch'.lower(),'chromium_library':'error while loading shared libraries','chromium_sandbox':'no usable sandbox','namespace_permission':'operation not permitted','assertion':'assertionerror','locator_timeout':'timeouterror','module_missing':'err_module_not_found','missing_file':'enoent','connection_refused':'econnrefused','json_parse':'jsondecodeerror'}
+            result['diagnostics']=[name for name,marker in markers.items() if marker in lower]
+            if file:
+                try:
+                    rr=json.loads(file.read_text())
+                    if isinstance(rr,dict):result['reportFlags']={k:rr[k] for k in ('passed','operational','timeout','quick_mode') if isinstance(rr.get(k),bool)}
+                except (OSError,ValueError):pass
             result['reason']='timeout' if code==124 else 'sandbox_denied' if any(x in lower for x in ('operation not permitted','namespace','sandbox')) else 'dependency_missing' if any(x in lower for x in ('no such file','cannot find','module not found')) else 'assertion_or_runtime_failure'
         results.append(result); print('SCC_RUNTIME_CHECK='+json.dumps(result),flush=True)
     payload={'setupVerified':setup_ok,'browserSetupVerified':browser_ok,'checks':results,'network':'isolated_namespace_loopback_only','productionWrites':0,'modelCalls':0}
