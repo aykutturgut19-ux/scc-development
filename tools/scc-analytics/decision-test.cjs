@@ -6,4 +6,5 @@ const x=m.report(radar);a.equal(x.rows[0].production.kind,'method_not_company_di
 a.throws(()=>m.report({...radar,rows:[base,base]}));a.throws(()=>m.report({...radar,weekly:[]}));a.equal(m.report({...radar,rows:[{...base,production2025:null,score:null}] }).rows[0].production.kind,'unknown');
 for(const f of ['decision.js','decision-engine.js','decision.html'])a(!/science-snapshot|\/science\.html|\/optimize\.html/.test(fs.readFileSync(path.join(__dirname,f),'utf8')));
 for(const f of ['science.js','science.html','optimize.js','optimize.html'])a(!/\/api\/radar|\/radar\.html|\/decision\.html/.test(fs.readFileSync(path.join(__dirname,f),'utf8')));
-console.log('CCI_TWO_DOMAIN_SEPARATION_CONTRACT_PASS');
+a.equal(x.actionPlan.length,1);a.equal(x.actionPlan[0].age,10);a.equal(x.actionPlan[0].review,true);a.equal(m.actionPlan([{...base,score:null}],radar.asOf).length,0);a.equal(m.actionPlan([{...base,latest:{sample:'2026-12-01'}}],radar.asOf).length,0);
+console.log('CCI_SALES_ACTION_PLAN_AND_DOMAIN_SEPARATION_PASS');

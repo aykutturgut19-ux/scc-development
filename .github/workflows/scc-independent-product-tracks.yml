@@ -1,0 +1,22 @@
+name: Two independent product tracks contract
+on:
+  push:
+    branches: [fix/scc-roadmap06-factory-contract-20261128]
+    paths: ['.github/workflows/scc-independent-product-tracks.yml']
+permissions:
+  contents: read
+jobs:
+  contract:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Offline sales and science independent contracts
+        run: |
+          set -euo pipefail
+          for f in decision-test.cjs formulator-test.cjs science-test.cjs optimize-test.cjs; do sudo unshare --net -- runuser -u "$(id -un)" -- "$(command -v node)" "tools/scc-analytics/$f"; done
+          node --check tools/scc-analytics/decision.js
+          node --check tools/scc-analytics/formulator.js

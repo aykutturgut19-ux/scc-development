@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "mode": "design_contract_not_live_agent_router",
+  "domains": {
+    "cement_sales": {
+      "allowedSources": [
+        "notion_crm"
+      ],
+      "tasks": [
+        "activity_followup",
+        "weekly_report",
+        "market_analysis",
+        "presentation"
+      ],
+      "outputs": [
+        "action_plan",
+        "commercial_report"
+      ]
+    },
+    "chemical_intelligence": {
+      "allowedSources": [
+        "cci_science",
+        "public_literature"
+      ],
+      "tasks": [
+        "source_ingestion",
+        "mechanism_extraction",
+        "formulation_hypothesis",
+        "simulation",
+        "scientific_review"
+      ],
+      "outputs": [
+        "source_evidence",
+        "candidate_formula",
+        "simulation",
+        "experiment_plan"
+      ]
+    }
+  },
+  "shared": [
+    "gateway",
+    "ci",
+    "developer_tools"
+  ],
+  "denyCrossDomain": true,
+  "nativeExecution": false
+}

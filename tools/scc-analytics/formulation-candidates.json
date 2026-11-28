@@ -1,0 +1,103 @@
+[
+  {
+    "id": "F1",
+    "name": "EP2582643B1 Example 4 C (as-supplied mass basis)",
+    "url": "https://patents.google.com/patent/EP2582643B1/en",
+    "basis": "as_supplied",
+    "components": [
+      {
+        "material": "Diethylene glycol (DEG)",
+        "weight": 8
+      },
+      {
+        "material": "Methyldiethanolamine (MDEA)",
+        "weight": 25
+      },
+      {
+        "material": "Sodium lignosulfonate powder",
+        "weight": 1
+      },
+      {
+        "material": "Tri-n-butyl phosphate",
+        "weight": 0.3
+      },
+      {
+        "material": "Triethanolamine (TEA) 99% commercial grade",
+        "weight": 12
+      },
+      {
+        "material": "Water",
+        "weight": 53.7
+      }
+    ],
+    "status": "patent_example_unvalidated"
+  },
+  {
+    "id": "F2",
+    "name": "US20150336848A1 CGA#10",
+    "url": "https://patents.google.com/patent/US20150336848A1/en",
+    "basis": "basis_unconfirmed",
+    "components": [
+      {
+        "material": "Diethanolamine (DEA)",
+        "weight": 50
+      },
+      {
+        "material": "Propylene glycol (PG)",
+        "weight": 50
+      }
+    ],
+    "status": "patent_example_unvalidated"
+  },
+  {
+    "id": "F3",
+    "name": "US20150336848A1 CGA#13",
+    "url": "https://patents.google.com/patent/US20150336848A1/en",
+    "basis": "basis_unconfirmed",
+    "components": [
+      {
+        "material": "Diethanolamine (DEA)",
+        "weight": 50
+      },
+      {
+        "material": "Monoethylene glycol (MEG)",
+        "weight": 50
+      }
+    ],
+    "status": "patent_example_unvalidated"
+  },
+  {
+    "id": "F4",
+    "name": "US20240051883A1 III-4 (dry-active basis)",
+    "url": "https://patents.google.com/patent/US20240051883A1/en",
+    "basis": "dry_active",
+    "components": [
+      {
+        "material": "N-methyldiethanolamine I-4",
+        "weight": 6
+      },
+      {
+        "material": "PCE II-4 (Mw 52000)",
+        "weight": 94
+      }
+    ],
+    "status": "patent_example_unvalidated"
+  },
+  {
+    "id": "F5",
+    "name": "US20240051883A1 III-5 (dry-active basis)",
+    "url": "https://patents.google.com/patent/US20240051883A1/en",
+    "basis": "dry_active",
+    "components": [
+      {
+        "material": "N-methylisopropanolamine I-3",
+        "weight": 10
+      },
+      {
+        "material": "PCE II-4 (Mw 52000)",
+        "weight": 90
+      }
+    ],
+    "status": "patent_example_unvalidated"
+  }
+]
