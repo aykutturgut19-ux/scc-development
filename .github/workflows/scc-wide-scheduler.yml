@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   scan:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true')
+    if: github.ref == 'refs/heads/main' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 4
     outputs:
@@ -29,6 +29,7 @@ jobs:
         id: scan
         run: |
           set -euo pipefail
+          echo SCC_ACTIONS_HARD_STOP_CONFIRMATION_PRESENT
           ledger="$RUNNER_TEMP/ledger.json"
           git show origin/scc/dynamic-queue-ledger:tools/scc-worker/dynamic-ledger.json > "$ledger"
           if jq -e --arg date "$(date -u +%F)" '.wideSchedule.lastDate == $date' "$ledger" >/dev/null; then
