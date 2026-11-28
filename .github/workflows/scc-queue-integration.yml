@@ -153,6 +153,7 @@ jobs:
           retention-days: 7
   retest:
     needs: repair
+    if: always() && needs.repair.result == 'success'
     runs-on: ubuntu-22.04
     timeout-minutes: 4
     steps:
@@ -172,6 +173,7 @@ jobs:
           echo SCC_QUEUE_RETEST_OK
   publish:
     needs: retest
+    if: always() && needs.retest.result == 'success'
     runs-on: ubuntu-22.04
     timeout-minutes: 4
     permissions:
