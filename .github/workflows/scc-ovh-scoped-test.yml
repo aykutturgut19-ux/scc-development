@@ -1,4 +1,4 @@
-name: SCC rolling OVH cooldown and real quota metadata regression
+name: SCC durable OVH provider hold and independent regression
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -34,7 +34,12 @@ jobs:
           sudo unshare --net -- runuser -u "$(id -un)" -- "$(command -v node)" tools/scc-worker/central-quota-metadata.test.cjs
           sudo unshare --net -- runuser -u "$(id -un)" -- "$(command -v node)" tools/scc-worker/central-dispatch-contract.cjs
           sudo unshare --net -- runuser -u "$(id -un)" -- "$(command -v node)" tools/scc-worker/general-dispatch.cjs selftest
+      - name: Check durable upstream provider hold before real inference
+        id: hold
+        run: |
+          node --input-type=module -e 'import {ovhHoldRemaining} from "./tools/scc-gateway/cloudflare/ovh-provider-hold.mjs";import fs from "node:fs";const remaining=ovhHoldRemaining();fs.appendFileSync(process.env.GITHUB_OUTPUT,"allow="+(remaining===0)+"\n");console.log(remaining>0?"SCC_OVH_HOLD_ACTIVE_NO_MODEL_CALLS remaining="+remaining:"SCC_OVH_HOLD_EXPIRED_REVIEW_REQUIRED")'
       - name: Four distinct scoped model decisions with persisted SQLite state
+        if: steps.hold.outputs.allow == 'true' && vars.SCC_OVH_TEST_REAPPROVED == 'true'
         run: |
           set -euo pipefail
           umask 077

@@ -1,0 +1,44 @@
+{
+  "task": "quota-metadata-v1",
+  "sourceDefect": "central-gateway-client discarded validated quota modelCalls and Retry-After",
+  "repairCommit": "9b75dce6b67e05cf3a29cc235b5ff156771eae95",
+  "actualNativeClientsVerified": false,
+  "reviewMode": "role-scoped anonymous OVH model decisions, not execution by native applications",
+  "roles": {
+    "pullfrog": {
+      "http": 200,
+      "decision": "B",
+      "receipt": true
+    },
+    "aider": {
+      "http": 429,
+      "retryAfterSeconds": 2879033
+    },
+    "codex": {
+      "state": "not_run"
+    },
+    "auditor": {
+      "state": "not_run"
+    }
+  },
+  "independentRegression": {
+    "run": 46164117375,
+    "metadataCases": 13,
+    "dispatchPropagation": "pass",
+    "sqliteRolling": "pass"
+  },
+  "providerHold": {
+    "until": "2027-01-01T00:00:00.680Z",
+    "reason": "upstream retry-after",
+    "reapprovalRequired": true
+  },
+  "alternative": {
+    "plan": "supabase_free_verified",
+    "run": 46164227972,
+    "postgresPrototype": "pass",
+    "liveDeployment": false
+  },
+  "state": "review_pending",
+  "productionWrites": 0,
+  "paidFallback": false
+}

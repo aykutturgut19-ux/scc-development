@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';import {randomBytes} from 'node:crypto';
+import {ovhHoldRemaining} from './ovh-provider-hold.mjs';
 import {openTestLedger} from './ovh-test-sqlite.mjs';import {runOvhTask,ovhExpected,ovhProvider} from './ovh-test.mjs';
 const [role,file]=process.argv.slice(2);assert(ovhExpected(role)&&file);const ledger=openTestLedger(file);
 try{
+ if(ovhHoldRemaining()>0){console.log('SCC_OVH_PERSISTENT_HOLD_NO_CALL');process.exitCode=1;throw Error('provider_hold_active')}
  const now=Date.now();const row=ledger.db.prepare('SELECT minute,blockedUntil FROM quota WHERE provider=?').get(ovhProvider);
  const wait=row?Math.max(0,row.blockedUntil-now,(row.minute+1)*60000-now):0;
  if(wait>70000){console.log('SCC_OVH_UPSTREAM_COOLDOWN_BLOCKED');process.exitCode=1;}else if(wait>0)await new Promise(r=>setTimeout(r,wait+1000));

@@ -3,10 +3,12 @@ import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import
 import {runOvhTask,ovhProvider,ovhExpected} from './ovh-test.mjs';
 import {openTestLedger} from './ovh-test-sqlite.mjs';
 import {createSafeFetch} from './safe-fetch.mjs';
-const dir=mkdtempSync(join(tmpdir(),'ovh-test-')),file=join(dir,'ledger.sqlite'),t=Date.parse('2026-11-28T00:00:01Z');let ledger=openTestLedger(file),calls=0;
+import {ovhHoldUntil,ovhHoldRemaining} from './ovh-provider-hold.mjs';
+const dir=mkdtempSync(join(tmpdir(),'ovh-test-')),file=join(dir,'ledger.sqlite'),t=Date.parse('2027-01-02T00:00:01Z');let ledger=openTestLedger(file),calls=0;
 const env={SCC_OVH_TEST_ENABLED:'true'},input={id:'1'.repeat(32),worker:'aider',task:'quota-metadata-v1'};
 const fetcher=async(url,o)=>{calls++;assert.equal(url,'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions');assert(!new Headers(o.headers).has('authorization'));assert.equal(o.redirect,'error');assert.equal(JSON.parse(o.body).max_tokens,64);return new Response(JSON.stringify({choices:[{message:{content:'{"decision":"C"}'},finish_reason:'stop'}]}))};
 try{
+ const held=await runOvhTask({input,env,ledger,now:()=>ovhHoldUntil-2879033000,fetcher});assert.equal(held.status,429);assert.equal(held.body.modelCalls,0);assert.equal(held.retryAfter,'2879033');assert.equal(calls,0);assert.equal(ledger.db.prepare('SELECT count(*) n FROM requests').get().n,0);console.log('SCC_OVH_PERSISTENT_UPSTREAM_HOLD_PASS');
  let r=await runOvhTask({input,env:{},ledger,now:()=>t,fetcher});assert.equal(r.status,503);assert.equal(calls,0);
  r=await runOvhTask({input:{...input,prompt:'private'},env,ledger,now:()=>t,fetcher});assert.equal(r.status,400);assert.equal(calls,0);
  r=await runOvhTask({input,env,ledger,now:()=>t,fetcher});assert.equal(r.status,200);assert.equal(r.body.decision,ovhExpected('aider'));assert.equal(r.body.provider,ovhProvider);assert.equal(calls,1);

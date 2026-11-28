@@ -1,5 +1,6 @@
 import {cloudflareFetch} from './safe-fetch.mjs';
 import {retryUntil} from './quota-core.mjs';
+import {ovhHoldRemaining} from './ovh-provider-hold.mjs';
 export const OVH_MIN_INTERVAL_MS=65000;
 export const ovhProvider='ovhcloud/test',ovhModel='Mistral-Small-3.2-24B-Instruct-2506';
 const endpoint='https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions';
@@ -17,7 +18,8 @@ const failed=(status,error,modelCalls=0,retryAfter=null)=>({status,body:{ok:fals
 export async function runOvhTask({input,env,ledger,now=Date.now,fetcher=cloudflareFetch}){
  if(!validOvhTest(input))return failed(400,'invalid_test_scope');
  if(env.SCC_OVH_TEST_ENABLED!=='true')return failed(503,'test_provider_disabled');
- const t=now();if(!ledger.claim(input.id,t))return failed(409,'duplicate_request');
+ const t=now(),hold=ovhHoldRemaining(t);if(hold>0)return failed(429,'free_quota_unavailable',0,String(hold));
+ if(!ledger.claim(input.id,t))return failed(409,'duplicate_request');
  const q=ledger.reserve(ovhProvider,t);
  const receipt=(status,calls)=>ledger.recordNative(input.id,input.worker,status,calls,t,ovhProvider);
  if(!q.ok){receipt(429,0);return failed(429,'free_quota_unavailable',0,String(Math.max(1,Math.ceil((q.retryAt-t)/1000))))}

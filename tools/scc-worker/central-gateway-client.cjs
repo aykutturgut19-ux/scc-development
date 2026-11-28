@@ -12,7 +12,7 @@ function config(env){
 async function quotaMetadata(r){
  if(r.status!==429)return {modelCalls:null};
  const raw=r.headers?.get?.('retry-after');
- const retryAfter=typeof raw==='string'&&/^[1-9][0-9]{0,4}$/.test(raw)&&Number(raw)<=86400?Number(raw):null;
+ const retryAfter=typeof raw==='string'&&/^[1-9][0-9]{0,6}$/.test(raw)&&Number(raw)<=7776000?Number(raw):null;
  let modelCalls=null;
  try{
   if(!/^application\/json(?:;|$)/i.test(r.headers.get('content-type')||''))return {modelCalls,retryAfter};
