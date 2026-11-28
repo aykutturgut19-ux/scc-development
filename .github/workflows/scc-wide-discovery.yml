@@ -1,0 +1,114 @@
+name: SCC wide discovery (bounded offline)
+on:
+  push:
+    branches: [feature/scc-wide-discovery-20261128]
+    paths: ['tools/scc-worker/wide-*.cjs', '.github/workflows/scc-wide-discovery.yml']
+  pull_request:
+    branches: [feature/scc-native-workers-20261127]
+    paths: ['tools/scc-worker/wide-*.cjs', '.github/workflows/scc-wide-discovery.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: scc-dynamic-queue-ledger
+  cancel-in-progress: false
+jobs:
+  scan:
+    if: github.event_name == 'push' || github.event_name == 'pull_request' || vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Offline discovery and ledger regression
+        env:
+          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = schedule ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            [[ "$SCC_WIDE_BUDGET_VALID_UNTIL" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && [[ "$SCC_WIDE_BUDGET_VALID_UNTIL" > "$(date -u +%F)" || "$SCC_WIDE_BUDGET_VALID_UNTIL" = "$(date -u +%F)" ]] || { echo "Budget approval expired or missing"; exit 1; }
+          fi
+          git show origin/scc/dynamic-queue-ledger:tools/scc-worker/dynamic-ledger.json > "$RUNNER_TEMP/ledger.json"
+          node tools/scc-worker/wide-discovery.cjs selftest
+          node tools/scc-worker/wide-worker-adapter.cjs selftest
+          sudo unshare --net -- runuser -u "$(id -un)" -- "$(command -v node)" tools/scc-worker/wide-discovery.cjs scan "$RUNNER_TEMP/ledger.json" "$RUNNER_TEMP/discovery.json" "$GITHUB_RUN_ID"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scc-wide-discovery
+          path: |
+            ${{ runner.temp }}/ledger.json
+            ${{ runner.temp }}/discovery.json
+          retention-days: 3
+  triage:
+    needs: scan
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true' && vars.SCC_DEV_GROQ_FREE_CONFIRMED == 'true' && (github.ref == 'refs/heads/feature/scc-wide-discovery-20261128' || github.event_name == 'schedule')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: scc-wide-discovery
+          path: ${{ runner.temp }}/wide
+      - name: Anonymous bounded triage (no source, no paid fallback)
+        env:
+          SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED: ${{ vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED }}
+          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+          SCC_DEV_GROQ_FREE_CONFIRMED: ${{ vars.SCC_DEV_GROQ_FREE_CONFIRMED }}
+          GROQ_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
+        run: node tools/scc-worker/wide-worker-adapter.cjs triage "$RUNNER_TEMP/wide/ledger.json" "$RUNNER_TEMP/wide/triage.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scc-wide-triage
+          path: ${{ runner.temp }}/wide/triage.json
+          retention-days: 1
+  persist:
+    needs: scan
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true' && (github.ref == 'refs/heads/feature/scc-wide-discovery-20261128' || github.event_name == 'schedule')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: scc/dynamic-queue-ledger
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: scc-wide-discovery
+          path: ${{ runner.temp }}/wide
+      - name: Persist only discovery fields and new triage tasks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ledger=tools/scc-worker/dynamic-ledger.json
+          proposed="$RUNNER_TEMP/wide/ledger.json"
+          node - "$ledger" "$proposed" <<'JS'
+          const fs=require('node:fs'),a=require('node:assert/strict');
+          const [file,p]=process.argv.slice(2), old=JSON.parse(fs.readFileSync(file)), next=JSON.parse(fs.readFileSync(p));
+          a.deepEqual(old.policy,next.policy);a.equal(old.version,next.version);
+          a.deepEqual(old.importedEvidence,next.importedEvidence);
+          for(const [id,t] of Object.entries(old.tasks)) if(!id.startsWith('wide-')) a.deepEqual(t,next.tasks[id]);
+          for(const [id,t] of Object.entries(next.tasks)) if(!id.startsWith('wide-')) a.deepEqual(t,old.tasks[id]);
+          a.deepEqual(next.history.slice(0,old.history.length),old.history);
+          for(const e of next.history.slice(old.history.length)) a(e.id.startsWith('wide-'));
+          a.equal(next.wideDiscovery.lastRun,process.env.GITHUB_RUN_ID);
+          fs.writeFileSync(file,JSON.stringify(next,null,2)+'\n');
+          JS
+          git config user.name 'scc-queue[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$ledger"
+          git diff --cached --quiet && exit 0
+          git commit -m "queue: wide discovery $GITHUB_RUN_ID"
+          gh auth setup-git
+          git push origin HEAD:refs/heads/scc/dynamic-queue-ledger
