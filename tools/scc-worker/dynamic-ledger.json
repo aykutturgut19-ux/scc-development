@@ -399,13 +399,12 @@
       "repairWorker": "Native Codex",
       "reviewer": "AI Auditor",
       "executionMode": "bounded_groq_candidate_not_native_cli",
-      "state": "blocked",
-      "attempts": 1,
-      "claim": "roadmap02-single-dispatch",
+      "state": "claimed",
+      "attempts": 2,
+      "claim": "roadmap03-quota-confirmed-retry",
       "before": "5b55d1ea7a49715542672eac7667d429d83c4ccd",
       "candidateCommit": "667d082a781a4f7b59a910a57ac73ac3334acb04",
       "production": false,
-      "reason": "free_model_gate_not_confirmed",
       "modelCalls": 0,
       "regression": "before_after_pass",
       "run": "46133060892",
@@ -552,6 +551,13 @@
       "run": "46133060892",
       "reason": "free_model_gate_not_confirmed",
       "modelCalls": 0
+    },
+    {
+      "id": "scoped-ledger-resolution-evidence",
+      "event": "claimed",
+      "attempt": 2,
+      "run": "roadmap03-quota-confirmed-retry",
+      "quotaVerifiedJob": 140945859069
     }
   ],
   "policy": {
