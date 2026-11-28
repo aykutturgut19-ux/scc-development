@@ -29,10 +29,11 @@ def inner(jail, snapshot, state, args, fresh_proc=False):
         run('mount','--bind','/dev/null',jail+'/dev/null')
         run('mount','-o','remount,bind,rw,nosuid,noexec,dev',jail+'/dev/null')
         # Upstream secure_random.c requires genuine OS entropy; never emulate it.
-        rng=os.stat('/dev/urandom')
-        if not stat.S_ISCHR(rng.st_mode) or (os.major(rng.st_rdev),os.minor(rng.st_rdev))!=(1,9):
-            raise RuntimeError('unexpected RNG device')
-        run('mount','--bind','/dev/urandom',jail+'/dev/urandom')
+        rng_path=str(pathlib.Path(state).parent/'rng-device')
+        rng=os.lstat(rng_path)
+        if not stat.S_ISCHR(rng.st_mode) or (os.major(rng.st_rdev),os.minor(rng.st_rdev))!=(1,9) or stat.S_IMODE(rng.st_mode)!=0o400:
+            raise RuntimeError('unexpected private RNG device or mode')
+        run('mount','--bind',rng_path,jail+'/dev/urandom')
         run('mount','-o','remount,bind,ro,nosuid,noexec,dev',jail+'/dev/urandom')
     run('mount','-o','remount,bind,ro,nosuid,nodev',jail)
     libc=C.CDLL(None,use_errno=True); sec=C.CDLL('libseccomp.so.2',use_errno=True)
