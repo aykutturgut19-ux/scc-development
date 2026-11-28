@@ -1959,13 +1959,13 @@
           },
           "core": {
             "name": "scc-private-free-gateway-test",
-            "version": "f30c44ed-e23c-485a-9947-4d5fe5e4426d",
+            "version": "323d627b-9e46-4999-8ce5-aa9ef69bd022",
             "routeEnabled": false,
             "previewUrlsEnabled": false
           },
           "bridge": {
             "name": "scc-private-gateway-bridge-test",
-            "version": "5893a5cb-cf41-4fc8-acce-2ac7c858d7a1",
+            "version": "d1809bd7-d7f8-47b8-999d-fca1fdf3df76",
             "routeEnabled": true,
             "previewUrlsEnabled": false,
             "access": "GitHub OIDC exact workflow/ref/repo/audience; anonymous triage only"
@@ -2054,7 +2054,75 @@
             "additionalModelCalls": 0
           },
           "freeBudgetValidUntil": "2026-11-30",
-          "productionUnchanged": true
+          "productionUnchanged": true,
+          "nativeAndDashboard": {
+            "date": "2026-11-28",
+            "preview": {
+              "source": "dd0489768f36fbdc560193a89564d40c080a2e98",
+              "contractRun": "46148651076",
+              "deploymentId": "dpl_5Zr2NFqeJRNFUd2pNNqaLESuXJKs",
+              "url": "https://scc-master-dashboard-integration-emuc03lnl-aykutturgut19-5511.vercel.app",
+              "ready": true,
+              "changedOnly": [
+                "src/api/context.js"
+              ],
+              "centralModeExclusive": true,
+              "actualUserSessionVerified": false,
+              "token": "exact Vercel preview owner/project/environment RS256, no production, no provider key sent",
+              "privateDataForwarded": false
+            },
+            "cloudRoleUpgrade": {
+              "run": "46148708374",
+              "pass": true,
+              "githubCannotAccessRoles": true
+            },
+            "native": {
+              "sourceCommit": "f9c0d58428fe14cc5dc3da4cd6f4b22ca1eea037",
+              "cloudDeployRun": "46149100820",
+              "contractRun": "46149039502",
+              "sharedLedger": true,
+              "scope": "fixed anonymous server-owned connectivity fixtures only, not general production prompts or actual native code repair",
+              "nativeProtocolActualResponse": true,
+              "oldNativeWorkflowsRetired": false,
+              "receipt": "minimal 24h status, provider, modelCalls",
+              "clients": {
+                "aider": {
+                  "verified": true,
+                  "run": "46149365220",
+                  "job": "140992908484",
+                  "provider": "groq",
+                  "modelCalls": 1,
+                  "initialFailure": "Python >=3.13 incompatible, pinned Python 3.11"
+                },
+                "codex": {
+                  "verified": true,
+                  "run": "46149236755",
+                  "job": "140992005858",
+                  "provider": "groq",
+                  "modelCalls": 1
+                },
+                "auditor": {
+                  "verified": true,
+                  "run": "46149236755",
+                  "job": "140992730075",
+                  "provider": "groq",
+                  "modelCalls": 1
+                },
+                "pullfrog": {
+                  "verified": false,
+                  "initialRun": "46149236755",
+                  "initialJob": "140992321183",
+                  "initialFailure": "synthetic git missing origin; no model receipt",
+                  "retryRun": "46149551342"
+                }
+              }
+            },
+            "productionUnchanged": true,
+            "paidFallback": false,
+            "globalQuotaVerified": false,
+            "actualCrossClientQuotaTestPending": true,
+            "expiry": "2026-11-30"
+          }
         }
       },
       "production": {
