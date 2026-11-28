@@ -1,4 +1,4 @@
-name: SCC free plan read-only verification and keyless OVH discovery
+name: SCC verified plan field and OVH strict structured output
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -64,7 +64,7 @@ jobs:
                     const plans=j.result.map(s=>({plan:String(s.rate_plan?.id||'').replace(/[^a-z0-9_-]/gi,'').slice(0,80),name:String(s.rate_plan?.public_name||'').replace(/[^a-z0-9 _-]/gi,'').slice(0,80),price:typeof s.price==='number'?s.price:null,state:['Paid','Trial','Free','active','Active'].includes(s.state)?s.state:null}));
                     console.log('SCC_CF_PLAN_METADATA='+JSON.stringify(plans));
                   }
-                  if(path==='/workers/account-settings')console.log('SCC_CF_WORKERS_USAGE_MODEL='+(['free','standard','bundled','unbound'].includes(j.result?.usage_model)?j.result.usage_model:'unverified'));
+                  if(path==='/workers/account-settings')console.log('SCC_CF_WORKERS_USAGE_MODEL='+(['free','standard','bundled','unbound'].includes(j.result?.default_usage_model)?j.result.default_usage_model:'unverified'));
                 }
               }catch{console.log('SCC_CF_PLAN_READ_UNAVAILABLE '+path)}
             }
@@ -78,10 +78,10 @@ jobs:
             console.log('SCC_OVH_CATALOG_COUNT='+ids.length);
             if(!model){console.log('SCC_OVH_APPROVED_MODEL_NOT_LISTED');process.exit(0)}
             // No key, account, billing identity, private data or redirect.
-            const q=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(20000),body:JSON.stringify({model,messages:[{role:'user',content:'Anonymous connectivity test. Return exactly JSON {"check":"ok"}.'}],max_tokens:64,temperature:0,stream:false})});
+            const q=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(20000),body:JSON.stringify({model,messages:[{role:'user',content:'Anonymous connectivity test. Return exactly JSON {"check":"ok"}.'}],max_tokens:128,temperature:0,stream:false,response_format:{type:'json_object'}})});
             console.log('SCC_OVH_PROBE_HTTP='+q.status);
             if(!q.ok)process.exit(0);
-            const x=await q.json();let v;try{v=JSON.parse(x.choices?.[0]?.message?.content)}catch{}
+            const x=await q.json();let v;const raw=x.choices?.[0]?.message?.content;try{if(typeof raw==='string'&&raw.length<=1024)v=JSON.parse(raw.trim().replace(/^\x60\x60\x60(?:json)?\s*([\s\S]*?)\s*\x60\x60\x60$/i,'$1'))}catch{};console.log('SCC_OVH_OUTPUT_META='+JSON.stringify({contentType:typeof raw,chars:typeof raw==='string'?raw.length:0,finish:['stop','length','content_filter'].includes(x.choices?.[0]?.finish_reason)?x.choices[0].finish_reason:'unknown'}))
             console.log('SCC_OVH_PROBE='+ (v?.check==='ok'&&Object.keys(v).length===1?'valid_anonymous_response':'invalid_response')+' model='+model);
           }catch{console.log('SCC_OVH_PROBE=network_unverified')}
           NODE
