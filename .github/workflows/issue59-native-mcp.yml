@@ -1,5 +1,5 @@
 name: Issue 59 native MCP anonymous fixture
-# Targeted RNG repair: genuine entropy read-only; existing guards preserved.
+# Final targeted RNG DAC repair: private mode-0400 device; stop on any negative test failure.
 on:
   push:
     branches: [development/issue59-tool-pilot-20261129]
