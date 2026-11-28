@@ -1,0 +1,30 @@
+{
+  "id": "scoped-dashboard-provider-label-cloudflare",
+  "state": "review_pending",
+  "priority": 95,
+  "scope": "preview_only",
+  "sourceDeployment": "dpl_FxJVhMP1wx9bAMhksBEBXPj3Leth",
+  "actualDefect": "Live panel excludes cloudflare/ai from display allowlist; valid model receipt is mislabeled",
+  "allowedPaths": [
+    "tools/scc-roadmap-preview/main-roadmap06-bundle.json",
+    "tools/scc-roadmap-preview/panel-browser.test.mjs"
+  ],
+  "roles": {
+    "Pullfrog": "scope and route one issue",
+    "Aider": "propose minimal patch",
+    "Codex": "implement and test isolated patch",
+    "Auditor": "validate before/after and deny production writes"
+  },
+  "implementation": "assistant_staged_candidate",
+  "nativeModelTaskVerified": false,
+  "productionWrites": 0,
+  "paidFallback": false,
+  "modelCalls": 0,
+  "acceptance": [
+    "Cloudflare provider shown on both role outputs",
+    "local quota fallback labeled non-model",
+    "OIDC error handled",
+    "XSS output escaped",
+    "mobile and desktop controls tested"
+  ]
+}
