@@ -5,6 +5,18 @@ import {inspectVercel} from './vercel-oidc.mjs';
 import {validToken} from './quota-core.mjs';
 export default {async fetch(req,env){
  const h=req.headers.get('authorization')||'',path=new URL(req.url).pathname;
+ if(path==='/v1/admin/ledger-backup'){
+  const token=h.startsWith('Bearer ')?h.slice(7):'';
+  if(!await verifyGithub(token,{backup:true}))return json({ok:false,error:'unauthorized'},401);
+  if(req.method!=='POST'||!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||'')||!validToken(env.SCC_BRIDGE_INTERNAL_KEY))return json({ok:false,error:'invalid_request'},400);
+  try{
+   const reader=req.body?.getReader();if(!reader)return json({ok:false,error:'invalid_request'},400);
+   const {value,done}=await reader.read();if(done||value.byteLength!==2||new TextDecoder().decode(value)!=='{}'||!(await reader.read()).done){await reader.cancel();return json({ok:false,error:'invalid_request'},400)}
+   const x=await env.PRIVATE_GATEWAY.backup(env.SCC_BRIDGE_INTERNAL_KEY);
+   if(!x||JSON.stringify(x).length>262144)return json({ok:false,error:'backup_unavailable'},503);
+   return json(x);
+  }catch{return json({ok:false,error:'backup_unavailable'},503)}
+ }
  const ovh=/^\/v1\/test\/ovh\/(aider|codex|pullfrog|auditor)$/.exec(path);
  if(ovh){
   const id=h.startsWith('Bearer ')?await nativeIdentity(h.slice(7),ovh[1],{jwks:env.SCC_GITHUB_JWKS_JSON}):null;

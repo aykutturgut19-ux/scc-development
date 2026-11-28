@@ -29,6 +29,16 @@ export class QuotaLedger extends DurableObject {
  block(provider,until){if(!providers.includes(provider))throw Error('unknown_provider');this.ctx.storage.transactionSync(()=>{
   this.ctx.storage.sql.exec('UPDATE quota SET blockedUntil = max(blockedUntil, ?) WHERE provider = ?',until,provider);
  })}
+ async backup(proof){
+  if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return null;
+  // Transactional point-in-time copy. No cleanup, modification, reset, or provider call.
+  return this.ctx.storage.transactionSync(()=>{
+   const s=this.ctx.storage.sql;
+   const payload={quota:[...s.exec('SELECT provider,day,minute,daily,perMinute,blockedUntil FROM quota ORDER BY provider')],requests:[...s.exec('SELECT id,expires FROM requests ORDER BY id')],native_receipts:[...s.exec('SELECT id,worker,status,modelCalls,expires,provider FROM native_receipts ORDER BY id')]};
+   if(payload.quota.length>4||payload.requests.length>128||payload.native_receipts.length>128)throw Error('snapshot_limit');
+   return {capturedAt:new Date().toISOString(),payload};
+  });
+ }
  async ovhTest(input,proof){
   if(!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY)||this.env.SCC_GITHUB_OIDC_ENABLED!=='true')return {status:401,body:{ok:false,error:'unauthorized'}};
   if(!validOvhTest(input))return {status:400,body:{ok:false,error:'invalid_test_scope'}};
@@ -64,6 +74,10 @@ export class QuotaLedger extends DurableObject {
  }
 }
 export class GatewayEntrypoint extends WorkerEntrypoint {
+ async backup(proof){
+  if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return null;
+  return this.env.QUOTA_LEDGER.get(this.env.QUOTA_LEDGER.idFromName('single-free-account-pool-v1')).backup(proof);
+ }
  async ovhTest(input,proof){
   if(!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY)||this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!validOvhTest(input))return {status:403,body:{ok:false,error:'scope_denied'}};
   return this.env.QUOTA_LEDGER.get(this.env.QUOTA_LEDGER.idFromName('single-free-account-pool-v1')).ovhTest(input,proof);
