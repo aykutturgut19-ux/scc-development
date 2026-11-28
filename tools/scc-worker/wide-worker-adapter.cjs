@@ -5,6 +5,9 @@ const known=new Map(checks.map(([id,area,priority])=>['wide-'+id,{area,priority}
 const allowed=Object.freeze(['Aider','Native Codex','Pullfrog','AI Auditor']);
 function quota(env,now=new Date()){
  const date=now.toISOString().slice(0,10),until=env.SCC_WIDE_BUDGET_VALID_UNTIL||'';
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(until))return false;
+ const parsed=new Date(until+'T00:00:00Z');
+ if(!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==until)return false;
  return env.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED==='true'&&/^\d{4}-\d{2}-\d{2}$/.test(until)&&until>=date&&env.SCC_DEV_GROQ_FREE_CONFIRMED==='true';
 }
 function envelope(l){
