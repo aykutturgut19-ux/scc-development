@@ -1,0 +1,67 @@
+name: Issue 59 offline coordinator and consumer acceptance
+on:
+  push:
+    branches: [development/issue59-tool-pilot-20261129]
+    paths: ['.github/workflows/issue59-coordinator-offline.yml']
+permissions:
+  contents: read
+concurrency:
+  group: issue59-native-mcp-offline
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/development/issue59-tool-pilot-20261129' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: a5adf192ee3541e8be22c61de74cfae1c8c4af5d
+          path: queue-ref
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: pullfrog/pullfrog
+          ref: 19ed08a1c60d607423b3096ae625ddb70bc161ca
+          path: pullfrog-ref
+          persist-credentials: false
+      - name: Signed queue permits, SQLite reopen, evidence-only consumers
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod 700 "$GITHUB_WORKSPACE"
+          test "$(git -C queue-ref rev-parse HEAD)" = a5adf192ee3541e8be22c61de74cfae1c8c4af5d
+          test "$(git -C pullfrog-ref rev-parse HEAD)" = 19ed08a1c60d607423b3096ae625ddb70bc161ca
+          export ISSUE59_QUEUE_ENGINE="$GITHUB_WORKSPACE/queue-ref/tools/scc-worker/dynamic-engine.cjs"
+          export ISSUE59_PULLFROG_PAYLOAD="$GITHUB_WORKSPACE/pullfrog-ref/utils/payload.ts"
+          node --test tools/ecosystem/mcp/queue-memory-bridge.test.cjs tools/ecosystem/mcp/offline-coordinator.test.cjs tools/ecosystem/mcp/evidence-consumers.test.cjs
+          node tools/ecosystem/mcp/signed-worker-fixture.cjs "$ISSUE59_QUEUE_ENGINE" "$RUNNER_TEMP/issue59-signed" "$GITHUB_SHA" "$GITHUB_RUN_ID"
+      - name: Install only pinned Codex public client in transient unprivileged directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$(mktemp -d /tmp/issue59-coordinator.XXXXXX)"
+          sudo -n chown nobody:nogroup "$base"
+          printf 'SCC_CLIENT_DIR=%s\n' "$base" >> "$GITHUB_ENV"
+          for file in worker-context-stdio.cjs codex-offline-tool-call.py; do
+            sudo -n install -o nobody -g nogroup -m 400 "tools/ecosystem/mcp/$file" "$base/$file"
+          done
+          sudo -n install -o nobody -g nogroup -m 400 "$RUNNER_TEMP/issue59-signed/codex.json" "$base/codex.json"
+          p="$(dirname "$(command -v node)"):/usr/bin:/bin"
+          sudo -n -u nobody env -i PATH="$p" HOME="$base" LANG=C /bin/sh -c 'cd "$HOME"; exec "$@"' sh timeout 100 npm install --prefix "$base/codex-install" --no-audit --no-fund --ignore-scripts @openai/codex@0.172.0 >"$RUNNER_TEMP/issue59-coord-install.log" 2>&1 || { tail -n 12 "$RUNNER_TEMP/issue59-coord-install.log"; exit 1; }
+      - name: Actual Codex MCP tool call with no model turn, no network
+        shell: bash
+        run: |
+          set -euo pipefail
+          p="$(dirname "$(command -v node)"):/usr/bin:/bin"
+          cd "$RUNNER_TEMP"
+          sudo -n unshare -n -- setpriv --reuid "$(id -u nobody)" --regid "$(id -g nobody)" --clear-groups --no-new-privs env -i PATH="$p" HOME="$SCC_CLIENT_DIR" LANG=C timeout 100 /usr/bin/python3 "$SCC_CLIENT_DIR/codex-offline-tool-call.py" "$SCC_CLIENT_DIR/codex-install/node_modules/.bin/codex" "$(command -v node)" "$SCC_CLIENT_DIR"
+      - name: Cleanup
+        if: always()
+        shell: bash
+        run: |
+          case "$SCC_CLIENT_DIR" in /tmp/issue59-coordinator.*) sudo -n rm -rf -- "$SCC_CLIENT_DIR";; esac
+          rm -rf -- "$RUNNER_TEMP/issue59-signed" "$RUNNER_TEMP/issue59-coord-install.log"
