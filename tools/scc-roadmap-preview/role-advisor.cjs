@@ -31,7 +31,7 @@ function createAdvisor({env=process.env,fetcher=fetch,now=Date.now}={}){
   const local=localContext(data),old=cache.get(role);let selected=old&&now()<old.expires?old:null;
   if(!selected){if(!pending.has(role)){pending.set(role,(async()=>{const x=await pool(role,oidcToken);if(!x)return null;const entry={...x,expires:now()+600000};cache.set(role,entry);return entry;})().finally(()=>pending.delete(role)));}selected=await pending.get(role);}
   if(!selected)return localResult(role,local);
-  return {ok:true,role,source:'notion_mcp',answer:render(role,local,selected.order,selected.provider),mode:'model_assisted_local_analysis',provider:selected.provider,...(central?{transport:'central_gateway'}:{}),writes:0};
+  return {ok:true,role,source:'notion_mcp',answer:render(role,local,selected.order,selected.provider),mode:'model_assisted_local_analysis',provider:selected.provider,...(central?{transport:'central_gateway',authMode:selected.authMode}:{}),writes:0};
  };
 }
 module.exports={createAdvisor,configured,localContext};
