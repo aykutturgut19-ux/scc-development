@@ -1002,6 +1002,13 @@
       "locked browser libraries require newer GLIBC than Ubuntu 22.04",
       "legacy dashboard fixture assertion",
       "three design report contracts"
+    ],
+    "roadmap3Run": "46133709048",
+    "roadmap3Status": "in_progress",
+    "quotaDiagnosticRun": "46133709048",
+    "quotaIssues": [
+      "wide_budget_confirmation_missing",
+      "budget_expiry_missing_or_invalid"
     ]
   },
   "roadmapExecution": {
@@ -1075,5 +1082,57 @@
       "authorizedRequestTest": false,
       "shareLinkCreated": false
     }
+  },
+  "roadmapExecution3": {
+    "date": "2026-11-28",
+    "preview": {
+      "deploymentId": "dpl_GN1Pzg5extfnLTL1cWZvztniD3qF",
+      "url": "https://scc-master-dashboard-integration-gajulz9ld-aykutturgut19-5511.vercel.app",
+      "ready": true,
+      "target": "preview",
+      "mode": "verified_snapshot",
+      "ssoAllDeployments": true,
+      "authenticatedBrowserVerified": false,
+      "syntheticContractRun": "46133818017",
+      "syntheticContractPassed": true,
+      "shareLinkCreated": false,
+      "plants": 85,
+      "market": 73,
+      "capacity": 255,
+      "visits": 49,
+      "samples": 50,
+      "trials": 6,
+      "ambiguousSamples": 1,
+      "privateRawResearchInPreview": false
+    },
+    "research": {
+      "newSources": 10,
+      "newFindings": 102,
+      "newExperiments": 3,
+      "newResults": 15,
+      "totalSources": 25,
+      "totalFindings": 278,
+      "totalExperiments": 7,
+      "totalResults": 34,
+      "privateSchema": true,
+      "fullTextComplete": false
+    },
+    "runtime": {
+      "run": "46133709048",
+      "contracts": "pass",
+      "runtime": "in_progress",
+      "distinctVerifiedPrior": 24,
+      "distinctTotal": 32,
+      "legacyFixtureCorrected": true,
+      "legacyFixtureBrowserVerified": false,
+      "quotaDiagnostics": [
+        "wide_budget_confirmation_missing",
+        "budget_expiry_missing_or_invalid"
+      ],
+      "modelCalls": 0,
+      "paidFallback": false,
+      "centralGeneralDispatch": "not_verified"
+    },
+    "productionWrites": 0
   }
 }
