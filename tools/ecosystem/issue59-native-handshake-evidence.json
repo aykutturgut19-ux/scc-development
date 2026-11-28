@@ -1,0 +1,75 @@
+{
+  "issue": 59,
+  "date": "2026-11-29",
+  "stage": "native MCP handshake passed; bounded repository fixture fix pending acceptance",
+  "observed_run": {
+    "id": 46193752344,
+    "job": 141130180884,
+    "sha": "ff97ca1921c9021eda0b99d98d2a3272e0ae2658",
+    "url": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46193752344",
+    "workflow_conclusion": "failure",
+    "passed": [
+      "fresh PID-namespace proc preflight",
+      "pinned archive SHA256",
+      "allowlisted archive",
+      "native binary size and SHA256",
+      "25 isolation assertions including read-only OS entropy",
+      "native version 0.12.1",
+      "real native MCP initialize",
+      "real native MCP tools/list"
+    ],
+    "failure": {
+      "tool": "index_repository",
+      "error": "/project: path is too broad to index as one root; name a project directory below it",
+      "interpretation": "upstream path policy correctly denied broad root; do not relax policy"
+    }
+  },
+  "previous_rng_run": {
+    "id": 46193658992,
+    "conclusion": "failure",
+    "reason": "write-open test for urandom failed; superseded by successful 25-assertion gate in 46193752344"
+  },
+  "concurrent_change": {
+    "detected": true,
+    "attempted_write_cancelled": true,
+    "acceptance_blob": "001071da7bcba7082680fb53f2b1a20216ffb533",
+    "verified_source_changes": [
+      "dedicated /project/fixture directory",
+      "index call narrowed to /project/fixture",
+      "exact search file assertion updated",
+      "original root fixture retained for OS probe",
+      "persistence false for public artifact; local project-specific DB restart check retained"
+    ],
+    "native_test_of_fix": "not yet observed"
+  },
+  "branch_at_audit": {
+    "commits_ahead": 36,
+    "behind": 0,
+    "active_native_runs": 0
+  },
+  "billing": {
+    "account_hard_stop_independently_verified": false,
+    "current_included_compute_remaining_verified": false,
+    "existing_workflow_flag": "SCC_ACTIONS_HARD_STOP_CONFIRMED == true is configuration, not account-level evidence",
+    "reference": "https://docs.github.com/en/billing/how-tos/set-up-budgets",
+    "decision": "no new hosted job or workflow modification this turn"
+  },
+  "team": {
+    "original_inventory_entries": 20,
+    "new_live_worker_connections": 0,
+    "existing_evidence_preserved": true
+  },
+  "safety": {
+    "new_model_calls_this_turn": 0,
+    "new_hosted_workflow_dispatches_this_turn": 0,
+    "private_code_indexed": false,
+    "production_changes": false,
+    "capacity_changes": false,
+    "superpowers_started": false,
+    "excluded": [
+      "Everything Claude Code",
+      "Ruflo"
+    ]
+  },
+  "next": "Once exact account-level zero-overage hard-stop and remaining compute are independently verified, review branch head and active runs; permit one bounded acceptance at the narrow fixture path. Require successful real indexing, exact search, restart-persisted project DB, and clean isolation. Do not infer worker integration from synthetic handshake. Then verify each worker's actual model-free connection before starting Superpowers."
+}
