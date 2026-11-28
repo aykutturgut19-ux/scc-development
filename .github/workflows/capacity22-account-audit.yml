@@ -1,0 +1,48 @@
+name: Capacity 2.2 exact-account read-only analytics audit
+on:
+  push:
+    branches: [development/capacity22-20261128]
+    paths: ['.github/workflows/capacity22-account-audit.yml']
+permissions: {}
+jobs:
+  audit:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read-only account plan, model-specific aggregates, sampling and rate metadata
+        env:
+          CF_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.SCC_CF_ACCOUNT_ID }}
+          GROQ_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
+          OR_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
+        run: |
+          node --input-type=module <<'NODE'
+          const log=(kind,x)=>console.log('CAP22_'+kind+' '+JSON.stringify(x));
+          const get=async(url,opts={})=>{try{const r=await fetch(url,{...opts,redirect:'error',signal:AbortSignal.timeout(12000)});let j=null;try{j=await r.json()}catch{}return {status:r.status,j,h:r.headers}}catch{return {status:0,j:null,h:new Headers()}}};
+          const b=x=>({Authorization:'Bearer '+x});
+          const num=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0?x:null;
+          const {CF_TOKEN:t,CF_ACCOUNT:a,GROQ_KEY:g,OR_KEY:o}=process.env;
+          if(t&&/^[a-f0-9]{32}$/.test(a||'')){
+            const base='https://api.cloudflare.com/client/v4/accounts/'+a;
+            const subs=await get(base+'/subscriptions',{headers:b(t)});
+            const account=await get(base,{headers:b(t)});
+            const core=await get(base+'/workers/scripts/scc-private-free-gateway-test/settings',{headers:b(t)});
+            const bridge=await get(base+'/workers/scripts/scc-private-gateway-bridge-test/settings',{headers:b(t)});
+            const model=x=>['free','bundled','unbound','standard','paid'].includes(x)?x:null;
+            log('PLAN',{subscriptionsHTTP:subs.status,subscriptions:subs.j?.success===true&&Array.isArray(subs.j.result)?subs.j.result.length:null,accountHTTP:account.status,accountUsageModel:model(account.j?.result?.settings?.usage_model),coreHTTP:core.status,coreUsageModel:model(core.j?.result?.usage_model),bridgeHTTP:bridge.status,bridgeUsageModel:model(bridge.j?.result?.usage_model),exactHardStopVerified:false});
+            const day=new Date().toISOString().slice(0,10),q=async(fields,limit=100)=>get('https://api.cloudflare.com/client/v4/graphql',{method:'POST',headers:{...b(t),'Content-Type':'application/json'},body:JSON.stringify({query:'query($a:string!,$d:Date!){viewer{accounts(filter:{accountTag:$a}){aiInferenceAdaptiveGroups(limit:'+limit+',filter:{date:$d}){'+fields+'}}}}',variables:{a,d:day}})});
+            const shape=r=>({status:r.status,errors:r.j?.errors?.length||0,rows:r.j?.data?.viewer?.accounts?.[0]?.aiInferenceAdaptiveGroups});
+            const sum='count sum{totalNeurons totalInputTokens totalOutputTokens}';
+            const total=shape(await q(sum+' avg{sampleInterval}',1));
+            const plain=total.errors||!Array.isArray(total.rows)?shape(await q(sum,1)):total;
+            const grouped=shape(await q(sum+' dimensions{modelId requestSource} avg{sampleInterval}'));
+            const groups=grouped.errors||!Array.isArray(grouped.rows)?shape(await q(sum+' dimensions{modelId requestSource}')):grouped;
+            const row=plain.rows?.[0];const groupedSum=Array.isArray(groups.rows)?groups.rows.reduce((v,x)=>({requests:v.requests+(num(x.count)||0),neurons:v.neurons+(num(x.sum?.totalNeurons)||0)}),{requests:0,neurons:0}):null;
+            const sample=Array.isArray(groups.rows)?groups.rows.map(x=>num(x.avg?.sampleInterval)):null;
+            log('CF_ANALYTICS',{date:day,http:plain.status,aggregateErrors:plain.errors,requests:num(row?.count),neurons:num(row?.sum?.totalNeurons),inputTokens:num(row?.sum?.totalInputTokens),outputTokens:num(row?.sum?.totalOutputTokens),aggregateSampleInterval:num(row?.avg?.sampleInterval),groupHTTP:groups.status,groupErrors:groups.errors,groupCount:groups.rows?.length??null,groupedSum,sampleIntervals:sample,groupLimit:100,completeBillingBaseline:false,reason:'adaptive sampling and late events not ruled out'});
+          }else log('PLAN',{credentialPresent:false});
+          if(g){const r=await get('https://api.groq.com/openai/v1/models',{headers:b(g)});const names=['x-ratelimit-limit-requests','x-ratelimit-remaining-requests','x-ratelimit-limit-tokens','x-ratelimit-remaining-tokens','x-ratelimit-reset-requests','x-ratelimit-reset-tokens'];const h={};for(const k of names){const v=r.h.get(k);if(v&&/^[0-9hms.d]+$/.test(v)&&v.length<32)h[k]=v}log('GROQ',{http:r.status,modelAvailable:r.j?.data?.some(x=>x.id==='openai/gpt-oss-120b')===true,rateHeaders:h,exactAccountLimitVerified:false})}
+          if(o){const r=await get('https://openrouter.ai/api/v1/key',{headers:b(o)}),d=r.j?.data;log('OPENROUTER',{http:r.status,freeTier:d?.is_free_tier===true,dailyCreditSpend:num(d?.usage_daily),remainingCredits:num(d?.limit_remaining),deprecatedRateLimitRequests:num(d?.rate_limit?.requests),remainingDailyRequestsVerified:false})}
+          log('ZERO_MODEL_CALLS',{calls:0,mutations:0});
+          NODE
