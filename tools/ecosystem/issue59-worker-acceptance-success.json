@@ -1,0 +1,96 @@
+{
+  "issue": 59,
+  "date": "2026-11-29",
+  "stage": "native search to actual queue and model-free client acceptance",
+  "baseline_native_run": 46194988591,
+  "queue_source": {
+    "ref": "feature/scc-native-workers-20261127",
+    "commit": "a5adf192ee3541e8be22c61de74cfae1c8c4af5d",
+    "blob": "f0d754a6beedd5630e190fa1016c7aeee43839b8",
+    "scope": "actual reconcile/claim/finish functions, synthetic in-memory ledger only; no live queue mutation"
+  },
+  "first_run": {
+    "id": 46195631276,
+    "conclusion": "failure",
+    "passed": [
+      "actual queue policy tests",
+      "native isolation, index, exact query, restart persistence",
+      "four role-specific real native reference bundles"
+    ],
+    "failure": "Aider 0.86.2 requires Python >=3.10,<3.13; default runner Python unsupported",
+    "fixed": "setup-python pinned v5.6.0, Python 3.11; isolated install cwd"
+  },
+  "accepted_run": {
+    "id": 46195748096,
+    "job": 141136415738,
+    "commit": "cb03d473813ed983a033fcba2a7b2bd2ffda72ce",
+    "url": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46195748096",
+    "conclusion": "success",
+    "checks": {
+      "queue_bridge": 19,
+      "synthetic_worker_fixture": 13,
+      "existing_local_worker": 5,
+      "policy_contract": 28,
+      "grouped_search_contract": 14,
+      "context_benchmark": 14,
+      "isolation": 25,
+      "real_native_mcp": true,
+      "real_native_search": true,
+      "private_temporary_sqlite_restart": true,
+      "actual_queue_role_bundles": 4,
+      "actual_aider_readonly_context": true,
+      "actual_codex_app_server_discovery": true,
+      "cleanup": true
+    },
+    "scope": "native fixture and pinned actual queue engine, no private repository content passed to engine/client, no model calls, no live task dispatch"
+  },
+  "worker_status": [
+    {
+      "worker": "Aider",
+      "version": "0.86.2",
+      "actual_client_verified": true,
+      "proof": "REAL_AIDER_READONLY_CONTEXT_PASS; actual --show-prompts contains native fixture snippet supplied as --read, file hash unchanged; no inference"
+    },
+    {
+      "worker": "Codex",
+      "version": "0.172.0",
+      "actual_client_verified": true,
+      "proof": "REAL_CODEX_MCP_DISCOVERY_PASS; app-server mcpServerStatus/list saw initialized bounded MCP adapter and exact one tool; no thread or model; not an actual tool invocation by agent"
+    },
+    {
+      "worker": "Pullfrog",
+      "actual_client_verified": false,
+      "proof": "QUEUE_NATIVE_CONTEXT_PASS pullfrog; actual pinned action documents prompt_file but action invokes model; no invocation"
+    },
+    {
+      "worker": "AI Denetçi",
+      "actual_client_verified": false,
+      "proof": "QUEUE_NATIVE_CONTEXT_PASS ai-auditor; existing queue-review-structured.cjs directly calls Groq; no invocation"
+    }
+  ],
+  "revision_cache": {
+    "implemented": "SHA256 of engine/profile + exact revision + ordered reviewed paths and file content digests, verified reuse policy and stale/changed-content refusal",
+    "tested": true,
+    "persistent_private_service": false,
+    "private_code_indexed": false,
+    "warning": "No ongoing DB store or actual index reuse across cloud jobs yet; receipt trusted by coordinator, not cryptographic authentication."
+  },
+  "safety": {
+    "hosted_jobs_this_stage": 2,
+    "max_minutes_each": 10,
+    "owner_no_payment_method": true,
+    "remaining_free_compute_last_screenshot_usd": 5.49,
+    "actual_billing_after_runs_not_verified": true,
+    "model_requests": 0,
+    "production_changes": 0,
+    "capacity_changes": 0,
+    "private_index": false,
+    "live_queue_mutations": 0,
+    "superpowers_activated": false,
+    "excluded": [
+      "Everything Claude Code",
+      "Ruflo"
+    ]
+  },
+  "next": "Avoid repeat setup. Add model-free explicit consumption entrypoints to Pullfrog routing and auditor review boundary, verify pinned source execution without inference and actual Codex tool call where supported. Implement authenticated coordinator and private persistent index receipt on authorized host; no live migration until quota proof. Then bounded Superpowers adoption; keep original 20 inventory and statuses."
+}
