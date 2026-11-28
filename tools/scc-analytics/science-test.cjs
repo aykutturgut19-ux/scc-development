@@ -1,0 +1,6 @@
+'use strict';const a=require('node:assert/strict'),m=require('./science-engine.js'),d=require('./science-snapshot.json');
+a.equal(d.experiments.length,11);a.equal(d.experiments.flatMap(e=>e.results).length,50);a.equal(d.experiments.filter(e=>e.family==='amine_pce').length,2);a.equal(d.experiments.filter(e=>e.family==='amine_mixture').length,3);a.equal(d.experiments.filter(e=>e.family==='unknown').length,6);a.equal(d.experiments.filter(e=>e.mineralogy!==null).length,0);a.equal(d.experiments.filter(e=>e.mill!==null).length,2);a.equal(d.experiments.filter(e=>e.clinker!==null).length,6);a.equal(d.costRecords,0);
+a.deepEqual(m.compare({metric:'blaine',unit:'m2/kg',base:389,trial:411}),{base:3890,trial:4110,unit:'cm2/g',delta:220,relative:220/3890*100});
+a.equal(m.compare({metric:'specific_energy',unit:'kWh/t',base:0,trial:2}).relative,null);a.equal(m.compare({metric:'x',unit:'MPa',base:null,trial:2}).delta,null);
+a.equal(m.filter(d,{family:'amine_pce',metric:'compressive_strength'}).length,2);a(m.filter(d).every(e=>e.independent===false));a.equal(m.cost({dose:500,price:2,energySaving:2,electricity:.1,clinkerPoints:3,clinkerCost:50,replacementCost:20}).status,'scenario_only');a.equal(m.cost({dose:null}),null);
+console.log('CCI_SCIENCE_11_EXPERIMENTS_50_RESULTS_CONTRACT_PASS');
