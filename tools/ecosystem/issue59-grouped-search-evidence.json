@@ -1,0 +1,85 @@
+{
+  "issue": 59,
+  "date": "2026-11-29",
+  "stage": "grouped upstream search contract and host preflight rerun",
+  "prior_head": "fd7679c95e0ba9b0926f15d93e85c7c4a09b0827",
+  "tested_sources": {
+    "pilot": "0c954a47e4326078cfcb1ae41da3973effdebfc2",
+    "worker": "63dd8336bbc9041d201392f193a6109b7ae131f5",
+    "worker_tests": "2a379cd1956a97d48a4ef3f43d447c8b63f56a1a",
+    "legacy_mcp_test": "b45ac545182bcd0d51b1ccd0cc42c68914306ad6",
+    "legacy_mcp_server": "c82cdeb2f7a8631ee0cae3133a1949ff6de00961",
+    "native_search_contract": "b67492b3250d9b451b614ef910deb102c67dc61e",
+    "native_worker_fixture": "b3c1b3b75bc6db2c6ac9b2fd57a5c88c85149117",
+    "host_preflight": "b2b6f2966eb7f4db6b68ef00eb853591c1dc6783"
+  },
+  "verified_archive_sha256": "8c3d0341064301e78ecc84cf7348d4e2c6562a0f57448243ea560aaa34de36c1",
+  "verified_binary_sha256": "77745491f0a9c346d6da23eed4d92b5feaa31a27a883c9faa4fa9f47c8183705",
+  "local_tests": {
+    "existing_contract": 28,
+    "existing_worker": 5,
+    "legacy_mcp_stdio": "pass",
+    "grouped_search_contract": 14,
+    "worker_fixture_and_context": 13
+  },
+  "host_preflight": {
+    "result": "blocked",
+    "diagnostic": "fsmount() failed: VFS: Mount too revealing",
+    "fallback_to_host_proc": false
+  },
+  "native_acceptance": {
+    "source_blob": "c831c0daf8747d328b85efad7b666cb67959e499",
+    "status": "prepared, not executed; fails closed on host preflight",
+    "changes": [
+      "fresh namespace preflight before extraction or execution",
+      "strict grouped search page and exact fixture row",
+      "index result exact project and no shareable artifact",
+      "project-specific SQLite persistence rather than any DB"
+    ]
+  },
+  "benchmark": {
+    "scope": "42 synthetic files, mock grouped search response, full repository JSON vs selective query response plus identical relevant snippets; not fair evidence of superiority over efficient grep, not native performance",
+    "baseline_bytes_per_task": 2515,
+    "candidate_bytes": [
+      337,
+      337,
+      340
+    ],
+    "token_reduction": null,
+    "actual_neurons": 0,
+    "actual_model_requests": 0
+  },
+  "team": {
+    "manifest_entries": 20,
+    "live_connections_verified_this_stage": 0,
+    "historical_evidence_preserved": true,
+    "missing_current_runtime": [
+      "Agent Canvas",
+      "Codex Remote",
+      "GitHub Codespaces"
+    ]
+  },
+  "remaining": [
+    "fresh private Linux PID namespace with procfs support",
+    "current account free compute quota and zero overage hard stop",
+    "real native initialize/list/index/search and restart persistence",
+    "actual native worker connections",
+    "real token measurement and gateway quota proof",
+    "Superpowers after native acceptance"
+  ],
+  "alternatives": {
+    "github_actions": "candidate, private repo compute billing requires owner verification; no dispatch",
+    "codespaces": "candidate; account compute/storage and sandbox capability unverified; not persistent free host",
+    "local_linux": "candidate if available; no hosted billing; requires authorized compatible host"
+  },
+  "safety": {
+    "private_index": false,
+    "new_model_calls": 0,
+    "hosted_workflow_dispatches": 0,
+    "production_changes": 0,
+    "capacity_changes": 0,
+    "global_install": false,
+    "superpowers_started": false,
+    "ecc_ruflo_excluded": true
+  }
+}
