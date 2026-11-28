@@ -1,4 +1,4 @@
-name: SCC roadmap 06 free AI quota recovery and protected role contracts
+name: SCC roadmap 06 free AI quota recovery and retry-after regression
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
