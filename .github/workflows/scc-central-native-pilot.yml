@@ -1,4 +1,4 @@
-name: SCC isolated native client shared quota pilot
+name: SCC isolated native Aider Python compatibility retry
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 2
     outputs:
       base: ${{ steps.verify.outputs.base }}
+      roles: ${{ steps.verify.outputs.roles }}
     steps:
       - name: Verify exact shared gateway and free budget, no writes
         id: verify
@@ -28,18 +29,22 @@ jobs:
           assert(/^[a-f0-9]{32}$/.test(a||'')&&t&&/^\d{4}-\d{2}-\d{2}$/.test(date||'')&&date>=new Date().toISOString().slice(0,10));
           const get=async(path)=>{const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+a+'/workers'+path,{headers:{Authorization:'Bearer '+t},redirect:'error',signal:AbortSignal.timeout(15000)}),j=await r.json();assert(r.ok&&j.success===true);return j.result};
           for(const [name,version,enabled] of [['scc-private-free-gateway-test','323d627b-9e46-4999-8ce5-aa9ef69bd022',false],['scc-private-gateway-bridge-test','d1809bd7-d7f8-47b8-999d-fca1fdf3df76',true]]){const d=await get('/scripts/'+name+'/deployments');assert.deepEqual(d.deployments[0].versions,[{version_id:version,percentage:100}]);const route=await get('/scripts/'+name+'/subdomain');assert.equal(route.enabled,enabled);assert.equal(route.previews_enabled,false)}
-          const sub=(await get('/subdomain')).subdomain;assert(/^[a-z0-9-]{1,63}$/.test(sub));fs.appendFileSync(process.env.GITHUB_OUTPUT,'base=https://scc-private-gateway-bridge-test.'+sub+'.workers.dev\n');console.log('SCC_NATIVE_PREFLIGHT_PASS');
+          const sub=(await get('/subdomain')).subdomain;assert(/^[a-z0-9-]{1,63}$/.test(sub));fs.appendFileSync(process.env.GITHUB_OUTPUT,'base=https://scc-private-gateway-bridge-test.'+sub+'.workers.dev\n');fs.appendFileSync(process.env.GITHUB_OUTPUT,'roles=aider\n');console.log('SCC_NATIVE_PREFLIGHT_PASS');
           NODE
   aider:
     needs: [preflight]
-    if: always() && needs.preflight.result == 'success'
+    if: always() && needs.preflight.result == 'success' && contains(needs.preflight.outputs.roles, 'aider')
     runs-on: ubuntu-latest
     timeout-minutes: 6
     permissions:
       id-token: write
     steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - name: Install pinned native Aider without repo checkout or provider key
         run: |
+          python -c 'import sys; assert sys.version_info[:2] == (3,11)'
           python -m venv "$RUNNER_TEMP/aider-env"
           "$RUNNER_TEMP/aider-env/bin/pip" install --disable-pip-version-check 'aider-chat==0.86.2' >/dev/null
       - name: Obtain isolated workload identity after next quota window
@@ -84,7 +89,7 @@ jobs:
           NODE
   codex:
     needs: [preflight, aider]
-    if: always() && needs.preflight.result == 'success'
+    if: always() && needs.preflight.result == 'success' && contains(needs.preflight.outputs.roles, 'codex')
     runs-on: ubuntu-latest
     timeout-minutes: 6
     permissions:
@@ -154,7 +159,7 @@ jobs:
           NODE
   pullfrog:
     needs: [preflight, codex]
-    if: always() && needs.preflight.result == 'success' && vars.SCC_PULLFROG_BYOK_CONFIRMED == 'true'
+    if: always() && needs.preflight.result == 'success' && vars.SCC_PULLFROG_BYOK_CONFIRMED == 'true' && contains(needs.preflight.outputs.roles, 'pullfrog')
     runs-on: ubuntu-latest
     timeout-minutes: 6
     permissions:
@@ -219,7 +224,7 @@ jobs:
           NODE
   auditor:
     needs: [preflight, pullfrog]
-    if: always() && needs.preflight.result == 'success'
+    if: always() && needs.preflight.result == 'success' && contains(needs.preflight.outputs.roles, 'auditor')
     runs-on: ubuntu-latest
     timeout-minutes: 6
     permissions:
