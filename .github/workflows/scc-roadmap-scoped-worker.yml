@@ -29,7 +29,7 @@ jobs:
           const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
           const l=JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP,'ledger.json')));
           a.equal(l.policy.production,false);a.equal(l.policy.paidFallback,false);a.equal(l.policy.maxTasksPerRun,1);
-          const t=l.tasks['scoped-ledger-resolution-evidence'];a.equal(t.state,'claimed');a.equal(t.claim,'roadmap02-single-dispatch');a.equal(t.attempts,1);
+          const t=l.tasks['scoped-ledger-resolution-evidence'];a.equal(t.state,'claimed');a.equal(t.claim,'roadmap03-quota-confirmed-retry');a.equal(t.attempts,2);a.equal(t.modelCalls,0);
           function probe(mod){const l={version:1,policy:{production:false,paidFallback:false,maxTasksPerRun:1,maxAttempts:2},tasks:{},history:[]};const c=mod.checks[0];const x={id:c[0],area:c[1],priority:c[2],rel:c[3],status:'fail'};mod.reconcile(l,[x],'1');mod.reconcile(l,[{...x,status:'pass'}],'2');const t=l.tasks['wide-'+x.id];return t.state==='resolved_observation'&&t.checkStatus==='pass'&&t.run==='2'}
           a.equal(probe(require(path.join(process.env.RUNNER_TEMP,'before.cjs'))),false);
           a.equal(probe(require('./tools/scc-worker/wide-discovery.cjs')),true);
