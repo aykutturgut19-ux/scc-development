@@ -1959,13 +1959,13 @@
           },
           "core": {
             "name": "scc-private-free-gateway-test",
-            "version": "323d627b-9e46-4999-8ce5-aa9ef69bd022",
+            "version": "be2f1681-18ce-4a0e-99f2-e8b9254910cb",
             "routeEnabled": false,
             "previewUrlsEnabled": false
           },
           "bridge": {
             "name": "scc-private-gateway-bridge-test",
-            "version": "d1809bd7-d7f8-47b8-999d-fca1fdf3df76",
+            "version": "c56fbee5-2c22-486f-8265-e9352059877d",
             "routeEnabled": true,
             "previewUrlsEnabled": false,
             "access": "GitHub OIDC exact workflow/ref/repo/audience; anonymous triage only"
@@ -2069,7 +2069,17 @@
               "centralModeExclusive": true,
               "actualUserSessionVerified": false,
               "token": "exact Vercel preview owner/project/environment RS256, no production, no provider key sent",
-              "privateDataForwarded": false
+              "privateDataForwarded": false,
+              "actualBuildIdentityTest": {
+                "verified": true,
+                "deploymentId": "dpl_2VodYgz4F3RN4JgWbjWSmpCeSVzF",
+                "scope": "real Preview build OIDC, anonymous only; not user session",
+                "analyst": 200,
+                "agent": 429,
+                "provider": "groq",
+                "modelCalls": 1,
+                "additionalModelCalls": 0
+              }
             },
             "cloudRoleUpgrade": {
               "run": "46148708374",
@@ -2109,19 +2119,57 @@
                   "modelCalls": 1
                 },
                 "pullfrog": {
-                  "verified": false,
-                  "initialRun": "46149236755",
-                  "initialJob": "140992321183",
-                  "initialFailure": "synthetic git missing origin; no model receipt",
-                  "retryRun": "46149551342"
+                  "verified": true,
+                  "run": "46150635587",
+                  "job": "140996326721",
+                  "provider": "groq",
+                  "modelCalls": 1,
+                  "initialFailures": [
+                    "missing synthetic git origin",
+                    "structured output tool not called (409)",
+                    "SDK acknowledgement rejected (400)"
+                  ],
+                  "scope": "real fixed anonymous model output converted into only local set_output; receipt-gated zero-model acknowledgement, client validates actual structured result"
                 }
+              },
+              "allFourActualNativeFixtureClientsVerified": true,
+              "actualCrossNativeQuota": {
+                "verified": true,
+                "run": "46150635587",
+                "status": 429,
+                "additionalModelCalls": 0,
+                "first": "pullfrog",
+                "second": "auditor"
+              },
+              "lastGatewayDeploy": {
+                "run": "46150532506",
+                "commit": "428f14e5c09768108568bed96b9fce8ed0f97e2a",
+                "liveRegressionPass": true
               }
             },
             "productionUnchanged": true,
             "paidFallback": false,
             "globalQuotaVerified": false,
             "actualCrossClientQuotaTestPending": true,
-            "expiry": "2026-11-30"
+            "expiry": "2026-11-30",
+            "actualCrossPlatformSameMinuteProofPending": true,
+            "sharedLedgerFixtureScopeVerified": true,
+            "stableDispatcher": {
+              "run": "46150699416",
+              "commit": "d9272c6829d54bc98d86b48bacabf123c66336d9",
+              "pass": true,
+              "logs": [
+                "2026-11-28T13:39:55.1483287Z SCC_CENTRAL_STABLE_AUTH_PASS",
+                "2026-11-28T13:39:55.1492920Z SCC_CENTRAL_QUEUE_RESULT={\"state\":\"no_ready_task\",\"modelCalls\":0,\"worker\":null,\"productionWrites\":0,\"transport\":null}"
+              ]
+            },
+            "remaining": [
+              "protected preview actual user session role check",
+              "real cross-platform same-window proof",
+              "general native private-task adapter and old direct workflows retirement",
+              "budget renewal after 2026-11-30",
+              "full FreeLLMAPI host separate"
+            ]
           }
         }
       },
