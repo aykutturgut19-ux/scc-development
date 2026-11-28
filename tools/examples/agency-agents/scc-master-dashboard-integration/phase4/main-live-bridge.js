@@ -23,5 +23,6 @@
   }catch{return new Response(JSON.stringify({ok:false}),{status:502,headers:{'Content-Type':'application/json'}});}
  }
  async function factory(id){if(!/^[a-f0-9]{32}$/i.test(id))throw Error('factory_id');const x=await load(),f=x.factories.find(p=>p.id===id.toLowerCase());if(!f)throw Error('factory_missing');return {factory:f,asOf:x.asOf,source:x.mode};}
- window.SCCLive={load,fetchRead,factory};
+ function notionId(value){try{const u=new URL(value);if(u.protocol!=='https:'||!['app.notion.com','www.notion.so','notion.so'].includes(u.hostname)||u.username||u.password)return null;return u.pathname.match(/([a-f0-9]{32})\/?$/i)?.[1]?.toLowerCase()||null}catch{return null}}
+ window.SCCLive={load,fetchRead,factory,notionId};
 })();
