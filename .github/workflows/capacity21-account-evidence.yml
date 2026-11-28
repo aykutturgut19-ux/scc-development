@@ -1,0 +1,45 @@
+name: Capacity 2.1 account usage read-only
+on:
+  push:
+    branches: [development/capacity21-20261128]
+    paths: ['.github/workflows/capacity21-account-evidence.yml']
+permissions: {}
+jobs:
+  evidence:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Account-level metadata only; no inference
+        env:
+          CF_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.SCC_CF_ACCOUNT_ID }}
+          GROQ_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
+          OR_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
+          GEMINI_KEY: ${{ secrets.SCC_DEV_GEMINI_API_KEY }}
+          GEMINI_LEGACY_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          node --input-type=module <<'NODE'
+          const log=(provider,data)=>console.log('CAP21_ACCOUNT '+JSON.stringify({provider,...data}));
+          const num=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0?x:null;
+          const bearer=x=>({Authorization:'Bearer '+x});
+          const request=async(url,opts)=>{try{const r=await fetch(url,{...opts,redirect:'error',signal:AbortSignal.timeout(12000)});let j=null;try{j=await r.json()}catch{}return {status:r.status,j,h:r.headers}}catch{return {status:0,j:null,h:new Headers()}}};
+          const {CF_TOKEN,CF_ACCOUNT,GROQ_KEY,OR_KEY}=process.env;
+          const now=new Date(),date=now.toISOString().slice(0,10);
+          if(CF_TOKEN&&/^[a-f0-9]{32}$/.test(CF_ACCOUNT||'')){
+            const q='query($account: string!, $day: Date!) { viewer { accounts(filter:{accountTag:$account}) { aiInferenceAdaptiveGroups(limit:1,filter:{date:$day}) { count sum { totalNeurons totalInputTokens totalOutputTokens } } } } }';
+            const a=await request('https://api.cloudflare.com/client/v4/graphql',{method:'POST',headers:{...bearer(CF_TOKEN),'Content-Type':'application/json'},body:JSON.stringify({query:q,variables:{account:CF_ACCOUNT,day:date}})});
+            const accounts=a.j?.data?.viewer?.accounts;const rows=accounts?.[0]?.aiInferenceAdaptiveGroups;const row=rows?.[0];const ok=a.status===200&&!(a.j?.errors?.length)&&accounts?.length===1&&rows?.length===1&&num(row?.sum?.totalNeurons)!==null;
+            log('cloudflare/ai',{status:a.status,day:date,graphqlErrors:Array.isArray(a.j?.errors)?a.j.errors.length:null,analyticsObserved:ok,observedNeurons:ok?num(row.sum.totalNeurons):null,observedRequests:ok?num(row.count):null,observedInputTokens:ok?num(row.sum.totalInputTokens):null,observedOutputTokens:ok?num(row.sum.totalOutputTokens):null,accountBaselineComplete:false,modelCalls:0});
+          }else log('cloudflare/ai',{credentialPresent:false,modelCalls:0});
+          if(GROQ_KEY){const a=await request('https://api.groq.com/openai/v1/models',{headers:bearer(GROQ_KEY)});
+            const h={};for(const k of ['x-ratelimit-limit-requests','x-ratelimit-remaining-requests','x-ratelimit-limit-tokens','x-ratelimit-remaining-tokens','x-ratelimit-reset-requests','x-ratelimit-reset-tokens']){const v=a.h.get(k);if(v&&/^[0-9hms.d]+$/.test(v)&&v.length<32)h[k]=v;}
+            log('groq',{status:a.status,modelAvailable:a.j?.data?.some(x=>x.id==='openai/gpt-oss-120b')===true,metadataHeaders:h,organizationLimitVerified:false,modelCalls:0});
+          }else log('groq',{credentialPresent:false,modelCalls:0});
+          if(OR_KEY){const a=await request('https://openrouter.ai/api/v1/key',{headers:bearer(OR_KEY)});const d=a.j?.data;log('openrouter/free',{status:a.status,freeTier:d?.is_free_tier===true,remainingCredits:num(d?.limit_remaining),dailyCreditSpend:num(d?.usage_daily),dailyRequestCountVerified:false,modelCalls:0});}
+          else log('openrouter/free',{credentialPresent:false,modelCalls:0});
+          const g=process.env.GEMINI_KEY||process.env.GEMINI_LEGACY_KEY;
+          if(g){const a=await request('https://generativelanguage.googleapis.com/v1beta/models?pageSize=10',{headers:{'x-goog-api-key':g}});log('gemini',{status:a.status,modelListReadable:Array.isArray(a.j?.models),freePlanVerified:false,publicOnly:true,modelCalls:0})}
+          else log('gemini',{credentialPresent:false,publicOnly:true,modelCalls:0});
+          console.log('CAP21_ZERO_MODEL_CALLS');
+          NODE
