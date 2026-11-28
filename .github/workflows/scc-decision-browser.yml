@@ -1,0 +1,27 @@
+name: CCI weekly decision support browser acceptance
+on:
+  push:
+    branches: [fix/scc-roadmap06-factory-contract-20261128]
+    paths: ['.github/workflows/scc-decision-browser.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.ref == 'refs/heads/fix/scc-roadmap06-factory-contract-20261128' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install exact locked Chromium and verify executable
+        run: |
+          set -euo pipefail
+          npm ci --prefix tools/browser --no-audit --no-fund
+          PLAYWRIGHT_BROWSERS_PATH="$PWD/tools/cache/playwright" node tools/browser/node_modules/playwright/cli.js install chromium --no-shell
+          node -e 'const a=require("node:assert/strict"),fs=require("node:fs"),c=require("node:crypto"),l=require("./tools/browser/browser.lock.json");a.equal(c.createHash("sha256").update(fs.readFileSync(l.executable_relative)).digest("hex"),l.executable_sha256)'
+          env -i PATH="$PATH" HOME=/tmp CI=true SCC_CHROME_HOST_LIBS=1 tools/browser/chrome-safe --version
+      - name: Run exact decision page with synthetic private API and real dated scientific snapshot; block external network
+        run: |
+          set -euo pipefail
+          sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp CI=true SCC_CHROME_HOST_LIBS=1 node tools/scc-analytics/decision-browser.test.mjs' _ "$(id -un)" "$PATH"
