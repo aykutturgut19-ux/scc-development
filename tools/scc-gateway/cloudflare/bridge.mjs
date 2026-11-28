@@ -1,9 +1,24 @@
 import {json,parse} from './gateway.mjs';
-import {verifyGithub} from './github-oidc.mjs';
+import {nativePath,readNative} from './native-fixtures.mjs';
+import {verifyGithub,nativeIdentity} from './github-oidc.mjs';
 import {verifyVercel} from './vercel-oidc.mjs';
 import {validToken} from './quota-core.mjs';
 export default {async fetch(req,env){
  const h=req.headers.get('authorization')||'',path=new URL(req.url).pathname;
+ const native=nativePath(path);
+ if(native){
+  const id=h.startsWith('Bearer ')?await nativeIdentity(h.slice(7),native.worker,{jwks:env.SCC_GITHUB_JWKS_JSON}):null;
+  if(!id)return json({ok:false,error:'unauthorized'},401);
+  if(!validToken(env.SCC_BRIDGE_INTERNAL_KEY))return json({ok:false,error:'gateway_unavailable'},503);
+  try{
+   if(native.endpoint==='receipt'&&req.method==='GET'){const receipt=await env.PRIVATE_GATEWAY.nativeReceipt(id,native.worker,env.SCC_BRIDGE_INTERNAL_KEY);return receipt?json(receipt):json({error:'receipt_missing'},404)}
+   if(native.endpoint==='models'&&req.method==='GET')return json({object:'list',data:[{id:'scc-free-native',object:'model',created:0,owned_by:'scc-gateway'}]});
+   const body=await readNative(req,native.worker,native.endpoint);if(!body)return json({error:{message:'invalid_native_fixture',code:'invalid_native_fixture'}},400);
+   const r=await env.PRIVATE_GATEWAY.native({...body,id},env.SCC_BRIDGE_INTERNAL_KEY);
+   if(!r||![200,400,401,403,409,429,502,503].includes(r.status)||!['application/json','text/event-stream'].includes(r.contentType)||typeof r.body!=='string'||r.body.length>131072)return json({ok:false,error:'gateway_unavailable'},503);
+   return new Response(r.body,{status:r.status,headers:{'content-type':r.contentType,'cache-control':'private, no-store','x-content-type-options':'nosniff',...(r.retryAfter?{'retry-after':r.retryAfter}:{}),'x-scc-model-calls':String(r.modelCalls||0)}});
+  }catch{return json({ok:false,error:'gateway_unavailable'},503)}
+ }
  const roleRoute=path==='/v1/role-order';
  const permitted=h.startsWith('Bearer ')&&(roleRoute?await verifyVercel(h.slice(7)):await verifyGithub(h.slice(7),{jwks:env.SCC_GITHUB_JWKS_JSON}));
  if(!permitted)return json({ok:false,error:'unauthorized'},401,{'x-scc-auth-layer':'bridge-v4'});
