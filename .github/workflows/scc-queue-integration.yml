@@ -11,6 +11,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   claim:
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
     if: github.ref == 'refs/heads/feature/scc-native-workers-20261127'
     runs-on: ubuntu-22.04
     timeout-minutes: 4
