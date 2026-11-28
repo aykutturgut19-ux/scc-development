@@ -61,5 +61,6 @@ jobs:
           console.log('SCC_SQLITE_SNAPSHOT_COUNTS '+JSON.stringify({quota:p.quota.length,requests:p.requests.length,receipts:p.native_receipts.length,capturedAt:x.capturedAt,sha256:createHash('sha256').update(raw).digest('hex')}));
           // Private repository job log; only quota metadata and pseudonymous request IDs. No credentials or prompts.
           for(let i=0;i<raw.length;i+=3000)console.log('SCC_PRIVATE_SQLITE_CHUNK '+String(i/3000).padStart(3,'0')+' '+Buffer.from(raw.slice(i,i+3000)).toString('base64'));
+          console.log('SCC_QUOTA_READ_ONLY '+JSON.stringify({capturedAt:x.capturedAt,utcDay:Math.floor(Date.parse(x.capturedAt)/86400000),quota:p.quota.map(({provider,day,daily,perMinute,blockedUntil})=>({provider,day,daily,perMinute,blockedUntil}))}));
           console.log('SCC_SQLITE_BACKUP_READ_ONLY_PASS');
           NODE
