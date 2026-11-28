@@ -16,6 +16,6 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
 server.setRequestHandler(CallToolRequestSchema, async request => {
   if (request.params.name !== 'scc_ecosystem_status') throw new Error('Unknown tool');
   const data = JSON.parse(fs.readFileSync(manifest, 'utf8'));
-  return { content: [{ type: 'text', text: JSON.stringify({ total: data.tools.length, tools: data.tools.map(t => ({ name: t.name, status: t.status })) }) }] };
+  return { content: [{ type: 'text', text: JSON.stringify({ total: data.tools.length, tools: data.tools.map(t => ({ name: t.name, status: t.status, auditLevel:t.issue59_audit?.level||null, mode:t.issue59_audit?.mode||null })), codeMemoryPilot:data.issue59?{mode:data.issue59.pilot.mode,nativeExecuted:false,liveConnected:false,modelDispatch:false}:null }) }] };
 });
 server.connect(new StdioServerTransport()).catch(err => { console.error(err); process.exitCode = 1; });
