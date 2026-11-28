@@ -110,16 +110,10 @@
       "checkStatus": "inconclusive",
       "dispatchMode": "requires_scoped_adapter",
       "runtimeEvidence": {
-        "id": "impeccable-browser",
-        "status": "fail",
-        "exit": 0,
-        "diagnostics": [],
-        "reportFlags": {
-          "operational": false
-        },
-        "reason": "assertion_or_runtime_failure",
-        "run": "46133709048",
-        "runner": "ubuntu-24.04"
+        "run": "46137490742",
+        "status": "pass",
+        "recordedAt": "2026-11-28",
+        "scope": "specific_runtime_test"
       }
     },
     "wide-taste-full": {
@@ -875,7 +869,7 @@
         "reason": "assertion_or_runtime_failure"
       }
     ],
-    "distinctVerified": 30,
+    "distinctVerified": 31,
     "distinctTotal": 32,
     "compatibleRetryRun": "46131888623",
     "compatibleRetryStatus": "failed",
@@ -977,8 +971,7 @@
       }
     ],
     "latestBlockers": [
-      "impeccable runtime result",
-      "legacy browser interaction"
+      "legacy-phase4-browser live_detail locator timeout"
     ],
     "roadmap3Run": "46133709048",
     "roadmap3Status": "completed_failed_eight_unresolved",
@@ -1073,7 +1066,7 @@
     "roadmap4Run": "46134858445",
     "roadmap4Status": "completed_six_of_eight_passed",
     "roadmap5Run": "46137490742",
-    "roadmap5Status": "in_progress",
+    "roadmap5Status": "completed_one_unresolved",
     "lastVerifiedNewChecks": [
       "taste-full",
       "taste-layout",
@@ -1425,12 +1418,20 @@
       "mode": "live_notion_main_design_configured",
       "ready": true,
       "ssoAllDeployments": true,
-      "authenticatedBrowserVerified": false,
+      "authenticatedBrowserVerified": true,
       "contractRun": "46137193968",
       "previousPreviewPreserved": true,
       "rawResearchExposed": false,
       "aiRoleCalls": "blocked_preview_read_only",
-      "referenceCharts": "dated_source"
+      "referenceCharts": "dated_source",
+      "liveOAuthVerified": true,
+      "verifiedAt": "2026-11-28T11:00:56.743Z",
+      "evidence": [
+        "session_ready:200",
+        "notion_read_ok:200",
+        "cache_hit:200"
+      ],
+      "verificationScope": "authenticated live API requests; visual and individual card assertions not yet verified"
     },
     "research": {
       "newSources": 10,
@@ -1459,16 +1460,29 @@
         "synthetic-dashboard-browser",
         "current-dashboard-browser"
       ],
-      "distinctVerified": 30,
+      "distinctVerified": 31,
       "total": 32,
       "retryRun": "46137193968",
       "latestRun": "46137490742",
-      "status": "in_progress",
+      "status": "completed_one_unresolved",
       "unresolved": [
-        "impeccable-browser",
         "legacy-phase4-browser"
       ],
-      "sandboxRelaxed": false
+      "sandboxRelaxed": false,
+      "latestResults": [
+        {
+          "id": "impeccable-browser",
+          "status": "pass",
+          "exit": 0
+        },
+        {
+          "id": "legacy-phase4-browser",
+          "status": "fail",
+          "exit": 1,
+          "stage": "live_detail",
+          "reason": "locator_timeout"
+        }
+      ]
     },
     "worker": {
       "run": "46137268161",
