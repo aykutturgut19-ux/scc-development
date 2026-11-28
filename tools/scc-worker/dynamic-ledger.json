@@ -1741,6 +1741,38 @@
       "state": "READY",
       "writes": 0
     },
-    "invoiceVerified": false
+    "invoiceVerified": false,
+    "aiActivationIncident": {
+      "date": "2026-11-28",
+      "userOpened": true,
+      "userClickedBoth": true,
+      "priorDeployment": "dpl_66F4y3ht9miQExZ52zCaP4gYWizs",
+      "evidence": [
+        "session_ready:200",
+        "notion_read_ok:200",
+        "no role POST in retained logs",
+        "SCC_FREE_AI_ENABLED=false (plain setting read)",
+        "SCC_OPENROUTER_API_KEY present (metadata only)"
+      ],
+      "rootCause": "shared free AI enable flag disabled; client did not initiate role POST",
+      "fix": "preview-scoped SCC_PREVIEW_FREE_AI_ENABLED=true; explicit preview guard; free-only model preserved; diagnostic stage logs",
+      "sourceCommit": "ea472c25fbee2be9fafe989e8a6bd5b48945b52e",
+      "ci": "46139733044",
+      "ciPassed": true,
+      "preview": {
+        "deploymentId": "dpl_EKfskKQrJZ9rPtWo1RPNwBy9hsJ5",
+        "url": "https://scc-master-dashboard-integration-r96rrcptj-aykutturgut19-5511.vercel.app",
+        "ready": true,
+        "changedOnly": [
+          "src/ai-panel.js",
+          "src/api/context.js"
+        ],
+        "actualRoleResponseVerified": false
+      },
+      "productionUnchanged": true,
+      "privateDataSentToModel": false,
+      "paidFallback": false,
+      "invoiceVerified": false
+    }
   }
 }
