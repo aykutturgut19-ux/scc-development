@@ -74,6 +74,174 @@
       "relatedPR": 36,
       "relatedTask": "SCC-INT-001",
       "verifiedRun": "46128457866"
+    },
+    "wide-browser-guard": {
+      "id": "wide-browser-guard",
+      "priority": 95,
+      "worker": "AI Auditor",
+      "repairWorker": "Native Codex",
+      "reviewer": "AI Auditor",
+      "fingerprint": "d963cb6f1eecf72201c1b48f3a9349ee1fa35136f9f49fb97fe1cf6d879cc274",
+      "description": "Offline check: browser-guard",
+      "state": "coverage_blocked",
+      "attempts": 0,
+      "run": "46128661935",
+      "checkStatus": "inconclusive",
+      "dispatchMode": "requires_scoped_adapter"
+    },
+    "wide-impeccable-browser": {
+      "id": "wide-impeccable-browser",
+      "priority": 75,
+      "worker": "Native Codex",
+      "repairWorker": "Aider",
+      "reviewer": "AI Auditor",
+      "fingerprint": "9c1ce2c217b5e5eeb386ff889a62ccf520bafe4529f4021a4d5f2fb0f2627555",
+      "description": "Offline check: impeccable-browser",
+      "state": "coverage_blocked",
+      "attempts": 0,
+      "run": "46128661935",
+      "checkStatus": "inconclusive",
+      "dispatchMode": "requires_scoped_adapter"
+    },
+    "wide-taste-full": {
+      "id": "wide-taste-full",
+      "priority": 75,
+      "worker": "Native Codex",
+      "repairWorker": "Aider",
+      "reviewer": "AI Auditor",
+      "fingerprint": "89039b6000a163da73d84df6c7a64ce4b0cfe7fcf87325903f39e9bdd8646489",
+      "description": "Offline check: taste-full",
+      "state": "coverage_blocked",
+      "attempts": 0,
+      "run": "46128661935",
+      "checkStatus": "inconclusive",
+      "dispatchMode": "requires_scoped_adapter"
+    },
+    "wide-taste-layout": {
+      "id": "wide-taste-layout",
+      "priority": 75,
+      "worker": "Native Codex",
+      "repairWorker": "Aider",
+      "reviewer": "AI Auditor",
+      "fingerprint": "613873a5dc8cd471c774fdc502997361cb72850fbb4651c0bc1701209caa54ca",
+      "description": "Offline check: taste-layout",
+      "state": "coverage_blocked",
+      "attempts": 0,
+      "run": "46128661935",
+      "checkStatus": "inconclusive",
+      "dispatchMode": "requires_scoped_adapter"
+    },
+    "wide-three-animation": {
+      "id": "wide-three-animation",
+      "priority": 80,
+      "worker": "Native Codex",
+      "repairWorker": "Aider",
+      "reviewer": "AI Auditor",
+      "fingerprint": "570f09c613711ec09a4707143080533686580d3d3c2ec2a49072062ff597abb3",
+      "description": "Offline check: three-animation",
+      "state": "coverage_blocked",
+      "attempts": 0,
+      "run": "46128661935",
+      "checkStatus": "inconclusive",
+      "dispatchMode": "requires_scoped_adapter"
+    },
+    "wide-visual-layout": {
+      "id": "wide-visual-layout",
+      "priority": 80,
+      "worker": "Native Codex",
+      "repairWorker": "Aider",
+      "reviewer": "AI Auditor",
+      "fingerprint": "686f5cb78110bd4ca68d452a128d989f22c02ea57a58f64ba7ee4538e99ab298",
+      "description": "Offline check: visual-layout",
+      "state": "coverage_blocked",
+      "attempts": 0,
+      "run": "46128661935",
+      "checkStatus": "inconclusive",
+      "dispatchMode": "requires_scoped_adapter"
+    },
+    "wide-synthetic-dashboard-browser": {
+      "id": "wide-synthetic-dashboard-browser",
+      "priority": 80,
+      "worker": "Native Codex",
+      "repairWorker": "Aider",
+      "reviewer": "AI Auditor",
+      "fingerprint": "dba42e1c987dc3e0949ec92b763e8aa9244779022f141dcceff6970a835b981e",
+      "description": "Offline check: synthetic-dashboard-browser",
+      "state": "coverage_blocked",
+      "attempts": 0,
+      "run": "46128661935",
+      "checkStatus": "inconclusive",
+      "dispatchMode": "requires_scoped_adapter"
+    },
+    "wide-legacy-phase4-browser": {
+      "id": "wide-legacy-phase4-browser",
+      "priority": 85,
+      "worker": "Native Codex",
+      "repairWorker": "Aider",
+      "reviewer": "AI Auditor",
+      "fingerprint": "62a6ebd8f041df67e25391d7d55b807e0d2747466e08d4c1a3d7e4bb2bdb7d0b",
+      "description": "Offline check: legacy-phase4-browser",
+      "state": "coverage_blocked",
+      "attempts": 0,
+      "run": "46128661935",
+      "checkStatus": "inconclusive",
+      "dispatchMode": "requires_scoped_adapter"
+    },
+    "wide-current-dashboard-browser": {
+      "id": "wide-current-dashboard-browser",
+      "priority": 95,
+      "worker": "Native Codex",
+      "repairWorker": "Aider",
+      "reviewer": "AI Auditor",
+      "fingerprint": "1c3019d127dec766814f547d22171212523ea3aee915a5d272d4faa225f3ba81",
+      "description": "Offline check: current-dashboard-browser",
+      "state": "coverage_blocked",
+      "attempts": 0,
+      "run": "46128661935",
+      "checkStatus": "inconclusive",
+      "dispatchMode": "requires_scoped_adapter"
+    },
+    "wide-coordinator-isolation": {
+      "id": "wide-coordinator-isolation",
+      "priority": 100,
+      "worker": "AI Auditor",
+      "repairWorker": "Native Codex",
+      "reviewer": "AI Auditor",
+      "fingerprint": "b06a16a9b4639c5dcecf09c1065ccf9d716f0420708636d2822bc5f33022874b",
+      "description": "Offline check: coordinator-isolation",
+      "state": "coverage_blocked",
+      "attempts": 0,
+      "run": "46128661935",
+      "checkStatus": "inconclusive",
+      "dispatchMode": "requires_scoped_adapter"
+    },
+    "wide-offline-restore": {
+      "id": "wide-offline-restore",
+      "priority": 85,
+      "worker": "Aider",
+      "repairWorker": "Native Codex",
+      "reviewer": "AI Auditor",
+      "fingerprint": "ec2c91eda5f568a4ae27ce56228675c4406f4246c43cbf6ab0936d512de28946",
+      "description": "Offline check: offline-restore",
+      "state": "coverage_blocked",
+      "attempts": 0,
+      "run": "46128661935",
+      "checkStatus": "inconclusive",
+      "dispatchMode": "requires_scoped_adapter"
+    },
+    "wide-workflow-gates": {
+      "id": "wide-workflow-gates",
+      "priority": 90,
+      "worker": "Aider",
+      "repairWorker": "Native Codex",
+      "reviewer": "AI Auditor",
+      "fingerprint": "eba8a77eda95d20877e2b622fdf0fc94d5ea8438e41889bc8f4f42ccc3ac7105",
+      "description": "Offline check: workflow-gates",
+      "state": "coverage_blocked",
+      "attempts": 0,
+      "run": "46128661935",
+      "checkStatus": "inconclusive",
+      "dispatchMode": "requires_scoped_adapter"
     }
   },
   "history": [
@@ -137,6 +305,66 @@
       "id": "wide-map-pins",
       "event": "probe_passed_not_worker_verified",
       "run": "46128457866"
+    },
+    {
+      "id": "wide-browser-guard",
+      "event": "coverage_blocked",
+      "run": "46128661935"
+    },
+    {
+      "id": "wide-impeccable-browser",
+      "event": "coverage_blocked",
+      "run": "46128661935"
+    },
+    {
+      "id": "wide-taste-full",
+      "event": "coverage_blocked",
+      "run": "46128661935"
+    },
+    {
+      "id": "wide-taste-layout",
+      "event": "coverage_blocked",
+      "run": "46128661935"
+    },
+    {
+      "id": "wide-three-animation",
+      "event": "coverage_blocked",
+      "run": "46128661935"
+    },
+    {
+      "id": "wide-visual-layout",
+      "event": "coverage_blocked",
+      "run": "46128661935"
+    },
+    {
+      "id": "wide-synthetic-dashboard-browser",
+      "event": "coverage_blocked",
+      "run": "46128661935"
+    },
+    {
+      "id": "wide-legacy-phase4-browser",
+      "event": "coverage_blocked",
+      "run": "46128661935"
+    },
+    {
+      "id": "wide-current-dashboard-browser",
+      "event": "coverage_blocked",
+      "run": "46128661935"
+    },
+    {
+      "id": "wide-coordinator-isolation",
+      "event": "coverage_blocked",
+      "run": "46128661935"
+    },
+    {
+      "id": "wide-offline-restore",
+      "event": "coverage_blocked",
+      "run": "46128661935"
+    },
+    {
+      "id": "wide-workflow-gates",
+      "event": "coverage_blocked",
+      "run": "46128661935"
     }
   ],
   "policy": {
@@ -164,110 +392,219 @@
       "worker-groq": {
         "status": "pass",
         "area": "workers",
-        "lastRun": "46128457866",
+        "lastRun": "46128661935",
         "firstRun": "46128180583"
       },
       "worker-router": {
         "status": "pass",
         "area": "workers",
-        "lastRun": "46128457866",
+        "lastRun": "46128661935",
         "firstRun": "46128180583"
       },
       "worker-gateway": {
         "status": "pass",
         "area": "workers",
-        "lastRun": "46128457866",
+        "lastRun": "46128661935",
         "firstRun": "46128180583"
       },
       "mcp-policy": {
         "status": "pass",
         "area": "security",
-        "lastRun": "46128457866",
+        "lastRun": "46128661935",
         "firstRun": "46128180583"
       },
       "oauth-vault": {
         "status": "pass",
         "area": "security",
-        "lastRun": "46128457866",
+        "lastRun": "46128661935",
         "firstRun": "46128180583"
       },
       "oauth-pkce": {
         "status": "pass",
         "area": "security",
-        "lastRun": "46128457866",
+        "lastRun": "46128661935",
         "firstRun": "46128180583"
       },
       "refresh": {
         "status": "pass",
         "area": "security",
-        "lastRun": "46128457866",
+        "lastRun": "46128661935",
         "firstRun": "46128180583"
       },
       "dashboard-auth": {
         "status": "pass",
         "area": "security",
-        "lastRun": "46128457866",
+        "lastRun": "46128661935",
         "firstRun": "46128180583"
       },
       "supabase-refresh": {
         "status": "pass",
         "area": "crm",
-        "lastRun": "46128457866",
+        "lastRun": "46128661935",
         "firstRun": "46128180583"
       },
       "notion-role": {
         "status": "pass",
         "area": "crm",
-        "lastRun": "46128457866",
+        "lastRun": "46128661935",
         "firstRun": "46128180583"
       },
       "crm-api": {
         "status": "pass",
         "area": "crm",
-        "lastRun": "46128457866",
+        "lastRun": "46128661935",
         "firstRun": "46128180583"
       },
       "capacity-255": {
         "status": "pass",
         "area": "crm",
-        "lastRun": "46128457866",
+        "lastRun": "46128661935",
         "firstRun": "46128457866"
       },
       "dashboard-ai-role": {
         "status": "pass",
         "area": "dashboard",
-        "lastRun": "46128457866",
+        "lastRun": "46128661935",
         "firstRun": "46128180583"
       },
       "dashboard-panel": {
         "status": "pass",
         "area": "dashboard",
-        "lastRun": "46128457866",
+        "lastRun": "46128661935",
         "firstRun": "46128180583"
       },
       "factory-map": {
         "status": "pass",
         "area": "dashboard",
-        "lastRun": "46128457866",
+        "lastRun": "46128661935",
         "firstRun": "46128457866"
       },
       "map-pins": {
         "status": "pass",
         "area": "dashboard",
-        "lastRun": "46128457866",
+        "lastRun": "46128661935",
         "firstRun": "46128457866"
+      },
+      "browser-guard": {
+        "status": "inconclusive",
+        "area": "security",
+        "lastRun": "46128661935",
+        "firstRun": "46128661935",
+        "reason": "browser-cache_required"
+      },
+      "impeccable-browser": {
+        "status": "inconclusive",
+        "area": "dashboard",
+        "lastRun": "46128661935",
+        "firstRun": "46128661935",
+        "reason": "design-cache_required"
+      },
+      "taste-full": {
+        "status": "inconclusive",
+        "area": "dashboard",
+        "lastRun": "46128661935",
+        "firstRun": "46128661935",
+        "reason": "design-cache_required"
+      },
+      "taste-layout": {
+        "status": "inconclusive",
+        "area": "dashboard",
+        "lastRun": "46128661935",
+        "firstRun": "46128661935",
+        "reason": "design-cache_required"
+      },
+      "three-animation": {
+        "status": "inconclusive",
+        "area": "dashboard",
+        "lastRun": "46128661935",
+        "firstRun": "46128661935",
+        "reason": "browser-cache_required"
+      },
+      "visual-layout": {
+        "status": "inconclusive",
+        "area": "dashboard",
+        "lastRun": "46128661935",
+        "firstRun": "46128661935",
+        "reason": "browser-cache_required"
+      },
+      "synthetic-dashboard-browser": {
+        "status": "inconclusive",
+        "area": "dashboard",
+        "lastRun": "46128661935",
+        "firstRun": "46128661935",
+        "reason": "browser-cache_required"
+      },
+      "legacy-phase4-browser": {
+        "status": "inconclusive",
+        "area": "dashboard",
+        "lastRun": "46128661935",
+        "firstRun": "46128661935",
+        "reason": "browser-cache_required"
+      },
+      "current-dashboard-browser": {
+        "status": "inconclusive",
+        "area": "dashboard",
+        "lastRun": "46128661935",
+        "firstRun": "46128661935",
+        "reason": "browser-cache_required"
+      },
+      "coordinator-isolation": {
+        "status": "inconclusive",
+        "area": "security",
+        "lastRun": "46128661935",
+        "firstRun": "46128661935",
+        "reason": "coordinator-cache_required"
+      },
+      "offline-restore": {
+        "status": "inconclusive",
+        "area": "workers",
+        "lastRun": "46128661935",
+        "firstRun": "46128661935",
+        "reason": "coordinator-cache_required"
+      },
+      "workflow-gates": {
+        "status": "inconclusive",
+        "area": "workers",
+        "lastRun": "46128661935",
+        "firstRun": "46128661935",
+        "reason": "coordinator-cache_required"
+      },
+      "domain-reconciliation": {
+        "status": "pass",
+        "area": "crm",
+        "lastRun": "46128661935",
+        "firstRun": "46128661935"
+      },
+      "dynamic-engine": {
+        "status": "pass",
+        "area": "workers",
+        "lastRun": "46128661935",
+        "firstRun": "46128661935"
+      },
+      "credential-scanner": {
+        "status": "pass",
+        "area": "security",
+        "lastRun": "46128661935",
+        "firstRun": "46128661935"
+      },
+      "safety-gates": {
+        "status": "pass",
+        "area": "security",
+        "lastRun": "46128661935",
+        "firstRun": "46128661935"
       }
     },
-    "lastRun": "46128457866",
+    "lastRun": "46128661935",
     "coverage": {
       "workflows": 21,
-      "tools": 505,
-      "testsNotExecuted": 16,
+      "tools": 506,
+      "unregisteredTests": 0,
       "browser": "not_run",
       "liveCRM": "not_run",
       "liveWorkers": "not_run",
-      "liveSecurity": "not_run"
+      "liveSecurity": "not_run",
+      "testsNotExecuted": 12
     },
-    "verifiedCommit": "b6221987a012f7e54576cb313f7a96314be6f8ea"
+    "verifiedCommit": "a94a7407f4e73f6ac1a376389f11842a861edd50"
   }
 }
