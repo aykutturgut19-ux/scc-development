@@ -65,6 +65,12 @@ def main():
             # Only bounded known error markers, never raw logs or customer content.
             markers={'python_tomllib':'no module named \'tomllib\'','glibc_version':'glibc_2.','node_import_meta':'import.meta.dirname','node_undefined_path':'received undefined','chromium_launch':'browserType.launch'.lower(),'chromium_library':'error while loading shared libraries','chromium_sandbox':'no usable sandbox','namespace_permission':'operation not permitted','assertion':'assertionerror','locator_timeout':'timeouterror','module_missing':'err_module_not_found','missing_file':'enoent','connection_refused':'econnrefused','json_parse':'jsondecodeerror'}
             result['diagnostics']=[name for name,marker in markers.items() if marker in lower]
+            if id=='legacy-phase4-browser':result['stage']=next((v.split('=',1)[1] for v in reversed(log.splitlines()) if v.startswith('SCC_LEGACY_STAGE=')),None)
+            if id=='impeccable-browser':
+                try:
+                    stderr=(P/'impeccable-browser.stderr').read_text().lower()
+                    result['diagnostics'] += [name for name,marker in {**markers,'launcher_missing':'not found','browser_not_detected':'no browser','network_disabled':'network','node_version':'unsupported node','npm_missing':'npm','permission_denied':'permission denied'}.items() if marker in stderr]
+                except OSError:pass
             if file:
                 try:
                     rr=json.loads(file.read_text())
