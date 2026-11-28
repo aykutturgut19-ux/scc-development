@@ -1,0 +1,52 @@
+name: SCC isolated Cloudflare closed gateway deployment
+on:
+  push:
+    branches: [fix/scc-roadmap06-factory-contract-20261128]
+    paths: ['.github/workflows/scc-cloudflare-gateway-deploy.yml']
+permissions:
+  contents: read
+concurrency:
+  group: scc-cloudflare-gateway-isolated-deploy
+  cancel-in-progress: false
+jobs:
+  deploy-closed:
+    if: github.ref == 'refs/heads/fix/scc-roadmap06-factory-contract-20261128' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_CF_FREE_PLAN_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Preflight offline contracts and disabled-only bundle
+        run: |
+          set -euo pipefail
+          node tools/scc-gateway/cloudflare/gateway.test.mjs
+          cd tools/scc-gateway/cloudflare
+          grep -Fx 'name = "scc-private-free-gateway-test"' wrangler.toml
+          grep -Fx 'workers_dev = false' wrangler.toml
+          grep -Fx 'preview_urls = false' wrangler.toml
+          grep -Fx 'SCC_FREE_GATEWAY_ENABLED = "false"' wrangler.toml
+          grep -Fx 'SCC_GROQ_FREE_CONFIRMED = "false"' wrangler.toml
+          grep -Fx 'SCC_OPENROUTER_FREE_CONFIRMED = "false"' wrangler.toml
+          npx --yes wrangler@4.168.0 deploy --dry-run --outdir "$RUNNER_TEMP/scc-cf-bundle"
+      - name: Deploy closed pilot only; never overwrite existing Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.SCC_CF_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          const a=process.env.CLOUDFLARE_ACCOUNT_ID,t=process.env.CLOUDFLARE_API_TOKEN;
+          if(!/^[a-f0-9]{32}$/.test(a||'')||!t){console.log('SCC_CF_ACCESS_MISSING');process.exit(1)}
+          const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+a+'/workers/scripts',{headers:{Authorization:'Bearer '+t},redirect:'error',signal:AbortSignal.timeout(15000)});
+          if(!r.ok){console.log('SCC_CF_ACCESS_DENIED status='+r.status);process.exit(1)}
+          const j=await r.json();if(j.success!==true||!Array.isArray(j.result)||j.result_info?.total_pages>1){console.log('SCC_CF_LIST_UNVERIFIED');process.exit(1)}
+          if(j.result.some(x=>x.id==='scc-private-free-gateway-test')){console.log('SCC_CF_EXISTING_WORKER_BLOCKED');process.exit(1)}
+          console.log('SCC_CF_CLOSED_DEPLOY_PREFLIGHT_PASS');
+          NODE
+          cd tools/scc-gateway/cloudflare
+          npx --offline --yes wrangler@4.168.0 deploy
+          echo SCC_CF_CLOSED_WORKER_DEPLOYED
