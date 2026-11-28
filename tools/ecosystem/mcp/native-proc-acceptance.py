@@ -26,6 +26,9 @@ def layout(root, executable):
     (root/'rng-device').chmod(0o400)
     shutil.copyfile(executable,jail/'engine'); (jail/'engine').chmod(0o500)
     (source/'example.js').write_text('function cbmFixtureReserve(x) { return x + 1; }\nfunction cbmFixtureRoute(x) { return cbmFixtureReserve(x); }\n')
+    # Keep probe fixture at root, but give native index a dedicated narrow project root.
+    (source/'fixture').mkdir(mode=0o700)
+    shutil.copyfile(source/'example.js',source/'fixture/example.js')
     (state/'cache').mkdir(mode=0o700)
     (state/'cache/config.json').write_text('{"ui_enabled":false,"ui_port":9749}\n')
     return jail,source,state
@@ -112,7 +115,7 @@ def search(mcp):
     require(all(k in cols for k in ('name','label','lines')) and len(set(cols))==len(cols),'grouped search columns')
     require(result.get('total')==result.get('returned')==result.get('count')==1 and result.get('has_more') is False and result.get('truncated') is False,'complete exact search page')
     groups=result.get('groups',[])
-    require(len(groups)==1 and groups[0].get('file') in ('example.js','/project/example.js'),'exact fixture file')
+    require(len(groups)==1 and groups[0].get('file') in ('example.js','/project/fixture/example.js'),'exact fixture file')
     rows=groups[0].get('rows',[])
     require(len(rows)==1 and len(rows[0])==len(cols),'exact fixture row')
     row=dict(zip(cols,rows[0]))
@@ -149,7 +152,7 @@ def main(archive):
             once(native,['config','set',key,value])
         with MCP(native) as m:
             m.init()
-            indexed=m.call('index_repository',{'repo_path':'/project','name':PROJECT,'mode':'fast','persistence':False})
+            indexed=m.call('index_repository',{'repo_path':'/project/fixture','name':PROJECT,'mode':'fast','persistence':False})
             require(indexed.get('status')=='indexed' and indexed.get('project')==PROJECT and indexed.get('nodes',0)>0 and indexed.get('artifact_present') is False,'native indexed fixture without public artifact')
             search(m)
         # New PID/mount/network namespace and new MCP process; same private temporary SQLite state.
