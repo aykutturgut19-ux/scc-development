@@ -20,6 +20,13 @@ const checks=Object.freeze([
  ['factory-map','dashboard',90,'tools/tests/scc-85-plant-dashboard.test.cjs'],
  ['map-pins','dashboard',85,'tools/tests/scc-map-safe-11-pins.test.cjs']
 ]);
+const routes=Object.freeze({
+ workers:{worker:'Aider',repairWorker:'Native Codex',reviewer:'AI Auditor'},
+ crm:{worker:'Pullfrog',repairWorker:'Native Codex',reviewer:'AI Auditor'},
+ dashboard:{worker:'Native Codex',repairWorker:'Aider',reviewer:'AI Auditor'},
+ security:{worker:'AI Auditor',repairWorker:'Native Codex',reviewer:'AI Auditor'}
+});
+const historical=new Set(['capacity-255','factory-map','map-pins']);
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function verify(l){assert.equal(l.version,1);assert.equal(l.policy.production,false);assert.equal(l.policy.paidFallback,false);assert.equal(l.policy.maxTasksPerRun,1);assert.equal(l.policy.maxAttempts,2);assert(l.tasks&&Array.isArray(l.history));}
 function runCheck(root,c){
@@ -48,23 +55,29 @@ function reconcile(l,results,run){
   const id='wide-'+c.id, prev=d.checks[c.id], same=prev?.status===c.status;
   d.checks[c.id]={status:c.status,area:c.area,lastRun:run,firstRun:same?prev.firstRun:run};
   const task=l.tasks[id];
-  if(c.status==='fail'){
+  if(c.status==='fail'||c.status==='missing'||c.status==='inconclusive'){
+   const route=routes[c.area], state=c.status==='fail'?'triage_pending':'coverage_blocked';
    const fingerprint=hash(id+'\n'+c.rel);
-   if(!task){l.tasks[id]={id,priority:c.priority,worker:'triage',fingerprint,description:'Offline regression failed: '+c.id,state:'triage_pending',attempts:0,run};l.history.push({id,event:'triage_pending',run});}
-   else {assert.equal(task.fingerprint,fingerprint);if(task.state==='resolved_observation'){task.state='triage_pending';task.run=run;l.history.push({id,event:'regression_reopened',run});}}
-  }else if(c.status==='pass'&&task?.state==='triage_pending'){
+   if(!task){l.tasks[id]={id,priority:c.priority,...route,fingerprint,description:'Offline check: '+c.id,state,attempts:0,run,checkStatus:c.status,dispatchMode:'requires_scoped_adapter',...(historical.has(c.id)?{relatedPR:36,relatedTask:'SCC-INT-001'}:{})};l.history.push({id,event:state,run});}
+   else {assert.equal(task.fingerprint,fingerprint);if(['resolved_observation','triage_pending','coverage_blocked'].includes(task.state)){if(task.state!==state){task.state=state;task.run=run;l.history.push({id,event:state,run});}task.checkStatus=c.status;}}
+  }else if(c.status==='pass'&&['triage_pending','coverage_blocked'].includes(task?.state)){
    task.state='resolved_observation';l.history.push({id,event:'probe_passed_not_worker_verified',run});
   }
  }
  d.lastRun=run;return l;
 }
+function routeNext(l){
+ verify(l);
+ const items=Object.values(l.tasks).filter(t=>t.id?.startsWith('wide-')&&t.state==='triage_pending'&&t.attempts<l.policy.maxAttempts);
+ return items.sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id))[0]||null;
+}
 function selftest(){
  const l={version:1,policy:{production:false,paidFallback:false,maxTasksPerRun:1,maxAttempts:2},tasks:{legacy:{state:'review_pending'}},history:[]};
  const c={id:checks[0][0],area:'workers',priority:90,rel:checks[0][3],status:'fail'};
  reconcile(l,[c],'1');reconcile(l,[c],'2');assert.equal(l.history.length,1);assert.equal(l.tasks.legacy.state,'review_pending');
- reconcile(l,[{...c,status:'missing'}],'3');assert.equal(l.tasks['wide-'+c.id].state,'triage_pending');
+ reconcile(l,[{...c,status:'missing'}],'3');assert.equal(l.tasks['wide-'+c.id].state,'coverage_blocked');
  reconcile(l,[{...c,status:'pass'}],'4');assert.equal(l.tasks['wide-'+c.id].state,'resolved_observation');
- reconcile(l,[c],'5');assert.equal(l.tasks['wide-'+c.id].state,'triage_pending');assert.equal(Object.keys(l.tasks).length,2);
+ reconcile(l,[c],'5');assert.equal(l.tasks['wide-'+c.id].state,'triage_pending');assert.equal(Object.keys(l.tasks).length,2);assert.equal(routeNext(l).worker,'Aider');assert.equal(routeNext(l).dispatchMode,'requires_scoped_adapter');
  assert.throws(()=>reconcile({...l,policy:{...l.policy,paidFallback:true}},[c],'6'));
  console.log('SCC_WIDE_DISCOVERY_SELFTEST_OK');
 }
@@ -76,8 +89,8 @@ function main(){
  const results=checks.map(c=>runCheck(root,c));const coverage=inventory(root);
  reconcile(l,results,run);l.wideDiscovery.coverage=coverage;
  fs.writeFileSync(ledger,JSON.stringify(l,null,2)+'\n');
- fs.writeFileSync(report,JSON.stringify({run,results,coverage,modelCalls:0,productionWrites:0},null,2)+'\n');
+ fs.writeFileSync(report,JSON.stringify({run,results,coverage,nextTriage:routeNext(l),modelCalls:0,productionWrites:0},null,2)+'\n');
  console.log(JSON.stringify({checks:results.map(({id,status})=>({id,status})),coverage}));
 }
-module.exports={checks,reconcile,runCheck,selftest};
+module.exports={checks,reconcile,runCheck,selftest,routeNext};
 if(require.main===module)main();
