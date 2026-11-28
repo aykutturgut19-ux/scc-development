@@ -1,4 +1,4 @@
-name: SCC roadmap preview contract and corrected fixture
+name: SCC roadmap preview diagnostic and dated fallback contract
 on:
   push:
     branches: [feature/scc-runtime-validation-20261128]
