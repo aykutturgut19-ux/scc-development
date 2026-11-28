@@ -18,7 +18,23 @@ const checks=Object.freeze([
  ['crm-api','crm',95,D+'api.test.cjs'],
  ['capacity-255','crm',90,'tools/tests/phase4-capacity-255-regression.cjs'],
  ['factory-map','dashboard',90,'tools/tests/scc-85-plant-dashboard.test.cjs'],
- ['map-pins','dashboard',85,'tools/tests/scc-map-safe-11-pins.test.cjs']
+ ['map-pins','dashboard',85,'tools/tests/scc-map-safe-11-pins.test.cjs'],
+ ['browser-guard','security',95,'tools/browser/test-guard.py','browser-cache'],
+ ['impeccable-browser','dashboard',75,'tools/browser/test-impeccable.py','design-cache'],
+ ['taste-full','dashboard',75,'tools/browser/test-taste-full.py','design-cache'],
+ ['taste-layout','dashboard',75,'tools/browser/test-taste.py','design-cache'],
+ ['three-animation','dashboard',80,'tools/browser/test-three.mjs','browser-cache'],
+ ['visual-layout','dashboard',80,'tools/browser/test-visual.mjs','browser-cache'],
+ ['synthetic-dashboard-browser','dashboard',80,'tools/examples/agency-agents/scc-master-dashboard-integration/browser.test.mjs','browser-cache'],
+ ['domain-reconciliation','crm',90,'tools/examples/agency-agents/scc-master-dashboard-integration/domain.test.mjs'],
+ ['legacy-phase4-browser','dashboard',85,D+'browser.test.mjs','browser-cache'],
+ ['current-dashboard-browser','dashboard',95,G+'test-dashboard-browser.mjs','browser-cache'],
+ ['dynamic-engine','workers',95,'tools/scc-worker/dynamic-engine.test.cjs'],
+ ['coordinator-isolation','security',100,'tools/test_coordination.py','coordinator-cache'],
+ ['credential-scanner','security',100,'tools/test_precommit_audit.py'],
+ ['offline-restore','workers',85,'tools/test_restore.py','coordinator-cache'],
+ ['safety-gates','security',100,'tools/test_safety_gates.py','scratch'],
+ ['workflow-gates','workers',90,'tools/test_workflow_gates.py','coordinator-cache']
 ]);
 const routes=Object.freeze({
  workers:{worker:'Aider',repairWorker:'Native Codex',reviewer:'AI Auditor'},
@@ -30,13 +46,23 @@ const historical=new Set(['capacity-255','factory-map','map-pins']);
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function verify(l){assert.equal(l.version,1);assert.equal(l.policy.production,false);assert.equal(l.policy.paidFallback,false);assert.equal(l.policy.maxTasksPerRun,1);assert.equal(l.policy.maxAttempts,2);assert(l.tasks&&Array.isArray(l.history));}
 function runCheck(root,c){
- const [id,area,priority,rel]=c, file=path.join(root,rel);
- let status='missing';
+ const [id,area,priority,rel,profile]=c, file=path.join(root,rel);
+ let status='missing', reason=null;
  if(fs.existsSync(file)){
-  const r=spawnSync(process.execPath,[file],{cwd:root,env:{PATH:'/usr/bin:/bin',HOME:'/tmp',CI:'true',TZ:'UTC'},stdio:'ignore',timeout:8000,killSignal:'SIGKILL'});
-  status=r.error?'inconclusive':r.status===0?'pass':r.status===null?'inconclusive':'fail';
+  // Cache-dependent suites run only in a separately prepared hermetic runner.
+  // Never download browser binaries, packages, or tool sources in the daily scan.
+  if(profile&&profile!=='scratch'){
+   status='inconclusive';reason=profile+'_required';
+  }else{
+   const isPy=rel.endsWith('.py');
+   const command=isPy?'python3':process.execPath;
+   const env={PATH:process.env.PATH||'/usr/bin:/bin',HOME:'/tmp',CI:'true',TZ:'UTC',PYTHONDONTWRITEBYTECODE:'1',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_AUTHOR_NAME:'SCC test',GIT_AUTHOR_EMAIL:'test@example.invalid',GIT_COMMITTER_NAME:'SCC test',GIT_COMMITTER_EMAIL:'test@example.invalid'};
+   const r=spawnSync(command,[file],{cwd:root,env,stdio:'ignore',timeout:profile==='scratch'?25000:8000,killSignal:'SIGKILL'});
+   status=r.error?'inconclusive':r.status===0?'pass':r.status===null?'inconclusive':'fail';
+   if(status==='inconclusive')reason='runtime_or_timeout';
+  }
  }
- return {id,area,priority,rel,status};
+ return {id,area,priority,rel,status,reason};
 }
 function inventory(root){
  const r=spawnSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
@@ -44,7 +70,7 @@ function inventory(root){
  const files=r.stdout.split('\0').filter(Boolean), covered=new Set(checks.map(c=>c[3]));
  return {workflows:files.filter(p=>p.startsWith('.github/workflows/')&&/\.ya?ml$/.test(p)).length,
  tools:files.filter(p=>p.startsWith('tools/')).length,
- testsNotExecuted:files.filter(p=>/(?:test|spec|regression)[^/]*\.(?:cjs|mjs|js|py)$/.test(p)&&!covered.has(p)).length,
+ unregisteredTests:files.filter(p=>/(?:test|spec|regression)[^/]*\.(?:cjs|mjs|js|py)$/.test(p)&&!covered.has(p)).length,
  browser:'not_run',liveCRM:'not_run',liveWorkers:'not_run',liveSecurity:'not_run'};
 }
 function reconcile(l,results,run){
@@ -53,7 +79,7 @@ function reconcile(l,results,run){
  for(const c of results){
   assert(checks.some(x=>x[0]===c.id&&x[3]===c.rel));assert(['pass','fail','missing','inconclusive'].includes(c.status));
   const id='wide-'+c.id, prev=d.checks[c.id], same=prev?.status===c.status;
-  d.checks[c.id]={status:c.status,area:c.area,lastRun:run,firstRun:same?prev.firstRun:run};
+  d.checks[c.id]={status:c.status,area:c.area,lastRun:run,firstRun:same?prev.firstRun:run,...(c.reason?{reason:c.reason}:{})};
   const task=l.tasks[id];
   if(c.status==='fail'||c.status==='missing'||c.status==='inconclusive'){
    const route=routes[c.area], state=c.status==='fail'?'triage_pending':'coverage_blocked';
@@ -86,11 +112,11 @@ function main(){
  if(cmd==='selftest')return selftest();
  assert.equal(cmd,'scan');assert(ledger&&report&&run);
  const root=process.cwd(),l=JSON.parse(fs.readFileSync(ledger,'utf8'));verify(l);
- const results=checks.map(c=>runCheck(root,c));const coverage=inventory(root);
+ const results=checks.map(c=>runCheck(root,c));const coverage=inventory(root);coverage.testsNotExecuted=results.filter(c=>c.status==='missing'||c.status==='inconclusive').length;
  reconcile(l,results,run);l.wideDiscovery.coverage=coverage;
  fs.writeFileSync(ledger,JSON.stringify(l,null,2)+'\n');
  fs.writeFileSync(report,JSON.stringify({run,results,coverage,nextTriage:routeNext(l),modelCalls:0,productionWrites:0},null,2)+'\n');
- console.log(JSON.stringify({checks:results.map(({id,status})=>({id,status})),coverage}));
+ console.log(JSON.stringify({checks:results.map(({id,status,reason})=>({id,status,reason})),coverage}));
 }
 module.exports={checks,reconcile,runCheck,selftest,routeNext};
 if(require.main===module)main();
