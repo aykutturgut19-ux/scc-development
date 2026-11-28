@@ -87,7 +87,14 @@
       "attempts": 0,
       "run": "46128661935",
       "checkStatus": "inconclusive",
-      "dispatchMode": "requires_scoped_adapter"
+      "dispatchMode": "requires_scoped_adapter",
+      "runtimeEvidence": {
+        "id": "browser-guard",
+        "status": "pass",
+        "exit": 0,
+        "run": "46130338102",
+        "runner": "ubuntu-24.04"
+      }
     },
     "wide-impeccable-browser": {
       "id": "wide-impeccable-browser",
@@ -101,7 +108,15 @@
       "attempts": 0,
       "run": "46128661935",
       "checkStatus": "inconclusive",
-      "dispatchMode": "requires_scoped_adapter"
+      "dispatchMode": "requires_scoped_adapter",
+      "runtimeEvidence": {
+        "id": "impeccable-browser",
+        "status": "fail",
+        "exit": 0,
+        "reason": "assertion_or_runtime_failure",
+        "run": "46130338102",
+        "runner": "ubuntu-24.04"
+      }
     },
     "wide-taste-full": {
       "id": "wide-taste-full",
@@ -115,7 +130,15 @@
       "attempts": 0,
       "run": "46128661935",
       "checkStatus": "inconclusive",
-      "dispatchMode": "requires_scoped_adapter"
+      "dispatchMode": "requires_scoped_adapter",
+      "runtimeEvidence": {
+        "id": "taste-full",
+        "status": "fail",
+        "exit": 0,
+        "reason": "assertion_or_runtime_failure",
+        "run": "46130338102",
+        "runner": "ubuntu-24.04"
+      }
     },
     "wide-taste-layout": {
       "id": "wide-taste-layout",
@@ -129,7 +152,15 @@
       "attempts": 0,
       "run": "46128661935",
       "checkStatus": "inconclusive",
-      "dispatchMode": "requires_scoped_adapter"
+      "dispatchMode": "requires_scoped_adapter",
+      "runtimeEvidence": {
+        "id": "taste-layout",
+        "status": "fail",
+        "exit": 0,
+        "reason": "assertion_or_runtime_failure",
+        "run": "46130338102",
+        "runner": "ubuntu-24.04"
+      }
     },
     "wide-three-animation": {
       "id": "wide-three-animation",
@@ -143,7 +174,15 @@
       "attempts": 0,
       "run": "46128661935",
       "checkStatus": "inconclusive",
-      "dispatchMode": "requires_scoped_adapter"
+      "dispatchMode": "requires_scoped_adapter",
+      "runtimeEvidence": {
+        "id": "three-animation",
+        "status": "fail",
+        "exit": 1,
+        "reason": "sandbox_denied",
+        "run": "46130338102",
+        "runner": "ubuntu-24.04"
+      }
     },
     "wide-visual-layout": {
       "id": "wide-visual-layout",
@@ -157,7 +196,15 @@
       "attempts": 0,
       "run": "46128661935",
       "checkStatus": "inconclusive",
-      "dispatchMode": "requires_scoped_adapter"
+      "dispatchMode": "requires_scoped_adapter",
+      "runtimeEvidence": {
+        "id": "visual-layout",
+        "status": "fail",
+        "exit": 1,
+        "reason": "sandbox_denied",
+        "run": "46130338102",
+        "runner": "ubuntu-24.04"
+      }
     },
     "wide-synthetic-dashboard-browser": {
       "id": "wide-synthetic-dashboard-browser",
@@ -171,7 +218,15 @@
       "attempts": 0,
       "run": "46128661935",
       "checkStatus": "inconclusive",
-      "dispatchMode": "requires_scoped_adapter"
+      "dispatchMode": "requires_scoped_adapter",
+      "runtimeEvidence": {
+        "id": "synthetic-dashboard-browser",
+        "status": "fail",
+        "exit": 1,
+        "reason": "sandbox_denied",
+        "run": "46130338102",
+        "runner": "ubuntu-24.04"
+      }
     },
     "wide-legacy-phase4-browser": {
       "id": "wide-legacy-phase4-browser",
@@ -185,7 +240,15 @@
       "attempts": 0,
       "run": "46128661935",
       "checkStatus": "inconclusive",
-      "dispatchMode": "requires_scoped_adapter"
+      "dispatchMode": "requires_scoped_adapter",
+      "runtimeEvidence": {
+        "id": "legacy-phase4-browser",
+        "status": "fail",
+        "exit": 1,
+        "reason": "assertion_or_runtime_failure",
+        "run": "46130338102",
+        "runner": "ubuntu-24.04"
+      }
     },
     "wide-current-dashboard-browser": {
       "id": "wide-current-dashboard-browser",
@@ -199,7 +262,15 @@
       "attempts": 0,
       "run": "46128661935",
       "checkStatus": "inconclusive",
-      "dispatchMode": "requires_scoped_adapter"
+      "dispatchMode": "requires_scoped_adapter",
+      "runtimeEvidence": {
+        "id": "current-dashboard-browser",
+        "status": "fail",
+        "exit": 1,
+        "reason": "sandbox_denied",
+        "run": "46130338102",
+        "runner": "ubuntu-24.04"
+      }
     },
     "wide-coordinator-isolation": {
       "id": "wide-coordinator-isolation",
@@ -213,7 +284,20 @@
       "attempts": 0,
       "run": "46128661935",
       "checkStatus": "inconclusive",
-      "dispatchMode": "requires_scoped_adapter"
+      "dispatchMode": "requires_scoped_adapter",
+      "runtimeEvidence": {
+        "id": "coordinator-isolation",
+        "status": "fail",
+        "exit": 1,
+        "reason": "sandbox_denied",
+        "run": "46130338102",
+        "runner": "ubuntu-24.04",
+        "alternative": {
+          "status": "pass",
+          "runner": "ubuntu-22.04",
+          "job": "140933854707"
+        }
+      }
     },
     "wide-offline-restore": {
       "id": "wide-offline-restore",
@@ -227,7 +311,14 @@
       "attempts": 0,
       "run": "46128661935",
       "checkStatus": "inconclusive",
-      "dispatchMode": "requires_scoped_adapter"
+      "dispatchMode": "requires_scoped_adapter",
+      "runtimeEvidence": {
+        "id": "offline-restore",
+        "status": "pass",
+        "exit": 0,
+        "run": "46130338102",
+        "runner": "ubuntu-24.04"
+      }
     },
     "wide-workflow-gates": {
       "id": "wide-workflow-gates",
@@ -241,7 +332,15 @@
       "attempts": 0,
       "run": "46128661935",
       "checkStatus": "inconclusive",
-      "dispatchMode": "requires_scoped_adapter"
+      "dispatchMode": "requires_scoped_adapter",
+      "runtimeEvidence": {
+        "id": "workflow-gates",
+        "status": "fail",
+        "exit": 1,
+        "reason": "assertion_or_runtime_failure",
+        "run": "46130338102",
+        "runner": "ubuntu-24.04"
+      }
     },
     "scoped-budget-calendar-validation": {
       "id": "scoped-budget-calendar-validation",
@@ -644,7 +743,7 @@
     "retryRun": "46130338102",
     "runtimeJob": "140933854561",
     "isolationJob": "140933854707",
-    "status": "retry_in_progress",
+    "status": "completed_with_nine_unresolved",
     "initialBlockers": [
       "locked Ubuntu archive package unavailable",
       "runner sandbox denied"
@@ -659,6 +758,110 @@
       "run": "46130210931",
       "duplicateSuppressionRun": "46130338102",
       "modelCalls": 1
+    },
+    "productionWrites": 0,
+    "checks": [
+      {
+        "id": "browser-guard",
+        "status": "pass",
+        "exit": 0
+      },
+      {
+        "id": "impeccable-browser",
+        "status": "fail",
+        "exit": 0,
+        "reason": "assertion_or_runtime_failure"
+      },
+      {
+        "id": "taste-full",
+        "status": "fail",
+        "exit": 0,
+        "reason": "assertion_or_runtime_failure"
+      },
+      {
+        "id": "taste-layout",
+        "status": "fail",
+        "exit": 0,
+        "reason": "assertion_or_runtime_failure"
+      },
+      {
+        "id": "three-animation",
+        "status": "fail",
+        "exit": 1,
+        "reason": "sandbox_denied"
+      },
+      {
+        "id": "visual-layout",
+        "status": "fail",
+        "exit": 1,
+        "reason": "sandbox_denied"
+      },
+      {
+        "id": "synthetic-dashboard-browser",
+        "status": "fail",
+        "exit": 1,
+        "reason": "sandbox_denied"
+      },
+      {
+        "id": "legacy-phase4-browser",
+        "status": "fail",
+        "exit": 1,
+        "reason": "assertion_or_runtime_failure"
+      },
+      {
+        "id": "current-dashboard-browser",
+        "status": "fail",
+        "exit": 1,
+        "reason": "sandbox_denied"
+      },
+      {
+        "id": "coordinator-isolation",
+        "status": "fail",
+        "exit": 1,
+        "reason": "sandbox_denied"
+      },
+      {
+        "id": "offline-restore",
+        "status": "pass",
+        "exit": 0
+      },
+      {
+        "id": "workflow-gates",
+        "status": "fail",
+        "exit": 1,
+        "reason": "assertion_or_runtime_failure"
+      }
+    ],
+    "distinctVerified": 23,
+    "distinctTotal": 32,
+    "compatibleRetryRun": "46131888623",
+    "compatibleRetryStatus": "in_progress",
+    "recordedAt": "2026-11-28"
+  },
+  "roadmapExecution": {
+    "date": "2026-11-28",
+    "pr": 53,
+    "crm": {
+      "plants": 85,
+      "mapMatches": 82,
+      "visitsMatched": 49,
+      "trialsMatched": 6,
+      "samplesMatched": 50,
+      "samplesAmbiguous": 1,
+      "mode": "verified_saved_views",
+      "deployment": "not_deployed"
+    },
+    "research": {
+      "sources": 5,
+      "findings": 63,
+      "privateSchema": true,
+      "rawFullTextsArchived": false
+    },
+    "worker": {
+      "newModelCalls": 0,
+      "scopedRepairPreviouslyVerified": true,
+      "centralGeneralDispatch": "not_verified",
+      "compatibleRetryRun": "46131888623"
     },
     "productionWrites": 0
   }
