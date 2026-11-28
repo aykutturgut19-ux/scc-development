@@ -6,7 +6,8 @@ export const json=(body,status=200,extra={})=>new Response(JSON.stringify(body),
 export function auth(req,env){
  const header=req.headers.get('authorization')||'';return header.startsWith('Bearer ')&&equalToken(header.slice(7),env.SCC_GATEWAY_ACCESS_KEY);
 }
-export async function authorize(req,env,verify=verifyGithub){if(auth(req,env))return 'roles';const header=req.headers.get('authorization')||'';return env.SCC_GITHUB_OIDC_ENABLED==='true'&&header.startsWith('Bearer ')&&await verify(header.slice(7),{jwks:env.SCC_GITHUB_JWKS_JSON})?'triage':null;}
+export function internalAuth(req,env){return env.SCC_GITHUB_OIDC_ENABLED==='true'&&equalToken(req.headers.get('x-scc-bridge-auth'),env.SCC_BRIDGE_INTERNAL_KEY);}
+export async function authorize(req,env,verify=verifyGithub){if(internalAuth(req,env))return 'triage';if(auth(req,env))return 'roles';const header=req.headers.get('authorization')||'';return env.SCC_GITHUB_OIDC_ENABLED==='true'&&header.startsWith('Bearer ')&&await verify(header.slice(7),{jwks:env.SCC_GITHUB_JWKS_JSON})?'triage':null;}
 export async function parse(req){
  if(req.method!=='POST'||!['/v1/role-order','/v1/triage'].includes(new URL(req.url).pathname)||!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||''))return null;
  try{
