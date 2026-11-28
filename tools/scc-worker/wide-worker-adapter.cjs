@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {checks,routeNext}=require('./wide-discovery.cjs');
 const {routes}=require('../scc-gateway/router/free-pool.cjs');
+const central=require('./central-gateway-client.cjs');
 const known=new Map(checks.map(([id,area,priority])=>['wide-'+id,{area,priority}]));
 const allowed=Object.freeze(['Aider','Native Codex','Pullfrog','AI Auditor']);
 function quotaDiagnostics(env,now=new Date()){
@@ -34,8 +35,10 @@ function workerRoutes(env,now=new Date()){
  SCC_OPENROUTER_API_KEY:env.SCC_WORKER_OPENROUTER_FREE_CONFIRMED==='true'?env.SCC_DEV_OPENROUTER_API_KEY:undefined,
  SCC_FREELLMAPI_FREE_CONFIRMED:env.SCC_FREELLMAPI_FREE_CONFIRMED,SCC_FREELLMAPI_URL:env.SCC_FREELLMAPI_URL,SCC_FREELLMAPI_KEY:env.SCC_FREELLMAPI_KEY,SCC_FREELLMAPI_MODEL:env.SCC_FREELLMAPI_MODEL},now.getTime());
 }
+function canTriage(env,now=new Date()){if(!quota(env,now))return false;if(env.SCC_CENTRAL_GATEWAY_ENABLED==='true'){try{return Boolean(central.config(env))}catch{return false}}return workerRoutes(env,now).length>0;}
 async function triage(l,env,fetchImpl=fetch,now=new Date()){
  const e=envelope(l);if(!e)return {state:'no_ready_task',modelCalls:0};
+ if(env.SCC_CENTRAL_GATEWAY_ENABLED==='true'){if(!canTriage(env,now))return {state:'budget_blocked',modelCalls:0};const x=await central.request(e,env,fetchImpl);if(x.state!=='triaged')return x;return {...x,...validate({task:e.id,finding:x.finding,next:x.next},e)};}
  const candidates=workerRoutes(env,now);if(!candidates.length)return {state:'budget_blocked',modelCalls:0};
  let modelCalls=0,lastStatus=429;
  // One task per run; at most one attempt per approved provider, failover only on explicit 429.
@@ -78,5 +81,5 @@ async function selftest(){
  console.log('SCC_WIDE_WORKER_ADAPTER_SELFTEST_OK');
 }
 async function main(){const [cmd,ledger,out]=process.argv.slice(2);if(cmd==='selftest')return selftest();assert.equal(cmd,'triage');const l=JSON.parse(fs.readFileSync(ledger));const r=await triage(l,process.env);fs.writeFileSync(out,JSON.stringify(r,null,2)+'\n');console.log('SCC_WIDE_TRIAGE='+r.state)}
-module.exports={envelope,quota,quotaDiagnostics,workerRoutes,triage,validate};
+module.exports={envelope,quota,quotaDiagnostics,workerRoutes,canTriage,triage,validate};
 if(require.main===module)main().catch(e=>{console.error('SCC_WIDE_ADAPTER_BLOCKED');process.exitCode=1});
