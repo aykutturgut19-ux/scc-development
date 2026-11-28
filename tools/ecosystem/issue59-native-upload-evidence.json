@@ -1,0 +1,83 @@
+{
+  "issue": 59,
+  "stage": "uploaded pinned native artifact validated and executed; MCP identity blocker",
+  "date": "2026-11-29",
+  "prior_head": "fde75d52e91805a4b00fac1e0c369f5943b0b838",
+  "archive": {
+    "name": "codebase-memory-mcp-linux-amd64-portable.tar.gz",
+    "bytes": 48920994,
+    "sha256": "8c3d0341064301e78ecc84cf7348d4e2c6562a0f57448243ea560aaa34de36c1",
+    "matches_pinned_release": true,
+    "members": [
+      "codebase-memory-mcp",
+      "LICENSE",
+      "install.sh",
+      "THIRD_PARTY_NOTICES.md"
+    ],
+    "all_regular_files": true,
+    "install_script_executed": false
+  },
+  "binary": {
+    "bytes": 330641600,
+    "sha256": "77745491f0a9c346d6da23eed4d92b5feaa31a27a883c9faa4fa9f47c8183705",
+    "format": "statically linked ELF Linux x86-64",
+    "local_extracted": true,
+    "version_stdout": "codebase-memory-mcp 0.12.1",
+    "version_exit": 0,
+    "help_exit": 0
+  },
+  "tests": [
+    {
+      "case": "original isolated native --version",
+      "result": "pass"
+    },
+    {
+      "case": "isolated native --help",
+      "result": "pass"
+    },
+    {
+      "case": "real newline JSON-RPC MCP initialize with synthetic snapshot",
+      "result": "blocked",
+      "error": "exact executable identity could not be verified (process-fingerprint)",
+      "exit": 1
+    },
+    {
+      "case": "fresh PID namespace-only proc mount, read-only, nosuid,nodev,noexec,hidepid=2,subset=pid",
+      "result": "blocked",
+      "error": "fsmount() failed: VFS: Mount too revealing",
+      "exit": 32
+    },
+    {
+      "case": "fresh PID namespace proc mount without hidepid/subset (still read-only, no host proc bind)",
+      "result": "blocked",
+      "error": "fsmount() failed: VFS: Mount too revealing",
+      "exit": 32
+    },
+    {
+      "case": "documented CLI list_projects, UI disabled, analysis profile",
+      "result": "blocked",
+      "error": "secure CLI coordination could not be created (process-fingerprint)",
+      "exit": 1
+    },
+    {
+      "case": "original OS isolation probe rerun",
+      "result": "pass",
+      "assertions": 19
+    }
+  ],
+  "safety": {
+    "model_calls": 0,
+    "private_code_indexed": false,
+    "native_mcp_initialize_passed": false,
+    "native_index_passed": false,
+    "global_install": false,
+    "host_proc_exposed": false,
+    "security_checks_disabled": false,
+    "production_changes": false,
+    "capacity_changes": false,
+    "hosted_workflow_dispatches": 0,
+    "archive_or_binary_committed": false,
+    "superpowers_started": false
+  },
+  "next": "Use the same verified upload in an authorized free host with fresh PID-namespace procfs support and no host proc visibility. Re-run isolation tests adapted to verify namespace-only proc, then real initialize/list/index/search on synthetic fixture. Keep all workers and private code disconnected until proven. Do not bypass upstream process identity verification or weaken network isolation. No new artifact download required."
+}
