@@ -59,7 +59,7 @@ def inner(jail, snapshot, state, args, fresh_proc=False):
     resource.setrlimit(resource.RLIMIT_FSIZE,(256*1024*1024,)*2); resource.setrlimit(resource.RLIMIT_CPU,(90,90)); resource.setrlimit(resource.RLIMIT_AS,(3*1024**3,)*2)
     if sec.seccomp_load(ctx)!=0: raise RuntimeError('seccomp load')
     sec.seccomp_release(ctx)
-    os.execve('/engine',['/engine',*args],{'HOME':'/state','TMPDIR':'/state','CBM_CACHE_DIR':'/state/cache','CBM_RUNTIME_DIR':'/state','CBM_ALLOWED_ROOT':'/project','PATH':'/nonexistent','LANG':'C','CBM_LOG_LEVEL':'warn'})
+    os.execve('/engine',['/engine',*args],{'HOME':'/state','TMPDIR':'/state','CBM_CACHE_DIR':'/state/cache','CBM_RUNTIME_DIR':'/state','CBM_ALLOWED_ROOT':'/project','PATH':'/nonexistent','LANG':'C','CBM_LOG_LEVEL':'info' if fresh_proc else 'warn'})
 
 def main():
     if sys.platform!='linux' or len(sys.argv)<4: raise SystemExit('usage: native-jail.py reviewed-static-binary SHA256 reviewed-snapshot [args...]')
