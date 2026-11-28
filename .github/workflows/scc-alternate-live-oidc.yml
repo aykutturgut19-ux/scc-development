@@ -1,0 +1,57 @@
+name: SCC isolated Supabase live OIDC no inference
+on:
+  push:
+    branches: [fix/scc-roadmap06-factory-contract-20261128]
+    paths: ['.github/workflows/scc-alternate-live-oidc.yml']
+permissions:
+  contents: read
+jobs:
+  contracts:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Offline alternate OIDC role contract
+        run: node tools/scc-gateway/alternate-host/handler.test.mjs
+  live:
+    needs: contracts
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      id-token: write
+    steps:
+      - name: Test only exact isolated Supabase endpoint with actual signed OIDC tokens
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          const base='https://tpktrawfnsrstkamcjtr.supabase.co/functions/v1/scc-central-pilot';
+          const post=(path,token,body)=>fetch(base+path,{method:'POST',redirect:'error',signal:AbortSignal.timeout(12000),headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
+          const token=async audience=>{
+            const u=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);assert.equal(u.protocol,'https:');u.searchParams.set('audience',audience);
+            const r=await fetch(u,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error',signal:AbortSignal.timeout(8000)});
+            assert(r.ok);const x=await r.json();assert.equal(typeof x.value,'string');return x.value;
+          };
+          const deny=await post('/v1/triage','',{});
+          assert.equal(deny.status,401);console.log('SCC_SUPABASE_UNAUTHENTICATED_401_PASS');
+          const triage=await token('scc-supabase-probe-triage-v1');
+          const body={id:'1'.repeat(32),role:'triage',area:'security',priority:100};
+          async function verify(path,jwt,body,role){
+            const r=await post(path,jwt,body);let j;try{j=await r.json()}catch{}
+            console.log('SCC_SUPABASE_LIVE_OIDC '+JSON.stringify({role,http:r.status,verified:j?.oidcVerified===true,modelCalls:j?.modelCalls??null,error:typeof j?.error==='string'&&['alternate_host_cutover_required','unauthorized','invalid_request','not_found'].includes(j.error)?j.error:'other'}));
+            assert.equal(r.status,503);assert.equal(j.error,'alternate_host_cutover_required');assert.equal(j.oidcVerified,true);assert.equal(j.modelCalls,0);
+          }
+          await verify('/v1/triage',triage,body,'triage');
+          assert.equal((await post('/v1/role-order',triage,{id:'2'.repeat(32),role:'analyst'})).status,401);
+          for(const role of ['aider','codex','pullfrog','auditor']){
+            const jwt=await token('scc-supabase-probe-'+role+'-v1');
+            await verify('/v1/native/'+role+'/probe',jwt,{},role);
+            const other=role==='aider'?'codex':'aider';
+            assert.equal((await post('/v1/native/'+other+'/probe',jwt,{})).status,401);
+            assert.equal((await post('/v1/native/'+role+'/probe',jwt,{prompt:'anonymous invalid fixture'})).status,400);
+          }
+          console.log('SCC_SUPABASE_REAL_GITHUB_OIDC_FIVE_SCOPES_ZERO_INFERENCE_PASS');
+          NODE
