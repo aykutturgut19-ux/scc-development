@@ -1,0 +1,106 @@
+name: Issue 59 bounded worker context acceptance
+on:
+  push:
+    branches: [development/issue59-tool-pilot-20261129]
+    paths: ['.github/workflows/issue59-worker-offline.yml']
+permissions:
+  contents: read
+concurrency:
+  group: issue59-native-mcp-offline
+  cancel-in-progress: false
+jobs:
+  workers:
+    if: github.ref == 'refs/heads/development/issue59-tool-pilot-20261129' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Prepare isolated client directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$(mktemp -d /tmp/issue59-clients.XXXXXX)"
+          sudo -n chown nobody:nogroup "$base"
+          printf 'SCC_CLIENT_DIR=%s\n' "$base" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: a5adf192ee3541e8be22c61de74cfae1c8c4af5d
+          path: queue-ref
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Actual queue lease, revision and context policy tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod 700 "$GITHUB_WORKSPACE"
+          test "$(git -C queue-ref rev-parse HEAD)" = a5adf192ee3541e8be22c61de74cfae1c8c4af5d
+          ISSUE59_QUEUE_ENGINE="$GITHUB_WORKSPACE/queue-ref/tools/scc-worker/dynamic-engine.cjs" node --test tools/ecosystem/mcp/queue-memory-bridge.test.cjs
+          node tools/ecosystem/mcp/code-memory-pilot.cjs
+          node tools/ecosystem/mcp/native-search-contract.cjs
+          node tools/ecosystem/mcp/context-benchmark.cjs
+          node --test tools/ecosystem/mcp/native-worker-fixture.test.cjs
+          node --test tools/ecosystem/worker/run.test.cjs
+          node tools/ecosystem/mcp/test.cjs
+      - name: Real native search receipt from synthetic fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          host="/tmp/issue59-workers-$GITHUB_RUN_ID"
+          sudo -n install -d -m 700 "$host"
+          for file in native-host-preflight.py native-jail.py native-proc-acceptance.py native-jail-probe.c capture-native-search.py; do
+            sudo -n install -m 600 "tools/ecosystem/mcp/$file" "$host/$file"
+          done
+          archive="$RUNNER_TEMP/issue59-worker-release.tar.gz"
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --max-time 75 -o "$archive" 'https://github.com/DeusData/codebase-memory-mcp/releases/download/v0.12.1/codebase-memory-mcp-linux-amd64-portable.tar.gz'
+          echo "8c3d0341064301e78ecc84cf7348d4e2c6562a0f57448243ea560aaa34de36c1  $archive" | sha256sum -c -
+          sudo -n env -i PATH=/usr/bin:/bin LANG=C /usr/bin/python3 "$host/capture-native-search.py" "$archive" "$host/receipt.json"
+          sudo -n install -o "$(id -u)" -g "$(id -g)" -m 600 "$host/receipt.json" "$RUNNER_TEMP/issue59-worker-receipt.json"
+          node tools/ecosystem/mcp/worker-context-bundle.cjs "$GITHUB_WORKSPACE/queue-ref/tools/scc-worker/dynamic-engine.cjs" "$RUNNER_TEMP/issue59-worker-receipt.json" "$RUNNER_TEMP/issue59-worker-bundles" "$GITHUB_SHA" "$GITHUB_RUN_ID"
+          for role in aider codex pullfrog ai-auditor; do
+            sudo -n install -o nobody -g nogroup -m 400 "$RUNNER_TEMP/issue59-worker-bundles/$role.json" "$SCC_CLIENT_DIR/$role.json"
+          done
+          for file in worker-context-stdio.cjs codex-offline-client.py; do
+            sudo -n install -o nobody -g nogroup -m 400 "tools/ecosystem/mcp/$file" "$SCC_CLIENT_DIR/$file"
+          done
+      - name: Install pinned public clients without credentials or workspace access
+        shell: bash
+        run: |
+          set -euo pipefail
+          p="$(dirname "$(command -v node)"):/usr/bin:/bin"
+          sudo -n -u nobody env -i PATH="$p" HOME="$SCC_CLIENT_DIR" LANG=C /usr/bin/python3 -m venv "$SCC_CLIENT_DIR/aider-env"
+          sudo -n -u nobody env -i PATH="$p" HOME="$SCC_CLIENT_DIR" LANG=C timeout 180 "$SCC_CLIENT_DIR/aider-env/bin/pip" install --disable-pip-version-check --no-cache-dir 'aider-chat==0.86.2' >"$RUNNER_TEMP/issue59-aider-install.log" 2>&1 || { tail -n 12 "$RUNNER_TEMP/issue59-aider-install.log"; exit 1; }
+          sudo -n -u nobody env -i PATH="$p" HOME="$SCC_CLIENT_DIR" LANG=C timeout 120 npm install --prefix "$SCC_CLIENT_DIR/codex-install" --no-audit --no-fund --ignore-scripts @openai/codex@0.172.0 >"$RUNNER_TEMP/issue59-codex-install.log" 2>&1 || { tail -n 12 "$RUNNER_TEMP/issue59-codex-install.log"; exit 1; }
+      - name: Actual Aider read-only prompt and Codex MCP discovery, network namespace disabled
+        shell: bash
+        run: |
+          set -euo pipefail
+          p="$(dirname "$(command -v node)"):/usr/bin:/bin"
+          node_bin="$(command -v node)"
+          cd "$RUNNER_TEMP"
+          off=(sudo -n unshare -n -- setpriv --reuid "$(id -u nobody)" --regid "$(id -g nobody)" --clear-groups --no-new-privs env -i PATH="$p" HOME="$SCC_CLIENT_DIR" LANG=C)
+          # No real API key, no thread, no execution prompt; outbound IP unavailable.
+          before="$(sudo -n sha256sum "$SCC_CLIENT_DIR/aider.json")"
+          set +e
+          "${off[@]}" OPENAI_API_KEY=sk-synthetic-not-a-real-key timeout 75 "$SCC_CLIENT_DIR/aider-env/bin/aider" --model gpt-4o-mini --no-git --no-analytics --no-check-update --no-show-model-warnings --no-pretty --map-tokens 0 --show-prompts --yes-always --read "$SCC_CLIENT_DIR/aider.json" >"$RUNNER_TEMP/issue59-aider-prompt.log" 2>&1
+          aider_rc=$?
+          "${off[@]}" timeout 90 /usr/bin/python3 "$SCC_CLIENT_DIR/codex-offline-client.py" "$SCC_CLIENT_DIR/codex-install/node_modules/.bin/codex" "$node_bin" "$SCC_CLIENT_DIR"
+          codex_rc=$?
+          set -e
+          if [ "$aider_rc" = 0 ] && grep -Fq 'cbmFixtureReserve(x)' "$RUNNER_TEMP/issue59-aider-prompt.log" && [ "$before" = "$(sudo -n sha256sum "$SCC_CLIENT_DIR/aider.json")" ]; then
+            echo REAL_AIDER_READONLY_CONTEXT_PASS
+          else
+            echo "AIDER_OFFLINE_CLIENT_FAILED rc=$aider_rc"
+            tail -n 10 "$RUNNER_TEMP/issue59-aider-prompt.log"
+            exit 1
+          fi
+          test "$codex_rc" = 0
+      - name: Cleanup all transient artifacts
+        if: always()
+        shell: bash
+        run: |
+          sudo -n rm -rf -- "/tmp/issue59-workers-$GITHUB_RUN_ID"
+          case "$SCC_CLIENT_DIR" in /tmp/issue59-clients.*) sudo -n rm -rf -- "$SCC_CLIENT_DIR";; esac
+          rm -rf -- "$RUNNER_TEMP/issue59-worker-bundles" "$RUNNER_TEMP/issue59-worker-release.tar.gz" "$RUNNER_TEMP/issue59-worker-receipt.json" "$RUNNER_TEMP/issue59-aider-prompt.log" "$RUNNER_TEMP/issue59-aider-install.log" "$RUNNER_TEMP/issue59-codex-install.log"
