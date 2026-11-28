@@ -1,4 +1,4 @@
-name: SCC isolated Pullfrog structured output compatibility upgrade
+name: SCC isolated Pullfrog SDK acknowledgement upgrade
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -59,10 +59,10 @@ jobs:
           const list=await get('/scripts');a(Array.isArray(list.result)&&!(list.result_info?.total_pages>1));
           a(list.result.some(x=>x.id==='scc-private-free-gateway-test'));a(list.result.some(x=>x.id==='scc-private-gateway-bridge-test'));
           const d=await get('/scripts/scc-private-free-gateway-test/deployments');
-          a.deepEqual(d.result.deployments[0].versions,[{version_id:'323d627b-9e46-4999-8ce5-aa9ef69bd022',percentage:100}]);
+          a.deepEqual(d.result.deployments[0].versions,[{version_id:'1092b097-f544-4d3b-97db-0c7591092682',percentage:100}]);
           const route=await get('/scripts/scc-private-free-gateway-test/subdomain');a.equal(route.result.enabled,false);a.equal(route.result.previews_enabled,false);
           const bridge=await get('/scripts/scc-private-gateway-bridge-test/deployments');
-          a.deepEqual(bridge.result.deployments[0].versions,[{version_id:'d1809bd7-d7f8-47b8-999d-fca1fdf3df76',percentage:100}]);
+          a.deepEqual(bridge.result.deployments[0].versions,[{version_id:'fa1828d8-4ba2-4f55-8c58-b5d6f391dd2b',percentage:100}]);
           const br=await get('/scripts/scc-private-gateway-bridge-test/subdomain');a.equal(br.result.enabled,true);a.equal(br.result.previews_enabled,false);
           const jw=await fetch('https://token.actions.githubusercontent.com/.well-known/jwks',{redirect:'error',signal:AbortSignal.timeout(10000)});a(jw.ok);
           const raw=await jw.json();const keys=raw.keys.filter(k=>k.kty==='RSA'&&typeof k.kid==='string'&&typeof k.n==='string'&&typeof k.e==='string'&&(!k.alg||k.alg==='RS256')&&(!k.use||k.use==='sig')).map(k=>({kty:k.kty,kid:k.kid,n:k.n,e:k.e,alg:'RS256',use:'sig'}));a(keys.length>0&&keys.length<=20);
