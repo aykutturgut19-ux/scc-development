@@ -1,0 +1,33 @@
+import {DurableObject} from 'cloudflare:workers';
+import {auth,json,runRole} from './gateway.mjs';
+import {reserveState,providers} from './quota-core.mjs';
+export class QuotaLedger extends DurableObject {
+ constructor(ctx,env){
+  super(ctx,env);this.ctx=ctx;this.env=env;const sql=ctx.storage.sql;
+  sql.exec('CREATE TABLE IF NOT EXISTS quota (provider TEXT PRIMARY KEY, day INTEGER NOT NULL, minute INTEGER NOT NULL, daily INTEGER NOT NULL, perMinute INTEGER NOT NULL, blockedUntil INTEGER NOT NULL)');
+  sql.exec('CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, expires INTEGER NOT NULL)');
+ }
+ claim(id,now){return this.ctx.storage.transactionSync(()=>{
+  const s=this.ctx.storage.sql;s.exec('DELETE FROM requests WHERE expires <= ?',now);
+  if([...s.exec('SELECT id FROM requests WHERE id = ?',id)].length)return false;
+  // Cap request IDs per day to bound storage and abusive authenticated requests.
+  const count=[...s.exec('SELECT count(*) AS n FROM requests')][0].n;
+  if(count>=128)return false;
+  s.exec('INSERT INTO requests VALUES (?,?)',id,now+86400000);return true;
+ })}
+ reserve(provider,now){if(!providers.includes(provider))throw Error('unknown_provider');return this.ctx.storage.transactionSync(()=>{
+  const s=this.ctx.storage.sql;const old=[...s.exec('SELECT * FROM quota WHERE provider = ?',provider)][0];const result=reserveState(old,now),v=result.state;
+  if(result.ok)s.exec('INSERT OR REPLACE INTO quota VALUES (?,?,?,?,?,?)',provider,v.day,v.minute,v.daily,v.perMinute,v.blockedUntil);
+  return result;
+ })}
+ block(provider,until){if(!providers.includes(provider))throw Error('unknown_provider');this.ctx.storage.transactionSync(()=>{
+  this.ctx.storage.sql.exec('UPDATE quota SET blockedUntil = max(blockedUntil, ?) WHERE provider = ?',until,provider);
+ })}
+ async fetch(req){return runRole({req,env:this.env,ledger:this})}
+}
+export default {async fetch(req,env){
+ if(!auth(req,env))return json({ok:false,error:'unauthorized'},401);
+ if(req.method!=='POST'||new URL(req.url).pathname!=='/v1/role-order')return json({ok:false,error:'not_found'},404);
+ try{return await env.QUOTA_LEDGER.get(env.QUOTA_LEDGER.idFromName('single-free-account-pool-v1')).fetch(req)}
+ catch{return json({ok:false,error:'gateway_unavailable'},503)}
+}};
