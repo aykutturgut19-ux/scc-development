@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {createFenceVerifier,exactSnapshot} from './cutover.mjs';
+const now=Date.parse('2026-11-29T00:01:00Z'),raw=JSON.stringify({capturedAt:new Date(now-1000).toISOString(),payload:{quota:[{provider:'groq',daily:20}],requests:[],native_receipts:[]}}),digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))),b=>b.toString(16).padStart(2,'0')).join('');
+const f={snapshotHash:digest,expires:now+600000};
+let s={frozen:true,drained:true,legacyCallsDenied:true,inflight:0,snapshotHash:digest,raw,frozenAt:now-2000},t={countersReconciled:true,exclusiveAuthority:true,parallelUnmeteredUse:false,snapshotHash:digest,raw},h={workersFree:true,zeroChargeHardStop:true,accountUsageComplete:true,verifiedAt:now-2000,expiresAt:now+600000,remainingAlarmBudget:5};
+const verify=createFenceVerifier({readSource:async()=>s,readTarget:async()=>t,readHost:async()=>h,clock:()=>now});
+assert(await exactSnapshot(raw,digest));assert(await verify(f));console.log('CAP21_CUTOVER_PASS exact_snapshot');
+s.frozen=false;assert.equal(await verify(f),false);s.frozen=true;s.inflight=1;assert.equal(await verify(f),false);s.inflight=0;console.log('CAP21_CUTOVER_PASS freeze_and_drain');
+t.raw=raw.replace('"daily":20','"daily":0');assert.equal(await verify(f),false);t.raw=raw;t.countersReconciled=false;assert.equal(await verify(f),false);t.countersReconciled=true;console.log('CAP21_CUTOVER_PASS counter_tamper_denied');
+t.parallelUnmeteredUse=true;assert.equal(await verify(f),false);t.parallelUnmeteredUse=false;h.remainingAlarmBudget=0;assert.equal(await verify(f),false);h.remainingAlarmBudget=5;console.log('CAP21_CUTOVER_PASS single_authority_and_host_budget');
+h.accountUsageComplete=false;assert.equal(await verify(f),false);h.accountUsageComplete=true;assert.equal(await verify({...f,expires:now-1}),false);console.log('CAP21_CUTOVER_PASS incomplete_or_expired_evidence');
+console.log('CAP21_CUTOVER_ALL_PASS 5 synthetic verifier contracts');
