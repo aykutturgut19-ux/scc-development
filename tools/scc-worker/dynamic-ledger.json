@@ -1924,7 +1924,7 @@
           "ci": "46141396773",
           "testPassed": true,
           "platformRuntimeVerified": true,
-          "hostDeployed": false,
+          "hostDeployed": true,
           "enabledByDefault": false,
           "publicUrlEnabled": false,
           "scope": "anonymous analyst/agent order requests only; worker and dashboard gateway-client switching pending",
@@ -1947,7 +1947,81 @@
             "SCC_CF_WORKERS_API_TOKEN",
             "SCC_CF_ACCOUNT_ID",
             "SCC_CF_FREE_PLAN_CONFIRMED"
-          ]
+          ],
+          "cloudDeploymentRun": "46142439343",
+          "closedInitialVersion": "2156d683-c7ab-4b3f-b222-f21b4c8efe33",
+          "accountSubdomainCreated": true,
+          "accountSubdomainPolicy": "only after verified empty account and 404; random non-identifying label; no existing subdomain changed",
+          "cloudInitialFailure": {
+            "run": "46142354380",
+            "code": 10063,
+            "resolved": true
+          },
+          "core": {
+            "name": "scc-private-free-gateway-test",
+            "version": "3e8bbcde-58ca-48ce-a37a-3ea7abae0d74",
+            "routeEnabled": false,
+            "previewUrlsEnabled": false
+          },
+          "bridge": {
+            "name": "scc-private-gateway-bridge-test",
+            "version": "51fa508e-ee8f-43b6-ad01-818f86fc1156",
+            "routeEnabled": false,
+            "previewUrlsEnabled": false,
+            "closedAfterFailedProbe": true
+          },
+          "oidc": {
+            "localContractRun": "46142702992",
+            "realGithubSignatureRun": "46142924347",
+            "realCloudUnauth401": true,
+            "realCloudAuthorizedMalformed400": true,
+            "scope": "one private repo, one branch and exact workflow, short-lived GitHub JWT, pinned official public JWKS; rotation fails closed",
+            "internalRPC": true,
+            "internalCredential": "generated in runner, stored in two Worker secrets, never logged"
+          },
+          "workerClient": {
+            "isolatedCommit": "c26d5ba78a16d9278d77118e832eb415611771b3",
+            "centralDispatcherConnected": true,
+            "centralTransportLiveRequestReachedModelPath": true,
+            "liveInferenceSuccess": false,
+            "nativeWorkerExecutionIntegrated": false,
+            "existingDashboardUnchanged": true
+          },
+          "attempts": [
+            {
+              "run": "46142804041",
+              "result": "OIDC rejected 401, closed"
+            },
+            {
+              "run": "46143029334",
+              "result": "pinned JWKS retry 401, closed"
+            },
+            {
+              "run": "46143191502",
+              "result": "real OIDC accepted, malformed 400, private internal request 401, closed"
+            },
+            {
+              "run": "46143352374",
+              "result": "RPC deployed, model path 502, closed"
+            },
+            {
+              "run": "46143481476",
+              "result": "actual provider call attempted, 502 model_unavailable, modelCalls:1, closed"
+            }
+          ],
+          "lastDiagnostic": {
+            "run": "46143481476",
+            "job": "140974372275",
+            "status": 502,
+            "error": "model_unavailable",
+            "modelCalls": 1,
+            "providerHTTPStatusUnknown": true,
+            "providerResponseVerified": false,
+            "closeJob": "140974415580",
+            "closeSuccess": true
+          },
+          "actualCloudSqliteDedupTest": false,
+          "globalQuotaEnforcedForDirectVercel": false
         }
       },
       "production": {
