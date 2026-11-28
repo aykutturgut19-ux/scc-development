@@ -35,8 +35,22 @@ def fetch(url, destination, expected):
     with tempfile.NamedTemporaryFile(dir=destination.parent, delete=False) as file:
         temporary = Path(file.name)
     try:
-        run(['curl', '--fail', '--location', '--proto', '=https', '--proto-redir', '=https',
-             url, '-o', temporary])
+        # Archive packages can rotate out of the live mirror. Use the historical
+        # Ubuntu snapshot only for the exact locked package; keep the original hash.
+        urls = [url]
+        from urllib.parse import urlparse
+        parsed = urlparse(url)
+        if parsed.scheme == 'https' and parsed.hostname in ('archive.ubuntu.com', 'security.ubuntu.com') and parsed.path.startswith('/ubuntu/pool/'):
+            pool = parsed.path.removeprefix('/ubuntu/')
+            urls.extend(['https://snapshot.ubuntu.com/ubuntu/' + stamp + '/' + pool for stamp in ('20261117T180000Z', '20261118T000000Z')])
+        for index, candidate in enumerate(urls):
+            try:
+                run(['curl', '--fail', '--location', '--connect-timeout', '12', '--max-time', '45', '--proto', '=https', '--proto-redir', '=https',
+                     candidate, '-o', temporary])
+                break
+            except subprocess.CalledProcessError:
+                if index + 1 == len(urls): raise
+                EVENTS.append('locked archive URL unavailable; trying historical mirror')
         if sha(temporary) != expected:
             raise RuntimeError('Download checksum mismatch: ' + url)
         temporary.replace(destination)
