@@ -1,21 +1,24 @@
 import pool from '../router/free-pool.cjs';
 import {equalToken,validRequest,retryUntil} from './quota-core.mjs';
+import {verifyGithub} from './github-oidc.mjs';
 const {createPool,routes}=pool;
 export const json=(body,status=200,extra={})=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json','cache-control':'private, no-store','x-content-type-options':'nosniff',...extra}});
 export function auth(req,env){
  const header=req.headers.get('authorization')||'';return header.startsWith('Bearer ')&&equalToken(header.slice(7),env.SCC_GATEWAY_ACCESS_KEY);
 }
+export async function authorize(req,env,verify=verifyGithub){if(auth(req,env))return 'roles';const header=req.headers.get('authorization')||'';return env.SCC_GITHUB_OIDC_ENABLED==='true'&&header.startsWith('Bearer ')&&await verify(header.slice(7))?'triage':null;}
 export async function parse(req){
- if(req.method!=='POST'||new URL(req.url).pathname!=='/v1/role-order'||!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||''))return null;
+ if(req.method!=='POST'||!['/v1/role-order','/v1/triage'].includes(new URL(req.url).pathname)||!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||''))return null;
  try{
   const reader=req.body.getReader();let n=0;const decoder=new TextDecoder();let s='';
   while(true){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>256){await reader.cancel();return null;}s+=decoder.decode(value,{stream:true});}
-  s+=decoder.decode();const x=JSON.parse(s);return validRequest(x)?x:null;
+  s+=decoder.decode();const x=JSON.parse(s);return validRequest(x)&&((new URL(req.url).pathname==='/v1/triage')===(x.role==='triage'))?x:null;
  }catch{return null}
 }
-export async function runRole({req,env,ledger,fetcher=fetch,now=Date.now}){
- if(!auth(req,env))return json({ok:false,error:'unauthorized'},401);
+export async function runRole({req,env,ledger,fetcher=fetch,now=Date.now,verify=verifyGithub}){
+ const identity=await authorize(req,env,verify);if(!identity)return json({ok:false,error:'unauthorized'},401);
  const x=await parse(req);if(!x)return json({ok:false,error:'invalid_request'},400);
+ if((identity==='triage')!==(x.role==='triage'))return json({ok:false,error:'scope_denied'},403);
  // Only direct confirmed free routes. No generic model proxy, no hidden provider fallback.
  const e={SCC_PREVIEW_FREE_POOL_VALID_UNTIL:env.SCC_FREE_BUDGET_VALID_UNTIL,
  SCC_GROQ_FREE_CONFIRMED:env.SCC_GROQ_FREE_CONFIRMED,SCC_GROQ_API_KEY:env.SCC_GROQ_API_KEY,SCC_GROQ_MODEL:'openai/gpt-oss-120b'};
@@ -34,6 +37,19 @@ export async function runRole({req,env,ledger,fetcher=fetch,now=Date.now}){
   return r;
  };
  try{
+  if(x.role==='triage'){
+   for(const cfg of eligible){
+    const body={model:cfg.model,temperature:0,max_tokens:Math.min(cfg.max,256),messages:[{role:'system',content:'Classify an anonymous failed check. Return JSON with exactly finding (dependency, implementation, configuration, unknown) and next (scoped_fixture_required, manual_review). No commands or code.'},{role:'user',content:JSON.stringify({area:x.area,priority:x.priority,regressionFailed:true})}]};
+    if(cfg.id==='groq')body.response_format={type:'json_object'};
+    const response=await restricted(cfg.url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(12000),headers:{Authorization:'Bearer '+cfg.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(response.status===429)continue;
+    if(!response.ok)return json({ok:false,error:'model_unavailable',modelCalls:realCalls},502);
+    const j=await response.json(),v=JSON.parse(j.choices?.[0]?.message?.content);
+    if(!v||Object.keys(v).sort().join(',')!=='finding,next'||!['dependency','implementation','configuration','unknown'].includes(v.finding)||!['scoped_fixture_required','manual_review'].includes(v.next))return json({ok:false,error:'model_invalid',modelCalls:realCalls},502);
+    return json({ok:true,role:'triage',finding:v.finding,next:v.next,provider:cfg.id,modelCalls:realCalls});
+   }
+   return json({ok:false,error:'free_quota_unavailable',modelCalls:realCalls},429,{'retry-after':String(Math.max(1,Math.ceil((retryAt-now())/1000)))});
+  }
   const result=await createPool({env:e,fetcher:restricted,now})(x.role);
   if(!result)return json({ok:false,error:'free_quota_unavailable',modelCalls:realCalls},429,{'retry-after':String(Math.max(1,Math.ceil((retryAt-now())/1000)))});
   return json({ok:true,role:x.role,order:result.order,provider:result.provider,modelCalls:realCalls});
