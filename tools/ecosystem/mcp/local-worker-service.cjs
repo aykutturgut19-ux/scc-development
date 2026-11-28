@@ -6,7 +6,8 @@ const roles=['aider','codex','pullfrog','ai-auditor'];
 const mac=(key,b)=>crypto.createHmac('sha256',key).update(JSON.stringify(b)).digest('hex');
 const same=(a,b)=>typeof a==='string'&&/^[a-f0-9]{64}$/.test(a)&&crypto.timingSafeEqual(Buffer.from(a,'hex'),Buffer.from(b,'hex'));
 function request(key,role,permit){const body={role,permit};return {body,signature:mac(key,body)}}
-function listen({dir,coordinator,keys,loadTrusted}){
+function listen({dir,coordinator,keys,loadTrusted,allowedRole=null}){
+ if(allowedRole!==null&&!roles.includes(allowedRole))throw Error('ROLE_DENIED');
  const st=fs.lstatSync(dir);if(!st.isDirectory()||st.isSymbolicLink()||(st.mode&0o077)||st.uid!==process.getuid()||fs.realpathSync(dir)!==path.resolve(dir))throw Error('SOCKET_DIR_DENIED');
  if(!roles.every(r=>Buffer.isBuffer(keys[r])&&keys[r].length===32)||new Set(roles.map(r=>keys[r].toString('hex'))).size!==4)throw Error('ROLE_KEYS_DENIED');
  const socket=path.join(dir,'worker.sock');if(fs.existsSync(socket))throw Error('SOCKET_EXISTS');
@@ -21,7 +22,7 @@ function listen({dir,coordinator,keys,loadTrusted}){
    try{
     if(i!==buf.length-1)throw Error('FRAME_DENIED');
     const q=JSON.parse(buf.subarray(0,i).toString('utf8')),b=q.body;
-    if(!b||!roles.includes(b.role)||!same(q.signature,mac(keys[b.role],b)))throw Error('AUTH_DENIED');
+    if(!b||!roles.includes(b.role)||(allowedRole!==null&&b.role!==allowedRole)||!same(q.signature,mac(keys[b.role],b)))throw Error('AUTH_DENIED');
     const t=loadTrusted(); // server-owned snapshot and ledger
     const context=coordinator.consume(t.ledger,b.permit,{files:t.files,receipt:t.receipt},b.role);
     conn.end(JSON.stringify({ok:true,context})+'\n');
