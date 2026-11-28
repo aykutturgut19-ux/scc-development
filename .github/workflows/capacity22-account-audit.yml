@@ -35,6 +35,11 @@ jobs:
             const billing=await get(base+'/billable/usage?from='+yesterday+'&to='+today,{headers:b(t)});
             const info=await get(base+'/billable-usage/info',{headers:b(t)});
             const v1=await get(base+'/billable-usage',{headers:b(t)});
+            const wsettings=await get(base+'/workers/account-settings',{headers:b(t)});
+            const i=info.j?.success===true?info.j.result:null;
+            const vrows=v1.j?.success===true&&Array.isArray(v1.j.result)?v1.j.result:null;
+            const vr=vrows?.filter(x=>/neurons/i.test(String(x.ConsumedUnit||'')+' '+String(x.PricingUnit||'')+' '+String(x.ServiceName||'')+' '+String(x.ChargeDescription||'')));
+            log('BILLABLE_V1_DETAILS',{infoSuccess:info.j?.success===true,covered:typeof i?.covered==='boolean'?i.covered:null,subscriptionCount:Array.isArray(i?.subscriptions)?i.subscriptions.length:null,activeSubscriptions:Array.isArray(i?.subscriptions)?i.subscriptions.filter(x=>!x.end_timestamp).length:null,usageSuccess:v1.j?.success===true,usageRows:vrows?.length??null,allBilledCostKnown:vrows?.length>0&&vrows.every(x=>num(x.BilledCost)!==null),positiveCostRows:vrows?.filter(x=>num(x.BilledCost)>0).length??null,neuronRows:vr?.map(x=>({day:typeof x.ChargePeriodStart==='string'?x.ChargePeriodStart.slice(0,10):null,quantity:num(x.ConsumedQuantity),billedCost:num(x.BilledCost)}))??null,workersSettingsHTTP:wsettings.status,defaultUsageModel:model(wsettings.j?.result?.default_usage_model),completeCurrentWindowVerified:false});
             const rows=billing.j?.success===true&&Array.isArray(billing.j.result)?billing.j.result:null;
             const ai=rows?.filter(x=>/neurons/i.test(String(x.ConsumedUnit||'')+' '+String(x.x_BillableMetricName||'')+' '+String(x.x_BillableMetricId||'')));
             log('BILLABLE_READ',{v2HTTP:billing.status,v2Success:billing.j?.success===true,records:rows?.length??null,neuronRecords:ai?.length??null,neuronRows:ai?.map(x=>({day:typeof x.ChargePeriodStart==='string'?x.ChargePeriodStart.slice(0,10):null,quantity:num(x.ConsumedQuantity),billedCost:num(x.BilledCost)}))??null,v1InfoHTTP:info.status,v1HTTP:v1.status,completeCurrentWindowVerified:false});
