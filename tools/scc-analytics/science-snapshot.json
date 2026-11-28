@@ -1,7 +1,7 @@
 {
-  "asOf": "2026-11-28T17:08:07Z",
-  "sources": 55,
-  "findings": 496,
+  "asOf": "2026-11-28",
+  "sources": 57,
+  "findings": 516,
   "costRecords": 0,
   "sourceCoverage": [
     {
@@ -17,7 +17,7 @@
       "stored_full_text": 0
     },
     {
-      "n": 6,
+      "n": 7,
       "source_type": "article",
       "access_status": "full_text_sections_reviewed",
       "stored_full_text": 0
@@ -41,7 +41,7 @@
       "stored_full_text": 0
     },
     {
-      "n": 13,
+      "n": 14,
       "source_type": "patent",
       "access_status": "full_text_sections_reviewed",
       "stored_full_text": 0
@@ -59,7 +59,7 @@
       "stored_full_text": 0
     }
   ],
-  "findingCoverage": 30,
+  "findingCoverage": 32,
   "experiments": [
     {
       "id": "E01",
@@ -652,6 +652,306 @@
           "metric": "specific_energy"
         }
       ]
+    },
+    {
+      "id": "E12",
+      "scale": "patent_reported_lab_trial",
+      "cement": "Ground clinker; EN class unverified",
+      "clinker": null,
+      "dose": 500,
+      "mill": "laboratory drum ball mill",
+      "mineralogy": {
+        "C2S": 20,
+        "C3A": 10,
+        "C3S": 60,
+        "C4AF": 10
+      },
+      "comparator": "no addition, same target Blaine",
+      "location": "Tables 2–4; Cement Clinker Used",
+      "limitation": "Patent applicant; no 28-day strength, energy not measured.",
+      "title": "Additive for mineral binding agents having reduced brown discoloration potential",
+      "sourceType": "patent",
+      "access": "full_text_sections_reviewed",
+      "url": "https://patents.google.com/patent/US9028609B2/en",
+      "formulation": "US9028609B2 Z2",
+      "family": "pce_glycol",
+      "doseBasis": "clinker_mass",
+      "validation": "patent_reported_not_independently_validated",
+      "results": [
+        {
+          "age": 1,
+          "base": 14.2,
+          "unit": "MPa",
+          "trial": 14.5,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": 2,
+          "base": 25.1,
+          "unit": "MPa",
+          "trial": 26.4,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": null,
+          "base": 75,
+          "unit": "min",
+          "trial": 68,
+          "metric": "grinding_time"
+        }
+      ]
+    },
+    {
+      "id": "E13",
+      "scale": "literature_reported_lab_trial",
+      "cement": "95% clinker / 5% gypsum; EN class unverified",
+      "clinker": 95,
+      "dose": 200,
+      "mill": "planetary laboratory ball mill",
+      "mineralogy": {
+        "C2S": 22.62,
+        "C3A": 9.96,
+        "C3S": 52.33,
+        "C4AF": 11.01
+      },
+      "comparator": "blank, same grinding time",
+      "location": "Methods; Tables 2–3",
+      "limitation": "Laboratuvar, sabit öğütme süresi; enerji ve saha performansı doğrulanmadı.",
+      "title": "The fractal characteristics of cement-based materials with grinding aid via BSE image analysis",
+      "sourceType": "article",
+      "access": "full_text_sections_reviewed",
+      "url": "https://www.nature.com/articles/s41598-025-21516-2",
+      "formulation": "Wang 2025 MTEA",
+      "family": "modified_amine",
+      "doseBasis": "clinker_mass",
+      "validation": "literature_lab_not_independently_validated",
+      "results": [
+        {
+          "age": null,
+          "base": 21.84,
+          "unit": "µm",
+          "trial": 15.28,
+          "metric": "median_particle_size"
+        },
+        {
+          "age": null,
+          "base": 338,
+          "unit": "m2/kg",
+          "trial": 362,
+          "metric": "specific_surface_area"
+        }
+      ]
+    },
+    {
+      "id": "E14",
+      "scale": "literature_reported_lab_trial",
+      "cement": "95% clinker / 5% gypsum; EN class unverified",
+      "clinker": 95,
+      "dose": 200,
+      "mill": "planetary laboratory ball mill",
+      "mineralogy": {
+        "C2S": 22.62,
+        "C3A": 9.96,
+        "C3S": 52.33,
+        "C4AF": 11.01
+      },
+      "comparator": "blank, same grinding time",
+      "location": "Methods; Tables 2–3",
+      "limitation": "Laboratuvar, sabit öğütme süresi; enerji ve saha performansı doğrulanmadı.",
+      "title": "The fractal characteristics of cement-based materials with grinding aid via BSE image analysis",
+      "sourceType": "article",
+      "access": "full_text_sections_reviewed",
+      "url": "https://www.nature.com/articles/s41598-025-21516-2",
+      "formulation": "Wang 2025 TEA",
+      "family": "amine",
+      "doseBasis": "clinker_mass",
+      "validation": "literature_lab_not_independently_validated",
+      "results": [
+        {
+          "age": null,
+          "base": 21.84,
+          "unit": "µm",
+          "trial": 15.19,
+          "metric": "median_particle_size"
+        },
+        {
+          "age": null,
+          "base": 338,
+          "unit": "m2/kg",
+          "trial": 365,
+          "metric": "specific_surface_area"
+        }
+      ]
+    },
+    {
+      "id": "E15",
+      "scale": "literature_reported_lab_trial",
+      "cement": "95% clinker / 5% gypsum; EN class unverified",
+      "clinker": 95,
+      "dose": 200,
+      "mill": "planetary laboratory ball mill",
+      "mineralogy": {
+        "C2S": 22.62,
+        "C3A": 9.96,
+        "C3S": 52.33,
+        "C4AF": 11.01
+      },
+      "comparator": "blank, same grinding time",
+      "location": "Methods; Tables 2–3",
+      "limitation": "Laboratuvar, sabit öğütme süresi; enerji ve saha performansı doğrulanmadı.",
+      "title": "The fractal characteristics of cement-based materials with grinding aid via BSE image analysis",
+      "sourceType": "article",
+      "access": "full_text_sections_reviewed",
+      "url": "https://www.nature.com/articles/s41598-025-21516-2",
+      "formulation": "Wang 2025 TEA-CNA",
+      "family": "amine_composite",
+      "doseBasis": "clinker_mass",
+      "validation": "literature_lab_not_independently_validated",
+      "results": [
+        {
+          "age": null,
+          "base": 21.84,
+          "unit": "µm",
+          "trial": 16.13,
+          "metric": "median_particle_size"
+        },
+        {
+          "age": null,
+          "base": 338,
+          "unit": "m2/kg",
+          "trial": 348,
+          "metric": "specific_surface_area"
+        }
+      ]
+    },
+    {
+      "id": "E16",
+      "scale": "literature_reported_lab_trial",
+      "cement": "95% clinker / 5% gypsum; EN class unverified",
+      "clinker": 95,
+      "dose": 200,
+      "mill": "planetary laboratory ball mill",
+      "mineralogy": {
+        "C2S": 22.62,
+        "C3A": 9.96,
+        "C3S": 52.33,
+        "C4AF": 11.01
+      },
+      "comparator": "blank, same grinding time",
+      "location": "Methods; Tables 2–3",
+      "limitation": "Laboratuvar, sabit öğütme süresi; enerji ve saha performansı doğrulanmadı.",
+      "title": "The fractal characteristics of cement-based materials with grinding aid via BSE image analysis",
+      "sourceType": "article",
+      "access": "full_text_sections_reviewed",
+      "url": "https://www.nature.com/articles/s41598-025-21516-2",
+      "formulation": "Wang 2025 TIPA",
+      "family": "amine",
+      "doseBasis": "clinker_mass",
+      "validation": "literature_lab_not_independently_validated",
+      "results": [
+        {
+          "age": null,
+          "base": 21.84,
+          "unit": "µm",
+          "trial": 14.86,
+          "metric": "median_particle_size"
+        },
+        {
+          "age": null,
+          "base": 338,
+          "unit": "m2/kg",
+          "trial": 367,
+          "metric": "specific_surface_area"
+        }
+      ]
+    }
+  ],
+  "optimizationCohorts": [
+    {
+      "id": "wang-2025",
+      "label": "Conch 2025 · sabit 30 dk · D50 / yüzey alanı",
+      "ids": [
+        "E13",
+        "E14",
+        "E15",
+        "E16"
+      ],
+      "metrics": [
+        {
+          "key": "median_particle_size",
+          "age": null,
+          "dir": "min",
+          "unit": "µm"
+        },
+        {
+          "key": "specific_surface_area",
+          "age": null,
+          "dir": "max",
+          "unit": "m2/kg"
+        }
+      ],
+      "basis": "clinker_mass",
+      "clinker": 95
+    },
+    {
+      "id": "hybrid-patent",
+      "label": "US20240051883A1 · cüruflu çimento · 1/7/28g dayanım",
+      "ids": [
+        "E04",
+        "E10"
+      ],
+      "metrics": [
+        {
+          "key": "compressive_strength",
+          "age": 1,
+          "dir": "max",
+          "unit": "MPa"
+        },
+        {
+          "key": "compressive_strength",
+          "age": 7,
+          "dir": "max",
+          "unit": "MPa"
+        },
+        {
+          "key": "compressive_strength",
+          "age": 28,
+          "dir": "max",
+          "unit": "MPa"
+        }
+      ],
+      "basis": "unknown",
+      "clinker": 75
+    },
+    {
+      "id": "amine-patent",
+      "label": "US20150336848A1 · %25 uçucu küllü · Blaine",
+      "ids": [
+        "E05",
+        "E09"
+      ],
+      "metrics": [
+        {
+          "key": "blaine",
+          "age": null,
+          "dir": "max",
+          "unit": "cm2/g"
+        }
+      ],
+      "basis": "unknown",
+      "clinker": null
+    }
+  ],
+  "reviews": [
+    {
+      "title": "An approach to modified grinding aid for green cement production",
+      "url": "https://www.nature.com/articles/s41598-026-35585-4",
+      "note": "CEM I 42.5R, laboratuvar Bond tipi değirmen; modifiye TIPA/DEIPA/DEG ve ayrı PCE uyum değerlendirmesi. Üretim reçetesi doğrulanmadı."
+    },
+    {
+      "title": "The effect of modifying grinding aids with PCE on grinding efficiency and powder flowability",
+      "url": "https://www.nature.com/articles/s41598-026-46801-6",
+      "note": "CEM I 42.5R; 500/1000 g/t toplam klinker+alçı. P-DEIPA için %14,4 enerji tasarrufu, saf TIPA için 52 MPa 28g bildirildi. Farklı hedefler; CEM II veya VRM doğrulaması değil."
     }
   ]
 }

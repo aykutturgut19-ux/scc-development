@@ -10,7 +10,7 @@ function audit(e){
  const gaps=[];for(const [key,label] of [['mill','Değirmen'],['clinker','Klinker oranı'],['mineralogy','C3S/C2S/C3A/C4AF'],['comparator','Kontrol tanımı'],['location','Kaynak konumu'],['dose','Dozaj']])if(e[key]==null)gaps.push(label);
  if(e.doseBasis==='unknown')gaps.push('Dozaj madde bazı');
  if(e.family==='unknown')gaps.push('Kimyasal aile');
- return {gaps,independent:false,claim:e.sourceType==='patent'?'Patent başvuru sahibi bildirimi':e.sourceType==='industry_report'?'Sektör/tedarikçi bildirimi':'Kaynak türü doğrulanmalı',results:e.results.map(r=>({...r,...compare(r)}))};
+ return {gaps,independent:false,claim:e.sourceType==='patent'?'Patent başvuru sahibi bildirimi':e.sourceType==='industry_report'?'Sektör/tedarikçi bildirimi':e.sourceType==='article'?'Yayınlanan laboratuvar deneyi; bağımsız tekrar yok':'Kaynak türü doğrulanmalı',results:e.results.map(r=>({...r,...compare(r)}))};
 }
 function filter(data,{family='all',scale='all',cement='all',metric='all'}={}){
  return data.experiments.filter(e=>(family==='all'||e.family===family)&&(scale==='all'||e.scale===scale)&&(cement==='all'||e.cement===cement)&&(metric==='all'||e.results.some(r=>r.metric===metric))).map(e=>({...e,...audit(e)}));

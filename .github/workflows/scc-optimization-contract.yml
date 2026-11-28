@@ -1,0 +1,23 @@
+name: CCI formulation optimization independent contract
+on:
+  push:
+    branches: [fix/scc-roadmap06-factory-contract-20261128]
+    paths: ['tools/scc-analytics/optimize-*','.github/workflows/scc-optimization-contract.yml']
+permissions:
+  contents: read
+jobs:
+  contract:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Independent offline science and optimization regression
+        run: |
+          set -euo pipefail
+          sudo unshare --net -- runuser -u "$(id -un)" -- "$(command -v node)" tools/scc-analytics/science-test.cjs
+          sudo unshare --net -- runuser -u "$(id -un)" -- "$(command -v node)" tools/scc-analytics/optimize-test.cjs
+          node --check tools/scc-analytics/optimize.js
+          node --check tools/scc-analytics/science.js
