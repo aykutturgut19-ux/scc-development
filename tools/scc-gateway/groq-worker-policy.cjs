@@ -18,7 +18,7 @@ async function preflight(env=process.env,fetcher=fetch){
 }
 if(require.main===module){
  if(process.argv[2]==='--models'){
-  try{authorized(process.env);console.log(MODELS.map(x=>'groq/'+x).join(' '));}catch(e){console.error(e.message);process.exitCode=1;}
+  preflight().then(r=>console.log(r.models.join(' '))).catch(e=>{console.error(e.message);process.exitCode=1;});
  }else preflight().then(r=>console.log('SCC_GROQ_AUTH_OK='+JSON.stringify(r))).catch(e=>{console.error('SCC_GROQ_PREFLIGHT_FAILED='+e.message);process.exitCode=1;});
 }
 module.exports={MODELS,authorized,preflight};
