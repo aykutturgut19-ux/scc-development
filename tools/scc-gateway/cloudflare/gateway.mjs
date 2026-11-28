@@ -2,6 +2,7 @@ import pool from '../router/free-pool.cjs';
 import {equalToken,validRequest,retryUntil} from './quota-core.mjs';
 import {verifyGithub} from './github-oidc.mjs';
 import {cloudflareFetch} from './safe-fetch.mjs';
+import {workersAi,eligible as workersAiEligible,providerId as cfProvider} from './workers-ai-fallback.mjs';
 const {createPool,routes}=pool;
 export const json=(body,status=200,extra={})=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json','cache-control':'private, no-store','x-content-type-options':'nosniff',...extra}});
 export function auth(req,env){
@@ -26,9 +27,15 @@ export async function runRole({req,env,ledger,fetcher=cloudflareFetch,now=Date.n
  SCC_GROQ_FREE_CONFIRMED:env.SCC_GROQ_FREE_CONFIRMED,SCC_GROQ_API_KEY:env.SCC_GROQ_API_KEY,SCC_GROQ_MODEL:'openai/gpt-oss-120b'};
  if(env.SCC_OPENROUTER_FREE_CONFIRMED==='true')e.SCC_OPENROUTER_API_KEY=env.SCC_OPENROUTER_API_KEY;
  const until=e.SCC_PREVIEW_FREE_POOL_VALID_UNTIL;const date=Date.parse(until+'T00:00:00Z');if(!Number.isFinite(date)||new Date(date).toISOString().slice(0,10)!==until)return json({ok:false,error:'free_budget_not_confirmed'},503);
- if(env.SCC_FREE_GATEWAY_ENABLED!=='true'||!/^\d{4}-\d{2}-\d{2}$/.test(e.SCC_PREVIEW_FREE_POOL_VALID_UNTIL||'')||new Date(now()).toISOString().slice(0,10)>e.SCC_PREVIEW_FREE_POOL_VALID_UNTIL||!routes(e,now()).length)return json({ok:false,error:'free_budget_not_confirmed'},503);
+ if(env.SCC_FREE_GATEWAY_ENABLED!=='true'||!/^\d{4}-\d{2}-\d{2}$/.test(e.SCC_PREVIEW_FREE_POOL_VALID_UNTIL||'')||new Date(now()).toISOString().slice(0,10)>e.SCC_PREVIEW_FREE_POOL_VALID_UNTIL||(!routes(e,now()).length&&!workersAiEligible(env)))return json({ok:false,error:'free_budget_not_confirmed'},503);
  if(!ledger.claim(x.id,now()))return json({ok:false,error:'duplicate_request'},409);
  const eligible=routes(e,now());let realCalls=0;let retryAt=0;let diagnostic=null;
+ const fallback=async()=>{
+  if(realCalls>=2||!workersAiEligible(env))return null;
+  const r=await workersAi({input:x,env,ledger,now});realCalls+=r.calls;retryAt=Math.max(retryAt,r.retryAt||0);
+  return r.ok?json({ok:true,role:x.role,...r.value,provider:cfProvider,modelCalls:realCalls}):null;
+ };
+ const limited=()=>json({ok:false,error:'free_quota_unavailable',modelCalls:realCalls},429,{'retry-after':String(Math.max(1,Math.ceil((retryAt-now())/1000)))});
  const fail=(error='model_unavailable')=>json({ok:false,error,modelCalls:realCalls,...(diagnostic?{diagnostic}:{})},502);
  const restricted=async(url,opts)=>{
   const route=eligible.find(r=>r.url===url);if(!route)throw Error('denied_route');
@@ -66,10 +73,10 @@ export async function runRole({req,env,ledger,fetcher=cloudflareFetch,now=Date.n
     if(!v||Object.keys(v).sort().join(',')!=='finding,next'||!['dependency','implementation','configuration','unknown'].includes(v.finding)||!['scoped_fixture_required','manual_review'].includes(v.next)){diagnostic={provider:cfg.id,stage:'response_schema'};return fail('model_invalid')}
     return json({ok:true,role:'triage',finding:v.finding,next:v.next,provider:cfg.id,modelCalls:realCalls});
    }
-   return json({ok:false,error:'free_quota_unavailable',modelCalls:realCalls},429,{'retry-after':String(Math.max(1,Math.ceil((retryAt-now())/1000)))});
+   return await fallback()||limited();
   }
-  const result=await createPool({env:e,fetcher:restricted,now})(x.role);
-  if(!result)return json({ok:false,error:'free_quota_unavailable',modelCalls:realCalls},429,{'retry-after':String(Math.max(1,Math.ceil((retryAt-now())/1000)))});
+  const result=eligible.length?await createPool({env:e,fetcher:restricted,now})(x.role):null;
+  if(!result)return await fallback()||limited();
   return json({ok:true,role:x.role,order:result.order,provider:result.provider,modelCalls:realCalls});
  }catch{return fail()}
 }
