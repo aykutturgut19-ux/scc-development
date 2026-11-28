@@ -1,0 +1,43 @@
+'use strict';
+const assert=require('node:assert/strict');
+const ids=Object.freeze({plants:'928e16fb-52aa-4d6a-9938-1664f4d36bda',visits:'9c74a4c3-4097-4331-af42-c693b51d4365',samples:'c19ba00c-8c40-45a4-b31e-fb1f6638445a',trials:'9f7d73c0-955a-4ad9-888a-fa1c403b087f'});
+function notionId(value){
+ if(typeof value!=='string')return null;
+ if(/^[a-f0-9]{32}$/i.test(value))return value.toLowerCase();
+ if(/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value))return value.replaceAll('-','').toLowerCase();
+ try{const u=new URL(value);if(u.protocol!=='https:'||!['app.notion.com','www.notion.so','notion.so'].includes(u.hostname)||u.username||u.password)return null;return u.pathname.match(/([a-f0-9]{32})\/?$/i)?.[1]?.toLowerCase()||null}catch{return null}
+}
+function relations(row){let a=row.Fabrika;try{if(typeof a==='string')a=JSON.parse(a)}catch{return []}return Array.isArray(a)?a.map(notionId):[]}
+function date(x){if(typeof x!=='string'||!/^\d{4}-\d{2}-\d{2}(?:$|T)/.test(x))return null;const d=x.slice(0,10);const t=new Date(d+'T00:00:00Z');return Number.isFinite(t.getTime())&&t.toISOString().slice(0,10)===d?d:null}
+const clean=x=>typeof x==='string'&&x.trim()&&!/^(?:rollupResult|formulaResult):/.test(x)?x.trim().slice(0,500):null;
+const num=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0?x:null;
+const config={
+ visits:{date:'date:Tarih:start',title:'Ziyaret',ok:x=>x.Durum==='Tamamlandı'},
+ samples:{date:'date:Gönderim tarihi:start',title:'Numune',ok:x=>['Gönderildi','Teslim edildi','Laboratuvar testi','Olumlu','Olumsuz','Beklemede'].includes(x.Durum)},
+ trials:{date:'date:Tarih:start',title:'Deneme',ok:x=>x.Durum!=='Planlandı'&&(x['Kaynak aksiyon']==='End. Deneme'||['Sürüyor','Analiz bekliyor','Başarılı','Tekrar gerekli','Başarısız'].includes(x.Durum))}
+};
+function build(sets,{asOf=new Date().toISOString().slice(0,10)}={}){
+ assert(date(asOf)===asOf);const map=new Map(),audit={};
+ for(const k of Object.keys(ids)){assert(Array.isArray(sets[k]),'incomplete_'+k);const seen=new Set();for(const row of sets[k]){const id=notionId(row.url);assert(id&&!seen.has(id),'invalid_or_duplicate_'+k);seen.add(id)}}
+ for(const x of sets.plants){const id=notionId(x.url);map.set(id,{id,name:clean(x.Firma),city:clean(x['Şehir']),scope:clean(x['Kayıt kapsamı']),supplier:clean(x['Mevcut katkı tedarikçisi']),currentProductDose:clean(x['Mevcut ürün ve dozaj']),grindingDose:num(x['ÖY dozaj g/t']),strengthDose:num(x['DA dozaj g/t']),clinkerCapacity:num(x['Klinker kapasitesi t/yıl']),latest:{visits:null,samples:null,trials:null}})}
+ for(const [k,c] of Object.entries(config)){
+  const a={total:sets[k].length,matched:0,ambiguous:0,unmatched:0,missingDate:0,eligible:0};audit[k]=a;
+  for(const x of sets[k]){
+   const r=relations(x);if(r.length>1){a.ambiguous++;continue}if(r.length!==1||!map.has(r[0])){a.unmatched++;continue}a.matched++;
+   const d=date(x[c.date]);if(!d){a.missingDate++;continue}if(d>asOf||!c.ok(x))continue;a.eligible++;
+   const f=map.get(r[0]);const record={id:notionId(x.url),date:d,title:clean(x[c.title]),status:clean(x.Durum)};
+   if(k==='samples')Object.assign(record,{product:clean(x['Ürün adı']),kg:num(x['Miktar kg']),targetDose:num(x['Hedef dozaj g/t'])});
+   if(k==='trials')Object.assign(record,{dose:num(x['Dozaj g/t']),doseAlternatives:clean(x['Deneme dozajları g/t']),cement:clean(x['Çimento tipi'])});
+   const old=f.latest[k];if(!old||d>old.date||(d===old.date&&record.id>old.id))f.latest[k]=record;
+  }
+ }
+ return {byId:map,audit,asOf};
+}
+function selftest(){
+ const id='a'.repeat(32),other='b'.repeat(32),url='https://app.notion.com/p/'+id;
+ const mk=(n,fields)=>({url:'https://app.notion.com/p/'+n.repeat(32),...fields});
+ const sets={plants:[{url,Firma:'Synthetic', 'Mevcut katkı tedarikçisi':'', 'DA dozaj g/t':0},{url:'https://app.notion.com/p/'+other,Firma:'Other'}],visits:[mk('c',{Fabrika:JSON.stringify([url]),'date:Tarih:start':'2026-11-18',Durum:'Tamamlandı',Ziyaret:'Done'}),mk('d',{Fabrika:JSON.stringify([url]),'date:Tarih:start':'2026-11-28',Durum:'Planlandı',Ziyaret:'Planned'})],samples:[mk('e',{Fabrika:JSON.stringify([url,'https://app.notion.com/p/'+other]),'date:Gönderim tarihi:start':'2026-11-18',Durum:'Gönderildi'})],trials:[mk('f',{Fabrika:JSON.stringify([url]),'date:Tarih:start':'2026-11-18',Durum:'Analiz bekliyor','Dozaj g/t':null,'Deneme dozajları g/t':'750; 500'})]};
+ const r=build(sets,{asOf:'2026-11-28'});assert.equal(r.byId.get(id).latest.visits.title,'Done');assert.equal(r.byId.get(id).latest.samples,null);assert.equal(r.audit.samples.ambiguous,1);assert.equal(r.byId.get(id).latest.trials.dose,null);assert.equal(r.byId.get(id).latest.trials.doseAlternatives,'750; 500');assert.equal(r.byId.get(id).supplier,null);assert.equal(r.byId.get(id).strengthDose,0);assert.equal(notionId('https://evil.example/'+id),null);assert.equal(date('2026-02-30'),null);assert.throws(()=>build({...sets,plants:[sets.plants[0],sets.plants[0]]}));console.log('SCC_FACTORY_CONTEXT_SELFTEST_OK');
+}
+module.exports={ids,build,notionId,date};
+if(require.main===module)selftest();
