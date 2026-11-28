@@ -1,3 +1,4 @@
+import {cloudflareFetch} from './safe-fetch.mjs';
 // Fixed issuer/audience/repository/workflow; never accept arbitrary JWT key URLs.
 const issuer='https://token.actions.githubusercontent.com';
 export const audience='scc-free-gateway-triage-v1';
@@ -5,7 +6,7 @@ const repo='aykutturgut19-ux/scc-development',ref='refs/heads/fix/scc-roadmap06-
 const workflow=repo+'/.github/workflows/scc-cloudflare-gateway-live.yml@'+ref;
 function bytes(s){if(typeof s!=='string'||!s.length||!/^[a-zA-Z0-9_-]+$/.test(s))throw Error('invalid_encoding');return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0))}
 const obj=s=>JSON.parse(new TextDecoder().decode(bytes(s)));
-export async function verifyGithub(token,{fetcher=fetch,now=Date.now,jwks}={}){
+export async function verifyGithub(token,{fetcher=cloudflareFetch,now=Date.now,jwks}={}){
  try{
   if(typeof token!=='string'||token.length>8192)return false;
   const parts=token.split('.');if(parts.length!==3)return false;
