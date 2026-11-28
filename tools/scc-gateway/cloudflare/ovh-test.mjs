@@ -1,5 +1,6 @@
 import {cloudflareFetch} from './safe-fetch.mjs';
 import {retryUntil} from './quota-core.mjs';
+export const OVH_MIN_INTERVAL_MS=65000;
 export const ovhProvider='ovhcloud/test',ovhModel='Mistral-Small-3.2-24B-Instruct-2506';
 const endpoint='https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions';
 const task='quota-metadata-v1';
@@ -20,9 +21,11 @@ export async function runOvhTask({input,env,ledger,now=Date.now,fetcher=cloudfla
  const q=ledger.reserve(ovhProvider,t);
  const receipt=(status,calls)=>ledger.recordNative(input.id,input.worker,status,calls,t,ovhProvider);
  if(!q.ok){receipt(429,0);return failed(429,'free_quota_unavailable',0,String(Math.max(1,Math.ceil((q.retryAt-t)/1000))))}
+ // Persist the rolling cooldown before any outbound call, even if transport fails.
+ ledger.block(ovhProvider,t+OVH_MIN_INTERVAL_MS);
  try{
   const r=await fetcher(endpoint,{method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),headers:{'Content-Type':'application/json'},body:JSON.stringify({model:ovhModel,messages:[{role:'system',content:'Return only JSON with one field decision, whose value is A, B, or C. Answer the question independently.'},{role:'user',content:scenario+' '+roles[input.worker].question}],max_tokens:64,temperature:0,stream:false,response_format:{type:'json_object'}})});
-  if(r.status===429){const until=retryUntil(r.headers.get('retry-after'),now());ledger.block(ovhProvider,until);receipt(429,1);return failed(429,'free_quota_unavailable',1,String(Math.max(1,Math.ceil((until-now())/1000))))}
+  if(r.status===429){const until=Math.max(t+OVH_MIN_INTERVAL_MS,retryUntil(r.headers.get('retry-after'),now()));ledger.block(ovhProvider,until);receipt(429,1);return failed(429,'free_quota_unavailable',1,String(Math.max(1,Math.ceil((until-now())/1000))))}
   if(!r.ok||!r.body){receipt(502,1);return failed(502,'test_provider_unavailable',1)}
   const reader=r.body.getReader(),decoder=new TextDecoder();let size=0,raw='';
   while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>8192){await reader.cancel();receipt(502,1);return failed(502,'response_limit',1)}raw+=decoder.decode(value,{stream:true})}

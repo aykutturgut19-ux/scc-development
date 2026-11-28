@@ -12,10 +12,13 @@ try{
  r=await runOvhTask({input,env,ledger,now:()=>t,fetcher});assert.equal(r.status,200);assert.equal(r.body.decision,ovhExpected('aider'));assert.equal(r.body.provider,ovhProvider);assert.equal(calls,1);
  ledger.close();ledger=openTestLedger(file);
  r=await runOvhTask({input,env,ledger,now:()=>t,fetcher});assert.equal(r.status,409);assert.equal(calls,1);
- r=await runOvhTask({input:{...input,id:'2'.repeat(32),worker:'codex'},env,ledger,now:()=>t,fetcher});assert.equal(r.status,429);assert.equal(r.body.modelCalls,0);assert.equal(r.retryAfter,'59');assert.equal(calls,1);
+ r=await runOvhTask({input:{...input,id:'2'.repeat(32),worker:'codex'},env,ledger,now:()=>t,fetcher});assert.equal(r.status,429);assert.equal(r.body.modelCalls,0);assert.equal(r.retryAfter,'65');assert.equal(calls,1);
  assert.equal(ledger.db.prepare('SELECT daily FROM quota WHERE provider=?').get(ovhProvider).daily,1);
  assert.equal(ledger.db.prepare('SELECT provider FROM native_receipts WHERE id=?').get(input.id).provider,ovhProvider);
  await assert.rejects(createSafeFetch(async()=>{throw Error('must not fetch')})('https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',{redirect:'error',headers:{Authorization:'Bearer private'}}),/credentials_denied/);
+ const crossed=await runOvhTask({input:{...input,id:'3'.repeat(32)},env,ledger,now:()=>t+60000,fetcher});assert.equal(crossed.status,429);assert.equal(crossed.retryAfter,'5');assert.equal(calls,1);
+ const resumed=await runOvhTask({input:{...input,id:'4'.repeat(32)},env,ledger,now:()=>t+65000,fetcher});assert.equal(resumed.status,200);assert.equal(calls,2);
  assert.equal(ledger.reserve('cloudflare/ai',t).ok,true);
+ console.log('SCC_OVH_ROLLING_WINDOW_CROSS_MINUTE_PASS');
  console.log('SCC_OVH_SHARED_SQLITE_REOPEN_DEDUP_QUOTA_PASS');
 }finally{ledger.close();rmSync(dir,{recursive:true,force:true})}

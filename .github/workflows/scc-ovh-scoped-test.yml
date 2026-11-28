@@ -1,4 +1,4 @@
-name: SCC isolated OVH real task and durable test quota
+name: SCC rolling OVH cooldown and real quota metadata regression
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -28,10 +28,12 @@ jobs:
           node tools/scc-gateway/cloudflare/safe-fetch.test.mjs
           node --check tools/scc-gateway/cloudflare/worker.mjs
           node --check tools/scc-gateway/cloudflare/bridge.mjs
-      - name: Verify actual source defect before model review
+      - name: Independent offline metadata regression and dispatch propagation
         run: |
           set -euo pipefail
-          node -e 'const a=require("node:assert/strict"),fs=require("node:fs");const s=fs.readFileSync("tools/scc-worker/central-gateway-client.cjs","utf8");a(s.includes("modelCalls:null,transport:"));a(!s.includes("retryAfter:"));console.log("SCC_REAL_QUOTA_METADATA_DEFECT_PRESENT")'
+          sudo unshare --net -- runuser -u "$(id -un)" -- "$(command -v node)" tools/scc-worker/central-quota-metadata.test.cjs
+          sudo unshare --net -- runuser -u "$(id -un)" -- "$(command -v node)" tools/scc-worker/central-dispatch-contract.cjs
+          sudo unshare --net -- runuser -u "$(id -un)" -- "$(command -v node)" tools/scc-worker/general-dispatch.cjs selftest
       - name: Four distinct scoped model decisions with persisted SQLite state
         run: |
           set -euo pipefail
