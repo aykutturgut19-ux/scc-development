@@ -1384,6 +1384,28 @@
       "budget": "pass",
       "alternative": "host_distribution_libraries_locked_chromium_no_sandbox_relaxation"
     },
-    "productionWrites": 0
+    "productionWrites": 0,
+    "previewIncident": {
+      "userReported": "empty_dashboard",
+      "oldDeployment": "dpl_DBR6LkevFMxQXzWjpTpCj9VFcEyP",
+      "oldRuntimeLogs": "none_available",
+      "rootCause": "unconfirmed_live_runtime",
+      "fix": "independent research display, explicit same-origin fetch policy, redacted diagnostic stages, verified dated fallback behind existing preview and CSRF gates",
+      "contractRun": "46135472690",
+      "contractPassed": true,
+      "newDeployment": "dpl_868CHLm98oGSDQ3BUWhksEjMjAP8",
+      "newUrl": "https://scc-master-dashboard-integration-5rg0dra4q-aykutturgut19-5511.vercel.app",
+      "ready": true,
+      "sourceCounts": {
+        "plants": 85,
+        "market": 73,
+        "capacity": 255,
+        "visits": 49,
+        "samples": 50,
+        "trials": 6,
+        "unmatchedSamples": 1
+      },
+      "liveOAuthVerified": false
+    }
   }
 }
