@@ -320,7 +320,7 @@ function radar(sets,{asOf=new Date().toISOString().slice(0,10)}={}){
   const quality=[],actions=[],reasons=[];let score=0;
   const valid=plant.scope===scopes.verified;
   const c=plant.capacity.find(x=>x.year===2025&&x.periodEndMonth===12),p=num(c?.production);
-  const technical=t?{strength28:paired(t.row,'Baz 28g MPa','Deneme 28g MPa'),energy:paired(t.row,'Baz enerji kWh/t','Deneme enerji kWh/t'),throughput:paired(t.row,'Baz kapasite t/saat','Deneme kapasite t/saat'),dose:num(t.row['Dozaj g/t']),cement:clean(t.row['Çimento tipi']),mill:clean(t.row['Değirmen / Hat']),clinker:num(t.row['Klinker oranı %']),mineralogy:null,doseBasis:null,status:clean(t.row.Durum),source:'https://app.notion.com/p/'+t.id}:null;
+  const technical=t?{strength28:paired(t.row,'Baz 28g MPa','Deneme 28g MPa'),energy:paired(t.row,'Baz enerji kWh/t','Deneme enerji kWh/t'),throughput:paired(t.row,'Baz kapasite t/saat','Deneme kapasite t/saat'),dose:num(t.row['Dozaj g/t']),cement:clean(t.row['Çimento tipi']),status:clean(t.row.Durum),source:'https://app.notion.com/p/'+t.id}:null;
   const add=(n,reason)=>{score+=n;reasons.push({points:n,reason})};
   if(t&&['Analiz bekliyor','Sürüyor','Tekrar gerekli'].includes(t.row.Durum)){add(45,'Deneme sonucu veya tekrar takibi');actions.push('Deneme sonuçlarını ve sonraki adımı doğrula')}
   else if(t){add(30,'Deneme kaydı');actions.push('Deneme durumunu doğrula')}
