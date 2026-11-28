@@ -1,0 +1,93 @@
+{
+  "issue": 59,
+  "date": "2026-11-29",
+  "stage": "offline signed coordinator and evidence-consumer acceptance",
+  "prior_success_runs": [
+    46194988591,
+    46195748096
+  ],
+  "prior_head": "5758a12c21fbc4c5d46d67c477b1ad530f2835f9",
+  "run": {
+    "id": 46196294982,
+    "job": 141138126912,
+    "commit": "9eb377b05f27c1540bea23e7fa9d2af44b812ab9",
+    "url": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46196294982",
+    "conclusion": "success",
+    "tests": {
+      "total": 44,
+      "passed": 44,
+      "failed": 0,
+      "existing_queue_bridge": 19,
+      "new_coordinator": 14,
+      "new_evidence_consumers": 11
+    },
+    "signed_role_contexts": 4,
+    "codex_real_client_mcp_discovery": true,
+    "codex_real_direct_tool_call": true,
+    "exact_returned_context": true,
+    "model_turns": 0,
+    "cleanup": true
+  },
+  "worker_status": [
+    {
+      "worker": "Aider",
+      "evidence": "46195748096 real readonly client prompt, prior proof preserved; new signed context test pass",
+      "live_worker_migrated": false
+    },
+    {
+      "worker": "Codex",
+      "evidence": "46196294982 real pinned app-server direct MCP tool invocation in ephemeral thread, exact scoped synthetic context returned; no turn/start",
+      "live_worker_migrated": false
+    },
+    {
+      "worker": "Pullfrog",
+      "evidence": "Exact pinned utils/payload.ts blob e8d2ccb653d4e1a64deba64407134b65cd42ecec, isolated resolvePromptFile function body (type annotation stripped), consumed synthetic evidence verbatim; full action and live route not invoked",
+      "live_worker_migrated": false
+    },
+    {
+      "worker": "AI Denetçi",
+      "evidence": "New deterministic preflight CLI executed on synthetic evidence; no AI approval, no Groq request; existing queue-review-structured.cjs not modified",
+      "live_worker_migrated": false
+    }
+  ],
+  "coordinator": {
+    "scope": "synthetic only",
+    "features": [
+      "HMAC-signed short-lived role/task/run/revision/fingerprint/attempt permits",
+      "persistent nonce replay rejection across SQLite close/reopen",
+      "signed receipt metadata",
+      "same revision/path/content/engine/profile key",
+      "reject altered search digest",
+      "private directory and file permissions"
+    ],
+    "limitations": [
+      "No network listener or service identity authentication; authenticatedRole and trusted ledger supplied by a future authenticated coordinator",
+      "No real durable private native index or persistent cloud host; stores metadata only, all runner state removed",
+      "Receipt signing trusts coordinator-supplied data, not cryptographic native attestation",
+      "Synthetic search response in this acceptance; prior native test evidence unchanged",
+      "Not integrated with live central worker branch or actual task dispatch",
+      "No full Pullfrog action or existing AI auditor invocation; Superpowers activation not yet warranted"
+    ]
+  },
+  "safety": {
+    "new_hosted_runs": 1,
+    "max_minutes": 5,
+    "owner_declared_no_payment_method": true,
+    "remaining_free_compute_last_screenshot_usd": 5.49,
+    "current_billing_not_rechecked": true,
+    "native_engine_reinstall": false,
+    "aider_reinstall": false,
+    "codex_transient_install": true,
+    "model_requests": 0,
+    "private_code_indexed": false,
+    "production_changes": false,
+    "capacity_changes": false,
+    "live_queue_mutation": false,
+    "superpowers_activated": false,
+    "excluded": [
+      "Everything Claude Code",
+      "Ruflo"
+    ]
+  },
+  "next": "Implement actual trusted coordinator identity binding, single role permit issuance and durable native index lifecycle on an authorized compatible host. Wire deterministic preflight into actual worker entrypoints on separate isolated development branch without running models; test Pullfrog consumer boundary and actual auditor offline mode. Do not claim full worker migration from fixture evidence. Prepare Superpowers bounded methodology only after accepted worker integration."
+}
