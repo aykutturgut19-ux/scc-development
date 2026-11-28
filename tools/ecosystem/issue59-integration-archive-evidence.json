@@ -1,0 +1,88 @@
+{
+  "issue": 59,
+  "date": "2026-11-29",
+  "stage": "separate model-disabled integration branch; distinct Linux service identities and real native graph archive restore",
+  "base": "34bf5e8153136e9feaec12a621a5aeae06b2f712",
+  "preserved_runs": [
+    46194988591,
+    46195748096,
+    46196294982,
+    46196762159
+  ],
+  "worker_source": "a5adf192ee3541e8be22c61de74cfae1c8c4af5d",
+  "run": {
+    "id": 46197217621,
+    "job": 141141032800,
+    "sha": "03fe859bd1246dfd01cf4c026f21d3473c67f6a8",
+    "conclusion": "success",
+    "url": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46197217621",
+    "markers": [
+      "DISTINCT_UID_WORKER_PASS aider",
+      "DISTINCT_UID_WORKER_PASS codex",
+      "DISTINCT_UID_WORKER_PASS pullfrog",
+      "DISTINCT_UID_WORKER_PASS ai-auditor",
+      "PASS fresh proc and 25 isolation assertions including read-only OS entropy",
+      "REAL_NATIVE_GRAPH_SEALED bytes=2883584",
+      "PASS original native state removed",
+      "PASS fresh cache before restore",
+      "REAL_NATIVE_GRAPH_RESTORED_WITHOUT_INDEX",
+      "NATIVE_ARCHIVE_REUSE_PASS model_calls=0 private_files=0 fresh_cache=1 reindex=0"
+    ],
+    "cleanup": true
+  },
+  "identity": {
+    "roles": 4,
+    "separate_uid_gid": true,
+    "role_scoped_unix_socket": true,
+    "cross_role_key_read_denied": true,
+    "cross_role_socket_denied": true,
+    "replay_denied": true,
+    "actual_developer_adapters": true,
+    "pullfrog_queue_entrypoint": true,
+    "structured_auditor_entrypoint": true,
+    "scope": "isolated synthetic fixture and actual queue functions, not live workers or full Pullfrog action; per-role keys generated only in temporary host, no deployed key distribution"
+  },
+  "archive": {
+    "engine": "0.12.1",
+    "bytes": 2883584,
+    "actual_native_sqlite": true,
+    "signed_revision_content_manifest": true,
+    "old_native_state_removed": true,
+    "fresh_cache_restore": true,
+    "exact_query_after_restore": true,
+    "reindex_after_restore": 0,
+    "scope": "synthetic fixture, native database; private source not indexed; archive not uploaded; temporary archive removed at job cleanup"
+  },
+  "host": {
+    "verified": "ephemeral GitHub-hosted Linux VM",
+    "continuous_authorized_free_host": false,
+    "blocker": "no verified always-on Linux host or authorized persistent private volume; Codespaces time limited; normal Cloudflare Worker cannot run native Linux process",
+    "recommended": "on-demand bounded native jobs until an authorized private Linux host/volume is available; do not upload graph to repository, public artifacts or shared cache; no paid migration"
+  },
+  "team": {
+    "inventory_count": 20,
+    "single_queue": true,
+    "role_specific_context": true,
+    "avoid_duplicate_index": true,
+    "superpowers_activation": false,
+    "hallmark_activation": false,
+    "excluded": [
+      "Everything Claude Code",
+      "Ruflo"
+    ]
+  },
+  "safety": {
+    "new_runner_jobs": 1,
+    "max_job_minutes": 5,
+    "model_calls": 0,
+    "private_files_indexed": 0,
+    "production_changed": false,
+    "capacity_changed": false,
+    "original_worker_branch_changed": false,
+    "live_queue_mutations": false,
+    "public_artifact": false,
+    "billing_basis": "prior user declaration no payment method and previous screenshot; current balance not rechecked",
+    "native_download_reason": "required for new real graph restore acceptance on fresh ephemeral runner; not another installation campaign"
+  },
+  "next": "Verify authorized persistent storage and Linux compute or a bounded private on-demand architecture. Keep model dispatch disabled. Review real deployment security and storage capacity, establish reviewed source snapshot and encrypted backup, prove durable native graph reopen across separate jobs or host restarts and actual worker integration on one live coordinator without inference. Then activate selective pinned Superpowers; no repetition of accepted synthetic tests."
+}
