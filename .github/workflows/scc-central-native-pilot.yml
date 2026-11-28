@@ -1,4 +1,4 @@
-name: SCC four native OIDC clients with shared free provider receipts
+name: SCC two native clients with owner-confirmed Workers Free shared quota
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   preflight:
-    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_CF_FREE_PLAN_CONFIRMED == 'true' && vars.SCC_DEV_GROQ_FREE_CONFIRMED == 'true' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true'
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_CF_FREE_PLAN_CONFIRMED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     outputs:
@@ -21,15 +21,15 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.SCC_CF_ACCOUNT_ID }}
-          FREE_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+          FREE_UNTIL: '2026-12-05'
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';import assert from 'node:assert/strict';
           const a=process.env.CLOUDFLARE_ACCOUNT_ID,t=process.env.CLOUDFLARE_API_TOKEN,date=process.env.FREE_UNTIL;
           assert(/^[a-f0-9]{32}$/.test(a||'')&&t&&/^\d{4}-\d{2}-\d{2}$/.test(date||'')&&date>=new Date().toISOString().slice(0,10));
           const get=async(path)=>{const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+a+'/workers'+path,{headers:{Authorization:'Bearer '+t},redirect:'error',signal:AbortSignal.timeout(15000)}),j=await r.json();assert(r.ok&&j.success===true);return j.result};
-          for(const [name,version,enabled] of [['scc-private-free-gateway-test','013a2823-9d13-452c-b92b-e7b53768d1c4',false],['scc-private-gateway-bridge-test','d15e9427-af8d-485b-89ea-eb2179ef5fa3',true]]){const d=await get('/scripts/'+name+'/deployments');assert.deepEqual(d.deployments[0].versions,[{version_id:version,percentage:100}]);const route=await get('/scripts/'+name+'/subdomain');assert.equal(route.enabled,enabled);assert.equal(route.previews_enabled,false)}
-          const sub=(await get('/subdomain')).subdomain;assert(/^[a-z0-9-]{1,63}$/.test(sub));fs.appendFileSync(process.env.GITHUB_OUTPUT,'base=https://scc-private-gateway-bridge-test.'+sub+'.workers.dev\n');fs.appendFileSync(process.env.GITHUB_OUTPUT,'roles=aider,codex,pullfrog,auditor\n');console.log('SCC_NATIVE_PREFLIGHT_PASS');
+          for(const [name,version,enabled] of [['scc-private-free-gateway-test','0806ac9d-39dc-49c9-bd53-5e5aad530a5f',false],['scc-private-gateway-bridge-test','3c0d4557-4198-4e1e-9cc2-a1a38ae20799',true]]){const d=await get('/scripts/'+name+'/deployments');assert.deepEqual(d.deployments[0].versions,[{version_id:version,percentage:100}]);const route=await get('/scripts/'+name+'/subdomain');assert.equal(route.enabled,enabled);assert.equal(route.previews_enabled,false)}
+          const sub=(await get('/subdomain')).subdomain;assert(/^[a-z0-9-]{1,63}$/.test(sub));fs.appendFileSync(process.env.GITHUB_OUTPUT,'base=https://scc-private-gateway-bridge-test.'+sub+'.workers.dev\n');fs.appendFileSync(process.env.GITHUB_OUTPUT,'roles=aider,codex\n');console.log('SCC_NATIVE_PREFLIGHT_PASS');
           NODE
   aider:
     needs: [preflight]
@@ -85,7 +85,7 @@ jobs:
           const r=await fetch(process.env.SCC_NATIVE_BASE+'/receipt',{headers:{Authorization:'Bearer '+process.env.SCC_NATIVE_TOKEN},redirect:'error',signal:AbortSignal.timeout(15000)});
           if(!r.ok){console.log('SCC_NATIVE_RECEIPT_MISSING aider http='+r.status);process.exit(1)}
           const j=await r.json();console.log('SCC_NATIVE_RECEIPT '+JSON.stringify({worker:j.worker,status:j.status,modelCalls:j.modelCalls,provider:j.provider}));
-          assert.equal(j.worker,'aider');assert.equal(j.status,200);assert.equal(j.modelCalls,1);assert(['groq','cloudflare/ai'].includes(j.provider));
+          assert.equal(j.worker,'aider');assert.equal(j.status,200);assert.equal(j.modelCalls,1);assert.equal(j.provider,'cloudflare/ai');
           NODE
   codex:
     needs: [preflight, aider]
@@ -155,7 +155,7 @@ jobs:
           const r=await fetch(process.env.SCC_NATIVE_BASE+'/receipt',{headers:{Authorization:'Bearer '+process.env.SCC_NATIVE_TOKEN},redirect:'error',signal:AbortSignal.timeout(15000)});
           if(!r.ok){console.log('SCC_NATIVE_RECEIPT_MISSING codex http='+r.status);process.exit(1)}
           const j=await r.json();console.log('SCC_NATIVE_RECEIPT '+JSON.stringify({worker:j.worker,status:j.status,modelCalls:j.modelCalls,provider:j.provider}));
-          assert.equal(j.worker,'codex');assert.equal(j.status,200);assert.equal(j.modelCalls,1);assert(['groq','cloudflare/ai'].includes(j.provider));
+          assert.equal(j.worker,'codex');assert.equal(j.status,200);assert.equal(j.modelCalls,1);assert.equal(j.provider,'cloudflare/ai');
           NODE
   pullfrog:
     needs: [preflight, codex]
@@ -223,7 +223,7 @@ jobs:
           const r=await fetch(process.env.SCC_NATIVE_BASE+'/receipt',{headers:{Authorization:'Bearer '+process.env.SCC_NATIVE_TOKEN},redirect:'error',signal:AbortSignal.timeout(15000)});
           if(!r.ok){console.log('SCC_NATIVE_RECEIPT_MISSING pullfrog http='+r.status);process.exit(1)}
           const j=await r.json();console.log('SCC_NATIVE_RECEIPT '+JSON.stringify({worker:j.worker,status:j.status,modelCalls:j.modelCalls,provider:j.provider}));
-          assert.equal(j.worker,'pullfrog');assert.equal(j.status,200);assert.equal(j.modelCalls,1);assert(['groq','cloudflare/ai'].includes(j.provider));
+          assert.equal(j.worker,'pullfrog');assert.equal(j.status,200);assert.equal(j.modelCalls,1);assert.equal(j.provider,'cloudflare/ai');
           NODE
   auditor:
     needs: [preflight, pullfrog]
@@ -267,5 +267,5 @@ jobs:
           const r=await fetch(process.env.SCC_NATIVE_BASE+'/receipt',{headers:{Authorization:'Bearer '+process.env.SCC_NATIVE_TOKEN},redirect:'error',signal:AbortSignal.timeout(15000)});
           if(!r.ok){console.log('SCC_NATIVE_RECEIPT_MISSING auditor http='+r.status);process.exit(1)}
           const j=await r.json();console.log('SCC_NATIVE_RECEIPT '+JSON.stringify({worker:j.worker,status:j.status,modelCalls:j.modelCalls,provider:j.provider}));
-          assert.equal(j.worker,'auditor');assert.equal(j.status,200);assert.equal(j.modelCalls,1);assert(['groq','cloudflare/ai'].includes(j.provider));
+          assert.equal(j.worker,'auditor');assert.equal(j.status,200);assert.equal(j.modelCalls,1);assert.equal(j.provider,'cloudflare/ai');
           NODE
