@@ -1,4 +1,4 @@
-import {verifyGithub,nativeIdentity} from '../cloudflare/github-oidc.mjs';
+import {verifyGithub,nativeIdentity} from './probe-oidc.mjs';
 import {inspectVercel} from '../cloudflare/vercel-oidc.mjs';
 import {validRequest} from '../cloudflare/quota-core.mjs';
 import {ovhHoldRemaining} from '../cloudflare/ovh-provider-hold.mjs';
@@ -22,7 +22,7 @@ export function createHandler({now=Date.now,fetcher}={}){
   else identity=await verifyGithub(token,{now,fetcher});
   if(!identity)return reply({ok:false,error:'unauthorized'},401);
   const x=await read(req);
-  if(native?(!x||Object.keys(x).length!==0||Array.isArray(x)):(!validRequest(x)||(path==='/v1/triage')!==(x.role==='triage')))return reply({ok:false,error:'invalid_request'},400);
+  if(native?(!x||typeof x!=='object'||Object.keys(x).length!==0||Array.isArray(x)):(!validRequest(x)||(path==='/v1/triage')!==(x.role==='triage')))return reply({ok:false,error:'invalid_request'},400);
   // No inference before exclusive cutover, reviewed provider eligibility, and DB configuration.
   // Never imply the provider was called. Keep long upstream hold visible for operator diagnostics.
   return reply({ok:false,error:'alternate_host_cutover_required',modelCalls:0,oidcVerified:true,ovhHoldSeconds:ovhHoldRemaining(now())},503);
