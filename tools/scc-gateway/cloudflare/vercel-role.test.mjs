@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {verifyVercel} from './vercel-oidc.mjs';
+import {verifyVercel,inspectVercel} from './vercel-oidc.mjs';
 import {runRole} from './gateway.mjs';
 import {reserveState} from './quota-core.mjs';
 import client from '../../scc-roadmap-preview/central-role-client.cjs';
@@ -47,3 +47,6 @@ for(const [status,layer] of [[401,'core-rpc'],[403,'bridge-v4'],[502,'bridge-v4'
 let n=0;const quota=client.createCentralRole({env:withFallback,fetcher:async()=>{n++;return new Response('{}',{status:429})}});assert.equal(await quota('analyst',token),null);assert.equal(n,1);
 await assert.rejects(()=>client.createCentralRole({env:{...withFallback,VERCEL_ENV:'production'},fetcher:()=>{throw Error('should_not_call')}})('analyst',token),/identity_unavailable/);
 console.log('SCC_PREVIEW_SCOPED_AUTH_FALLBACK_CONTRACT_PASS');
+
+const status=async(tok)=>inspectVercel(tok,{now:()=>t,fetcher:async()=>new Response(JSON.stringify({keys:[jwk]}))});
+assert.deepEqual(await status(token),{ok:true,stage:'verified'});assert.deepEqual(await status(await sign({environment:'production'})),{ok:false,stage:'environment'});assert.deepEqual(await status(await sign({aud:'wrong'})),{ok:false,stage:'audience'});assert.deepEqual(await status(await sign({exp:sec-1})),{ok:false,stage:'expired'});assert.deepEqual(await status(await sign({nbf:null})),{ok:false,stage:'time_claims'});assert.deepEqual(await inspectVercel(token,{now:()=>t,fetcher:async()=>{throw Error('secret')}}),{ok:false,stage:'jwks_fetch'});console.log('SCC_RUNTIME_OIDC_DIAGNOSTIC_CONTRACT_PASS');
