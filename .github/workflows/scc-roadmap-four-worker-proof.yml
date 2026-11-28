@@ -1,4 +1,4 @@
-name: SCC roadmap 05 native worker evidence chain with bounded output
+name: SCC roadmap 05 native worker evidence chain with explicit free router
 on:
   push:
     branches: [feature/scc-runtime-validation-20261128]
@@ -57,6 +57,10 @@ jobs:
           git -C "$GITHUB_WORKSPACE" remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
           git -C "$GITHUB_WORKSPACE" add pilot/task.txt
           git -C "$GITHUB_WORKSPACE" -c user.name=SCC-Pilot -c user.email=pilot@example.invalid commit -m fixture
+      - name: Verify explicit free BYOK route is configured
+        env:
+          OPENAI_COMPATIBLE_API_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
+        run: test -n "$OPENAI_COMPATIBLE_API_KEY"
       - id: route
         uses: pullfrog/pullfrog@19ed08a1c60d607423b3096ae625ddb70bc161ca
         with:
@@ -69,13 +73,13 @@ jobs:
           prompt: 'Anonymous fixed task. Plain text passed, text parts and mixed text parts failed. Route one bounded repair to Native Codex; require regression testing, no production merge. Set output finding to text_parts. No private source, tools or data.'
           output_schema: '{"type":"object","properties":{"finding":{"type":"string"}},"required":["finding"],"additionalProperties":false}'
         env:
-          OPENAI_COMPATIBLE_BASE_URL: https://api.groq.com/openai/v1
-          OPENAI_COMPATIBLE_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
-          OPENAI_COMPATIBLE_MODEL: openai/gpt-oss-120b
+          OPENAI_COMPATIBLE_BASE_URL: https://openrouter.ai/api/v1
+          OPENAI_COMPATIBLE_API_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
+          OPENAI_COMPATIBLE_MODEL: openrouter/free
           OPENAI_COMPATIBLE_CONTEXT: '131072'
           OPENAI_COMPATIBLE_MAX_OUTPUT: '512'
           OPENAI_COMPATIBLE_IMAGE_INPUT: 'false'
-          GROQ_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
       - name: Validate route
         env:
           ROUTE: ${{ steps.route.outputs.result }}
