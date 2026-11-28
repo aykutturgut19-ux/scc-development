@@ -1,0 +1,29 @@
+name: SCC isolated alternate host private PostgreSQL quota contract
+on:
+  push:
+    branches: [fix/scc-roadmap06-factory-contract-20261128]
+    paths: ['.github/workflows/scc-alternate-host-contract.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate private quota transaction on disposable local PostgreSQL
+        run: |
+          set -euo pipefail
+          read -r version cluster < <(pg_lsclusters --no-header | awk 'NR==1{print $1,$2}')
+          test -n "$version" && test -n "$cluster"
+          sudo pg_ctlcluster "$version" "$cluster" start || pg_isready
+          sudo -u postgres createdb scc_alternate_contract
+          trap 'sudo -u postgres dropdb --if-exists scc_alternate_contract' EXIT
+          sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d scc_alternate_contract < tools/scc-gateway/alternate-host/quota-prototype.sql
+          sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d scc_alternate_contract < tools/scc-gateway/alternate-host/quota-test.sql
+          node tools/scc-gateway/cloudflare/oidc-triage.test.mjs
+          node tools/scc-gateway/cloudflare/vercel-role.test.mjs
+          echo SCC_ALTERNATE_HOST_NO_PRODUCTION_WRITES

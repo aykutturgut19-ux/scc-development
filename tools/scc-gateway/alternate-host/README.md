@@ -1,0 +1,8 @@
+# Free-plan alternate host — staged prototype, no deployment
+- Live Supabase organization lookup 2026-11-28 returned plan=free, tier=tier_free; existing CCI-Database is ACTIVE_HEALTHY. Do not modify that project.
+- Supabase free quota is organization-wide, with 500,000 Edge Function invocations per month and 500 MB database size per project. Free projects may pause for inactivity. No availability guarantee; no artificial keep-alive or bypass.
+- Candidate isolated second project only after explicit zero-cost quote confirmation. No new project has been created.
+- A new edge function may reuse the existing pinned GitHub and Vercel OIDC verification modules and fixed anonymous allowlists. Keep project deployment protection, deny anonymous requests, no customer/Notion data to providers. Do not accept client-provided clock, provider URL or arbitrary prompt. Use an isolated DB runtime role with direct connection, TLS, least privilege, no Data API grant.
+- The SQL prototype is deliberately not in a migrations folder. It implements one atomic quota/dedup transaction, 1/minute and 20/day, 65-second rolling OVH cooldown, provider allowlist and RLS. Run only in a disposable PostgreSQL instance.
+- No paid fallback. No simultaneous independent quota pools for the same provider account. Before any activation, stop old outbound traffic and migrate/reconcile the SQLite counters and blocks under a verified exclusive cutover; otherwise fail closed. Existing Cloudflare SQLite is unchanged. PostgreSQL is an alternate storage engine, not the same SQLite database.
+- Current budget lock remains in force. This work does not attest Cloudflare billing, automate renewal, or authorize normal commercial inference through OVH's anonymous test API.
