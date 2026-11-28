@@ -25,3 +25,5 @@ jobs:
           sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp CI=true SCC_CHROME_HOST_LIBS=1 node tools/scc-analytics/cs03-panel-browser.test.mjs' _ "$(id -un)" "$PATH"
 
 # Single corrective execution: fixture UTF-8 parity with deployed page.
+
+# Final acceptance: engagement evidence regression with unchanged budget guard.
