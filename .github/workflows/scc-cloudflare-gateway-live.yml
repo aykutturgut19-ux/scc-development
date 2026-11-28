@@ -1,4 +1,4 @@
-name: SCC isolated central gateway authenticated internal bridge retry
+name: SCC isolated central gateway authenticated RPC retry
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -55,10 +55,10 @@ jobs:
           const list=await get('/scripts');a(Array.isArray(list.result)&&!(list.result_info?.total_pages>1));
           a(list.result.some(x=>x.id==='scc-private-free-gateway-test'));a(list.result.some(x=>x.id==='scc-private-gateway-bridge-test'));
           const d=await get('/scripts/scc-private-free-gateway-test/deployments');
-          a.deepEqual(d.result.deployments[0].versions,[{version_id:'b52d2c3f-91d2-4409-959c-5484ed3e83ec',percentage:100}]);
+          a.deepEqual(d.result.deployments[0].versions,[{version_id:'416ee7e0-cdda-4e72-9037-95ba2dcefe9d',percentage:100}]);
           const route=await get('/scripts/scc-private-free-gateway-test/subdomain');a.equal(route.result.enabled,false);a.equal(route.result.previews_enabled,false);
           const bridge=await get('/scripts/scc-private-gateway-bridge-test/deployments');
-          a.deepEqual(bridge.result.deployments[0].versions,[{version_id:'9ef0aab1-bc52-4f7a-afbe-3b8fa66fc23e',percentage:100}]);
+          a.deepEqual(bridge.result.deployments[0].versions,[{version_id:'1461e5bc-e2cf-4a6e-be21-d58afe623ea6',percentage:100}]);
           const br=await get('/scripts/scc-private-gateway-bridge-test/subdomain');a.equal(br.result.enabled,false);a.equal(br.result.previews_enabled,false);
           const jw=await fetch('https://token.actions.githubusercontent.com/.well-known/jwks',{redirect:'error',signal:AbortSignal.timeout(10000)});a(jw.ok);
           const raw=await jw.json();const keys=raw.keys.filter(k=>k.kty==='RSA'&&typeof k.kid==='string'&&typeof k.n==='string'&&typeof k.e==='string'&&(!k.alg||k.alg==='RS256')&&(!k.use||k.use==='sig')).map(k=>({kty:k.kty,kid:k.kid,n:k.n,e:k.e,alg:'RS256',use:'sig'}));a(keys.length>0&&keys.length<=20);
@@ -124,8 +124,8 @@ jobs:
           async function main(){
             const url=process.env.SCC_CENTRAL_GATEWAY_URL;assert(/^https:\/\/scc-private-gateway-bridge-test\.[a-z0-9-]+\.workers\.dev\/v1\/triage$/.test(url||''));
             let denied;
-            for(let i=0;i<6;i++){try{denied=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',redirect:'error',signal:AbortSignal.timeout(5000)});if(denied.status===401&&denied.headers.get('x-scc-auth-layer')==='bridge-v3')break}catch{}await new Promise(r=>setTimeout(r,2000))}
-            assert.equal(denied?.status,401);assert.equal(denied.headers.get('x-scc-auth-layer'),'bridge-v3');assert.equal((await denied.json()).error,'unauthorized');console.log('SCC_CF_LIVE_UNAUTH_DENIED_401');
+            for(let i=0;i<6;i++){try{denied=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',redirect:'error',signal:AbortSignal.timeout(5000)});if(denied.status===401&&denied.headers.get('x-scc-auth-layer')==='bridge-v4')break}catch{}await new Promise(r=>setTimeout(r,2000))}
+            assert.equal(denied?.status,401);assert.equal(denied.headers.get('x-scc-auth-layer'),'bridge-v4');assert.equal((await denied.json()).error,'unauthorized');console.log('SCC_CF_LIVE_UNAUTH_DENIED_401');
             const oidc=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);oidc.searchParams.set('audience','scc-free-gateway-triage-v1');
             const jwtResponse=await fetch(oidc,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error'});
             assert(jwtResponse.ok);const token=(await jwtResponse.json()).value;assert(typeof token==='string'&&token.split('.').length===3);
@@ -138,7 +138,7 @@ jobs:
             const obs=[{id:'worker-gateway',status:'fail',run:'123',commit:'a'.repeat(40)}];
             let original;
             const result=await run(ledger,obs,env,async(u,o)=>{assert.equal(u,url);original={...o};return fetch(u,o)});
-            if(result.state!=='scope_required'){console.log('SCC_CF_LIVE_TRIAGE_NOT_READY state='+result.state+' status='+String(result.triage?.status||'unknown'));throw Error('triage_failed')}
+            if(result.state!=='scope_required'){console.log('SCC_CF_LIVE_TRIAGE_NOT_READY state='+result.state+' status='+String(result.triage?.status||'unknown')+' layer='+String(result.triage?.layer||'none'));throw Error('triage_failed')}
             assert.equal(result.triage.transport,'central_gateway');assert.equal(result.triage.provider,'groq');assert.equal(result.modelCalls,1);assert.equal(result.productionWrites,0);assert.equal(result.triage.codeExecuted,false);
             console.log('SCC_CF_LIVE_CENTRAL_WORKER_TRIAGE_PASS provider=groq calls=1');
             const duplicate=await fetch(url,{...original,signal:AbortSignal.timeout(15000)});assert.equal(duplicate.status,409);assert.equal((await duplicate.json()).error,'duplicate_request');
