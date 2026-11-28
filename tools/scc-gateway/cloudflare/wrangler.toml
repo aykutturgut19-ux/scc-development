@@ -1,0 +1,16 @@
+name = "scc-private-free-gateway-test"
+main = "worker.mjs"
+compatibility_date = "2026-11-28"
+workers_dev = false
+preview_urls = false
+[vars]
+SCC_FREE_GATEWAY_ENABLED = "false"
+SCC_GROQ_FREE_CONFIRMED = "false"
+SCC_OPENROUTER_FREE_CONFIRMED = "false"
+SCC_FREE_BUDGET_VALID_UNTIL = ""
+[[durable_objects.bindings]]
+name = "QUOTA_LEDGER"
+class_name = "QuotaLedger"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["QuotaLedger"]
