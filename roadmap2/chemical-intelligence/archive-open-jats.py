@@ -27,6 +27,9 @@ def main():
     opener=urllib.request.build_opener(NoRedirect())
     added=0
     for pmc,doi in SOURCES.items():
+        if pmc in current and (out/(pmc+'.xml')).exists():
+            if hashlib.sha256((out/(pmc+'.xml')).read_bytes()).hexdigest()!=current[pmc]['sha256']: raise ValueError('archive_integrity')
+            continue
         try:
             with opener.open(BASE+pmc+"/fullTextXML",timeout=12) as response: data=response.read(2_000_001)
             record=inspect(data,pmc,doi)
