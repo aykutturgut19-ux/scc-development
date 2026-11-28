@@ -1,4 +1,4 @@
-name: SCC isolated native Aider Python compatibility retry
+name: SCC isolated native Pullfrog synthetic remote retry
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -29,7 +29,7 @@ jobs:
           assert(/^[a-f0-9]{32}$/.test(a||'')&&t&&/^\d{4}-\d{2}-\d{2}$/.test(date||'')&&date>=new Date().toISOString().slice(0,10));
           const get=async(path)=>{const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+a+'/workers'+path,{headers:{Authorization:'Bearer '+t},redirect:'error',signal:AbortSignal.timeout(15000)}),j=await r.json();assert(r.ok&&j.success===true);return j.result};
           for(const [name,version,enabled] of [['scc-private-free-gateway-test','323d627b-9e46-4999-8ce5-aa9ef69bd022',false],['scc-private-gateway-bridge-test','d1809bd7-d7f8-47b8-999d-fca1fdf3df76',true]]){const d=await get('/scripts/'+name+'/deployments');assert.deepEqual(d.deployments[0].versions,[{version_id:version,percentage:100}]);const route=await get('/scripts/'+name+'/subdomain');assert.equal(route.enabled,enabled);assert.equal(route.previews_enabled,false)}
-          const sub=(await get('/subdomain')).subdomain;assert(/^[a-z0-9-]{1,63}$/.test(sub));fs.appendFileSync(process.env.GITHUB_OUTPUT,'base=https://scc-private-gateway-bridge-test.'+sub+'.workers.dev\n');fs.appendFileSync(process.env.GITHUB_OUTPUT,'roles=aider\n');console.log('SCC_NATIVE_PREFLIGHT_PASS');
+          const sub=(await get('/subdomain')).subdomain;assert(/^[a-z0-9-]{1,63}$/.test(sub));fs.appendFileSync(process.env.GITHUB_OUTPUT,'base=https://scc-private-gateway-bridge-test.'+sub+'.workers.dev\n');fs.appendFileSync(process.env.GITHUB_OUTPUT,'roles=pullfrog\n');console.log('SCC_NATIVE_PREFLIGHT_PASS');
           NODE
   aider:
     needs: [preflight]
@@ -169,7 +169,8 @@ jobs:
         run: |
           mkdir -p "$GITHUB_WORKSPACE/pilot"
           printf 'Synthetic route probe only.\n' > "$GITHUB_WORKSPACE/pilot/task.txt"
-          git init -b fixture "$GITHUB_WORKSPACE"
+          git init -b fix/scc-roadmap06-factory-contract-20261128 "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
           git -C "$GITHUB_WORKSPACE" add pilot/task.txt
           git -C "$GITHUB_WORKSPACE" -c user.name=SCC-Pilot -c user.email=pilot@example.invalid commit -m fixture >/dev/null
       - name: Obtain isolated workload identity after next quota window
