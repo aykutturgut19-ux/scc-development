@@ -1,0 +1,51 @@
+name: SCC cutover read-only control-plane inventory
+on:
+  push:
+    branches: [fix/scc-roadmap06-factory-contract-20261128]
+    paths: ['.github/workflows/scc-cutover-readonly-inventory.yml']
+permissions: {}
+jobs:
+  read:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Inspect control plane only; no Worker or inference invocation
+        env:
+          CF_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.SCC_CF_ACCOUNT_ID }}
+          GROQ_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
+          GROQ_FREE: ${{ vars.SCC_DEV_GROQ_FREE_CONFIRMED }}
+          OPENROUTER_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
+        run: |
+          node --input-type=module <<'NODE'
+          const a=process.env.CF_ACCOUNT,t=process.env.CF_TOKEN;
+          async function get(path){
+            const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+a+path,{headers:{Authorization:'Bearer '+t},redirect:'error',signal:AbortSignal.timeout(8000)});
+            const j=await r.json();return {status:r.status,ok:r.ok&&j.success===true,result:j.result,info:j.result_info};
+          }
+          if(/^[a-f0-9]{32}$/.test(a||'')&&t){
+            try{
+              const plans=await get('/subscriptions'),settings=await get('/workers/account-settings');
+              console.log('SCC_CUTOVER_CF_PLAN '+JSON.stringify({subscriptions:Array.isArray(plans.result)&&plans.ok?plans.result.length:null,usage:['free','standard','bundled','unbound'].includes(settings.result?.default_usage_model)?settings.result.default_usage_model:'unverified'}));
+              const n=await get('/workers/durable_objects/namespaces');
+              console.log('SCC_CUTOVER_NAMESPACE_HTTP='+n.status);
+              if(n.ok&&Array.isArray(n.result)){
+                const matches=n.result.filter(x=>x.script==='scc-private-free-gateway-test'&&x.class==='QuotaLedger');
+                console.log('SCC_CUTOVER_EXACT_NAMESPACE_COUNT='+matches.length);
+                if(matches.length===1&&/^[a-f0-9]{32}$/.test(matches[0].id)){
+                  const o=await get('/workers/durable_objects/namespaces/'+matches[0].id+'/objects');
+                  console.log('SCC_CUTOVER_OBJECT_METADATA '+JSON.stringify({http:o.status,count:Array.isArray(o.result)?o.result.length:null,stored:Array.isArray(o.result)?o.result.filter(x=>x.hasStoredData===true).length:null,pagination:Boolean(o.info?.cursor||o.info?.cursors?.after)}));
+                }
+              }
+            }catch{console.log('SCC_CUTOVER_CONTROL_PLANE_UNVERIFIED')}
+          }
+          // A model catalogue is not billing attestation and does not consume generation quota.
+          if(process.env.GROQ_KEY){
+            try{const r=await fetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+process.env.GROQ_KEY},redirect:'error',signal:AbortSignal.timeout(8000)});const j=await r.json();console.log('SCC_GROQ_READ_ONLY '+JSON.stringify({http:r.status,modelListed:Array.isArray(j.data)&&j.data.some(x=>x.id==='openai/gpt-oss-120b'),previousFreeFlag:process.env.GROQ_FREE==='true',billingAttested:false}));}catch{console.log('SCC_GROQ_READ_ONLY_UNVERIFIED')}
+          }
+          if(process.env.OPENROUTER_KEY){
+            try{const r=await fetch('https://openrouter.ai/api/v1/key',{headers:{Authorization:'Bearer '+process.env.OPENROUTER_KEY},redirect:'error',signal:AbortSignal.timeout(8000)});const j=await r.json();console.log('SCC_OPENROUTER_READ_ONLY '+JSON.stringify({http:r.status,freeTier:j.data?.is_free_tier===true}));}catch{console.log('SCC_OPENROUTER_READ_ONLY_UNVERIFIED')}
+          }
+          console.log('SCC_CUTOVER_NO_INFERENCE_NO_DATA_WRITES');
+          NODE
