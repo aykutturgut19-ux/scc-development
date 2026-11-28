@@ -1389,7 +1389,7 @@
       "userReported": "empty_dashboard",
       "oldDeployment": "dpl_DBR6LkevFMxQXzWjpTpCj9VFcEyP",
       "oldRuntimeLogs": "none_available",
-      "rootCause": "unconfirmed_live_runtime",
+      "rootCause": "notion_provider_authentication_rejected",
       "fix": "independent research display, explicit same-origin fetch policy, redacted diagnostic stages, verified dated fallback behind existing preview and CSRF gates",
       "contractRun": "46135472690",
       "contractPassed": true,
@@ -1405,7 +1405,10 @@
         "trials": 6,
         "unmatchedSamples": 1
       },
-      "liveOAuthVerified": false
+      "liveOAuthVerified": false,
+      "userDisplayConfirmed": true,
+      "observedRuntime": "session_ready_200; notion_http_401; dated_snapshot_served_200",
+      "observedAt": "2026-11-28T10:33:21.475Z"
     }
   }
 }
