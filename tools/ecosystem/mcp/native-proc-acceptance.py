@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Synthetic-only native MCP acceptance. No model calls, credentials, private code or uploads."""
+import hashlib, json, os, pathlib, select, shutil, signal, subprocess, sys, tarfile, tempfile, time
+HERE=pathlib.Path(__file__).resolve().parent
+ARCHIVE_SHA='8c3d0341064301e78ecc84cf7348d4e2c6562a0f57448243ea560aaa34de36c1'
+BINARY_SHA='77745491f0a9c346d6da23eed4d92b5feaa31a27a883c9faa4fa9f47c8183705'
+ENV={'PATH':'/usr/bin:/bin','LANG':'C'}
+PROJECT='issue59-fixture'
+SYMBOL='cbmFixtureReserve'
+
+def digest(path):
+    with open(path,'rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
+
+def require(ok, label):
+    if not ok: raise RuntimeError(label)
+    print('PASS '+label,flush=True)
+
+def layout(root, executable):
+    jail=root/'jail'; source=root/'source'; state=root/'state'
+    for p in [jail,source,state]: p.mkdir(mode=0o700,parents=True)
+    for name in ['project','state','proc','dev']: (jail/name).mkdir()
+    (jail/'dev/null').touch()
+    shutil.copyfile(executable,jail/'engine'); (jail/'engine').chmod(0o500)
+    (source/'example.js').write_text('function cbmFixtureReserve(x) { return x + 1; }\nfunction cbmFixtureRoute(x) { return cbmFixtureReserve(x); }\n')
+    (state/'cache').mkdir(mode=0o700)
+    (state/'cache/config.json').write_text('{"ui_enabled":false,"ui_port":9749}\n')
+    return jail,source,state
+
+def cmd(layout,args):
+    return ['unshare','-Urnmpf','-i','-u','--kill-child',sys.executable,str(HERE/'native-jail.py'),'--inner-proc',*map(str,layout),*args]
+
+def once(layout,args,timeout=35):
+    p=subprocess.run(cmd(layout,args),env=ENV,stdin=subprocess.DEVNULL,capture_output=True,text=True,timeout=timeout)
+    if p.returncode:
+        raise RuntimeError('isolated command failed: '+p.stderr[-1400:])
+    return p.stdout
+
+class MCP:
+    def __init__(self,layout):
+        self.err=tempfile.TemporaryFile()
+        self.p=subprocess.Popen(cmd(layout,[]),stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=self.err,env=ENV,start_new_session=True)
+        self.buf=b''; self.seq=0
+    def send(self,method,params,notify=False):
+        msg={'jsonrpc':'2.0','method':method,'params':params}
+        if not notify:
+            self.seq+=1; msg['id']=self.seq
+        self.p.stdin.write(json.dumps(msg).encode()+b'\n'); self.p.stdin.flush()
+        if notify:return None
+        end=time.monotonic()+60
+        while time.monotonic()<end:
+            while b'\n' in self.buf:
+                line,self.buf=self.buf.split(b'\n',1)
+                if not line.strip():continue
+                obj=json.loads(line)
+                if obj.get('id')!=self.seq:continue
+                if 'error' in obj:raise RuntimeError('MCP error '+json.dumps(obj['error'])[:700])
+                return obj['result']
+            if not select.select([self.p.stdout],[],[],max(0,end-time.monotonic()))[0]:break
+            data=os.read(self.p.stdout.fileno(),65536)
+            if not data:break
+            self.buf+=data
+            if len(self.buf)>1024*1024:raise RuntimeError('MCP output limit')
+        self.err.seek(0);raise RuntimeError('MCP response missing: '+self.err.read()[-1400:].decode(errors='replace'))
+    def init(self):
+        r=self.send('initialize',{'protocolVersion':'2024-11-05','capabilities':{},'clientInfo':{'name':'issue59-offline','version':'1'}})
+        require('serverInfo' in r and 'tools' in r.get('capabilities',{}),'native initialize')
+        self.send('notifications/initialized',{},True)
+        names={x['name'] for x in self.send('tools/list',{})['tools']}
+        require({'index_repository','search_graph','index_status','list_projects'}<=names,'native tools/list')
+    def call(self,name,args):
+        r=self.send('tools/call',{'name':name,'arguments':args})
+        if r.get('isError'):raise RuntimeError('tool error '+json.dumps(r)[:900])
+        if 'structuredContent' in r:return r['structuredContent']
+        texts=[x['text'] for x in r.get('content',[]) if x.get('type')=='text']
+        require(len(texts)==1,'single tool response '+name)
+        return json.loads(texts[0])
+    def __enter__(self):return self
+    def __exit__(self,*exc):
+        try:
+            if self.p.stdin:self.p.stdin.close()
+            self.p.wait(timeout=10)
+        except (OSError,subprocess.TimeoutExpired):
+            try:os.killpg(self.p.pid,signal.SIGKILL)
+            except ProcessLookupError:pass
+            self.p.wait(timeout=5)
+        finally:self.err.close()
+
+def strings(value):
+    if isinstance(value,str):yield value
+    elif isinstance(value,list):
+        for x in value:yield from strings(x)
+    elif isinstance(value,dict):
+        for x in value.values():yield from strings(x)
+
+def search(mcp):
+    result=mcp.call('search_graph',{'project':PROJECT,'name_pattern':'^'+SYMBOL+'$','format':'json','limit':8})
+    vals=list(strings(result))
+    require(any(v==SYMBOL or v.endswith('.'+SYMBOL) for v in vals) and any(v=='example.js' or v.endswith('/example.js') for v in vals),'native exact fixture symbol and file')
+    return result
+
+def main(archive):
+    require(digest(archive)==ARCHIVE_SHA,'pinned archive SHA256')
+    with tempfile.TemporaryDirectory(prefix='cbm59-native-') as tmp:
+        root=pathlib.Path(tmp); binary=root/'binary'
+        with tarfile.open(archive,'r:gz') as t:
+            members=t.getmembers()
+            require(len(members)==4 and all(m.isfile() for m in members) and {m.name for m in members}=={'codebase-memory-mcp','LICENSE','install.sh','THIRD_PARTY_NOTICES.md'},'regular allowlisted archive')
+            member=t.getmember('codebase-memory-mcp')
+            require(member.size==330641600,'native binary size')
+            with t.extractfile(member) as src, binary.open('xb') as dst:shutil.copyfileobj(src,dst)
+        binary.chmod(0o500);require(digest(binary)==BINARY_SHA,'native binary SHA256')
+        probe_src=(HERE/'native-jail-probe.c').read_text().replace('T(access("/proc/self/status",F_OK)<0);','T(access("/proc/self/status",F_OK)==0);T(access("/proc/1/exe",F_OK)==0);T(access("/proc/2/stat",F_OK)<0);')
+        (root/'probe.c').write_text(probe_src)
+        subprocess.run(['gcc','-static','-O2',str(root/'probe.c'),'-o',str(root/'probe')],check=True,env=ENV,timeout=20)
+        proof=once(layout(root/'probe-jail',root/'probe'),[])
+        require('PASS 21 isolation assertions' in proof,'fresh proc and existing 21 isolation assertions')
+        native=layout(root/'native',binary)
+        require(digest(native[0]/'engine')==BINARY_SHA,'jail binary hash')
+        require('0.12.1' in once(native,['--version']),'native version')
+        for key in ['auto_index','auto_watch','watcher_enabled']:
+            once(native,['config','set',key,'false'])
+        for key,value in [('index_max_files','200'),('index_max_source_mb','16')]:
+            once(native,['config','set',key,value])
+        with MCP(native) as m:
+            m.init()
+            indexed=m.call('index_repository',{'repo_path':'/project','name':PROJECT,'mode':'fast','persistence':False})
+            require(indexed.get('status')=='indexed' and indexed.get('nodes',0)>0,'native indexed fixture')
+            search(m)
+        # New PID/mount/network namespace and new MCP process; same private temporary SQLite state.
+        with MCP(native) as m:
+            m.init()
+            search(m)
+        require(any(p.is_file() and p.suffix=='.db' for p in (native[2]/'cache').rglob('*.db')),'native private SQLite state exists after restart')
+        print('NATIVE_ACCEPTANCE_PASS model_calls=0 private_files=0 persistent_fixture_restart=1',flush=True)
+
+if __name__=='__main__':
+    if len(sys.argv)!=2:sys.exit('usage: native-proc-acceptance.py pinned-archive')
+    main(pathlib.Path(sys.argv[1]).resolve(strict=True))
