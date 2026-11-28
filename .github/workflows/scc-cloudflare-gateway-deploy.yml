@@ -1,4 +1,4 @@
-name: SCC isolated Cloudflare closed gateway deployment authorized
+name: SCC isolated Cloudflare first-account subdomain and closed pilot
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -46,7 +46,31 @@ jobs:
           const j=await r.json();if(j.success!==true||!Array.isArray(j.result)||j.result_info?.total_pages>1){console.log('SCC_CF_LIST_UNVERIFIED');process.exit(1)}
           if(j.result.some(x=>x.id==='scc-private-free-gateway-test')){console.log('SCC_CF_EXISTING_WORKER_BLOCKED');process.exit(1)}
           console.log('SCC_CF_CLOSED_DEPLOY_PREFLIGHT_PASS');
+          const endpoint='https://api.cloudflare.com/client/v4/accounts/'+a+'/workers/subdomain',headers={Authorization:'Bearer '+t,'Content-Type':'application/json'};
+          const sub=await fetch(endpoint,{headers,redirect:'error',signal:AbortSignal.timeout(15000)});
+          const info=await sub.json();
+          if(sub.ok&&info.success===true&&typeof info.result?.subdomain==='string'&&info.result.subdomain){
+            console.log('SCC_CF_ACCOUNT_SUBDOMAIN_ALREADY_PRESENT');
+          }else{
+            const codes=(info.errors||[]).map(x=>x.code).filter(Number.isInteger);
+            console.log('SCC_CF_SUBDOMAIN_LOOKUP status='+sub.status+' codes='+codes.join(','));
+            // Register an initial account subdomain only for a verified empty Workers account.
+            if(j.result.length!==0||!(sub.status===404||codes.includes(10063))){console.log('SCC_CF_SUBDOMAIN_CREATION_BLOCKED');process.exit(1)}
+            const {randomBytes}=await import('node:crypto');
+            const name='private-model-'+randomBytes(8).toString('hex');
+            const created=await fetch(endpoint,{method:'PUT',headers,body:JSON.stringify({subdomain:name}),redirect:'error',signal:AbortSignal.timeout(15000)});
+            const result=await created.json();
+            if(!created.ok||result.success!==true||result.result?.subdomain!==name){console.log('SCC_CF_SUBDOMAIN_CREATE_FAILED status='+created.status+' codes='+(result.errors||[]).map(x=>x.code).filter(Number.isInteger).join(','));process.exit(1)}
+            console.log('SCC_CF_INITIAL_SUBDOMAIN_CREATED');
+          }
           NODE
           cd tools/scc-gateway/cloudflare
           npx --offline --yes wrangler@4.168.0 deploy
           echo SCC_CF_CLOSED_WORKER_DEPLOYED
+          node --input-type=module <<'NODE'
+          const a=process.env.CLOUDFLARE_ACCOUNT_ID,t=process.env.CLOUDFLARE_API_TOKEN;
+          const url='https://api.cloudflare.com/client/v4/accounts/'+a+'/workers/scripts/scc-private-free-gateway-test/subdomain';
+          const r=await fetch(url,{headers:{Authorization:'Bearer '+t},redirect:'error',signal:AbortSignal.timeout(15000)});const j=await r.json();
+          if(!r.ok||j.success!==true||j.result?.enabled!==false||j.result?.previews_enabled!==false){console.log('SCC_CF_PRIVATE_ROUTE_UNVERIFIED');process.exit(1)}
+          console.log('SCC_CF_CLOSED_ROUTE_VERIFIED enabled=false previews_enabled=false');
+          NODE
