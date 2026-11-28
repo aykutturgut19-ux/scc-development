@@ -1,4 +1,4 @@
-name: SCC isolated native Pullfrog structured completion verification
+name: SCC isolated native Pullfrog SDK acknowledgement final verification
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -28,7 +28,7 @@ jobs:
           const a=process.env.CLOUDFLARE_ACCOUNT_ID,t=process.env.CLOUDFLARE_API_TOKEN,date=process.env.FREE_UNTIL;
           assert(/^[a-f0-9]{32}$/.test(a||'')&&t&&/^\d{4}-\d{2}-\d{2}$/.test(date||'')&&date>=new Date().toISOString().slice(0,10));
           const get=async(path)=>{const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+a+'/workers'+path,{headers:{Authorization:'Bearer '+t},redirect:'error',signal:AbortSignal.timeout(15000)}),j=await r.json();assert(r.ok&&j.success===true);return j.result};
-          for(const [name,version,enabled] of [['scc-private-free-gateway-test','1092b097-f544-4d3b-97db-0c7591092682',false],['scc-private-gateway-bridge-test','fa1828d8-4ba2-4f55-8c58-b5d6f391dd2b',true]]){const d=await get('/scripts/'+name+'/deployments');assert.deepEqual(d.deployments[0].versions,[{version_id:version,percentage:100}]);const route=await get('/scripts/'+name+'/subdomain');assert.equal(route.enabled,enabled);assert.equal(route.previews_enabled,false)}
+          for(const [name,version,enabled] of [['scc-private-free-gateway-test','be2f1681-18ce-4a0e-99f2-e8b9254910cb',false],['scc-private-gateway-bridge-test','c56fbee5-2c22-486f-8265-e9352059877d',true]]){const d=await get('/scripts/'+name+'/deployments');assert.deepEqual(d.deployments[0].versions,[{version_id:version,percentage:100}]);const route=await get('/scripts/'+name+'/subdomain');assert.equal(route.enabled,enabled);assert.equal(route.previews_enabled,false)}
           const sub=(await get('/subdomain')).subdomain;assert(/^[a-z0-9-]{1,63}$/.test(sub));fs.appendFileSync(process.env.GITHUB_OUTPUT,'base=https://scc-private-gateway-bridge-test.'+sub+'.workers.dev\n');fs.appendFileSync(process.env.GITHUB_OUTPUT,'roles=pullfrog\n');console.log('SCC_NATIVE_PREFLIGHT_PASS');
           NODE
   aider:
