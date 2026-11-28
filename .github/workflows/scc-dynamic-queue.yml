@@ -201,7 +201,7 @@ jobs:
         env:
           GROQ_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
           SCC_DEV_GROQ_FREE_CONFIRMED: ${{ vars.SCC_DEV_GROQ_FREE_CONFIRMED }}
-        run: node tools/scc-worker/dynamic-ai.cjs audit "$RUNNER_TEMP/review.json" "$RUNNER_TEMP/approval.json"
+        run: node tools/scc-worker/queue-review-structured.cjs "$RUNNER_TEMP/review.json" "$RUNNER_TEMP/approval.json"
       - uses: actions/upload-artifact@v4
         with:
           name: scc-dynamic-audited
