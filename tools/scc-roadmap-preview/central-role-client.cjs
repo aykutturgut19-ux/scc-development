@@ -21,7 +21,7 @@ function createCentralRole({env,fetcher=fetch}){
   }
   if(r.status===429)return null;
   if(!r.ok)throw Error('model_http_'+r.status);
-  const x=await r.json();if(x?.ok!==true||x.role!==role||!['groq','openrouter/free'].includes(x.provider)||!Array.isArray(x.order)||x.order.length!==3||new Set(x.order).size!==3||!x.order.every(k=>['coverage','activity','capacity'].includes(k))||!Number.isInteger(x.modelCalls)||x.modelCalls<1||x.modelCalls>2)throw Error('central_role_invalid');
+  const x=await r.json();if(x?.ok!==true||x.role!==role||!['groq','openrouter/free','cloudflare/ai'].includes(x.provider)||!Array.isArray(x.order)||x.order.length!==3||new Set(x.order).size!==3||!x.order.every(k=>['coverage','activity','capacity'].includes(k))||!Number.isInteger(x.modelCalls)||x.modelCalls<1||x.modelCalls>2)throw Error('central_role_invalid');
   return {order:x.order,provider:x.provider,transport:'central_gateway',authMode};
  };
 }
