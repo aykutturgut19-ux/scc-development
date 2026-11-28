@@ -65,14 +65,17 @@ jobs:
           for file in worker-context-stdio.cjs codex-offline-client.py; do
             sudo -n install -o nobody -g nogroup -m 400 "tools/ecosystem/mcp/$file" "$SCC_CLIENT_DIR/$file"
           done
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
       - name: Install pinned public clients without credentials or workspace access
         shell: bash
         run: |
           set -euo pipefail
           p="$(dirname "$(command -v node)"):/usr/bin:/bin"
-          sudo -n -u nobody env -i PATH="$p" HOME="$SCC_CLIENT_DIR" LANG=C /usr/bin/python3 -m venv "$SCC_CLIENT_DIR/aider-env"
-          sudo -n -u nobody env -i PATH="$p" HOME="$SCC_CLIENT_DIR" LANG=C timeout 180 "$SCC_CLIENT_DIR/aider-env/bin/pip" install --disable-pip-version-check --no-cache-dir 'aider-chat==0.86.2' >"$RUNNER_TEMP/issue59-aider-install.log" 2>&1 || { tail -n 12 "$RUNNER_TEMP/issue59-aider-install.log"; exit 1; }
-          sudo -n -u nobody env -i PATH="$p" HOME="$SCC_CLIENT_DIR" LANG=C timeout 120 npm install --prefix "$SCC_CLIENT_DIR/codex-install" --no-audit --no-fund --ignore-scripts @openai/codex@0.172.0 >"$RUNNER_TEMP/issue59-codex-install.log" 2>&1 || { tail -n 12 "$RUNNER_TEMP/issue59-codex-install.log"; exit 1; }
+          sudo -n -u nobody env -i PATH="$p" HOME="$SCC_CLIENT_DIR" LANG=C "$(command -v python)" -m venv "$SCC_CLIENT_DIR/aider-env"
+          sudo -n -u nobody env -i PATH="$p" HOME="$SCC_CLIENT_DIR" LANG=C /bin/sh -c 'cd "$HOME"; exec "$@"' sh timeout 180 "$SCC_CLIENT_DIR/aider-env/bin/pip" install --disable-pip-version-check --no-cache-dir 'aider-chat==0.86.2' >"$RUNNER_TEMP/issue59-aider-install.log" 2>&1 || { tail -n 12 "$RUNNER_TEMP/issue59-aider-install.log"; exit 1; }
+          sudo -n -u nobody env -i PATH="$p" HOME="$SCC_CLIENT_DIR" LANG=C /bin/sh -c 'cd "$HOME"; exec "$@"' sh timeout 120 npm install --prefix "$SCC_CLIENT_DIR/codex-install" --no-audit --no-fund --ignore-scripts @openai/codex@0.172.0 >"$RUNNER_TEMP/issue59-codex-install.log" 2>&1 || { tail -n 12 "$RUNNER_TEMP/issue59-codex-install.log"; exit 1; }
       - name: Actual Aider read-only prompt and Codex MCP discovery, network namespace disabled
         shell: bash
         run: |
@@ -84,7 +87,7 @@ jobs:
           # No real API key, no thread, no execution prompt; outbound IP unavailable.
           before="$(sudo -n sha256sum "$SCC_CLIENT_DIR/aider.json")"
           set +e
-          "${off[@]}" OPENAI_API_KEY=sk-synthetic-not-a-real-key timeout 75 "$SCC_CLIENT_DIR/aider-env/bin/aider" --model gpt-4o-mini --no-git --no-analytics --no-check-update --no-show-model-warnings --no-pretty --map-tokens 0 --show-prompts --yes-always --read "$SCC_CLIENT_DIR/aider.json" >"$RUNNER_TEMP/issue59-aider-prompt.log" 2>&1
+          "${off[@]}" OPENAI_API_KEY=sk-synthetic-not-a-real-key /bin/sh -c 'cd "$HOME"; exec "$@"' sh timeout 75 "$SCC_CLIENT_DIR/aider-env/bin/aider" --model gpt-4o-mini --no-git --no-analytics --no-check-update --no-show-model-warnings --no-pretty --map-tokens 0 --show-prompts --yes-always --read "$SCC_CLIENT_DIR/aider.json" >"$RUNNER_TEMP/issue59-aider-prompt.log" 2>&1
           aider_rc=$?
           "${off[@]}" timeout 90 /usr/bin/python3 "$SCC_CLIENT_DIR/codex-offline-client.py" "$SCC_CLIENT_DIR/codex-install/node_modules/.bin/codex" "$node_bin" "$SCC_CLIENT_DIR"
           codex_rc=$?
