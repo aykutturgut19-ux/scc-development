@@ -1,65 +1,103 @@
-name: SCC stable central gateway after OIDC diagnostics and Workers AI pilot
+name: SCC observed Vercel lifetime and Workers AI response compatibility
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
-    paths: ['.github/workflows/scc-cloudflare-gateway-live.yml', 'tools/scc-worker/central-queue-scan.cjs', 'tools/scc-worker/central-dispatch-contract.cjs']
+    paths: ['.github/workflows/scc-cloudflare-gateway-live.yml']
 permissions:
   contents: read
 concurrency:
   group: scc-cloudflare-gateway-isolated-deploy
   cancel-in-progress: false
 jobs:
-  preflight:
-    if: github.ref == 'refs/heads/fix/scc-roadmap06-factory-contract-20261128' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_CF_FREE_PLAN_CONFIRMED == 'true'
+  deploy:
+    if: github.ref == 'refs/heads/fix/scc-roadmap06-factory-contract-20261128' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_CF_FREE_PLAN_CONFIRMED == 'true' && vars.SCC_DEV_GROQ_FREE_CONFIRMED == 'true' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     outputs:
-      gateway_url: ${{ steps.gateway.outputs.gateway_url }}
-      observations: ${{ steps.scan.outputs.observations }}
+      gateway_url: ${{ steps.deploy.outputs.gateway_url }}
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+      CI: 'true'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - name: Verify all four worker routes and existing regressions offline
+      - name: Offline contracts and exact Wrangler dry run
         run: |
           set -euo pipefail
-          node tools/scc-gateway/cloudflare/safe-fetch.test.mjs
-          node tools/scc-gateway/cloudflare/oidc-triage.test.mjs
-          node tools/scc-gateway/cloudflare/vercel-role.test.mjs
           node tools/scc-gateway/cloudflare/gateway.test.mjs
+          node tools/scc-gateway/cloudflare/safe-fetch.test.mjs
+          node tools/scc-gateway/cloudflare/vercel-role.test.mjs
           node tools/scc-gateway/cloudflare/native-fixtures.test.mjs
-          node tools/scc-worker/central-dispatch-contract.cjs
+          node tools/scc-roadmap-preview/role-advisor.test.cjs
+          node tools/scc-gateway/cloudflare/oidc-triage.test.mjs
+          node tools/scc-worker/wide-worker-adapter.cjs selftest
           node tools/scc-worker/general-dispatch.cjs selftest
-      - name: Collect actual fresh checks, not invented failures
-        id: scan
-        run: |
-          set -euo pipefail
-          node tools/scc-worker/central-queue-scan.cjs "$RUNNER_TEMP/scc-observations.json" "$GITHUB_RUN_ID" "$GITHUB_SHA"
-          echo "observations=$(jq -c . "$RUNNER_TEMP/scc-observations.json")" >> "$GITHUB_OUTPUT"
-      - name: Verify existing private core and authenticated bridge, no cloud writes
-        id: gateway
+          node tools/scc-worker/central-dispatch-contract.cjs
+          cd tools/scc-gateway/cloudflare
+          npx --yes wrangler@4.168.0 deploy --dry-run --outdir "$RUNNER_TEMP/scc-core-bundle"
+          npx --offline --yes wrangler@4.168.0 deploy --config wrangler.bridge.toml --dry-run --outdir "$RUNNER_TEMP/scc-bridge-bundle"
+      - name: Upgrade exact private core and active authenticated bridge
+        id: deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.SCC_CF_ACCOUNT_ID }}
+          FREE_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
         run: |
+          set -euo pipefail
+          umask 077
+          cd tools/scc-gateway/cloudflare
+          trap 'rm -f wrangler.live.toml "$RUNNER_TEMP/scc-cf-secrets.json" "$RUNNER_TEMP/scc-bridge-secrets.json"' EXIT
           node --input-type=module <<'NODE'
-          import fs from 'node:fs';import assert from 'node:assert/strict';
-          const account=process.env.CLOUDFLARE_ACCOUNT_ID,token=process.env.CLOUDFLARE_API_TOKEN;
-          assert(/^[a-f0-9]{32}$/.test(account||'')&&token);
+          import fs from 'node:fs';
+          import a from 'node:assert/strict';
+          const account=process.env.CLOUDFLARE_ACCOUNT_ID,token=process.env.CLOUDFLARE_API_TOKEN,date=process.env.FREE_UNTIL;
+          a(/^[a-f0-9]{32}$/.test(account||'')&&token);
+          a(/^\d{4}-\d{2}-\d{2}$/.test(date||'')&&new Date(date+'T00:00:00Z').toISOString().slice(0,10)===date&&date>=new Date().toISOString().slice(0,10));
           const base='https://api.cloudflare.com/client/v4/accounts/'+account+'/workers';
-          const get=async(path)=>{const r=await fetch(base+path,{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(15000)}),j=await r.json();if(!r.ok||j.success!==true)throw Error('cloudflare_read_failed_'+r.status);return j.result};
-          for(const [n,v,enabled] of [['scc-private-free-gateway-test','999ad464-cec3-449b-b972-b54de40b1bd4',false],['scc-private-gateway-bridge-test','8c83bd4d-6582-40a7-aa43-3fd97c122945',true]]){
-            const d=await get('/scripts/'+n+'/deployments');assert.deepEqual(d.deployments[0].versions,[{version_id:v,percentage:100}]);
-            const route=await get('/scripts/'+n+'/subdomain');assert.equal(route.enabled,enabled);assert.equal(route.previews_enabled,false);
-          }
-          const sub=(await get('/subdomain')).subdomain;assert(/^[a-z0-9-]{1,63}$/.test(sub));
+          const get=async(path)=>{const r=await fetch(base+path,{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(15000)});const j=await r.json();if(!r.ok||j.success!==true)throw Error('cloudflare_read_failed_'+r.status);return j};
+          const list=await get('/scripts');a(Array.isArray(list.result)&&!(list.result_info?.total_pages>1));
+          a(list.result.some(x=>x.id==='scc-private-free-gateway-test'));a(list.result.some(x=>x.id==='scc-private-gateway-bridge-test'));
+          const d=await get('/scripts/scc-private-free-gateway-test/deployments');
+          a.deepEqual(d.result.deployments[0].versions,[{version_id:'999ad464-cec3-449b-b972-b54de40b1bd4',percentage:100}]);
+          const route=await get('/scripts/scc-private-free-gateway-test/subdomain');a.equal(route.result.enabled,false);a.equal(route.result.previews_enabled,false);
+          const bridge=await get('/scripts/scc-private-gateway-bridge-test/deployments');
+          a.deepEqual(bridge.result.deployments[0].versions,[{version_id:'8c83bd4d-6582-40a7-aa43-3fd97c122945',percentage:100}]);
+          const br=await get('/scripts/scc-private-gateway-bridge-test/subdomain');a.equal(br.result.enabled,true);a.equal(br.result.previews_enabled,false);
+          const sub=(await get('/subdomain')).result.subdomain;a(/^[a-z0-9-]{1,63}$/.test(sub));
+          const cfg=fs.readFileSync('wrangler.toml','utf8');a(cfg.includes('workers_dev = false')&&cfg.includes('preview_urls = false')&&cfg.includes('SCC_OPENROUTER_FREE_CONFIRMED = "false"'));
+          fs.writeFileSync('wrangler.live.toml',cfg.replace('SCC_FREE_GATEWAY_ENABLED = "false"','SCC_FREE_GATEWAY_ENABLED = "true"').replace('SCC_GROQ_FREE_CONFIRMED = "false"','SCC_GROQ_FREE_CONFIRMED = "true"').replace('SCC_FREE_BUDGET_VALID_UNTIL = ""','SCC_FREE_BUDGET_VALID_UNTIL = "'+date+'"\nSCC_GITHUB_OIDC_ENABLED = "true"\nSCC_CF_AI_FREE_CONFIRMED = "true"')+'\n[ai]\nbinding = "AI"\n');
+          fs.writeFileSync(process.env.RUNNER_TEMP+'/scc-bridge-create-authorized','yes');
           fs.appendFileSync(process.env.GITHUB_OUTPUT,'gateway_url=https://scc-private-gateway-bridge-test.'+sub+'.workers.dev/v1/triage\n');
-          console.log('SCC_CF_STABLE_PRIVATE_GATEWAY_VERIFIED');
+          console.log('SCC_CF_EXACT_CLOSED_CORE_VERIFIED');
           NODE
-  dispatch:
-    needs: preflight
-    if: vars.SCC_DEV_GROQ_FREE_CONFIRMED == 'true' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true'
+          npx --offline --yes wrangler@4.168.0 deploy --config wrangler.live.toml --keep-vars
+          rm -f "$RUNNER_TEMP/scc-cf-secrets.json"
+          npx --offline --yes wrangler@4.168.0 deploy --config wrangler.bridge.toml --keep-vars
+          rm -f "$RUNNER_TEMP/scc-bridge-secrets.json"
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          const a=process.env.CLOUDFLARE_ACCOUNT_ID,t=process.env.CLOUDFLARE_API_TOKEN,base='https://api.cloudflare.com/client/v4/accounts/'+a+'/workers/scripts/';
+          for(const [name,enabled] of [['scc-private-free-gateway-test',false],['scc-private-gateway-bridge-test',true]]){
+            const r=await fetch(base+name+'/subdomain',{headers:{Authorization:'Bearer '+t},redirect:'error',signal:AbortSignal.timeout(15000)}),j=await r.json();
+            assert(r.ok&&j.success===true);assert.equal(j.result.enabled,enabled);assert.equal(j.result.previews_enabled,false);
+          }
+          console.log('SCC_CF_CORE_PRIVATE_BRIDGE_ROUTE_VERIFIED');
+          NODE
+      - name: Restore exact previous pilot versions on deployment failure
+        if: failure()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.SCC_CF_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          if test -f "$RUNNER_TEMP/scc-bridge-create-authorized"; then
+            cd tools/scc-gateway/cloudflare
+            npx --offline --yes wrangler@4.168.0 rollback 8c83bd4d-6582-40a7-aa43-3fd97c122945 --config wrangler.bridge.toml --yes --message 'SCC free pool regression rollback'
+            npx --offline --yes wrangler@4.168.0 rollback 999ad464-cec3-449b-b972-b54de40b1bd4 --config wrangler.toml --yes --message 'SCC free pool regression rollback'
+          fi
+  live-probe:
+    needs: deploy
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
@@ -68,42 +106,73 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - name: Connect actual queue with central gateway, no direct model keys
+      - name: Real OIDC worker dispatch, one free model call, no customer data
         env:
-          SCC_CENTRAL_GATEWAY_URL: ${{ needs.preflight.outputs.gateway_url }}
-          OBSERVATIONS: ${{ needs.preflight.outputs.observations }}
+          SCC_CENTRAL_GATEWAY_URL: ${{ needs.deploy.outputs.gateway_url }}
           SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
           SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED: ${{ vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED }}
           SCC_DEV_GROQ_FREE_CONFIRMED: ${{ vars.SCC_DEV_GROQ_FREE_CONFIRMED }}
         run: |
           set -euo pipefail
-          git show origin/scc/dynamic-queue-ledger:tools/scc-worker/dynamic-ledger.json > "$RUNNER_TEMP/scc-ledger.json"
           node <<'NODE'
-          const fs=require('node:fs'),assert=require('node:assert/strict'),{plan,run}=require('./tools/scc-worker/general-dispatch.cjs');
+          const assert=require('node:assert/strict'),{run}=require('./tools/scc-worker/general-dispatch.cjs');
           async function main(){
-            const l=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/scc-ledger.json')),obs=JSON.parse(process.env.OBSERVATIONS);
-            assert(obs.every(x=>x.run===process.env.GITHUB_RUN_ID&&x.commit===process.env.GITHUB_SHA));
-            assert.equal(obs.length,4);
             const url=process.env.SCC_CENTRAL_GATEWAY_URL;assert(/^https:\/\/scc-private-gateway-bridge-test\.[a-z0-9-]+\.workers\.dev\/v1\/triage$/.test(url||''));
-            const denied=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:'{}',redirect:'error',signal:AbortSignal.timeout(15000)});assert.equal(denied.status,401);
-            const u=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);u.searchParams.set('audience','scc-free-gateway-triage-v1');
-            const t=await fetch(u,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error'});assert(t.ok);const token=(await t.json()).value;
-            const malformed=await fetch(url,{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:'{}',redirect:'error',signal:AbortSignal.timeout(15000)});assert.equal(malformed.status,400);
-            console.log('SCC_CENTRAL_STABLE_AUTH_PASS');
+            let denied;
+            for(let i=0;i<6;i++){try{denied=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',redirect:'error',signal:AbortSignal.timeout(5000)});if(denied.status===401&&denied.headers.get('x-scc-auth-layer')==='bridge-v4')break}catch{}await new Promise(r=>setTimeout(r,2000))}
+            assert.equal(denied?.status,401);assert.equal(denied.headers.get('x-scc-auth-layer'),'bridge-v4');assert.equal((await denied.json()).error,'unauthorized');console.log('SCC_CF_LIVE_UNAUTH_DENIED_401');
+            const oidc=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);oidc.searchParams.set('audience','scc-free-gateway-triage-v1');
+            const jwtResponse=await fetch(oidc,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error'});
+            assert(jwtResponse.ok);const token=(await jwtResponse.json()).value;assert(typeof token==='string'&&token.split('.').length===3);
+            const headers={Authorization:'Bearer '+token,'Content-Type':'application/json'};
+            const malformed=await fetch(url,{method:'POST',headers,body:JSON.stringify({id:'1'.repeat(32),role:'triage',area:'security',priority:100,extra:'synthetic'}),redirect:'error'});
+            if(malformed.status!==400){console.log('SCC_CF_LIVE_OIDC_SCOPE status='+malformed.status+' layer='+String(malformed.headers.get('x-scc-auth-layer')||'none'));throw Error('oidc_or_scope_invalid')}
+            console.log('SCC_CF_LIVE_OIDC_SCHEMA_DENIED_400');
+            const roleUrl=url.replace('/v1/triage','/v1/role-order');
+            const deniedRole=await fetch(roleUrl,{method:'POST',headers,body:JSON.stringify({id:'2'.repeat(32),role:'analyst'}),redirect:'error',signal:AbortSignal.timeout(15000)});
+            assert.equal(deniedRole.status,401);console.log('SCC_CF_GITHUB_CANNOT_USE_DASHBOARD_ROLE_PASS');
+            const deniedNative=await fetch(url.replace('/v1/triage','/v1/native/aider/models'),{method:'GET',headers,redirect:'error',signal:AbortSignal.timeout(15000)});assert.equal(deniedNative.status,401);console.log('SCC_CF_TRIAGE_CANNOT_USE_NATIVE_ROLE_PASS');
             const env={...process.env,SCC_CENTRAL_GATEWAY_ENABLED:'true',SCC_CENTRAL_GATEWAY_OIDC_TOKEN:token};
-            const result=await run(l,obs,env,async(u,o)=>{assert.equal(u,url);return fetch(u,o)});
-            assert.equal(result.productionWrites,0);
-            fs.writeFileSync(process.env.RUNNER_TEMP+'/scc-dispatch.json',JSON.stringify(result,null,2)+'\n');
-            console.log('SCC_CENTRAL_QUEUE_RESULT='+JSON.stringify({state:result.state,modelCalls:result.modelCalls,worker:result.task?.worker||null,productionWrites:result.productionWrites,transport:result.triage?.transport||null}));
-            if(!['scope_required','no_ready_task'].includes(result.state))process.exitCode=1;
+            const ledger={version:1,policy:{production:false,paidFallback:false,maxTasksPerRun:1,maxAttempts:2},tasks:{},history:[]};
+            const obs=[{id:'worker-gateway',status:'fail',run:'123',commit:'a'.repeat(40)}];
+            // Align a single probe with its UTC-minute quota window; never retry a model call.
+            const phase=Date.now()%60000;if(phase>20000)await new Promise(r=>setTimeout(r,60000-phase+500));
+            const probeMinute=Math.floor(Date.now()/60000);
+            let original;
+            const result=await run(ledger,obs,env,async(u,o)=>{assert.equal(u,url);original={...o};const r=await fetch(u,o);if(!r.ok){try{const v=await r.clone().json(),d=v.diagnostic||{};console.log('SCC_CF_UPSTREAM_DIAGNOSTIC='+JSON.stringify({status:r.status,modelCalls:v.modelCalls,stage:['network','upstream_http','response_parse','response_schema'].includes(d.stage)?d.stage:'unknown',upstreamStatus:Number.isInteger(d.status)?d.status:null,code:['invalid_api_key','invalid_request_error','json_validate_failed','model_not_found','model_decommissioned','model_not_available','rate_limit_exceeded','permission_denied','organization_restricted','insufficient_quota','authentication_error','invalid_value','unsupported_value'].includes(d.code)?d.code:null,finish:['stop','length','content_filter'].includes(d.finish)?d.finish:null,kind:['timeout','fetch_error','redirect_denied'].includes(d.kind)?d.kind:null}))}catch{console.log('SCC_CF_UPSTREAM_DIAGNOSTIC unavailable')}}return r});
+            if(result.state!=='scope_required'){console.log('SCC_CF_LIVE_TRIAGE_NOT_READY state='+result.state+' status='+String(result.triage?.status||'unknown')+' layer='+String(result.triage?.layer||'none'));throw Error('triage_failed')}
+            assert.equal(result.triage.transport,'central_gateway');assert.equal(result.triage.provider,'groq');assert.equal(result.modelCalls,1);assert.equal(result.productionWrites,0);assert.equal(result.triage.codeExecuted,false);
+            console.log('SCC_CF_LIVE_CENTRAL_WORKER_TRIAGE_PASS provider=groq calls=1');
+            const duplicate=await fetch(url,{...original,signal:AbortSignal.timeout(15000)});assert.equal(duplicate.status,409);assert.equal((await duplicate.json()).error,'duplicate_request');
+            console.log('SCC_CF_LIVE_SQLITE_DEDUP_PASS');
+            assert.equal(Math.floor(Date.now()/60000),probeMinute,'probe_window_elapsed');
+            const {randomBytes}=require('node:crypto');
+            const fresh=()=>fetch(url,{method:'POST',headers,body:JSON.stringify({id:randomBytes(16).toString('hex'),role:'triage',area:'security',priority:100}),redirect:'error',signal:AbortSignal.timeout(20000)});
+            const backup=await fresh(),v=await backup.json();console.log('SCC_WORKERS_AI_LIVE_STATUS='+backup.status+' provider='+String(v.provider||'none')+' calls='+String(v.modelCalls)+' reason='+String(v.backupReason||'none'));
+            if(backup.status===200){assert.equal(v.provider,'cloudflare/ai');assert.equal(v.modelCalls,1);assert(['dependency','implementation','configuration','unknown'].includes(v.finding));assert(['manual_review','scoped_fixture_required'].includes(v.next));console.log('SCC_WORKERS_AI_LIVE_FREE_FALLBACK_PASS')}
+            else {assert.equal(backup.status,429);assert.equal(v.error,'free_quota_unavailable');assert(v.modelCalls===0||v.modelCalls===1);console.log('SCC_WORKERS_AI_LIVE_UNVERIFIED_FAIL_CLOSED')}
+            assert.equal(Math.floor(Date.now()/60000),probeMinute,'probe_window_elapsed');
+            const quota=await fresh();assert.equal(quota.status,429);const q=await quota.json();assert.equal(q.error,'free_quota_unavailable');assert.equal(q.modelCalls,0);assert(Number(quota.headers.get('retry-after'))>0);
+            console.log('SCC_CF_LIVE_SQLITE_QUOTA_PASS status=429 additionalModelCalls=0');
           }
-          main().catch(()=>{console.error('SCC_CENTRAL_STABLE_DISPATCH_BLOCKED');process.exitCode=1});
+          main().catch(e=>{console.error('SCC_CF_LIVE_PROBE_FAILED '+String(e.message).slice(0,80));process.exitCode=1});
           NODE
-      - uses: actions/upload-artifact@v4
-        if: always()
+  rollback-on-probe-failure:
+    needs: [deploy,live-probe]
+    if: always() && needs.deploy.result == 'success' && needs.live-probe.result != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          name: scc-central-dispatch-evidence
-          path: ${{ runner.temp }}/scc-dispatch.json
-          retention-days: 1
+          persist-credentials: false
+      - name: Restore known working private pilot versions
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.SCC_CF_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          cd tools/scc-gateway/cloudflare
+          npx --yes wrangler@4.168.0 rollback 8c83bd4d-6582-40a7-aa43-3fd97c122945 --config wrangler.bridge.toml --yes --message 'SCC free pool live regression rollback'
+          npx --offline --yes wrangler@4.168.0 rollback 999ad464-cec3-449b-b972-b54de40b1bd4 --config wrangler.toml --yes --message 'SCC free pool live regression rollback'

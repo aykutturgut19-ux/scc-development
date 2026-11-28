@@ -22,7 +22,8 @@ export async function inspectVercel(token,{fetcher=cloudflareFetch,now=Date.now}
   if(!Number.isInteger(p.exp)||!Number.isInteger(p.iat)||!Number.isInteger(p.nbf))return deny('time_claims');
   if(p.exp<=sec)return deny('expired');
   if(p.nbf>sec+15||p.iat>sec+15)return deny('not_yet_valid');
-  if(p.exp-p.iat>3660||sec-p.iat>3660)return deny('lifetime');
+  // Runtime diagnostic observed a 7200s signed Preview JWT; retain a <=61min presentation-age limit.
+  if(p.exp<=p.iat||p.nbf>=p.exp||p.exp-p.iat>7260||sec-p.iat>3660)return deny('lifetime');
   let r,j;try{r=await fetcher(p.iss+'/.well-known/jwks',{redirect:'error',signal:AbortSignal.timeout(5000)});if(!r.ok)return deny('jwks_http');j=await r.json()}catch{return deny('jwks_fetch')}
   const matches=j.keys?.filter(k=>k.kid===h.kid&&k.kty==='RSA'&&(!k.alg||k.alg==='RS256')&&(!k.use||k.use==='sig'));
   if(matches?.length!==1)return deny('jwks_key');

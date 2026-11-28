@@ -2,6 +2,16 @@ import {retryUntil} from './quota-core.mjs';
 export const providerId='cloudflare/ai',model='@cf/ibm-granite/granite-4.0-h-micro';
 export function eligible(env){return env.SCC_CF_AI_FREE_CONFIRMED==='true'&&typeof env.AI?.run==='function';}
 const order=['coverage','activity','capacity'];
+// Accept only known provider envelope shapes; the exact role schema is checked below.
+export function extractStructured(r,triage){
+ if(!r||typeof r!=='object'||Array.isArray(r)||r.success===false||r.error||(Array.isArray(r.errors)&&r.errors.length))return null;
+ const b=r.success===true?r.result:(r.result&&typeof r.result==='object'?r.result:r);
+ if(!b||typeof b!=='object'||Array.isArray(b)||b.error)return null;
+ const c=b.choices?.[0];
+ if(c?.finish_reason==='content_filter'||c?.message?.refusal)return null;
+ const direct=Object.keys(b).sort().join(',')===(triage?'finding,next':'order')?b:null;
+ return b.response??c?.message?.parsed??c?.message?.content??direct;
+}
 // No external request can choose the model, prompt, tools or token ceiling.
 export async function workersAi({input,env,ledger,now=Date.now}){
  if(!eligible(env))return {ok:false,calls:0,reason:'disabled'};
@@ -14,9 +24,8 @@ export async function workersAi({input,env,ledger,now=Date.now}){
  ];
  try{
   const schema=triage?{type:'object',properties:{finding:{type:'string',enum:['dependency','implementation','configuration','unknown']},next:{type:'string',enum:['scoped_fixture_required','manual_review']}},required:['finding','next'],additionalProperties:false}:{type:'object',properties:{order:{type:'array',items:{type:'string',enum:order},minItems:3,maxItems:3,uniqueItems:true}},required:['order'],additionalProperties:false};
-  const prompt=messages.map(m=>m.content).join('\n');
-  const r=await env.AI.run(model,{prompt,response_format:{type:'json_schema',json_schema:schema},max_tokens:128,temperature:0.1,stream:false});
-  const raw=r?.response;if(raw==null||typeof raw!=='object'&&typeof raw!=='string')return {ok:false,calls:1,reason:'response_missing'};
+  const r=await env.AI.run(model,{messages,response_format:{type:'json_schema',json_schema:schema},max_tokens:128,temperature:0.1,stream:false});
+  const raw=extractStructured(r,triage);if(raw==null||typeof raw!=='object'&&typeof raw!=='string')return {ok:false,calls:1,reason:'response_missing'};
   let x;try{if(typeof raw==='string'){if(raw.length>1024)return {ok:false,calls:1,reason:'response_limit'};x=JSON.parse(raw.trim().replace(/^\x60\x60\x60(?:json)?\s*([\s\S]*?)\s*\x60\x60\x60$/i,'$1'))}else{x=raw;if(JSON.stringify(x).length>1024)return {ok:false,calls:1,reason:'response_limit'}}}catch{return {ok:false,calls:1,reason:'response_parse'}}
 
   if(triage){

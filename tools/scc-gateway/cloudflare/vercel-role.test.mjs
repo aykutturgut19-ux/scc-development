@@ -50,3 +50,10 @@ console.log('SCC_PREVIEW_SCOPED_AUTH_FALLBACK_CONTRACT_PASS');
 
 const status=async(tok)=>inspectVercel(tok,{now:()=>t,fetcher:async()=>new Response(JSON.stringify({keys:[jwk]}))});
 assert.deepEqual(await status(token),{ok:true,stage:'verified'});assert.deepEqual(await status(await sign({environment:'production'})),{ok:false,stage:'environment'});assert.deepEqual(await status(await sign({aud:'wrong'})),{ok:false,stage:'audience'});assert.deepEqual(await status(await sign({exp:sec-1})),{ok:false,stage:'expired'});assert.deepEqual(await status(await sign({nbf:null})),{ok:false,stage:'time_claims'});assert.deepEqual(await inspectVercel(token,{now:()=>t,fetcher:async()=>{throw Error('secret')}}),{ok:false,stage:'jwks_fetch'});console.log('SCC_RUNTIME_OIDC_DIAGNOSTIC_CONTRACT_PASS');
+
+// Observed Vercel Preview lifetime is 7200 seconds. Reject longer lifetimes and stale presentations.
+assert(await verify(await sign({exp:sec+7200})));
+assert.equal(await verify(await sign({exp:sec+43200})),false);
+assert.equal(await verify(await sign({iat:sec-3661,nbf:sec-3661,exp:sec+3539})),false);
+assert.equal(await verify(await sign({nbf:sec+20})),false);
+console.log('SCC_VERCEL_OBSERVED_7200S_LIFETIME_CONTRACT_PASS');
