@@ -1862,7 +1862,8 @@
         "doNotDoubleCountSharedQuotas": true
       },
       "productionUnchanged": true,
-      "invoiceVerified": false
+      "invoiceVerified": false,
+      "liveDashboardGroqVerified": true
     },
     "freeProviderIntegration": {
       "date": "2026-11-28",
@@ -1884,8 +1885,14 @@
           "changedOnly": [
             "src/api/context.js"
           ],
-          "actualProviderResponseVerified": false,
-          "providerLog": "role success + allowlisted provider only"
+          "actualProviderResponseVerified": true,
+          "providerLog": "role success + allowlisted provider only",
+          "liveEvidence": [
+            "role_analyst_ok:200:groq",
+            "role_agent_ok:200:groq",
+            "notion_read_ok:200"
+          ],
+          "verifiedDate": "2026-11-28"
         }
       },
       "worker": {
