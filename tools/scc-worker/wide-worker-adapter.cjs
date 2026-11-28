@@ -3,13 +3,15 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
 const {checks,routeNext}=require('./wide-discovery.cjs');
 const known=new Map(checks.map(([id,area,priority])=>['wide-'+id,{area,priority}]));
 const allowed=Object.freeze(['Aider','Native Codex','Pullfrog','AI Auditor']);
-function quota(env,now=new Date()){
- const date=now.toISOString().slice(0,10),until=env.SCC_WIDE_BUDGET_VALID_UNTIL||'';
- if(!/^\d{4}-\d{2}-\d{2}$/.test(until))return false;
- const parsed=new Date(until+'T00:00:00Z');
- if(!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==until)return false;
- return env.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED==='true'&&/^\d{4}-\d{2}-\d{2}$/.test(until)&&until>=date&&env.SCC_DEV_GROQ_FREE_CONFIRMED==='true';
+function quotaDiagnostics(env,now=new Date()){
+ const date=now.toISOString().slice(0,10),until=env.SCC_WIDE_BUDGET_VALID_UNTIL||'',issues=[];
+ if(env.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED!=='true')issues.push('wide_budget_confirmation_missing');
+ if(env.SCC_DEV_GROQ_FREE_CONFIRMED!=='true')issues.push('groq_free_confirmation_missing');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(until))issues.push('budget_expiry_missing_or_invalid');
+ else {const parsed=new Date(until+'T00:00:00Z');if(!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==until)issues.push('budget_expiry_invalid_calendar');else if(until<date)issues.push('budget_expired');}
+ return issues;
 }
+function quota(env,now=new Date()){return quotaDiagnostics(env,now).length===0;}
 function envelope(l){
  const t=routeNext(l);if(!t)return null;
  const k=known.get(t.id);assert(k);assert.equal(k.priority,t.priority);assert(allowed.includes(t.worker));assert(allowed.includes(t.repairWorker));
@@ -42,7 +44,7 @@ async function selftest(){
  const now=new Date('2026-11-28T00:00:00Z');
  let calls=0;
  const mock=async(url,o)=>{calls++;assert.equal(url,'https://api.groq.com/openai/v1/chat/completions');assert.equal(o.redirect,'error');const b=JSON.parse(o.body);assert.equal(b.model,'openai/gpt-oss-120b');assert.equal(b.max_tokens,256);const e=JSON.parse(b.messages[1].content);assert(!('description'in e));return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({task:e.id,finding:'unknown',next:'scoped_fixture_required'})}}]}))};
- assert.equal((await triage(l,{},mock,now)).state,'budget_blocked');assert.equal(calls,0);
+ assert.deepEqual(quotaDiagnostics({},now),['wide_budget_confirmation_missing','groq_free_confirmation_missing','budget_expiry_missing_or_invalid']);assert.deepEqual(quotaDiagnostics({...env,SCC_WIDE_BUDGET_VALID_UNTIL:'2026-11-31'},now),['budget_expiry_invalid_calendar']);assert.deepEqual(quotaDiagnostics(env,new Date('2026-12-02')),['budget_expired']);assert.equal((await triage(l,{},mock,now)).state,'budget_blocked');assert.equal(calls,0);
  assert.equal((await triage(l,env,mock,new Date('2026-12-02'))).state,'budget_blocked');
  assert.equal((await triage(l,env,mock,now)).state,'triaged');assert.equal(calls,1);
  assert.throws(()=>validate({task:envelope(l).id,finding:'unknown',next:'manual_review',command:'execute'},envelope(l)));
@@ -51,5 +53,5 @@ async function selftest(){
  console.log('SCC_WIDE_WORKER_ADAPTER_SELFTEST_OK');
 }
 async function main(){const [cmd,ledger,out]=process.argv.slice(2);if(cmd==='selftest')return selftest();assert.equal(cmd,'triage');const l=JSON.parse(fs.readFileSync(ledger));const r=await triage(l,process.env);fs.writeFileSync(out,JSON.stringify(r,null,2)+'\n');console.log('SCC_WIDE_TRIAGE='+r.state)}
-module.exports={envelope,quota,triage,validate};
+module.exports={envelope,quota,quotaDiagnostics,triage,validate};
 if(require.main===module)main().catch(e=>{console.error('SCC_WIDE_ADAPTER_BLOCKED');process.exitCode=1});
