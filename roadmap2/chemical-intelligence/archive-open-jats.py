@@ -1,5 +1,5 @@
 import hashlib, json, pathlib, re, urllib.request, urllib.error, xml.etree.ElementTree as ET
-SOURCES={"PMC9501213":"10.3390/polym14183905","PMC12194008":"10.3390/ma18122712","PMC12899161":"10.3390/polym18030326","PMC12526774":"10.3390/polym17192698"}
+SOURCES={"PMC12569029":"10.1038/s41598-025-21516-2","PMC12873329":"10.1038/s41598-026-35585-4","PMC13333852":"10.1038/s41598-026-46801-6","PMC12157291":"10.3390/polym17111583","PMC13766187":"10.3390/polym18212674"}
 BASE="https://www.ebi.ac.uk/europepmc/webservices/rest/"
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs): return None
