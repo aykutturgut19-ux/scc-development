@@ -1,6 +1,6 @@
 'use strict';
 const a=require('node:assert/strict');
-const {ids,build}=require('./factory-context.cjs');
+const {views,build}=require('./factory-context.cjs');
 const {readFactoryContext}=require('./notion-role-runtime.cjs');
 const {createHandler}=require('../examples/agency-agents/scc-master-dashboard-integration/phase4/api/factory.js');
 const id='a'.repeat(32),url='https://app.notion.com/p/'+id,nonce='b'.repeat(64),host='scc-master-dashboard-integration-test-aykutturgut19-5511.vercel.app';
@@ -9,7 +9,7 @@ let calls=[];
 const fetcher=async(u,o)=>{a.equal(u,'https://mcp.notion.com/mcp');const q=JSON.parse(o.body);calls.push(q.method);let result={};
  if(q.method==='initialize')result={protocolVersion:'2025-03-26'};
  if(q.method==='tools/list')result={tools:[{name:'notion-query-data-sources'}]};
- if(q.method==='tools/call'){a.equal(q.params.name,'notion-query-data-sources');const key=Object.keys(ids).find(k=>q.params.arguments.data.data_source_url==='collection://'+ids[k]);a(key);result={structuredContent:{text:JSON.stringify({results:fixtures[key],has_more:false})}}}
+ if(q.method==='tools/call'){a.equal(q.params.name,'notion-query-data-sources');const key=Object.keys(views).find(k=>q.params.arguments.data.view_url==='view://'+views[k]);a(key);a.equal(q.params.arguments.data.mode,'view');result={structuredContent:{text:JSON.stringify({results:fixtures[key],has_more:false})}}}
  return new Response(JSON.stringify({jsonrpc:'2.0',id:q.id,result}));
 };
 function response(){return {headers:{},setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},json(x){this.body=x;return this}}}
