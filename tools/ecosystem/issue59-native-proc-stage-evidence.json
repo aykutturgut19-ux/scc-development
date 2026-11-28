@@ -1,0 +1,113 @@
+{
+  "issue": 59,
+  "stage": "real native MCP initialization and narrow-index root repair",
+  "date": "2026-11-29",
+  "original_13_commit_head": "7fdaaba9288a744b2865be190a745f3c626881d2",
+  "archive_sha256": "8c3d0341064301e78ecc84cf7348d4e2c6562a0f57448243ea560aaa34de36c1",
+  "binary_sha256": "77745491f0a9c346d6da23eed4d92b5feaa31a27a883c9faa4fa9f47c8183705",
+  "local": {
+    "original_isolation": 19,
+    "policy": 28,
+    "worker": 5,
+    "legacy_mcp": "pass",
+    "fresh_proc": "blocked: VFS Mount too revealing"
+  },
+  "runs": [
+    {
+      "url": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46193244361",
+      "result": "failure",
+      "cause": "checkout path traversal denied"
+    },
+    {
+      "url": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46193305947",
+      "result": "failure",
+      "passed": [
+        "fresh proc preflight",
+        "pinned download",
+        "21 isolation assertions",
+        "native version"
+      ],
+      "cause": "daemon start timeout"
+    },
+    {
+      "url": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46193507929",
+      "result": "failure",
+      "passed": [
+        "22 isolation assertions"
+      ],
+      "cause": "system_rng_unavailable, verified upstream secure_random.c opens /dev/urandom"
+    },
+    {
+      "url": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46193658992",
+      "result": "failure",
+      "cause": "negative write-access check failed on character device; stopped before native execution"
+    },
+    {
+      "url": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46193752344",
+      "result": "failure",
+      "passed": [
+        "fresh proc preflight",
+        "verified archive and binary",
+        "25 isolation assertions including RNG read and write denial",
+        "native daemon start",
+        "native initialize",
+        "native tools/list"
+      ],
+      "cause": "index_repository rejected broad /project root"
+    }
+  ],
+  "native": {
+    "initialize": true,
+    "tools_list": true,
+    "index": false,
+    "search": false,
+    "persistence": false,
+    "private_code_indexed": false,
+    "fix": "narrow synthetic source to /project/fixture; preserve upstream safety rejection",
+    "fix_commit": "3f29e7dffce638fdca8d1c6e1021f2796190e3b5",
+    "fix_retested": false
+  },
+  "benchmark": {
+    "checks": 14,
+    "scope": "synthetic context-volume comparator; illustrative 1480 vs 43 bytes, not actual native or token savings; equal-reference gate",
+    "actual_token_savings": null,
+    "actual_model_calls": 0,
+    "actual_neurons": 0
+  },
+  "team": {
+    "manifest_sha": "9ec3ecdf5a72eb2aafd06ed4d6b5655c5c4a3f5b",
+    "original_entries": 20,
+    "new_native_worker_connections": 0,
+    "unverified_runtime": [
+      "Agent Canvas",
+      "Codex Remote",
+      "GitHub Codespaces"
+    ],
+    "registry": "Existing central MCP registry streamable-http, remote services; native memory is local stdio and requires separate worker-local transport under common default-deny policy, not public HTTP.",
+    "historical_worker_evidence": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46137268161",
+    "observed_concurrent_records": [
+      "tools/ecosystem/issue59-ci-reconciliation-evidence.json",
+      "tools/ecosystem/issue59-grouped-search-evidence.json",
+      "tools/ecosystem/mcp/native-search-contract.cjs",
+      "tools/ecosystem/mcp/native-worker-fixture.test.cjs"
+    ],
+    "note": "Concurrent changes observed; retained. Do not start competing writes or another workflow before reconciliation."
+  },
+  "billing": {
+    "gate": "SCC_ACTIONS_HARD_STOP_CONFIRMED == true",
+    "scope": "prior user-confirmed zero budget and hard-stop flag; job conditional evaluated true; standard runner, 5-minute job cap, no independent current account billing ledger",
+    "actual_account_cost_verified": false,
+    "model_dispatch": 0
+  },
+  "safety": {
+    "production_changed": false,
+    "capacity_changed": false,
+    "private_index": false,
+    "global_install": false,
+    "host_proc_bind": false,
+    "model_calls": 0,
+    "superpowers_started": false,
+    "ecc_ruflo_excluded": true
+  },
+  "next": "Reconcile branch and latest runner evidence, confirm current zero-overage gate/available runner budget, perform one bounded retest of narrow fixture root. Require actual grouped result and restarted SQLite index. Connect worker-local MCP only after native success; no model invocation before Capacity hard-stop. Stop on failed guards."
+}
