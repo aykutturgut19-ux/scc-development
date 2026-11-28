@@ -10,7 +10,7 @@ def run(*args):
 def sha(p):
     with open(p,'rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
 
-def inner(jail, snapshot, state, args):
+def inner(jail, snapshot, state, args, fresh_proc=False):
     if os.getpid()!=1: raise RuntimeError("namespace init required")
     # No host /proc, /sys, credentials, or device tree is mounted.
     run('mount','--make-rprivate','/')
@@ -19,6 +19,15 @@ def inner(jail, snapshot, state, args):
     run('mount','-o','remount,bind,ro,nosuid,nodev,noexec',jail+'/project')
     run('mount','--bind',state,jail+'/state')
     run('mount','-o','remount,bind,nosuid,nodev,noexec',jail+'/state')
+    if fresh_proc:
+        # Fresh procfs for this PID namespace only; never bind host /proc.
+        run('mount','-t','proc','-o','ro,nosuid,nodev,noexec,hidepid=2','proc',jail+'/proc')
+        p=pathlib.Path(jail+'/proc')
+        if os.readlink(p/'self')!='1' or sorted(x.name for x in p.iterdir() if x.name.isdecimal())!=['1'] or not os.statvfs(p).f_flag & os.ST_RDONLY:
+            raise RuntimeError('proc namespace or read-only validation failed')
+        # Only the inert null device, not the host device tree.
+        run('mount','--bind','/dev/null',jail+'/dev/null')
+        run('mount','-o','remount,bind,rw,nosuid,noexec,dev',jail+'/dev/null')
     run('mount','-o','remount,bind,ro,nosuid,nodev',jail)
     libc=C.CDLL(None,use_errno=True); sec=C.CDLL('libseccomp.so.2',use_errno=True)
     libc.prctl.argtypes=[C.c_int,C.c_ulong,C.c_ulong,C.c_ulong,C.c_ulong]
@@ -76,5 +85,5 @@ def main():
         subprocess.run(cmd,check=True,timeout=120,close_fds=True,env={'PATH':'/usr/bin:/bin','LANG':'C'})
 
 if __name__=='__main__':
-    if len(sys.argv)>1 and sys.argv[1]=='--inner': inner(*sys.argv[2:5],sys.argv[5:])
+    if len(sys.argv)>1 and sys.argv[1] in ('--inner','--inner-proc'): inner(*sys.argv[2:5],sys.argv[5:],fresh_proc=sys.argv[1]=='--inner-proc')
     else: main()
