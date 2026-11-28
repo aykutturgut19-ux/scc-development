@@ -1,0 +1,49 @@
+{
+  "issue": 59,
+  "date": "2026-11-29",
+  "stage": "native synthetic acceptance passed",
+  "run": 46194988591,
+  "job": 141134054086,
+  "sha": "f0adda8d026031438a11e20754c3623a96e4e39f",
+  "url": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46194988591",
+  "conclusion": "success",
+  "verified": [
+    "fresh PID namespace proc preflight",
+    "pinned archive and native binary SHA256",
+    "25 isolation assertions including read-only kernel entropy",
+    "native version 0.12.1",
+    "real MCP initialize and tools/list",
+    "native index of /project/fixture without public artifact",
+    "exact grouped search with correct fixture file, symbol and line",
+    "new MCP session and exact search after restart",
+    "project-specific private SQLite file persisted after restart",
+    "cleanup successful"
+  ],
+  "billing": {
+    "owner_declared_no_payment_method": true,
+    "owner_screenshot_included_actions_usd": 12,
+    "consumed_usd": 6.51,
+    "remaining_usd_at_screenshot": 5.49,
+    "net_billable_usd": 0,
+    "account_budget_zero_visible": true,
+    "stop_usage_checkbox_independently_verified": false,
+    "scope": "GitHub Actions only; not model provider quota"
+  },
+  "safety": {
+    "model_calls": 0,
+    "private_files_indexed": 0,
+    "public_artifact": false,
+    "production_changes": false,
+    "capacity_changes": false,
+    "new_hosted_runs": 1,
+    "max_job_minutes": 5
+  },
+  "limitations": [
+    "synthetic fixture only; no private repository index",
+    "restart persistence within temporary test environment, not continuous cloud service",
+    "actual four native worker connections not yet proven",
+    "real token savings not measured",
+    "model-provider hard stop remains unverified"
+  ],
+  "next": "Verify actual worker-side MCP access on isolated branches without inference, using pinned worker versions and explicit worker scopes. Superpowers offline methodology may be designed; full activation follows worker connection acceptance."
+}
