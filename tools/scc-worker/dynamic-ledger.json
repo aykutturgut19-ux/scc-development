@@ -1923,7 +1923,7 @@
           "commit": "b0dc1bd4c693d783765adfeece88673a664ef286",
           "ci": "46141396773",
           "testPassed": true,
-          "platformRuntimeVerified": false,
+          "platformRuntimeVerified": true,
           "hostDeployed": false,
           "enabledByDefault": false,
           "publicUrlEnabled": false,
@@ -1935,7 +1935,19 @@
           },
           "noExternalCallsInCI": true,
           "secretRead": false,
-          "paidFallback": false
+          "paidFallback": false,
+          "platformRuntimeScope": "local workerd with actual SQLite Durable Object binding initialization and HTTP guards; no live provider calls or cloud account deployment",
+          "platformRuntimeCI": "46141696331",
+          "platformRuntimeJob": "140968830956",
+          "validationCommit": "95a600dba305a3219183610df8d0c1611d098a8f",
+          "deployWorkflowCommit": "8a1919d313abc59c3d9108a8340e3c04adafb2c2",
+          "deployWorkflowFirstRun": "46141713897",
+          "deployWorkflowStatus": "skipped until explicit free-plan confirmation",
+          "deploymentAuthPending": [
+            "SCC_CF_WORKERS_API_TOKEN",
+            "SCC_CF_ACCOUNT_ID",
+            "SCC_CF_FREE_PLAN_CONFIRMED"
+          ]
         }
       },
       "production": {
