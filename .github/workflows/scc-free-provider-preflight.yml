@@ -1,4 +1,4 @@
-name: SCC free provider account eligibility only
+name: SCC free provider private anonymous onboarding probe
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -6,20 +6,30 @@ on:
 permissions: {}
 jobs:
   check:
-    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_DEV_GROQ_FREE_CONFIRMED == 'true' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       - name: Check existing OpenRouter account without inference or credential output
         env:
           OPENROUTER_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
+          FREE_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
         run: |
           node --input-type=module <<'NODE'
-          const key=process.env.OPENROUTER_KEY;
+          const key=process.env.OPENROUTER_KEY,date=process.env.FREE_UNTIL;
+          if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||date<new Date().toISOString().slice(0,10)){console.log('SCC_OPENROUTER_PROBE=budget_unconfirmed');process.exit(0)}
           if(!key){console.log('SCC_OPENROUTER_ELIGIBILITY=missing_key');process.exit(0)}
           try{
             const r=await fetch('https://openrouter.ai/api/v1/key',{headers:{Authorization:'Bearer '+key},redirect:'error',signal:AbortSignal.timeout(10000)});
             if(!r.ok){console.log('SCC_OPENROUTER_ELIGIBILITY=http_'+r.status);process.exit(0)}
-            const j=await r.json();console.log('SCC_OPENROUTER_ELIGIBILITY='+ (j.data?.is_free_tier===true?'confirmed_free_account':'not_confirmed_free'));
+            const j=await r.json();if(j.data?.is_free_tier!==true){console.log('SCC_OPENROUTER_ELIGIBILITY=not_confirmed_free');process.exit(0);}
+            console.log('SCC_OPENROUTER_ELIGIBILITY=confirmed_free_account');
+            // Exactly one onboarding probe, no private data or additional paid routes.
+            const x=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:'openrouter/free',messages:[{role:'system',content:'Return only JSON with order, a permutation of coverage, activity, capacity.'},{role:'user',content:'Anonymous test: rank generic dashboard sections.'}],max_tokens:128,temperature:0,provider:{max_price:{prompt:0,completion:0},data_collection:'deny',zdr:true,allow_fallbacks:false},usage:{include:true}})});
+            if(!x.ok){console.log('SCC_OPENROUTER_PROBE=http_'+x.status);process.exit(0);}
+            const z=await x.json();let p;try{p=JSON.parse(z.choices?.[0]?.message?.content)}catch{}
+            if(z.usage?.cost!==0){console.log('SCC_OPENROUTER_PROBE=zero_cost_unverified');process.exit(0)}
+            if(!p||Object.keys(p).length!==1||!Array.isArray(p.order)||p.order.length!==3||new Set(p.order).size!==3||!p.order.every(k=>['coverage','activity','capacity'].includes(k))){console.log('SCC_OPENROUTER_PROBE=invalid_output');process.exit(0)}
+            console.log('SCC_OPENROUTER_PROBE=verified_zero_cost_response');
           }catch{console.log('SCC_OPENROUTER_ELIGIBILITY=network_unverified')}
           NODE
