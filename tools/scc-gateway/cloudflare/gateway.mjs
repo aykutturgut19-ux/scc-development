@@ -6,7 +6,7 @@ export const json=(body,status=200,extra={})=>new Response(JSON.stringify(body),
 export function auth(req,env){
  const header=req.headers.get('authorization')||'';return header.startsWith('Bearer ')&&equalToken(header.slice(7),env.SCC_GATEWAY_ACCESS_KEY);
 }
-export async function authorize(req,env,verify=verifyGithub){if(auth(req,env))return 'roles';const header=req.headers.get('authorization')||'';return env.SCC_GITHUB_OIDC_ENABLED==='true'&&header.startsWith('Bearer ')&&await verify(header.slice(7))?'triage':null;}
+export async function authorize(req,env,verify=verifyGithub){if(auth(req,env))return 'roles';const header=req.headers.get('authorization')||'';return env.SCC_GITHUB_OIDC_ENABLED==='true'&&header.startsWith('Bearer ')&&await verify(header.slice(7),{jwks:env.SCC_GITHUB_JWKS_JSON})?'triage':null;}
 export async function parse(req){
  if(req.method!=='POST'||!['/v1/role-order','/v1/triage'].includes(new URL(req.url).pathname)||!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||''))return null;
  try{
@@ -16,7 +16,7 @@ export async function parse(req){
  }catch{return null}
 }
 export async function runRole({req,env,ledger,fetcher=fetch,now=Date.now,verify=verifyGithub}){
- const identity=await authorize(req,env,verify);if(!identity)return json({ok:false,error:'unauthorized'},401);
+ const identity=await authorize(req,env,verify);if(!identity)return json({ok:false,error:'unauthorized'},401,{'x-scc-auth-layer':'core'});
  const x=await parse(req);if(!x)return json({ok:false,error:'invalid_request'},400);
  if((identity==='triage')!==(x.role==='triage'))return json({ok:false,error:'scope_denied'},403);
  // Only direct confirmed free routes. No generic model proxy, no hidden provider fallback.
