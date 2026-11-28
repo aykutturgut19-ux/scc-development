@@ -1798,11 +1798,70 @@
           "src/api/context.js"
         ],
         "actualRoleResponseVerified": false,
-        "actualLocalFallbackVerified": false
+        "actualLocalFallbackVerified": true,
+        "localEvidence": [
+          "role_analyst_local_quota_fallback:200",
+          "role_agent_local_quota_fallback:200",
+          "notion_read_ok:200"
+        ]
       },
       "providerQuotaCleared": false,
       "productionUnchanged": true,
       "paidFallback": false,
+      "invoiceVerified": false
+    },
+    "freeProviderPool": {
+      "date": "2026-11-28",
+      "sourceCommit": "6bc211aa944e0560f2115be093acc336f5296d60",
+      "routerFile": "tools/scc-gateway/router/free-pool.cjs",
+      "routes": [
+        "freellmapi",
+        "groq",
+        "openrouter/free"
+      ],
+      "purpose": "fixed anonymous role ordering only; other workers not yet connected",
+      "contractRun": "46140371512",
+      "contractPassed": true,
+      "liveGroqRun": "46140426057",
+      "liveGroqJob": "140964899415",
+      "liveGroq": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
+        "status": "pass",
+        "modelCalls": 1,
+        "environment": "GitHub Actions",
+        "freeConfirmed": true,
+        "paidFallback": false
+      },
+      "preview": {
+        "deploymentId": "dpl_9ipj7JayLSkymfqfy7k1G7TwkSpd",
+        "url": "https://scc-master-dashboard-integration-j9ll2ggrb-aykutturgut19-5511.vercel.app",
+        "ready": true,
+        "changedOnly": [
+          "src/ai-panel.js",
+          "src/api/context.js"
+        ],
+        "actualProviderFailoverVerified": false,
+        "groqKeyPresent": false,
+        "freellmapiEndpointPresent": false,
+        "openrouterKeyPresent": true
+      },
+      "gates": {
+        "extraProviderExpiryRequired": true,
+        "freellmapiExplicitFreeProfile": "auto:scc-free",
+        "quotaCooldown": "per warm instance, not globally persistent",
+        "privateDataSentToExternal": false,
+        "paidFallback": false
+      },
+      "freellmapi": {
+        "priorIntegrationBranch": "integration/freellmapi",
+        "priorLocalHost": "127.0.0.1:3001",
+        "durablePrivateHostVerified": false,
+        "upstreamPersonalExperimentationDisclaimer": true,
+        "providerTermsReviewRequired": true,
+        "doNotDoubleCountSharedQuotas": true
+      },
+      "productionUnchanged": true,
       "invoiceVerified": false
     }
   }
