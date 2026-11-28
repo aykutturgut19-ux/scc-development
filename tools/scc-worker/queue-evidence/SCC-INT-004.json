@@ -1,6 +1,6 @@
 {
   "task": "SCC-INT-004",
-  "status": "review_pending_pullfrog",
+  "status": "verified_draft_pending_review",
   "source": {
     "worker": "Aider",
     "model": "groq/openai/gpt-oss-120b",
@@ -51,17 +51,30 @@
     "merged": false
   },
   "pullfrog": {
-    "status": "skipped",
-    "reason": "BYOK and workflow model confirmation not verified"
+    "status": "pass",
+    "provider": "openrouter",
+    "model": "openrouter/free",
+    "failedGroqRun": 46127141368,
+    "failedGroqReason": "HTTP 413; 12102 requested exceeds 8000 TPM",
+    "run": 46127248486,
+    "job": 140924508847,
+    "route": {
+      "category": "text_parts",
+      "worker": "Native Codex",
+      "retest": true
+    },
+    "byokConfirmedByUser": true,
+    "verificationJob": 140924784187,
+    "verification": "six independent acceptance tests passed; shared model router and offline MCP policy passed"
   },
   "production": {
     "deployment": "dpl_DkMPdnXpP8MspDCFVo6RLb2oSVMw",
     "changed": false
   },
   "limitations": [
-    "Fixed bounded task only; not arbitrary dynamic dispatch",
-    "Aider candidate reused from prior genuine run",
-    "Resume required after skipped dependency and nondeterministic repeat",
-    "Pullfrog real execution pending"
+    "Fixed bounded task; arbitrary dynamic dispatch and durable always-on scheduler not verified",
+    "Aider and Codex outputs reused from genuine prior runs; Pullfrog routing and independent retest executed in separate verification run",
+    "Groq incompatible with Pullfrog prompt token quota; explicitly free OpenRouter selected for verification",
+    "No automatic merge or production deployment; draft PR #49 pending review"
   ]
 }
