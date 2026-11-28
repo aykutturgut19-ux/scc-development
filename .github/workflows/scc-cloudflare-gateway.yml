@@ -1,4 +1,4 @@
-name: SCC isolated Cloudflare gateway validation
+name: SCC isolated Cloudflare OIDC gateway validation
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -24,6 +24,9 @@ jobs:
         run: |
           set -euo pipefail
           node tools/scc-gateway/cloudflare/gateway.test.mjs
+          node tools/scc-gateway/cloudflare/oidc-triage.test.mjs
+          node tools/scc-worker/wide-worker-adapter.cjs selftest
+          node tools/scc-worker/general-dispatch.cjs selftest
           cd tools/scc-gateway/cloudflare
           grep -Fx 'workers_dev = false' wrangler.toml
           grep -Fx 'preview_urls = false' wrangler.toml
