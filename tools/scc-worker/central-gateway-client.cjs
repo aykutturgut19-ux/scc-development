@@ -1,0 +1,20 @@
+'use strict';
+const {randomBytes}=require('node:crypto');
+function config(env){
+ if(env.SCC_CENTRAL_GATEWAY_ENABLED!=='true')return null;
+ try{
+  const url=new URL(env.SCC_CENTRAL_GATEWAY_URL),token=env.SCC_CENTRAL_GATEWAY_OIDC_TOKEN;
+  if(url.protocol!=='https:'||url.username||url.password||url.port||url.search||url.hash||url.pathname!=='/v1/triage'||!/^scc-private-gateway-bridge-test\.[a-z0-9-]+\.workers\.dev$/.test(url.hostname)||typeof token!=='string'||token.length>8192||token.split('.').length!==3)throw Error('invalid_central_gateway_config');
+  return {url:url.href,token};
+ }catch{throw Error('invalid_central_gateway_config')}
+}
+async function request(e,env,fetcher=fetch){
+ const cfg=config(env);if(!cfg)throw Error('central_gateway_disabled');
+ if(!['workers','security','crm','dashboard'].includes(e.area)||![75,80,85,90,95,100].includes(e.priority))throw Error('invalid_triage_envelope');
+ const r=await fetcher(cfg.url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(45000),headers:{Authorization:'Bearer '+cfg.token,'Content-Type':'application/json'},body:JSON.stringify({id:randomBytes(16).toString('hex'),role:'triage',area:e.area,priority:e.priority})});
+ if(!r.ok)return {state:'provider_blocked',status:r.status,modelCalls:null,transport:'central_gateway'};
+ const x=await r.json();
+ if(x?.ok!==true||x.role!=='triage'||!['groq','openrouter/free'].includes(x.provider)||!['dependency','implementation','configuration','unknown'].includes(x.finding)||!['scoped_fixture_required','manual_review'].includes(x.next)||!Number.isInteger(x.modelCalls)||x.modelCalls<1||x.modelCalls>2)throw Error('invalid_central_gateway_response');
+ return {state:'triaged',modelCalls:x.modelCalls,provider:x.provider,transport:'central_gateway',finding:x.finding,next:x.next};
+}
+module.exports={config,request};
