@@ -32,13 +32,14 @@
       "reviewer": "AI Auditor",
       "fingerprint": "5fa4726a5c55a539efa259ca9f13153ede4ff0e9e7a20f34780d746724528c6f",
       "description": "Offline check: capacity-255",
-      "state": "coverage_blocked",
+      "state": "resolved_observation",
       "attempts": 0,
       "run": "46128180583",
-      "checkStatus": "missing",
+      "checkStatus": "pass",
       "dispatchMode": "requires_scoped_adapter",
       "relatedPR": 36,
-      "relatedTask": "SCC-INT-001"
+      "relatedTask": "SCC-INT-001",
+      "verifiedRun": "46128457866"
     },
     "wide-factory-map": {
       "id": "wide-factory-map",
@@ -48,13 +49,14 @@
       "reviewer": "AI Auditor",
       "fingerprint": "c7a4c6c8329cddea95b1121834c75364e6ecaa6284159c18725a440c270f1fbe",
       "description": "Offline check: factory-map",
-      "state": "coverage_blocked",
+      "state": "resolved_observation",
       "attempts": 0,
       "run": "46128180583",
-      "checkStatus": "missing",
+      "checkStatus": "pass",
       "dispatchMode": "requires_scoped_adapter",
       "relatedPR": 36,
-      "relatedTask": "SCC-INT-001"
+      "relatedTask": "SCC-INT-001",
+      "verifiedRun": "46128457866"
     },
     "wide-map-pins": {
       "id": "wide-map-pins",
@@ -64,13 +66,14 @@
       "reviewer": "AI Auditor",
       "fingerprint": "481193097ddc0770174f6eba14ff857140621023e8ca0b3092ca10228195bff4",
       "description": "Offline check: map-pins",
-      "state": "coverage_blocked",
+      "state": "resolved_observation",
       "attempts": 0,
       "run": "46128180583",
-      "checkStatus": "missing",
+      "checkStatus": "pass",
       "dispatchMode": "requires_scoped_adapter",
       "relatedPR": 36,
-      "relatedTask": "SCC-INT-001"
+      "relatedTask": "SCC-INT-001",
+      "verifiedRun": "46128457866"
     }
   },
   "history": [
@@ -119,6 +122,21 @@
       "id": "wide-map-pins",
       "event": "coverage_blocked",
       "run": "46128180583"
+    },
+    {
+      "id": "wide-capacity-255",
+      "event": "probe_passed_not_worker_verified",
+      "run": "46128457866"
+    },
+    {
+      "id": "wide-factory-map",
+      "event": "probe_passed_not_worker_verified",
+      "run": "46128457866"
+    },
+    {
+      "id": "wide-map-pins",
+      "event": "probe_passed_not_worker_verified",
+      "run": "46128457866"
     }
   ],
   "policy": {
@@ -146,109 +164,110 @@
       "worker-groq": {
         "status": "pass",
         "area": "workers",
-        "lastRun": "46128180583",
+        "lastRun": "46128457866",
         "firstRun": "46128180583"
       },
       "worker-router": {
         "status": "pass",
         "area": "workers",
-        "lastRun": "46128180583",
+        "lastRun": "46128457866",
         "firstRun": "46128180583"
       },
       "worker-gateway": {
         "status": "pass",
         "area": "workers",
-        "lastRun": "46128180583",
+        "lastRun": "46128457866",
         "firstRun": "46128180583"
       },
       "mcp-policy": {
         "status": "pass",
         "area": "security",
-        "lastRun": "46128180583",
+        "lastRun": "46128457866",
         "firstRun": "46128180583"
       },
       "oauth-vault": {
         "status": "pass",
         "area": "security",
-        "lastRun": "46128180583",
+        "lastRun": "46128457866",
         "firstRun": "46128180583"
       },
       "oauth-pkce": {
         "status": "pass",
         "area": "security",
-        "lastRun": "46128180583",
+        "lastRun": "46128457866",
         "firstRun": "46128180583"
       },
       "refresh": {
         "status": "pass",
         "area": "security",
-        "lastRun": "46128180583",
+        "lastRun": "46128457866",
         "firstRun": "46128180583"
       },
       "dashboard-auth": {
         "status": "pass",
         "area": "security",
-        "lastRun": "46128180583",
+        "lastRun": "46128457866",
         "firstRun": "46128180583"
       },
       "supabase-refresh": {
         "status": "pass",
         "area": "crm",
-        "lastRun": "46128180583",
+        "lastRun": "46128457866",
         "firstRun": "46128180583"
       },
       "notion-role": {
         "status": "pass",
         "area": "crm",
-        "lastRun": "46128180583",
+        "lastRun": "46128457866",
         "firstRun": "46128180583"
       },
       "crm-api": {
         "status": "pass",
         "area": "crm",
-        "lastRun": "46128180583",
+        "lastRun": "46128457866",
         "firstRun": "46128180583"
       },
       "capacity-255": {
-        "status": "missing",
+        "status": "pass",
         "area": "crm",
-        "lastRun": "46128180583",
-        "firstRun": "46128180583"
+        "lastRun": "46128457866",
+        "firstRun": "46128457866"
       },
       "dashboard-ai-role": {
         "status": "pass",
         "area": "dashboard",
-        "lastRun": "46128180583",
+        "lastRun": "46128457866",
         "firstRun": "46128180583"
       },
       "dashboard-panel": {
         "status": "pass",
         "area": "dashboard",
-        "lastRun": "46128180583",
+        "lastRun": "46128457866",
         "firstRun": "46128180583"
       },
       "factory-map": {
-        "status": "missing",
+        "status": "pass",
         "area": "dashboard",
-        "lastRun": "46128180583",
-        "firstRun": "46128180583"
+        "lastRun": "46128457866",
+        "firstRun": "46128457866"
       },
       "map-pins": {
-        "status": "missing",
+        "status": "pass",
         "area": "dashboard",
-        "lastRun": "46128180583",
-        "firstRun": "46128180583"
+        "lastRun": "46128457866",
+        "firstRun": "46128457866"
       }
     },
-    "lastRun": "46128180583",
+    "lastRun": "46128457866",
     "coverage": {
       "workflows": 21,
-      "tools": 500,
+      "tools": 505,
       "testsNotExecuted": 16,
       "browser": "not_run",
       "liveCRM": "not_run",
       "liveWorkers": "not_run",
       "liveSecurity": "not_run"
-    }
+    },
+    "verifiedCommit": "b6221987a012f7e54576cb313f7a96314be6f8ea"
   }
 }
