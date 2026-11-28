@@ -1,67 +1,44 @@
-name: SCC private SQLite backup and owner-confirmed free Workers AI pilot
+name: SCC repeatable private SQLite snapshot read only
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
     paths: ['.github/workflows/scc-private-ledger-backup.yml']
-permissions:
-  contents: read
+  workflow_dispatch:
+permissions: {}
 concurrency:
   group: scc-cloudflare-gateway-isolated-deploy
   cancel-in-progress: false
 jobs:
-  deploy:
-    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_CF_FREE_PLAN_CONFIRMED == 'true'
+  verify:
+    if: github.ref == 'refs/heads/fix/scc-roadmap06-factory-contract-20261128' && github.event_name == 'push' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_CF_FREE_PLAN_CONFIRMED == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 2
     outputs:
-      base: ${{ steps.deploy.outputs.base }}
+      base: ${{ steps.verify.outputs.base }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - name: Offline gate and protocol tests, pinned build
-        run: |
-          set -euo pipefail
-          for f in budget-policy gateway safe-fetch vercel-role native-fixtures native-cloudflare oidc-triage ovh-test; do node "tools/scc-gateway/cloudflare/$f.test.mjs"; done
-          cd tools/scc-gateway/cloudflare
-          npx --yes wrangler@4.168.0 deploy --dry-run --outdir "$RUNNER_TEMP/core"
-          npx --offline --yes wrangler@4.168.0 deploy --config wrangler.bridge.toml --dry-run --outdir "$RUNNER_TEMP/bridge"
-      - name: Update only exact existing private pilot and bridge with provider-specific budget
-        id: deploy
+      - name: Verify unchanged private pilot and free billing before a snapshot
+        id: verify
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.SCC_CF_ACCOUNT_ID }}
-          WRANGLER_SEND_METRICS: 'false'
+          CF_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.SCC_CF_ACCOUNT_ID }}
         run: |
-          set -euo pipefail
-          cd tools/scc-gateway/cloudflare
-          trap 'rm -f wrangler.live.toml' EXIT
           node --input-type=module <<'NODE'
-          import a from 'node:assert/strict';import fs from 'node:fs';import {makeOwnerCloudflareLease} from './budget-policy.mjs';
-          const account=process.env.CLOUDFLARE_ACCOUNT_ID,token=process.env.CLOUDFLARE_API_TOKEN;
+          import a from 'node:assert/strict';import fs from 'node:fs';
+          const account=process.env.CF_ACCOUNT,token=process.env.CF_TOKEN;
           a(/^[a-f0-9]{32}$/.test(account||'')&&token);
           const get=async path=>{const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+account+path,{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(10000)});const j=await r.json();a(r.ok&&j.success===true);return j.result};
-          const subscriptions=await get('/subscriptions');a(Array.isArray(subscriptions)&&subscriptions.length===0);
-          for(const [name,version,enabled] of [['scc-private-free-gateway-test','013a2823-9d13-452c-b92b-e7b53768d1c4',false],['scc-private-gateway-bridge-test','d15e9427-af8d-485b-89ea-eb2179ef5fa3',true]]){
-           const d=await get('/workers/scripts/'+name+'/deployments');a.deepEqual(d.deployments[0].versions,[{version_id:version,percentage:100}]);
-           const r=await get('/workers/scripts/'+name+'/subdomain');a.equal(r.enabled,enabled);a.equal(r.previews_enabled,false);
+          a(Array.isArray(await get('/subscriptions')));a.equal((await get('/subscriptions')).length,0);
+          a(Date.now()<Date.parse('2026-12-05T16:29:00Z'));
+          for(const [name,version,enabled] of [['scc-private-free-gateway-test','0806ac9d-39dc-49c9-bd53-5e5aad530a5f',false],['scc-private-gateway-bridge-test','3c0d4557-4198-4e1e-9cc2-a1a38ae20799',true]]){
+            const d=await get('/workers/scripts/'+name+'/deployments');a.deepEqual(d.deployments[0].versions,[{version_id:version,percentage:100}]);
+            const r=await get('/workers/scripts/'+name+'/subdomain');a.equal(r.enabled,enabled);a.equal(r.previews_enabled,false);
           }
-          const n=await get('/workers/durable_objects/namespaces');a.equal(n.filter(x=>x.script==='scc-private-free-gateway-test'&&x.class==='QuotaLedger').length,1);
           const sub=(await get('/workers/subdomain')).subdomain;a(/^[a-z0-9-]{1,63}$/.test(sub));
-          // User directly confirmed plan + no payment on 2026-11-28. Do not renew on a later date from stale evidence.
-          const observed=Date.parse('2026-11-28T16:29:00Z');a(Date.now()>=observed-3600000&&Date.now()<observed+86400000);
-          const lease=makeOwnerCloudflareLease({ownerConfirmedWorkersFree:true,ownerConfirmedNoPayment:true,subscriptionsVerified:true,subscriptions,exactAccountVerified:true},observed);a(lease);
-          let c=fs.readFileSync('wrangler.toml','utf8');
-          c=c.replace('SCC_FREE_GATEWAY_ENABLED = "false"','SCC_FREE_GATEWAY_ENABLED = "true"').replace('SCC_FREE_BUDGET_VALID_UNTIL = ""','SCC_FREE_BUDGET_VALID_UNTIL = ""\nSCC_GITHUB_OIDC_ENABLED = "true"\nSCC_CF_AI_FREE_CONFIRMED = "true"\nSCC_CF_NATIVE_FREE_CONFIRMED = "true"\nSCC_CF_PLAN_LEASE = '+JSON.stringify(JSON.stringify(lease)));
-          a(c.includes('SCC_GROQ_FREE_CONFIRMED = "false"')&&c.includes('SCC_OPENROUTER_FREE_CONFIRMED = "false"')&&c.includes('SCC_OVH_TEST_ENABLED = "false"'));
-          fs.writeFileSync('wrangler.live.toml',c+'\n[ai]\nbinding = "AI"\n');
           fs.appendFileSync(process.env.GITHUB_OUTPUT,'base=https://scc-private-gateway-bridge-test.'+sub+'.workers.dev\n');
-          console.log('SCC_OWNER_FREE_PLAN_LEASE_EXPIRY='+new Date(lease.expiresAt).toISOString());
+          console.log('SCC_BACKUP_READ_ONLY_NO_DEPLOY_PASS');
           NODE
-          npx --offline --yes wrangler@4.168.0 deploy --config wrangler.live.toml --keep-vars
-          npx --offline --yes wrangler@4.168.0 deploy --config wrangler.bridge.toml --keep-vars
   backup:
-    needs: deploy
+    needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
@@ -69,7 +46,7 @@ jobs:
     steps:
       - name: Authenticated read-only snapshot of original SQLite ledger
         env:
-          BASE: ${{ needs.deploy.outputs.base }}
+          BASE: ${{ needs.verify.outputs.base }}
         run: |
           node --input-type=module <<'NODE'
           import a from 'node:assert/strict';import {createHash} from 'node:crypto';
