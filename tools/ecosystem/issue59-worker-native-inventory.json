@@ -1,0 +1,57 @@
+{
+  "issue": 59,
+  "date": "2026-11-29",
+  "stage": "worker-side integration inventory after successful native fixture",
+  "native_acceptance_run": 46194988591,
+  "source_branch": "feature/scc-native-workers-20261127",
+  "workers": [
+    {
+      "name": "Aider",
+      "version": "aider-chat==0.86.2",
+      "source": ".github/workflows/scc-dynamic-queue.yml",
+      "mode": "bounded reviewed context supplied as local read-only file; no claimed native MCP transport",
+      "native_connection_verified": false
+    },
+    {
+      "name": "Codex",
+      "version": "@openai/codex@0.172.0",
+      "source": ".github/workflows/scc-dynamic-queue.yml",
+      "mode": "native stdio MCP client; restrict to approved search adapter; verify handshake without codex exec/inference",
+      "native_connection_verified": false
+    },
+    {
+      "name": "Pullfrog",
+      "version": "19ed08a1c60d607423b3096ae625ddb70bc161ca",
+      "source": ".github/workflows/scc-pullfrog-queue-verification.yml",
+      "mode": "queue supervisor consumes bounded evidence; inspect pinned MCP configuration and do not invoke action/model",
+      "native_connection_verified": false
+    },
+    {
+      "name": "AI Denetçi",
+      "source": ".github/workflows/scc-dynamic-queue.yml",
+      "entrypoint": "tools/scc-worker/queue-review-structured.cjs",
+      "mode": "read-only independent evidence validation, no model review dispatch",
+      "native_connection_verified": false
+    }
+  ],
+  "verified_workflow_sources": {
+    "dynamic_queue_blob": "3f98df13a842f8886887427ae859c532b43a0795",
+    "pullfrog_queue_verification_blob": "b86116752603e460eb08da2f81c32eb0ce6ad203",
+    "aider_gateway_blob": "d4260fe902bfe1a1385d269a0cdc9ab645d07e6a",
+    "codex_development_blob": "ddf7d43ef46573a994c80bb285f61c2110356c5d"
+  },
+  "blockers": [
+    "Aider and Codex executables not installed in current local runtime",
+    "native host requires tested fresh proc namespace; local host lacks it",
+    "real worker branch separate from issue59 pilot; no merge done",
+    "single authorized hosted native acceptance already completed; do not launch second job in this stage"
+  ],
+  "safety": {
+    "new_model_calls": 0,
+    "live_worker_connections": 0,
+    "production_changes": 0,
+    "capacity_changes": 0,
+    "superpowers_started": false
+  },
+  "next": "One separate model-free worker acceptance package: verify actual pinned client capabilities and central queue integration in isolated runtime, read-only per-worker context access, no credentials, no inference, no private index until snapshot reviewed, then Superpowers."
+}
