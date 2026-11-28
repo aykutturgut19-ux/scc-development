@@ -31,7 +31,7 @@ function createAdvisor({env=process.env,fetcher=fetch,now=Date.now}={}){
   if(!order){if(!pending.has(role)){pending.set(role,(async()=>{
     // Only anonymous fixed instructions leave the server. No retries on HTTP 429.
     const response=await fetcher('https://openrouter.ai/api/v1/chat/completions',{method:'POST',redirect:'error',signal:AbortSignal.timeout(15000),headers:{Authorization:'Bearer '+env.SCC_OPENROUTER_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:'openrouter/free',temperature:0,max_tokens:128,messages:[{role:'system',content:'Return only JSON with order, a permutation of coverage, activity, capacity. Do not include any other fields.'},{role:'user',content:role==='analyst'?'For an anonymous business dashboard, rank generic data-quality, activity and capacity analysis sections.':'For an anonymous business dashboard, rank generic data-quality, activity and capacity follow-up sections.'}]})});
-    if(response.status===429){const retry=response.headers.get('retry-after');const seconds=retry&&/^\\d+$/.test(retry)?Number(retry)*1000:retry?Date.parse(retry)-now():0;blockedUntil=Math.max(blockedUntil,now()+Math.max(600000,Number.isFinite(seconds)?seconds:0));return null;}
+    if(response.status===429){const retry=response.headers.get('retry-after');const seconds=retry&&/^\d+$/.test(retry)?Number(retry)*1000:retry?Date.parse(retry)-now():0;blockedUntil=Math.max(blockedUntil,now()+Math.max(600000,Number.isFinite(seconds)?seconds:0));return null;}
     if(!response.ok)throw Error('model_http_'+response.status);
     const j=await response.json();const raw=j.choices?.[0]?.message?.content;if(typeof raw!=='string')throw Error('model_invalid');
     let x;try{x=JSON.parse(raw.trim())}catch{throw Error('model_invalid')}
