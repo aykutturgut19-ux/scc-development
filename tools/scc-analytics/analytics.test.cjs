@@ -1,0 +1,16 @@
+'use strict';
+const a=require('node:assert/strict'),m=require('./analytics.cjs');
+const provenance={scope:'notion_source_population',source:'notion_capacity',asOf:'2026-11-28T17:00:00Z'};
+const row={year:2025,months:12,rows:10,capacity_known:8,production_known:6,estimated_capacity:2,disclosed_production:1,paired:6,capacity:800,production:300,paired_production:300,paired_period_capacity:600};
+const p=m.capacityPeriod(row,provenance);a.equal(p.utilization,.5);a.equal(p.productionCoverage,.6);a.equal(p.otherProduction,5);a.equal(p.signals.find(x=>x.type==='missing_capacity').count,2);
+const partial=m.capacityPeriod({...row,year:2026,months:8,production:200,paired_production:200,paired_period_capacity:400},provenance);a.equal(partial.utilization,.5);a.equal(m.comparePeriods(p,partial).comparable,false);
+const zero=m.capacityPeriod({...row,production:0,paired_production:0},provenance);a.equal(zero.utilization,0);
+const unknown=m.capacityPeriod({...row,production_known:0,disclosed_production:0,paired:0,production:null,paired_production:null,paired_period_capacity:null},provenance);a.equal(unknown.utilization,null);a.equal(unknown.knownPeriodProductionT,null);
+a.throws(()=>m.capacityPeriod({...row,production:null},provenance));a.throws(()=>m.capacityPeriod({...row,estimated_capacity:9},provenance));a.throws(()=>m.capacityPeriod({...row,months:0},provenance));a.throws(()=>m.capacityPeriod(row,{...provenance,scope:'all_turkey'}));
+a.equal(m.comparePeriods(p,m.capacityPeriod(row,{...provenance,scope:'mapped_population'})).comparable,false);
+a.equal(m.capacitySignals([p]).length,4);
+a.equal(m.commercialScenario({cementProductionT:100000,doseGPerT:300,reachableShare:.2,pricePerKg:1}).addressableKg,6000);
+a.equal(m.commercialScenario({cementProductionT:100000,doseGPerT:null,reachableShare:.2,pricePerKg:1}).status,'missing_or_invalid_inputs');
+const s=m.technicalScenario({doseGPerT:500,additiveCostPerKg:2,clinkerReductionPoints:3,clinkerCostPerT:50,replacementCostPerT:20,energySavingKWhPerT:2,electricityCostPerKWh:.1});
+a(Math.abs(s.netSavingPerT-.1)<1e-9);a.equal(s.status,'scenario_requires_lab_and_factory_validation');
+console.log('CCI_ANALYTICS_CONTRACT_PASS');
