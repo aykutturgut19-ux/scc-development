@@ -1,4 +1,4 @@
-name: SCC free provider private anonymous onboarding probe
+name: SCC OpenRouter explicit zero-cost ZDR model discovery and single probe
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -24,12 +24,19 @@ jobs:
             if(!r.ok){console.log('SCC_OPENROUTER_ELIGIBILITY=http_'+r.status);process.exit(0)}
             const j=await r.json();if(j.data?.is_free_tier!==true){console.log('SCC_OPENROUTER_ELIGIBILITY=not_confirmed_free');process.exit(0);}
             console.log('SCC_OPENROUTER_ELIGIBILITY=confirmed_free_account');
-            // Exactly one onboarding probe, no private data or additional paid routes.
-            const x=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:'openrouter/free',messages:[{role:'system',content:'Return only JSON with order, a permutation of coverage, activity, capacity.'},{role:'user',content:'Anonymous test: rank generic dashboard sections.'}],max_tokens:128,temperature:0,provider:{max_price:{prompt:0,completion:0},data_collection:'deny',zdr:true,allow_fallbacks:false},usage:{include:true}})});
-            if(!x.ok){console.log('SCC_OPENROUTER_PROBE=http_'+x.status);process.exit(0);}
+            const catalog=await fetch('https://openrouter.ai/api/v1/models?zdr=true&max_price=0&input_modalities=text',{headers:{Authorization:'Bearer '+key},redirect:'error',signal:AbortSignal.timeout(10000)});
+            if(!catalog.ok){console.log('SCC_OPENROUTER_CATALOG=http_'+catalog.status);process.exit(0)}
+            const list=(await catalog.json()).data;
+            const candidates=(Array.isArray(list)?list:[]).filter(m=>typeof m.id==='string'&&/^[a-z0-9_.-]+\/[a-z0-9_.-]+:free$/i.test(m.id)&&Number(m.pricing?.prompt)===0&&Number(m.pricing?.completion)===0&&m.architecture?.output_modalities?.includes('text')&&m.supported_parameters?.includes('max_tokens'));
+            console.log('SCC_OPENROUTER_ZERO_PRICE_ZDR_CANDIDATES='+candidates.length);
+            if(!candidates.length){console.log('SCC_OPENROUTER_PROBE=no_privacy_eligible_model');process.exit(0)}
+            const preferred=candidates.find(m=>m.id==='openai/gpt-oss-20b:free')||candidates.find(m=>m.id==='openai/gpt-oss-120b:free')||candidates[0];
+            console.log('SCC_OPENROUTER_CANDIDATE='+preferred.id);
+            const x=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:preferred.id,messages:[{role:'system',content:'Return only JSON with order, a permutation of coverage, activity, capacity.'},{role:'user',content:'Anonymous test: rank generic dashboard sections.'}],max_tokens:128,temperature:0,provider:{max_price:{prompt:0,completion:0},data_collection:'deny',zdr:true,allow_fallbacks:false},usage:{include:true}})});
+            if(!x.ok){console.log('SCC_OPENROUTER_PROBE=http_'+x.status);process.exit(0)}
             const z=await x.json();let p;try{p=JSON.parse(z.choices?.[0]?.message?.content)}catch{}
             if(z.usage?.cost!==0){console.log('SCC_OPENROUTER_PROBE=zero_cost_unverified');process.exit(0)}
             if(!p||Object.keys(p).length!==1||!Array.isArray(p.order)||p.order.length!==3||new Set(p.order).size!==3||!p.order.every(k=>['coverage','activity','capacity'].includes(k))){console.log('SCC_OPENROUTER_PROBE=invalid_output');process.exit(0)}
-            console.log('SCC_OPENROUTER_PROBE=verified_zero_cost_response');
+            console.log('SCC_OPENROUTER_PROBE=verified_zero_cost_response model='+preferred.id);
           }catch{console.log('SCC_OPENROUTER_ELIGIBILITY=network_unverified')}
           NODE
