@@ -1,4 +1,5 @@
 name: Issue 59 native MCP anonymous fixture
+# Bounded diagnostic retry: preserve synthetic daemon log and null-device check.
 on:
   push:
     branches: [development/issue59-tool-pilot-20261129]
