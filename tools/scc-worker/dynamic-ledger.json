@@ -1773,6 +1773,37 @@
       "privateDataSentToModel": false,
       "paidFallback": false,
       "invoiceVerified": false
+    },
+    "aiQuotaIncident": {
+      "date": "2026-11-28",
+      "priorDeployment": "dpl_EKfskKQrJZ9rPtWo1RPNwBy9hsJ5",
+      "actualLogs": [
+        "free_ai_enabled:200",
+        "notion_read_ok:200",
+        "role_analyst_failed_model_http_429:502",
+        "role_agent_failed_model_http_429:502"
+      ],
+      "fix": "local deterministic live Notion analysis on 429 only; distinct UI and runtime marker; per warm instance cross-role cooldown max(10 min, Retry-After); existing model order cache; no paid fallback",
+      "initialTestRun": "46139953737",
+      "initialTestFailure": "Retry-After seconds parser",
+      "ci": "46139988099",
+      "ciPassed": true,
+      "commit": "8f6b610c654c99a74a81382be5a3d963894603df",
+      "preview": {
+        "deploymentId": "dpl_Gn28zDNbYub4MPoEoUWMWi2dwSXe",
+        "url": "https://scc-master-dashboard-integration-jb12eyb3p-aykutturgut19-5511.vercel.app",
+        "ready": true,
+        "changedOnly": [
+          "src/ai-panel.js",
+          "src/api/context.js"
+        ],
+        "actualRoleResponseVerified": false,
+        "actualLocalFallbackVerified": false
+      },
+      "providerQuotaCleared": false,
+      "productionUnchanged": true,
+      "paidFallback": false,
+      "invoiceVerified": false
     }
   }
 }
