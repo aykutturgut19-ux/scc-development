@@ -6,3 +6,4 @@ preview_urls = false
 [[services]]
 binding = "PRIVATE_GATEWAY"
 service = "scc-private-free-gateway-test"
+entrypoint = "GatewayEntrypoint"
