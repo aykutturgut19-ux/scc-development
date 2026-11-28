@@ -34,6 +34,7 @@ def main():
     browser_ok=sys.argv[3]=='true'
     selected=sys.argv[4:] or list(REPORTS)
     env={'PATH':os.environ['PATH'],'HOME':os.environ['HOME'],'TZ':'UTC','CI':'true','PYTHONDONTWRITEBYTECODE':'1','PLAYWRIGHT_BROWSERS_PATH':str(ROOT/'tools/cache/playwright'),'GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':'/dev/null','GIT_AUTHOR_NAME':'SCC test','GIT_AUTHOR_EMAIL':'test@example.invalid','GIT_COMMITTER_NAME':'SCC test','GIT_COMMITTER_EMAIL':'test@example.invalid'}
+    if os.environ.get('SCC_CHROME_HOST_LIBS')=='1':env['SCC_CHROME_HOST_LIBS']='1'
     results=[]
     deadline=time.monotonic()+360
     for id in selected:
@@ -71,7 +72,7 @@ def main():
                 except (OSError,ValueError):pass
             result['reason']='timeout' if code==124 else 'sandbox_denied' if any(x in lower for x in ('operation not permitted','namespace','sandbox')) else 'dependency_missing' if any(x in lower for x in ('no such file','cannot find','module not found')) else 'assertion_or_runtime_failure'
         results.append(result); print('SCC_RUNTIME_CHECK='+json.dumps(result),flush=True)
-    payload={'setupVerified':setup_ok,'browserSetupVerified':browser_ok,'checks':results,'network':'isolated_namespace_loopback_only','productionWrites':0,'modelCalls':0}
+    payload={'setupVerified':setup_ok,'browserSetupVerified':browser_ok,'checks':results,'browserLibraries':'host_distribution' if env.get('SCC_CHROME_HOST_LIBS')=='1' else 'locked_sysroot','network':'isolated_namespace_loopback_only','productionWrites':0,'modelCalls':0}
     out.write_text(json.dumps(payload,indent=2)+'\n'); print('SCC_RUNTIME_RESULT='+json.dumps(payload),flush=True)
     # A successful workflow must not conceal failed/inconclusive suite evidence.
     return 0 if len(results)==len(selected) and all(x['status']=='pass' for x in results) else 1
