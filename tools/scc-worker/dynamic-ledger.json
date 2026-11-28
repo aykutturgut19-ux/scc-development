@@ -399,16 +399,18 @@
       "repairWorker": "Native Codex",
       "reviewer": "AI Auditor",
       "executionMode": "bounded_groq_candidate_not_native_cli",
-      "state": "claimed",
+      "state": "review_pending",
       "attempts": 2,
       "claim": "roadmap03-quota-confirmed-retry",
       "before": "5b55d1ea7a49715542672eac7667d429d83c4ccd",
       "candidateCommit": "667d082a781a4f7b59a910a57ac73ac3334acb04",
       "production": false,
-      "modelCalls": 0,
-      "regression": "before_after_pass",
-      "run": "46133060892",
-      "pr": 53
+      "modelCalls": 1,
+      "regression": "before_after_and_offline_candidate_pass",
+      "run": "46134272523",
+      "pr": 53,
+      "verifiedJob": "140945976395",
+      "actualWorker": "Groq bounded JSON candidate"
     }
   },
   "history": [
@@ -558,6 +560,14 @@
       "attempt": 2,
       "run": "roadmap03-quota-confirmed-retry",
       "quotaVerifiedJob": 140945859069
+    },
+    {
+      "id": "scoped-ledger-resolution-evidence",
+      "event": "review_pending",
+      "run": "46134272523",
+      "attempt": 2,
+      "modelCalls": 1,
+      "pr": 53
     }
   ],
   "policy": {
@@ -1218,7 +1228,7 @@
         "wide_budget_confirmation_missing",
         "budget_expiry_missing_or_invalid"
       ],
-      "modelCalls": 0,
+      "modelCalls": 1,
       "paidFallback": false,
       "centralGeneralDispatch": "not_verified",
       "checks": [
@@ -1309,7 +1319,12 @@
         "Chromium sandbox unavailable on Ubuntu 24.04 after GLIBC resolved",
         "Three design reports not validated",
         "Legacy browser fixture corrected after tested SHA; syntax only"
-      ]
+      ],
+      "quotaIssues": [],
+      "quotaVerifiedJob": "140945859069",
+      "quotaRetest": "pass",
+      "scopedWorkerRun": "46134272523",
+      "scopedWorker": "pass"
     },
     "productionWrites": 0
   }
