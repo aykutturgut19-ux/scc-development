@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {checks,routeNext}=require('./wide-discovery.cjs');
+const {routes}=require('../scc-gateway/router/free-pool.cjs');
 const known=new Map(checks.map(([id,area,priority])=>['wide-'+id,{area,priority}]));
 const allowed=Object.freeze(['Aider','Native Codex','Pullfrog','AI Auditor']);
 function quotaDiagnostics(env,now=new Date()){
@@ -25,15 +26,33 @@ function validate(x,e){
  assert(['scoped_fixture_required','manual_review'].includes(x.next));
  return {task:e.id,worker:e.worker,repairWorker:e.repairWorker,reviewer:e.reviewer,finding:x.finding,next:x.next,source:'model_triage_only',productionWrites:0,codeExecuted:false};
 }
+function workerRoutes(env,now=new Date()){
+ if(!quota(env,now))return [];
+ // Only explicit, independently confirmed free providers. Preserve the existing Groq budget gate.
+ return routes({SCC_PREVIEW_FREE_POOL_VALID_UNTIL:env.SCC_WIDE_BUDGET_VALID_UNTIL,
+ SCC_GROQ_FREE_CONFIRMED:env.SCC_DEV_GROQ_FREE_CONFIRMED,SCC_GROQ_API_KEY:env.GROQ_API_KEY,SCC_GROQ_MODEL:'openai/gpt-oss-120b',
+ SCC_OPENROUTER_API_KEY:env.SCC_WORKER_OPENROUTER_FREE_CONFIRMED==='true'?env.SCC_DEV_OPENROUTER_API_KEY:undefined,
+ SCC_FREELLMAPI_FREE_CONFIRMED:env.SCC_FREELLMAPI_FREE_CONFIRMED,SCC_FREELLMAPI_URL:env.SCC_FREELLMAPI_URL,SCC_FREELLMAPI_KEY:env.SCC_FREELLMAPI_KEY,SCC_FREELLMAPI_MODEL:env.SCC_FREELLMAPI_MODEL},now.getTime());
+}
 async function triage(l,env,fetchImpl=fetch,now=new Date()){
  const e=envelope(l);if(!e)return {state:'no_ready_task',modelCalls:0};
- if(!quota(env,now)||!env.GROQ_API_KEY)return {state:'budget_blocked',modelCalls:0};
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
- try{
-  const r=await fetchImpl('https://api.groq.com/openai/v1/chat/completions',{method:'POST',redirect:'error',signal:controller.signal,headers:{Authorization:'Bearer '+env.GROQ_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:'openai/gpt-oss-120b',temperature:0,max_tokens:256,response_format:{type:'json_object'},messages:[{role:'system',content:'Classify anonymous test failure only. Return JSON with task, finding (dependency, implementation, configuration, unknown), next (scoped_fixture_required, manual_review). No commands, code, or private data.'},{role:'user',content:JSON.stringify(e)}]})});
-  if(!r.ok)return {state:'provider_blocked',status:r.status,modelCalls:1};
-  const j=await r.json();return {state:'triaged',modelCalls:1,...validate(JSON.parse(j.choices[0].message.content),e)};
- }finally{clearTimeout(timer)}
+ const candidates=workerRoutes(env,now);if(!candidates.length)return {state:'budget_blocked',modelCalls:0};
+ let modelCalls=0,lastStatus=429;
+ // One task per run; at most one attempt per approved provider, failover only on explicit 429.
+ for(const cfg of candidates){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+  try{
+   const body={model:cfg.model,temperature:0,max_tokens:Math.min(cfg.max,256),messages:[{role:'system',content:'Classify anonymous test failure only. Return JSON with task, finding (dependency, implementation, configuration, unknown), next (scoped_fixture_required, manual_review). No commands, code, or private data.'},{role:'user',content:JSON.stringify(e)}]};
+   if(cfg.id==='groq')body.response_format={type:'json_object'};
+   modelCalls++;
+   const r=await fetchImpl(cfg.url,{method:'POST',redirect:'error',signal:controller.signal,headers:{Authorization:'Bearer '+cfg.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+   lastStatus=r.status;
+   if(r.status===429)continue;
+   if(!r.ok)return {state:'provider_blocked',status:r.status,provider:cfg.id,modelCalls};
+   const j=await r.json();return {state:'triaged',modelCalls,provider:cfg.id,...validate(JSON.parse(j.choices[0].message.content),e)};
+  }finally{clearTimeout(timer)}
+ }
+ return {state:'provider_blocked',status:lastStatus,modelCalls};
 }
 async function selftest(){
  const l={version:1,policy:{production:false,paidFallback:false,maxTasksPerRun:1,maxAttempts:2},tasks:{},history:[]};
@@ -53,5 +72,5 @@ async function selftest(){
  console.log('SCC_WIDE_WORKER_ADAPTER_SELFTEST_OK');
 }
 async function main(){const [cmd,ledger,out]=process.argv.slice(2);if(cmd==='selftest')return selftest();assert.equal(cmd,'triage');const l=JSON.parse(fs.readFileSync(ledger));const r=await triage(l,process.env);fs.writeFileSync(out,JSON.stringify(r,null,2)+'\n');console.log('SCC_WIDE_TRIAGE='+r.state)}
-module.exports={envelope,quota,quotaDiagnostics,triage,validate};
+module.exports={envelope,quota,quotaDiagnostics,workerRoutes,triage,validate};
 if(require.main===module)main().catch(e=>{console.error('SCC_WIDE_ADAPTER_BLOCKED');process.exitCode=1});
