@@ -399,10 +399,10 @@ function createRadarHandler({env=process.env,read=reader.readFactoryContext,now=
  return async(req,res)=>{
   for(const [k,v] of Object.entries({'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}))res.setHeader(k,v);
   const finish=(status,body)=>res.status(status).json(body),host=req.headers.host,canonical=env.VERCEL_URL;
-  if(env.VERCEL_ENV!=='preview'||host!==canonical||!/^scc-master-dashboard-integration-[a-z0-9-]+-aykutturgut19-5511\\.vercel\\.app$/.test(canonical||''))return finish(403,{ok:false,error:'preview_denied'});
+  if(env.VERCEL_ENV!=='preview'||host!==canonical||!/^scc-master-dashboard-integration-[a-z0-9-]+-aykutturgut19-5511\.vercel\.app$/.test(canonical||''))return finish(403,{ok:false,error:'preview_denied'});
   if(req.method==='GET'){const csrf=randomBytes(32).toString('hex');res.setHeader('Set-Cookie','__Host-sccradar='+csrf+'; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=900');return finish(200,{csrf});}
-  const token=req.headers['x-scc-csrf'],cookie=String(req.headers.cookie||'').match(/(?:^|;\\s*)__Host-sccradar=([a-f0-9]{64})(?:;|$)/)?.[1];
-  if(req.method!=='POST'||req.headers.origin!=='https://'+host||req.headers['sec-fetch-site']!=='same-origin'||!/^application\\/json(?:\\s*;|$)/i.test(req.headers['content-type']||'')||typeof token!=='string'||!cookie||!/^[a-f0-9]{64}$/.test(token)||!timingSafeEqual(Buffer.from(token),Buffer.from(cookie))||!req.body||typeof req.body!=='object'||Array.isArray(req.body)||Object.keys(req.body).length)return finish(403,{ok:false,error:'request_denied'});
+  const token=req.headers['x-scc-csrf'],cookie=String(req.headers.cookie||'').match(/(?:^|;\s*)__Host-sccradar=([a-f0-9]{64})(?:;|$)/)?.[1];
+  if(req.method!=='POST'||req.headers.origin!=='https://'+host||req.headers['sec-fetch-site']!=='same-origin'||!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type']||'')||typeof token!=='string'||!cookie||!/^[a-f0-9]{64}$/.test(token)||!timingSafeEqual(Buffer.from(token),Buffer.from(cookie))||!req.body||typeof req.body!=='object'||Array.isArray(req.body)||Object.keys(req.body).length)return finish(403,{ok:false,error:'request_denied'});
   try{if(!data||now()>=expires){if(!pending)pending=(async()=>{const x=await read({env,logger:()=>{}});if(x?.mode!=='live_notion_radar'||!Array.isArray(x.rows))throw Error('invalid');data=x;expires=now()+120000;return x})().finally(()=>pending=null);await pending}return finish(200,data)}catch{return finish(502,{ok:false,error:'live_source_unavailable'})}
  };
 }
