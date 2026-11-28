@@ -1,0 +1,98 @@
+{
+  "issue": 59,
+  "date": "2026-11-29",
+  "tested_branch_commit": "64dd356d808fabc27532be18fb42d93be03014b5",
+  "scope": "local offline adapter and legacy MCP/worker fixture; actual GitHub manifest checked separately; not native Codebase Memory or live workers",
+  "manifest": {
+    "blob": "9ec3ecdf5a72eb2aafd06ed4d6b5655c5c4a3f5b",
+    "ordered_original_entries": 20,
+    "live_connections_verified": 0,
+    "legacy_status_counts": {
+      "planned": 12,
+      "blocked": 6,
+      "verified": 2,
+      "integrated": 0
+    },
+    "audit_level_counts": {
+      "unverified": 3,
+      "runner-install": 6,
+      "runner-build": 1,
+      "source-only": 1,
+      "offline-test": 4,
+      "local-test": 4,
+      "historical-run": 1
+    }
+  },
+  "local_node": "22.16.0",
+  "source_blobs_verified_against_github": {
+    "tools/ecosystem/mcp/code-memory-pilot.cjs": "0c954a47e4326078cfcb1ae41da3973effdebfc2",
+    "tools/ecosystem/worker/run.cjs": "63dd8336bbc9041d201392f193a6109b7ae131f5",
+    "tools/ecosystem/worker/run.test.cjs": "2a379cd1956a97d48a4ef3f43d447c8b63f56a1a",
+    "tools/ecosystem/mcp/server.cjs": "c82cdeb2f7a8631ee0cae3133a1949ff6de00961",
+    "tools/ecosystem/mcp/test.cjs": "b45ac545182bcd0d51b1ccd0cc42c68914306ad6",
+    "tools/ecosystem/evidence-gate.cjs": "281ea8e57ed380da6f5bf2c7078a501e0a30f9e1"
+  },
+  "tests": [
+    {
+      "command": "node tools/ecosystem/mcp/code-memory-pilot.cjs",
+      "passed": 28,
+      "failed": 0,
+      "scope": "synthetic references and policy checks"
+    },
+    {
+      "command": "node --test tools/ecosystem/worker/run.test.cjs",
+      "passed": 5,
+      "failed": 0,
+      "scope": "local worker; includes nested repeat of 28 policy checks"
+    },
+    {
+      "command": "node tools/ecosystem/mcp/test.cjs",
+      "passed": 1,
+      "failed": 0,
+      "scope": "legacy framed stdio transport with synthetic 20-entry manifest"
+    },
+    {
+      "command": "node tools/ecosystem/evidence-gate.cjs",
+      "passed": 1,
+      "failed": 0,
+      "scope": "synthetic 20-entry manifest"
+    },
+    {
+      "command": "nine mutated manifest negative gate checks",
+      "passed": 9,
+      "failed": 0,
+      "scope": "rejects model/production/paid flags, native execution, live connection, unsupported integration, missing entry/audit"
+    }
+  ],
+  "not_tested": [
+    "native v0.12.1 binary or upstream MCP transport",
+    "SDK MCP server runtime",
+    "actual private repository indexing",
+    "symlink/filesystem isolation of native process",
+    "persistent/incremental graph",
+    "native Aider/Codex/Pullfrog/auditor connections",
+    "real token/neuron/time comparison",
+    "complete Capacity 27/27 regression re-run",
+    "current hosted runner free quota"
+  ],
+  "blockers": [
+    "Local DNS resolution for github.com failed during archive availability probe",
+    "Bubblewrap not installed in local runtime",
+    "Cloudflare account-level free hard-stop not proven",
+    "Issue #59 creation previously triggered Pullfrog failure: missing OPENAI_COMPATIBLE_MODEL; do not rerun while quota unverified"
+  ],
+  "safety": {
+    "new_model_requests_in_this_execution": 0,
+    "native_install": false,
+    "production_changed": false,
+    "capacity_branches_changed": false,
+    "paid_services_enabled": false,
+    "hosted_workflow_dispatched": false,
+    "pull_request_opened": false,
+    "excluded": [
+      "Everything Claude Code",
+      "Ruflo"
+    ]
+  },
+  "next": "Use an authorized verified-free isolated runtime, verify pinned release artifact and source, enforce no-egress sandbox and reviewed snapshot with no customer/science/secret data. Execute native upstream initialize/list/index/search in fixture before any private approved source. Connect existing workers only after native safety and quota proof. Continue Superpowers and Hallmark in order; no nested agents or second scheduler."
+}
