@@ -1,0 +1,282 @@
+name: SCC dynamic queue pilot
+on:
+  push:
+    branches: [feature/scc-native-workers-20261127]
+    paths: ['.github/workflows/scc-dynamic-queue.yml','tools/scc-worker/dynamic-*.cjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scc-dynamic-queue-ledger
+  cancel-in-progress: false
+jobs:
+  discover:
+    if: github.ref == 'refs/heads/feature/scc-native-workers-20261127' && vars.SCC_DEV_GROQ_FREE_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Discover from actual source and verify duplicate policy
+        run: |
+          set -eu
+          node tools/scc-worker/dynamic-engine.test.cjs
+          mkdir -p "$RUNNER_TEMP/plan"
+          git show origin/scc/dynamic-queue-ledger:tools/scc-worker/dynamic-ledger.json > "$RUNNER_TEMP/ledger.json"
+          node tools/scc-worker/dynamic-engine.cjs discover "$RUNNER_TEMP/found.json"
+          node tools/scc-worker/dynamic-engine.cjs plan "$RUNNER_TEMP/ledger.json" "$RUNNER_TEMP/eligible.json"
+      - name: AI prioritization (anonymous fixed rule labels)
+        env:
+          GROQ_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
+          SCC_DEV_GROQ_FREE_CONFIRMED: ${{ vars.SCC_DEV_GROQ_FREE_CONFIRMED }}
+        run: node tools/scc-worker/dynamic-ai.cjs plan "$RUNNER_TEMP/eligible.json" "$RUNNER_TEMP/plan/plan.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scc-dynamic-plan
+          path: ${{ runner.temp }}/plan/plan.json
+          retention-days: 3
+  claim:
+    needs: discover
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    outputs:
+      task: ${{ steps.claim.outputs.task }}
+      worker: ${{ steps.claim.outputs.worker }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: scc-dynamic-plan
+          path: ${{ runner.temp }}/plan
+      - name: Atomically claim one eligible task in durable ledger
+        id: claim
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git worktree add --detach "$RUNNER_TEMP/ledger" origin/scc/dynamic-queue-ledger
+          ledger="$RUNNER_TEMP/ledger/tools/scc-worker/dynamic-ledger.json"
+          node tools/scc-worker/dynamic-engine.cjs claim "$ledger" "$RUNNER_TEMP/plan/plan.json" "$GITHUB_RUN_ID" "$RUNNER_TEMP/selected.json"
+          git -C "$RUNNER_TEMP/ledger" config user.name 'scc-queue[bot]'
+          git -C "$RUNNER_TEMP/ledger" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$RUNNER_TEMP/ledger" add tools/scc-worker/dynamic-ledger.json
+          if ! git -C "$RUNNER_TEMP/ledger" diff --cached --quiet; then
+            git -C "$RUNNER_TEMP/ledger" commit -m "queue: claim run $GITHUB_RUN_ID"
+            gh auth setup-git
+            git -C "$RUNNER_TEMP/ledger" push origin HEAD:refs/heads/scc/dynamic-queue-ledger
+          fi
+          echo "task=$(jq -r '.id // ""' "$RUNNER_TEMP/selected.json")" >> "$GITHUB_OUTPUT"
+          echo "worker=$(jq -r '.worker // ""' "$RUNNER_TEMP/selected.json")" >> "$GITHUB_OUTPUT"
+  develop:
+    needs: claim
+    if: needs.claim.outputs.task != ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    env:
+      TASK: ${{ needs.claim.outputs.task }}
+      WORKER: ${{ needs.claim.outputs.worker }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        if: env.WORKER == 'Aider'
+        with:
+          python-version: '3.11'
+      - name: Install Aider
+        if: env.WORKER == 'Aider'
+        run: |
+          python -m venv "$RUNNER_TEMP/aider-env"
+          "$RUNNER_TEMP/aider-env/bin/pip" install --disable-pip-version-check 'aider-chat==0.86.2'
+      - uses: actions/setup-node@v4
+        if: env.WORKER == 'Native Codex'
+        with:
+          node-version: '22'
+      - name: Install native Codex
+        if: env.WORKER == 'Native Codex'
+        run: npm install --prefix "$RUNNER_TEMP/codex-install" --no-fund --no-audit @openai/codex@0.172.0
+      - name: Prepare sanitized fixture
+        run: |
+          mkdir -p "$RUNNER_TEMP/work" "$RUNNER_TEMP/home" "$RUNNER_TEMP/result"
+          node tools/scc-worker/dynamic-engine.cjs fixture "$TASK" "$RUNNER_TEMP/work/fixture.cjs"
+      - name: Aider bounded code generation (one repair retry)
+        if: env.WORKER == 'Aider'
+        env:
+          GROQ_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
+        run: |
+          set -eu
+          test "$TASK" = groq-dispatch-available-models
+          export HOME="$RUNNER_TEMP/home"
+          cat > "$HOME/.aider.model.settings.yml" <<'YAML'
+          - name: groq/openai/gpt-oss-120b
+            edit_format: whole
+            weak_model_name: groq/openai/gpt-oss-120b
+            extra_params:
+              max_tokens: 2048
+              reasoning_effort: low
+          YAML
+          cd "$RUNNER_TEMP/work"
+          for attempt in 1 2; do
+            node "$GITHUB_WORKSPACE/tools/scc-worker/dynamic-engine.cjs" fixture "$TASK" fixture.cjs
+            if timeout 90 "$RUNNER_TEMP/aider-env/bin/aider" --model groq/openai/gpt-oss-120b --weak-model groq/openai/gpt-oss-120b --edit-format whole --no-git --no-auto-commits --no-auto-lint --no-auto-test --no-suggest-shell-commands --no-analytics --no-stream --no-check-update --model-settings-file "$HOME/.aider.model.settings.yml" --yes-always --message "Edit the one-line fixture so select returns allowed.filter(x=>available.includes(x)) instead of allowed. Keep the exact function name, parameters, compact style, semicolon and final newline. Only edit the file. Attempt $attempt." fixture.cjs >"$RUNNER_TEMP/aider.log" 2>&1 && node "$GITHUB_WORKSPACE/tools/scc-worker/dynamic-engine.cjs" candidate "$TASK" fixture.cjs "$GITHUB_WORKSPACE/tools/scc-gateway/groq-worker-policy.cjs" "$RUNNER_TEMP/result/candidate.cjs"; then
+              echo SCC_DYNAMIC_AIDER_EDIT_OK; exit 0
+            fi
+            echo SCC_DYNAMIC_REPAIR_REQUIRED
+          done
+          exit 1
+      - name: Codex bounded code generation (one repair retry)
+        if: env.WORKER == 'Native Codex'
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
+        run: |
+          set -eu
+          test "$TASK" = groq-null-model-record
+          export HOME="$RUNNER_TEMP/home" CODEX_HOME="$RUNNER_TEMP/home/.codex"
+          mkdir -p "$CODEX_HOME"
+          cat > "$CODEX_HOME/config.toml" <<'TOML'
+          model = "openrouter/free"
+          model_provider = "openrouter"
+          model_reasoning_effort = "low"
+          approval_policy = "never"
+          sandbox_mode = "workspace-write"
+          [model_providers.openrouter]
+          name = "OpenRouter"
+          base_url = "https://openrouter.ai/api/v1"
+          env_key = "OPENROUTER_API_KEY"
+          wire_api = "responses"
+          request_max_retries = 0
+          stream_max_retries = 0
+          [sandbox_workspace_write]
+          network_access = false
+          [shell_environment_policy]
+          inherit = "none"
+          [shell_environment_policy.set]
+          PATH = "/usr/local/bin:/usr/bin:/bin"
+          TOML
+          cd "$RUNNER_TEMP/work"
+          for attempt in 1 2; do
+            node "$GITHUB_WORKSPACE/tools/scc-worker/dynamic-engine.cjs" fixture "$TASK" fixture.cjs
+            if timeout 90 "$RUNNER_TEMP/codex-install/node_modules/.bin/codex" exec --sandbox workspace-write --skip-git-repo-check "Edit fixture.cjs only. Change x.id to x?.id; retain exact remaining characters and newline. Do not access network or secrets. Attempt $attempt." >"$RUNNER_TEMP/codex.log" 2>&1 && node "$GITHUB_WORKSPACE/tools/scc-worker/dynamic-engine.cjs" candidate "$TASK" fixture.cjs "$GITHUB_WORKSPACE/tools/scc-gateway/groq-worker-policy.cjs" "$RUNNER_TEMP/result/candidate.cjs"; then
+              echo SCC_DYNAMIC_CODEX_EDIT_OK; exit 0
+            fi
+            echo SCC_DYNAMIC_REPAIR_REQUIRED
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scc-dynamic-candidate
+          path: ${{ runner.temp }}/result/candidate.cjs
+          retention-days: 5
+  audit:
+    needs: [claim, develop]
+    if: needs.develop.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TASK: ${{ needs.claim.outputs.task }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: scc-dynamic-candidate
+          path: ${{ runner.temp }}/result
+      - name: Independent exact scope and before-after regression
+        run: |
+          node tools/scc-worker/dynamic-engine.cjs validate "$TASK" tools/scc-gateway/groq-worker-policy.cjs "$RUNNER_TEMP/result/candidate.cjs"
+          cp "$RUNNER_TEMP/result/candidate.cjs" tools/scc-gateway/groq-worker-policy.cjs
+          node tools/scc-gateway/groq-worker-policy.test.cjs
+          node tools/scc-gateway/router/test.cjs
+          node tools/scc-gateway/test-mcp-policy.cjs
+          printf '%s\n' '{"scope":true,"realRegression":true,"existingTests":true}' > "$RUNNER_TEMP/review.json"
+      - name: AI auditor approves anonymous test result
+        env:
+          GROQ_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
+          SCC_DEV_GROQ_FREE_CONFIRMED: ${{ vars.SCC_DEV_GROQ_FREE_CONFIRMED }}
+        run: node tools/scc-worker/dynamic-ai.cjs audit "$RUNNER_TEMP/review.json" "$RUNNER_TEMP/approval.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scc-dynamic-audited
+          path: ${{ runner.temp }}/result/candidate.cjs
+          retention-days: 5
+  publish:
+    needs: [claim, audit]
+    if: needs.audit.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      pr: ${{ steps.publish.outputs.pr }}
+    env:
+      TASK: ${{ needs.claim.outputs.task }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: scc-dynamic-audited
+          path: ${{ runner.temp }}/result
+      - name: Revalidate and open isolated draft PR
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          node tools/scc-worker/dynamic-engine.cjs validate "$TASK" tools/scc-gateway/groq-worker-policy.cjs "$RUNNER_TEMP/result/candidate.cjs"
+          git switch -c "scc/dynamic-${TASK}-${GITHUB_RUN_ID}"
+          cp "$RUNNER_TEMP/result/candidate.cjs" tools/scc-gateway/groq-worker-policy.cjs
+          git diff --check
+          git config user.name 'scc-dynamic[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- tools/scc-gateway/groq-worker-policy.cjs
+          git commit -m "queue: $TASK"
+          gh auth setup-git
+          git push origin HEAD
+          url=$(gh pr create --draft --base feature/scc-native-workers-20261127 --head "$(git branch --show-current)" --title "SCC dynamic: $TASK" --body "Discovered by real regression, prioritized by AI, bounded worker edit and independent retest passed. Run $GITHUB_RUN_ID. No production merge.")
+          pr=${url##*/}
+          echo "pr=$pr" >> "$GITHUB_OUTPUT"
+          echo "SCC_DYNAMIC_PR_CREATED=$url"
+  finalize:
+    needs: [claim, develop, audit, publish]
+    if: always() && needs.claim.result == 'success' && needs.claim.outputs.task != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    env:
+      TASK: ${{ needs.claim.outputs.task }}
+      PUBLISH: ${{ needs.publish.result }}
+      PR: ${{ needs.publish.outputs.pr }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Persist outcome and verify next discovery suppresses duplicates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git worktree add --detach "$RUNNER_TEMP/ledger" origin/scc/dynamic-queue-ledger
+          ledger="$RUNNER_TEMP/ledger/tools/scc-worker/dynamic-ledger.json"
+          node tools/scc-worker/dynamic-engine.cjs finish "$ledger" "$TASK" "$GITHUB_RUN_ID" "$PUBLISH" "$PR"
+          node tools/scc-worker/dynamic-engine.cjs dedup "$ledger" "$TASK"
+          git -C "$RUNNER_TEMP/ledger" config user.name 'scc-queue[bot]'
+          git -C "$RUNNER_TEMP/ledger" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$RUNNER_TEMP/ledger" add tools/scc-worker/dynamic-ledger.json
+          git -C "$RUNNER_TEMP/ledger" commit -m "queue: record $TASK result $GITHUB_RUN_ID"
+          gh auth setup-git
+          git -C "$RUNNER_TEMP/ledger" push origin HEAD:refs/heads/scc/dynamic-queue-ledger
+          echo SCC_DYNAMIC_LEDGER_PERSISTED
