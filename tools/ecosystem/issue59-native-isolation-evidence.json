@@ -1,0 +1,124 @@
+{
+  "issue": 59,
+  "stage": "native isolation proof; upstream binary unavailable",
+  "date": "2026-11-29",
+  "base_preserved": "3bf969503fcb6ce7381b10392c43c8b7656a63a8",
+  "source_blobs": {
+    "tools/ecosystem/mcp/native-jail.py": "9da9a66452ee0a79ba8a4a7800c04be1b0b49d6d",
+    "tools/ecosystem/mcp/native-jail-probe.c": "8756ad70610dc9416522d9de0a05beeea2772f07"
+  },
+  "local_tests": {
+    "scope": "Linux x86_64, synthetic code and static C probe only, no private source",
+    "positive_and_negative_assertions": 19,
+    "passed": 19,
+    "preflight_negative_tests": [
+      {
+        "case": "wrong binary SHA256",
+        "exit": 1
+      },
+      {
+        "case": "symlink in snapshot",
+        "exit": 1
+      },
+      {
+        "case": "customers directory",
+        "exit": 1
+      }
+    ],
+    "checks": [
+      "PID namespace",
+      "cleared host environment",
+      "no_new_privs",
+      "capability bounding drop",
+      "no host proc",
+      "no host passwd",
+      "no host canary",
+      "read-only code access",
+      "write denied",
+      "chmod denied",
+      "engine write denied",
+      "root write denied",
+      "state write permitted",
+      "IPv4 denied",
+      "IPv6 denied",
+      "AF_UNIX permitted",
+      "unshare denied",
+      "mount denied",
+      "chroot denied"
+    ],
+    "caveats": [
+      "Not an independently audited sandbox, not yet tested with upstream binary",
+      "State is temporary per invocation; native multi-session persistence and actual MCP protocol remain untested",
+      "Reviewed static executable and trusted, non-mutating, manually sanitized snapshot required; path filtering cannot detect secrets embedded in otherwise allowed code",
+      "No native index or real worker wiring enabled"
+    ]
+  },
+  "download": {
+    "tag": "v0.12.1",
+    "size_bytes": 48920994,
+    "url": "https://github.com/DeusData/codebase-memory-mcp/releases/download/v0.12.1/codebase-memory-mcp-linux-amd64-portable.tar.gz",
+    "sha256": "8c3d0341064301e78ecc84cf7348d4e2c6562a0f57448243ea560aaa34de36c1",
+    "direct_curl": "DNS resolution failed",
+    "alternate_public_download": "web binary fetch disabled; container download unavailable",
+    "binary_present": false,
+    "archive_verified": false,
+    "source_metadata_only": true
+  },
+  "additional_audit": {
+    "original_20": "All original entries and previous audit retained; no current live-tool status promoted solely from historic jobs.",
+    "unverified": [
+      "Agent Canvas",
+      "Codex Remote",
+      "GitHub Codespaces"
+    ],
+    "historical_worker_evidence": [
+      {
+        "worker": "Aider",
+        "url": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46127769539",
+        "scope": "prior output revalidated, independent decision and draft publish; not a current new model call"
+      },
+      {
+        "worker": "Codex",
+        "url": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46127837110",
+        "scope": "native Codex fixture generation, direct OpenRouter configuration in historical workflow, not proof of central gateway use"
+      },
+      {
+        "worker": "Pullfrog",
+        "url": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46127248486",
+        "scope": "bounded routing decision verified historically; later #59 automatic issue enrichment failed missing OPENAI_COMPATIBLE_MODEL"
+      },
+      {
+        "worker": "AI auditor",
+        "url": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46127837110",
+        "scope": "independent actual regression and structured approval recorded historically"
+      }
+    ],
+    "capacity_account_audit": {
+      "url": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46177305396",
+      "subscriptions": 0,
+      "usage_model": "standard",
+      "billing_v2_http": 403,
+      "exact_hard_stop_verified": false,
+      "complete_current_window_verified": false,
+      "groq_exact_account_limit_verified": false,
+      "observed_requests": 20,
+      "observed_neurons": 4.551967293024063,
+      "warning": "historical observation only, not current capacity or exact account limit"
+    }
+  },
+  "safety": {
+    "new_model_calls": 0,
+    "hosted_workflow_dispatches": 0,
+    "production_changes": 0,
+    "paid_services_enabled": false,
+    "private_code_indexed": false,
+    "native_worker_connections_verified": 0,
+    "capacity_changes": 0,
+    "superpowers_started": false,
+    "excluded": [
+      "Everything Claude Code",
+      "Ruflo"
+    ]
+  },
+  "next": "Acquire only the pinned release archive through an authorized free channel (user attachment or verified free runner). Verify archive digest, inspect safe extraction and upstream license/source; test native initialize/tools/list and synthetic index/search in jail, then explicitly reviewed private snapshot. Verify actual worker MCP protocol without inference and persist branch/commit keyed index only after privacy and quota evidence. Superpowers remains gated by native success."
+}
