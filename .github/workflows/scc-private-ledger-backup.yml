@@ -62,5 +62,11 @@ jobs:
           // Private repository job log; only quota metadata and pseudonymous request IDs. No credentials or prompts.
           for(let i=0;i<raw.length;i+=3000)console.log('SCC_PRIVATE_SQLITE_CHUNK '+String(i/3000).padStart(3,'0')+' '+Buffer.from(raw.slice(i,i+3000)).toString('base64'));
           console.log('SCC_QUOTA_READ_ONLY '+JSON.stringify({capturedAt:x.capturedAt,utcDay:Math.floor(Date.parse(x.capturedAt)/86400000),quota:p.quota.map(({provider,day,daily,perMinute,blockedUntil})=>({provider,day,daily,perMinute,blockedUntil}))}));
+          a.equal(new Set(p.quota.map(x=>x.provider)).size,p.quota.length);
+          a.equal(new Set(p.requests.map(x=>x.id)).size,p.requests.length);
+          a.equal(new Set(p.native_receipts.map(x=>x.id)).size,p.native_receipts.length);
+          const day=Math.floor(Date.parse(x.capturedAt)/86400000);
+          const active=p.requests.filter(x=>x.expires>Date.parse(x.capturedAt)).length;
+          console.log('SCC_CAP22_REAL_SOURCE_ACCEPTANCE '+JSON.stringify({sourceAuthenticated:true,oldLedgerUnique:true,activeRequestIds:active,day,cloudflareDaily:p.quota.find(x=>x.provider==='cloudflare/ai'&&x.day===day)?.daily??null,sourceFrozen:false,cutoverReady:false,modelCalls:0}));
           console.log('SCC_SQLITE_BACKUP_READ_ONLY_PASS');
           NODE
