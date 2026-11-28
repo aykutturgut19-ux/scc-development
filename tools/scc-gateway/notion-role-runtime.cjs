@@ -53,14 +53,20 @@ async function readFactoryContext({env=process.env,fetcher=fetch,loadToken=token
  if(!tools.some(t=>t.name===name))throw Error('notion_rows_tool_unavailable');
  const sets={};let seq=3;
  for(const [key,id] of Object.entries(views)){
-  const result=await rpc('tools/call',{name,arguments:{data:{mode:'view',view_url:'view://'+id,page_size:100,archive_status:'active'}}},seq++);
+  sets[key]=[];let cursor;const cursors=new Set();
+  for(let i=0;i<10;i++){
+  const result=await rpc('tools/call',{name,arguments:{data:{mode:'view',view_url:'view://'+id,page_size:100,archive_status:'active',...(cursor?{start_cursor:cursor}:{})}}},seq++);
   if(result?.isError)throw Error('notion_rows_error');
   const candidates=[result?.structuredContent,result];
   for(const part of result?.content||[])if(part.type==='text')try{candidates.push(JSON.parse(part.text))}catch{}
   for(const part of [...candidates])if(typeof part?.text==='string')try{candidates.push(JSON.parse(part.text))}catch{}
-  const page=candidates.find(x=>Array.isArray(x?.results)&&x.has_more===false);
+  const page=candidates.find(x=>Array.isArray(x?.results)&&typeof x.has_more==='boolean');
   if(!page)throw Error('notion_rows_incomplete_'+key);
-  sets[key]=page.results;
+  sets[key].push(...page.results);
+  if(!page.has_more){cursor=null;break;}
+  cursor=page.next_cursor;if(typeof cursor!=='string'||!cursor||cursors.has(cursor))throw Error('notion_cursor_invalid');cursors.add(cursor);
+  }
+  if(cursor)throw Error('notion_page_budget_exhausted');
  }
  return build(sets);
 }
