@@ -1,0 +1,48 @@
+{
+  "issue": 59,
+  "stage": "read-only reconciliation of concurrent native CI attempts",
+  "date": "2026-11-29",
+  "observed_runs": [
+    {
+      "run": 46193244361,
+      "result": "failure",
+      "cause": "runner checkout path permissions prevented preflight"
+    },
+    {
+      "run": 46193305947,
+      "result": "failure",
+      "passed": [
+        "fresh namespace preflight",
+        "archive and binary digest",
+        "21 isolation assertions",
+        "native version"
+      ],
+      "cause": "daemon startup timed out"
+    },
+    {
+      "run": 46193507929,
+      "result": "failure",
+      "passed": [
+        "fresh namespace preflight",
+        "archive and binary digest",
+        "22 isolation assertions including null device",
+        "native version",
+        "existing legacy MCP regression"
+      ],
+      "cause": "daemon.readiness_secret_failed system_rng_unavailable"
+    }
+  ],
+  "new_concurrent_fix": {
+    "jail_blob": "3a5210f7f8b9005dd71029c9e367a90eb27d7dbe",
+    "acceptance_blob": "b1d99b983272fecd977b668b670a47fc84094642",
+    "description": "Verified character device major/minor 1:9, read-only /dev/urandom bind, no full host /dev mount; proposed 25 isolation assertions. Source reviewed but no completed successful run found for this fix."
+  },
+  "billing": "Workflow gate SCC_ACTIONS_HARD_STOP_CONFIRMED was satisfied in previous executions, but account-level budget evidence not independently obtained in this turn. No workflow dispatch initiated by this turn; observed concurrent runs are not claimed as work initiated by this turn.",
+  "native_mcp_initialized": false,
+  "native_index_verified": false,
+  "persistence_verified": false,
+  "production_changes_by_this_turn": 0,
+  "model_calls_by_this_turn": 0,
+  "superpowers_started_by_this_turn": false,
+  "next": "Avoid concurrent writes; inspect any already-running acceptance before a new dispatch. Verify account zero-overage hard stop and remaining free compute; then one bounded synthetic run of latest RNG fix, check daemon and all acceptance results. Do not disable identity checks, bind host proc, or expose whole dev tree."
+}
