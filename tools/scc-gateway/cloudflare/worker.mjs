@@ -32,10 +32,10 @@ export class QuotaLedger extends DurableObject {
   if(!validNative(input))return {status:400,contentType:'application/json',body:'{"error":"invalid_native_fixture"}'};
   return runNative(input,{env:this.env,ledger:this});
  }
+ readNativeReceipt(id,worker,now){const v=[...this.ctx.storage.sql.exec('SELECT worker,status,modelCalls FROM native_receipts WHERE id=? AND worker=? AND expires>?',id,worker,now)][0];return v?{...v,provider:'groq'}:null;}
  async nativeReceipt(id,worker,proof){
   if(!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY)||this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!workerNames.includes(worker)||!/^[a-f0-9]{32}$/.test(id))return null;
-  const v=[...this.ctx.storage.sql.exec('SELECT worker,status,modelCalls FROM native_receipts WHERE id=? AND worker=? AND expires>?',id,worker,Date.now())][0];
-  return v?{...v,provider:'groq'}:null;
+  return this.readNativeReceipt(id,worker,Date.now());
  }
  async roleOrder(input,proof){
   if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return {status:401,body:{ok:false,error:'unauthorized'},layer:'ledger-rpc'};
