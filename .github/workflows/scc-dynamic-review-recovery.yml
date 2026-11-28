@@ -1,0 +1,103 @@
+name: SCC dynamic queue review recovery
+on:
+  push:
+    branches: [feature/scc-native-workers-20261127]
+    paths: ['.github/workflows/scc-dynamic-review-recovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scc-dynamic-queue-ledger
+  cancel-in-progress: false
+jobs:
+  review:
+    if: github.ref == 'refs/heads/feature/scc-native-workers-20261127' && vars.SCC_DEV_GROQ_FREE_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Validate prior real worker artifact and blocked task
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git show origin/scc/dynamic-queue-ledger:tools/scc-worker/dynamic-ledger.json | jq -e '.tasks["groq-dispatch-available-models"]|.state=="blocked" and .run=="46127599813" and .attempts==1' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46127599813/jobs" --jq '.jobs[]|select(.name=="develop")|.conclusion' | grep -qx success
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15255954274" | jq -e '.expired==false and .workflow_run.id==46127599813 and .workflow_run.head_sha=="d8c436bbf6105a488de69ed7dc09251824c2f409" and .digest=="sha256:f57e31eb1954e5d8a13d3066dd946f863653e27e199f1c0fe39afaa1183e82c7"' >/dev/null
+      - uses: actions/download-artifact@v4
+        with:
+          name: scc-dynamic-candidate
+          run-id: 46127599813
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/result
+      - name: Independently revalidate original Aider output
+        run: |
+          set -eu
+          node tools/scc-worker/dynamic-engine.cjs validate groq-dispatch-available-models tools/scc-gateway/groq-worker-policy.cjs "$RUNNER_TEMP/result/candidate.cjs"
+          cp "$RUNNER_TEMP/result/candidate.cjs" tools/scc-gateway/groq-worker-policy.cjs
+          node tools/scc-gateway/groq-worker-policy.test.cjs
+          node tools/scc-gateway/router/test.cjs
+          node tools/scc-gateway/test-mcp-policy.cjs
+          printf '%s\n' '{"scope":true,"realRegression":true,"existingTests":true}' > "$RUNNER_TEMP/review.json"
+      - name: Independent structured AI decision
+        env:
+          GROQ_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
+          SCC_DEV_GROQ_FREE_CONFIRMED: ${{ vars.SCC_DEV_GROQ_FREE_CONFIRMED }}
+        run: node tools/scc-worker/queue-review-structured.cjs "$RUNNER_TEMP/review.json" "$RUNNER_TEMP/approval.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scc-dynamic-recovered-candidate
+          path: ${{ runner.temp }}/result/candidate.cjs
+          retention-days: 5
+  publish:
+    needs: review
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: scc-dynamic-recovered-candidate
+          path: ${{ runner.temp }}/result
+      - name: Validate, publish draft and persist journal
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git worktree add --detach "$RUNNER_TEMP/ledger" origin/scc/dynamic-queue-ledger
+          ledger="$RUNNER_TEMP/ledger/tools/scc-worker/dynamic-ledger.json"
+          jq -e '.tasks["groq-dispatch-available-models"]|.state=="blocked" and .run=="46127599813" and .attempts==1' "$ledger" >/dev/null
+          node tools/scc-worker/dynamic-engine.cjs validate groq-dispatch-available-models tools/scc-gateway/groq-worker-policy.cjs "$RUNNER_TEMP/result/candidate.cjs"
+          git switch -c "scc/dynamic-recovery-${GITHUB_RUN_ID}"
+          cp "$RUNNER_TEMP/result/candidate.cjs" tools/scc-gateway/groq-worker-policy.cjs
+          git diff --check
+          git config user.name 'scc-dynamic[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- tools/scc-gateway/groq-worker-policy.cjs
+          git commit -m "queue: repair available model selection"
+          gh auth setup-git
+          git push origin HEAD
+          url=$(gh pr create --draft --base feature/scc-native-workers-20261127 --head "$(git branch --show-current)" --title 'SCC dynamic: groq-dispatch-available-models' --body "Original Aider output from run 46127599813. Re-tested independently and approved by structured AI audit. No production merge.")
+          pr=${url##*/}
+          jq --arg run "$GITHUB_RUN_ID" --argjson pr "$pr" '.tasks["groq-dispatch-available-models"] |= (.state="review_pending"|.pr=$pr|.reviewRun=$run) | .history += [{id:"groq-dispatch-available-models",event:"review_pending",run:$run,pr:$pr,sourceRun:"46127599813"}]' "$ledger" > "$ledger.tmp"
+          mv "$ledger.tmp" "$ledger"
+          git -C "$RUNNER_TEMP/ledger" config user.name 'scc-queue[bot]'
+          git -C "$RUNNER_TEMP/ledger" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$RUNNER_TEMP/ledger" add tools/scc-worker/dynamic-ledger.json
+          git -C "$RUNNER_TEMP/ledger" commit -m "queue: record recovered review $GITHUB_RUN_ID"
+          git -C "$RUNNER_TEMP/ledger" push origin HEAD:refs/heads/scc/dynamic-queue-ledger
+          git switch --detach "$GITHUB_SHA"
+          node tools/scc-worker/dynamic-engine.cjs dedup "$ledger" groq-dispatch-available-models
+          echo "SCC_DYNAMIC_RECOVERED_PR=$url"
