@@ -1,4 +1,4 @@
-name: SCC central Vercel role and cross-client quota contracts
+name: SCC native fixture protocol and shared central quota contracts
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -23,6 +23,7 @@ jobs:
           node tools/scc-gateway/router/free-pool.test.cjs
           node tools/scc-gateway/cloudflare/gateway.test.mjs
           node tools/scc-gateway/cloudflare/vercel-role.test.mjs
+          node tools/scc-gateway/cloudflare/native-fixtures.test.mjs
           node tools/scc-gateway/cloudflare/oidc-triage.test.mjs
           node tools/scc-worker/central-dispatch-contract.cjs
           node --check tools/scc-gateway/cloudflare/worker.mjs
