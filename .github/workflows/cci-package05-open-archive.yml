@@ -1,0 +1,25 @@
+name: CI-03 bounded open-license archival
+on:
+  push:
+    branches: [development/roadmap2-ci02-20261128]
+    paths: ['.github/workflows/cci-package05-open-archive.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Fetch only allowlisted openly licensed public scientific articles
+        run: python3 roadmap2/chemical-intelligence/archive-open-jats.py
+      - name: Commit verified text and manifest only to isolated private CI branch
+        run: |
+          test "$GITHUB_REF" = "refs/heads/development/roadmap2-ci02-20261128"
+          git add -- roadmap2/chemical-intelligence/archive
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'CI-03: archive verified CC BY scientific article XML'
+          git push origin HEAD:refs/heads/development/roadmap2-ci02-20261128
