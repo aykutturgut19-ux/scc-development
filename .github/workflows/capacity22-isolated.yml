@@ -1,0 +1,20 @@
+name: Capacity 2.2 staged capacity and migration acceptance
+on:
+  push:
+    branches: [development/capacity22-20261128]
+    paths: ['.github/workflows/capacity22-isolated.yml','tools/scc-gateway/capacity22/**']
+permissions:
+  contents: read
+jobs:
+  isolated:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Prior and staged tests without network or secrets
+        run: |
+          set -euo pipefail
+          sudo unshare --net -- bash -c 'set -e; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp CI=true bash -c "node --experimental-sqlite tools/scc-gateway/capacity2/test.mjs && node --experimental-sqlite tools/scc-gateway/capacity21/test.mjs && node tools/scc-gateway/capacity21/cutover.test.mjs && node --experimental-sqlite tools/scc-gateway/capacity22/test.mjs && node tools/scc-worker/central-dispatch-contract.cjs"' _ "$(id -un)" "$PATH"
