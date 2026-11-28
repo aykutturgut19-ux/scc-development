@@ -19,8 +19,9 @@
       "worker": "Native Codex",
       "fingerprint": "85809204b1a8a6db53f1439d09b114ebabfad3e555b0dce17997a2cdf5500878",
       "description": "Null provider model record aborts preflight",
-      "state": "ready",
-      "attempts": 0
+      "state": "claimed",
+      "attempts": 1,
+      "run": "46127837110"
     }
   },
   "history": [
@@ -42,6 +43,12 @@
       "run": "46127769539",
       "pr": 50,
       "sourceRun": "46127599813"
+    },
+    {
+      "id": "groq-null-model-record",
+      "event": "claimed",
+      "run": "46127837110",
+      "attempt": 1
     }
   ],
   "policy": {
