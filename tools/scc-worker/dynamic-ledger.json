@@ -1959,16 +1959,16 @@
           },
           "core": {
             "name": "scc-private-free-gateway-test",
-            "version": "3e8bbcde-58ca-48ce-a37a-3ea7abae0d74",
+            "version": "f30c44ed-e23c-485a-9947-4d5fe5e4426d",
             "routeEnabled": false,
             "previewUrlsEnabled": false
           },
           "bridge": {
             "name": "scc-private-gateway-bridge-test",
-            "version": "51fa508e-ee8f-43b6-ad01-818f86fc1156",
-            "routeEnabled": false,
+            "version": "5893a5cb-cf41-4fc8-acce-2ac7c858d7a1",
+            "routeEnabled": true,
             "previewUrlsEnabled": false,
-            "closedAfterFailedProbe": true
+            "access": "GitHub OIDC exact workflow/ref/repo/audience; anonymous triage only"
           },
           "oidc": {
             "localContractRun": "46142702992",
@@ -1980,11 +1980,14 @@
             "internalCredential": "generated in runner, stored in two Worker secrets, never logged"
           },
           "workerClient": {
-            "isolatedCommit": "c26d5ba78a16d9278d77118e832eb415611771b3",
             "centralDispatcherConnected": true,
             "centralTransportLiveRequestReachedModelPath": true,
-            "liveInferenceSuccess": false,
+            "liveInferenceSuccess": true,
+            "allFourRouteContractsPassed": true,
             "nativeWorkerExecutionIntegrated": false,
+            "stableWorkflowRun": "46147741748",
+            "stableWorkflowCommit": "4cddfadea6be342d5f2c3d817129d6266f2cce3a",
+            "stableWorkflowScope": "isolated branch push, four fresh real regression checks all pass, no_ready_task, zero model calls, actual OIDC auth pass",
             "existingDashboardUnchanged": true
           },
           "attempts": [
@@ -2007,21 +2010,51 @@
             {
               "run": "46143481476",
               "result": "actual provider call attempted, 502 model_unavailable, modelCalls:1, closed"
+            },
+            {
+              "run": "46147332951",
+              "result": "network fetch_error, no upstream HTTP, bridge closed"
+            },
+            {
+              "run": "46147514171",
+              "result": "manual redirect fail-closed transport, Groq live PASS, SQLite dedup and quota PASS, authenticated bridge open"
             }
           ],
           "lastDiagnostic": {
-            "run": "46143481476",
-            "job": "140974372275",
-            "status": 502,
-            "error": "model_unavailable",
-            "modelCalls": 1,
-            "providerHTTPStatusUnknown": true,
-            "providerResponseVerified": false,
-            "closeJob": "140974415580",
-            "closeSuccess": true
+            "run": "46147514171",
+            "status": 200,
+            "providerResponseVerified": true,
+            "closeJob": "skipped_success"
           },
-          "actualCloudSqliteDedupTest": false,
-          "globalQuotaEnforcedForDirectVercel": false
+          "actualCloudSqliteDedupTest": true,
+          "globalQuotaEnforcedForDirectVercel": false,
+          "rootCauseResolution": {
+            "diagnosticRun": "46147332951",
+            "diagnostic": {
+              "stage": "network",
+              "kind": "fetch_error",
+              "upstreamStatus": null,
+              "modelCalls": 1
+            },
+            "cause": "Cloudflare Workers does not implement redirect:error; replaced with allowlisted manual no-follow transport",
+            "source": "https://developers.cloudflare.com/workers/runtime-apis/request/",
+            "fixCommit": "e3adc839898c67741b79b7d33f41208509132e8e",
+            "verifiedRun": "46147514171",
+            "verifiedJob": "140986854708",
+            "success": true
+          },
+          "actualCloudSqliteQuotaTest": true,
+          "liveProvider": {
+            "name": "groq",
+            "model": "openai/gpt-oss-120b",
+            "responseVerified": true,
+            "modelCalls": 1,
+            "duplicateStatus": 409,
+            "quotaStatus": 429,
+            "additionalModelCalls": 0
+          },
+          "freeBudgetValidUntil": "2026-11-30",
+          "productionUnchanged": true
         }
       },
       "production": {
