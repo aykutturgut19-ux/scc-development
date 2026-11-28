@@ -1,0 +1,111 @@
+{
+  "issue": 59,
+  "date": "2026-11-29",
+  "stage": "authenticated local transport, isolated actual worker entrypoint preflight and sealed SQLite archive",
+  "prior_head": "760065a76b9272df8b2c9bb65755f73823d1196f",
+  "preserved_success_runs": [
+    46194988591,
+    46195748096,
+    46196294982
+  ],
+  "accepted_run": {
+    "id": 46196762159,
+    "job": 141139612669,
+    "sha": "a9f1a05dec99579b6313e6114d8045bf68b17a0e",
+    "url": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46196762159",
+    "conclusion": "success",
+    "tests": {
+      "total": 41,
+      "passed": 41,
+      "failed": 0,
+      "existing_queue": 19,
+      "existing_coordinator": 14,
+      "local_authenticated_service": 1,
+      "sealed_sqlite_archive": 7
+    },
+    "verified_markers": [
+      "ACTUAL_WORKER_OFFLINE_BOUNDARY_PASS pullfrog",
+      "ACTUAL_WORKER_OFFLINE_BOUNDARY_PASS ai-auditor",
+      "LOCAL_ROLE_AUTH_REPLAY_STALE_PASS"
+    ],
+    "cleanup": true
+  },
+  "worker_entrypoints": {
+    "source_commit": "a5adf192ee3541e8be22c61de74cfae1c8c4af5d",
+    "pullfrog_queue_boundary": "tools/scc-gateway/queue-integration-task.cjs",
+    "audit_boundary": "tools/scc-worker/queue-review-structured.cjs",
+    "mode": "hash-pinned patches applied only to disposable checkout; exact legacy source retained after early explicit --memory-preflight; no original branch changes; old source restored during cleanup",
+    "aider_codex": "previous real clients preserved; current test verifies role service protocol, not repeated client execution",
+    "full_pullfrog_action": false,
+    "live_model_auditor": false,
+    "live_queue_mutation": false,
+    "live_migration": false
+  },
+  "auth": {
+    "scope": "synthetic local Unix socket pilot",
+    "features": [
+      "separate 32-byte role HMAC keys",
+      "server-owned trusted ledger and receipt",
+      "signed single-use role-bound permit",
+      "wrong key, role, stale claim and replay denial",
+      "0600 socket and 0700 directory",
+      "bounded request and timeout"
+    ],
+    "limitations": [
+      "all test processes share one authorized runner OS identity; cross-service OS/account isolation and secure key distribution are not proven",
+      "no deployed remote service, native client service migration or production authentication"
+    ]
+  },
+  "index": {
+    "scope": "synthetic SQLite database, not a real Codebase Memory graph",
+    "features": [
+      "revision and content keyed signed manifest",
+      "SQLite integrity check",
+      "atomic directory rename and fsync",
+      "reuse after source deletion",
+      "tampered data, wrong key, active DB, symlink and unsafe directory rejection"
+    ],
+    "limitations": [
+      "does not accept reviewed-private scope yet",
+      "no actual persistent native graph on a long-lived host",
+      "test fixture deleted after acceptance",
+      "same trusted OS owner assumption; no production multi-tenant protection",
+      "no measured native reindex savings"
+    ]
+  },
+  "team": {
+    "inventory_count": 20,
+    "existing_modes": {
+      "on_demand": 10,
+      "standby": 7,
+      "blocked": 3
+    },
+    "optimization_policy_proposed_not_deployed": [
+      "single central queue; no second autonomous dispatcher",
+      "one code memory index owner, revision reuse rather than each worker scanning",
+      "Aider/Codex development context only; Pullfrog/AI Denetci minimal evidence",
+      "do not enable simultaneous duplicate observability or design profiles",
+      "Superpowers only after integrated offline worker path and host validation"
+    ],
+    "superpowers_started": false,
+    "hallmark_started": false
+  },
+  "safety": {
+    "new_hosted_runs": 1,
+    "max_job_minutes": 3,
+    "owner_previously_confirmed_no_payment_method": true,
+    "current_billing_rechecked": false,
+    "model_requests": 0,
+    "native_reinstall": false,
+    "aider_reinstall": false,
+    "codex_reinstall": false,
+    "private_code_indexed": false,
+    "production_changes": false,
+    "capacity_changes": false,
+    "excluded": [
+      "Everything Claude Code",
+      "Ruflo"
+    ]
+  },
+  "next": "Resolve the remaining real persistent host and key distribution boundary; carry reviewed offline entrypoint patches to a separate worker integration branch with all automatic model-dispatch workflows disabled. Verify real native DB retention and reopen in that host using a reviewed snapshot, one canonical queue, and no inference. Only after true worker integration acceptance proceed with pinned Superpowers selective methodology."
+}
