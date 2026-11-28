@@ -1,4 +1,4 @@
-name: SCC isolated Supabase live OIDC no inference
+name: SCC Supabase live OIDC exact route prefix regression
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
