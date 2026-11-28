@@ -1,0 +1,23 @@
+name: SCC roadmap preview contract and corrected fixture
+on:
+  push:
+    branches: [feature/scc-runtime-validation-20261128]
+    paths: ['.github/workflows/scc-roadmap-preview-contract.yml']
+permissions:
+  contents: read
+jobs:
+  contract:
+    if: vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Synthetic preview security and current fixture syntax
+        run: |
+          set -euo pipefail
+          node tools/scc-roadmap-preview/context-contract.cjs
+          node --check tools/scc-roadmap-preview/roadmap.js
+          node --check tools/examples/agency-agents/scc-master-dashboard-integration/phase4/browser.test.mjs
+          node tools/scc-worker/wide-worker-adapter.cjs selftest
