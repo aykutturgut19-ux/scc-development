@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "tasks": {},
+  "history": [],
+  "policy": {
+    "maxTasksPerRun": 1,
+    "maxAttempts": 2,
+    "production": false,
+    "paidFallback": false
+  },
+  "importedEvidence": {
+    "SCC-INT-004": {
+      "state": "review_pending",
+      "pr": 49
+    },
+    "worker-endpoint-query": {
+      "state": "review_pending",
+      "pr": 47
+    },
+    "worker-health-token-budget": {
+      "state": "review_pending",
+      "pr": 48
+    }
+  }
+}
