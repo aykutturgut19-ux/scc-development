@@ -26,4 +26,7 @@ for(const worker of ['aider','codex','pullfrog','auditor']){
  const wrong=worker==='aider'?'codex':'aider';a.equal((await handler(req('/v1/native/'+wrong+'/probe',token,{}))).status,401);
  a.equal((await handler(req('/v1/native/'+worker+'/probe',token,{prompt:'private'}))).status,400);
 }
+for(const prefix of ['','/scc-central-pilot','/functions/v1/scc-central-pilot']){
+ const r=await handler(new Request('https://isolated.invalid'+prefix+'/v1/triage',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+gt},body:JSON.stringify(triage)}));a.equal(r.status,503);
+}
 console.log('SCC_ALTERNATE_EDGE_SIX_ROLE_OIDC_FAIL_CLOSED_PASS');

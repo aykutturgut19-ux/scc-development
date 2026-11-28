@@ -11,7 +11,7 @@ async function read(req){
 // External OIDC is verified cryptographically before any response revealing readiness.
 export function createHandler({now=Date.now,fetcher}={}){
  return async req=>{
-  const path=new URL(req.url).pathname.replace(/^\/functions\/v1\/scc-central-pilot/,'');
+  const path=new URL(req.url).pathname.replace(/^(?:\/functions\/v1)?\/scc-central-pilot(?=\/)/,'');
   const native=/^\/v1\/native\/(aider|codex|pullfrog|auditor)\/probe$/.exec(path);
   if(!native&&!['/v1/triage','/v1/role-order'].includes(path))return reply({ok:false,error:'not_found'},404);
   const auth=req.headers.get('authorization')||'',token=auth.startsWith('Bearer ')?auth.slice(7):'';
