@@ -13,7 +13,7 @@ if(u.pathname==='/favicon.ico')return res.writeHead(204).end();
 const p=path.resolve(root,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!p.startsWith(root+path.sep)||!fs.existsSync(p)||!fs.statSync(p).isFile())return res.writeHead(404).end();
 const ext=path.extname(p);res.writeHead(200,{'Content-Type':ext==='.html'?'text/html; charset=utf-8':ext==='.js'?'application/javascript; charset=utf-8':'text/plain'}).end(fs.readFileSync(p));
 });await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;let browser;
-try{browser=await chromium.launch({headless:true,chromiumSandbox:true});const ctx=await browser.newContext();await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+try{browser=await chromium.launch({executablePath:path.resolve(import.meta.dirname,'../browser/chrome-safe'),headless:true,chromiumSandbox:true,ignoreDefaultArgs:['--enable-unsafe-swiftshader','--unsafely-disable-devtools-self-xss-warnings']});const ctx=await browser.newContext();await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
 for(const target of ['preview','production']){session='vercel_'+target;for(const width of [1440,768,390,320]){
 const page=await ctx.newPage();await page.setViewportSize({width,height:900});await page.goto(origin);await page.waitForSelector('#nav a[href="./workspace.html#agentHub"]',{state:'attached'});assert.equal(await page.locator('#mapPanel iframe').count(),1);
 assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'main overflow '+width);

@@ -1,0 +1,105 @@
+name: SCC roadmap 05 native worker evidence chain with explicit free router
+on:
+  push:
+    branches: [feature/scc-runtime-validation-20261128]
+    paths: ['.github/workflows/scc-roadmap-four-worker-proof.yml']
+permissions:
+  contents: read
+concurrency:
+  group: scc-dynamic-queue-ledger
+  cancel-in-progress: false
+jobs:
+  evidence:
+    if: github.ref == 'refs/heads/feature/scc-runtime-validation-20261128' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify real historical Aider and native Codex job evidence and draft status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED: ${{ vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED }}
+          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+          SCC_DEV_GROQ_FREE_CONFIRMED: ${{ vars.SCC_DEV_GROQ_FREE_CONFIRMED }}
+          SCC_PULLFROG_BYOK_CONFIRMED: ${{ vars.SCC_PULLFROG_BYOK_CONFIRMED }}
+        run: |
+          set -euo pipefail
+          node -e 'const a=require("node:assert/strict");a.equal(require("./tools/scc-worker/wide-worker-adapter.cjs").quota(process.env),true);a.equal(process.env.SCC_PULLFROG_BYOK_CONFIRMED,"true")'
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/140919646116" --jq .conclusion | grep -qx success
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/140921119972" --jq .conclusion | grep -qx success
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/140921163950" --jq .conclusion | grep -qx success
+          gh api "repos/$GITHUB_REPOSITORY/pulls/49" --jq '[.head.sha,.draft,.merged]|@tsv' | grep -Fx "$(printf '%s\t%s\t%s' 57dd445c247c67aed8869b1075e6b5394425013f true false)"
+          git show origin/scc/dynamic-queue-ledger:tools/scc-worker/dynamic-ledger.json > "$RUNNER_TEMP/ledger.json"
+          node -e 'const l=require(process.argv[1]);if(l.policy.production!==false||l.policy.paidFallback!==false||l.policy.maxTasksPerRun!==1||l.importedEvidence["SCC-INT-004"].pr!==49||l.roadmapExecution4?.worker?.pullfrog==="pass")process.exit(1)' "$RUNNER_TEMP/ledger.json"
+          node tools/scc-gateway/queue-integration-task.cjs claim
+          echo SCC_NATIVE_HISTORICAL_EVIDENCE_OK
+  pullfrog:
+    needs: evidence
+    if: needs.evidence.result == 'success'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Prepare anonymous fixture only (no checkout)
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/pilot"
+          printf 'Anonymous task: plain text passed, text parts and mixed text parts failed. Route the bounded repair and require regression.' > "$GITHUB_WORKSPACE/pilot/task.txt"
+          git init -b feature/scc-runtime-validation-20261128 "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -C "$GITHUB_WORKSPACE" add pilot/task.txt
+          git -C "$GITHUB_WORKSPACE" -c user.name=SCC-Pilot -c user.email=pilot@example.invalid commit -m fixture
+      - name: Verify explicit free BYOK route is configured
+        env:
+          OPENAI_COMPATIBLE_API_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
+        run: test -n "$OPENAI_COMPATIBLE_API_KEY"
+      - id: route
+        uses: pullfrog/pullfrog@19ed08a1c60d607423b3096ae625ddb70bc161ca
+        with:
+          cwd: pilot
+          model: openai-compatible/byok
+          effort: low
+          timeout: 3m
+          push: disabled
+          shell: disabled
+          prompt: 'Anonymous fixed task. Plain text passed, text parts and mixed text parts failed. Route one bounded repair to Native Codex; require regression testing, no production merge. Set output finding to text_parts. No private source, tools or data.'
+          output_schema: '{"type":"object","properties":{"finding":{"type":"string"}},"required":["finding"],"additionalProperties":false}'
+        env:
+          OPENAI_COMPATIBLE_BASE_URL: https://openrouter.ai/api/v1
+          OPENAI_COMPATIBLE_API_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
+          OPENAI_COMPATIBLE_MODEL: openrouter/free
+          OPENAI_COMPATIBLE_CONTEXT: '131072'
+          OPENAI_COMPATIBLE_MAX_OUTPUT: '512'
+          OPENAI_COMPATIBLE_IMAGE_INPUT: 'false'
+          OPENROUTER_API_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
+      - name: Validate route
+        env:
+          ROUTE: ${{ steps.route.outputs.result }}
+        run: |
+          node -e 'const a=require("node:assert/strict"),r=JSON.parse(process.env.ROUTE);a.deepEqual(r,{finding:"text_parts"});console.log("SCC_PULLFROG_ROUTE_OK")'
+  regression:
+    needs: [evidence, pullfrog]
+    if: needs.evidence.result == 'success' && needs.pullfrog.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify actual pinned native Codex draft patch without network or credentials
+        run: |
+          set -euo pipefail
+          git show 57dd445c247c67aed8869b1075e6b5394425013f:tools/scc-gateway/router/provider-health.cjs > "$RUNNER_TEMP/repair.cjs"
+          sudo unshare --net -- runuser -u "$(id -un)" -- "$(command -v node)" tools/scc-gateway/queue-integration-task.cjs retest "$RUNNER_TEMP/repair.cjs"
+          sudo unshare --net -- runuser -u "$(id -un)" -- "$(command -v node)" tools/scc-gateway/router/test.cjs
+          sudo unshare --net -- runuser -u "$(id -un)" -- "$(command -v node)" tools/scc-gateway/test-mcp-policy.cjs
+          echo SCC_HISTORICAL_NATIVE_CHAIN_RETEST_PASS

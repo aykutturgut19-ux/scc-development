@@ -1,0 +1,46 @@
+name: SCC roadmap 06 evidence-bound worker dispatch
+on:
+  push:
+    branches: [feature/scc-runtime-validation-20261128]
+    paths: ['.github/workflows/scc-roadmap06-dispatch.yml']
+permissions:
+  contents: read
+concurrency:
+  group: scc-dynamic-queue-ledger
+  cancel-in-progress: false
+jobs:
+  dispatch:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify actual failure and run general coordinator contracts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/140959090013" --jq .conclusion | grep -qx failure
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46138519189" --jq .head_sha | grep -qx 654c81bf398f7bcc960e2e5f3d85bd95083aa10b
+          git show origin/scc/dynamic-queue-ledger:tools/scc-worker/dynamic-ledger.json > "$RUNNER_TEMP/ledger.json"
+          printf '%s\n' '[{"id":"legacy-phase4-browser","status":"fail","run":"46138519189","commit":"654c81bf398f7bcc960e2e5f3d85bd95083aa10b"}]' > "$RUNNER_TEMP/observations.json"
+          node tools/scc-worker/general-dispatch.cjs selftest
+      - name: Dispatch one anonymous failure to bounded free-model triage
+        env:
+          SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED: ${{ vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED }}
+          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+          SCC_DEV_GROQ_FREE_CONFIRMED: ${{ vars.SCC_DEV_GROQ_FREE_CONFIRMED }}
+          GROQ_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
+        run: node tools/scc-worker/general-dispatch.cjs dispatch "$RUNNER_TEMP/ledger.json" "$RUNNER_TEMP/observations.json" "$RUNNER_TEMP/dispatch.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scc-roadmap06-dispatch-evidence
+          path: ${{ runner.temp }}/dispatch.json
+          retention-days: 1

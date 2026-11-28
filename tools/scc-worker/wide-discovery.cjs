@@ -87,7 +87,7 @@ function reconcile(l,results,run){
    if(!task){l.tasks[id]={id,priority:c.priority,...route,fingerprint,description:'Offline check: '+c.id,state,attempts:0,run,checkStatus:c.status,dispatchMode:'requires_scoped_adapter',...(historical.has(c.id)?{relatedPR:36,relatedTask:'SCC-INT-001'}:{})};l.history.push({id,event:state,run});}
    else {assert.equal(task.fingerprint,fingerprint);if(['resolved_observation','triage_pending','coverage_blocked'].includes(task.state)){if(task.state!==state){task.state=state;task.run=run;l.history.push({id,event:state,run});}task.checkStatus=c.status;}}
   }else if(c.status==='pass'&&['triage_pending','coverage_blocked'].includes(task?.state)){
-   task.state='resolved_observation';l.history.push({id,event:'probe_passed_not_worker_verified',run});
+   task.state='resolved_observation';task.checkStatus='pass';task.run=run;l.history.push({id,event:'probe_passed_not_worker_verified',run});
   }
  }
  d.lastRun=run;return l;
@@ -102,7 +102,7 @@ function selftest(){
  const c={id:checks[0][0],area:'workers',priority:90,rel:checks[0][3],status:'fail'};
  reconcile(l,[c],'1');reconcile(l,[c],'2');assert.equal(l.history.length,1);assert.equal(l.tasks.legacy.state,'review_pending');
  reconcile(l,[{...c,status:'missing'}],'3');assert.equal(l.tasks['wide-'+c.id].state,'coverage_blocked');
- reconcile(l,[{...c,status:'pass'}],'4');assert.equal(l.tasks['wide-'+c.id].state,'resolved_observation');
+ reconcile(l,[{...c,status:'pass'}],'4');assert.equal(l.tasks['wide-'+c.id].state,'resolved_observation');assert.equal(l.tasks['wide-'+c.id].checkStatus,'pass');assert.equal(l.tasks['wide-'+c.id].run,'4');
  reconcile(l,[c],'5');assert.equal(l.tasks['wide-'+c.id].state,'triage_pending');assert.equal(Object.keys(l.tasks).length,2);assert.equal(routeNext(l).worker,'Aider');assert.equal(routeNext(l).dispatchMode,'requires_scoped_adapter');
  assert.throws(()=>reconcile({...l,policy:{...l.policy,paidFallback:true}},[c],'6'));
  console.log('SCC_WIDE_DISCOVERY_SELFTEST_OK');
