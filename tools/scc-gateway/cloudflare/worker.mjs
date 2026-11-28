@@ -1,11 +1,13 @@
 import {DurableObject,WorkerEntrypoint} from 'cloudflare:workers';
 import {auth,internalAuth,json,runRole} from './gateway.mjs';
+import {runNative,validNative,workerNames} from './native-fixtures.mjs';
 import {reserveState,providers,validRequest,equalToken} from './quota-core.mjs';
 export class QuotaLedger extends DurableObject {
  constructor(ctx,env){
   super(ctx,env);this.ctx=ctx;this.env=env;const sql=ctx.storage.sql;
   sql.exec('CREATE TABLE IF NOT EXISTS quota (provider TEXT PRIMARY KEY, day INTEGER NOT NULL, minute INTEGER NOT NULL, daily INTEGER NOT NULL, perMinute INTEGER NOT NULL, blockedUntil INTEGER NOT NULL)');
   sql.exec('CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, expires INTEGER NOT NULL)');
+  sql.exec('CREATE TABLE IF NOT EXISTS native_receipts (id TEXT PRIMARY KEY, worker TEXT NOT NULL, status INTEGER NOT NULL, modelCalls INTEGER NOT NULL, expires INTEGER NOT NULL)');
  }
  claim(id,now){return this.ctx.storage.transactionSync(()=>{
   const s=this.ctx.storage.sql;s.exec('DELETE FROM requests WHERE expires <= ?',now);
@@ -24,6 +26,17 @@ export class QuotaLedger extends DurableObject {
   this.ctx.storage.sql.exec('UPDATE quota SET blockedUntil = max(blockedUntil, ?) WHERE provider = ?',until,provider);
  })}
  async fetch(req){return runRole({req,env:this.env,ledger:this})}
+ recordNative(id,worker,status,modelCalls,now){const s=this.ctx.storage.sql;s.exec('DELETE FROM native_receipts WHERE expires <= ?',now);s.exec('INSERT OR REPLACE INTO native_receipts VALUES (?,?,?,?,?)',id,worker,status,modelCalls,now+86400000);}
+ async native(input,proof){
+  if(!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY)||this.env.SCC_GITHUB_OIDC_ENABLED!=='true')return {status:401,contentType:'application/json',body:'{"error":"unauthorized"}'};
+  if(!validNative(input))return {status:400,contentType:'application/json',body:'{"error":"invalid_native_fixture"}'};
+  return runNative(input,{env:this.env,ledger:this});
+ }
+ async nativeReceipt(id,worker,proof){
+  if(!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY)||this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!workerNames.includes(worker)||!/^[a-f0-9]{32}$/.test(id))return null;
+  const v=[...this.ctx.storage.sql.exec('SELECT worker,status,modelCalls FROM native_receipts WHERE id=? AND worker=? AND expires>?',id,worker,Date.now())][0];
+  return v?{...v,provider:'groq'}:null;
+ }
  async roleOrder(input,proof){
   if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return {status:401,body:{ok:false,error:'unauthorized'},layer:'ledger-rpc'};
   if(!validRequest(input)||!['analyst','agent'].includes(input.role))return {status:400,body:{ok:false,error:'invalid_request'}};
@@ -40,6 +53,14 @@ export class QuotaLedger extends DurableObject {
  }
 }
 export class GatewayEntrypoint extends WorkerEntrypoint {
+ async native(input,proof){
+  if(!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY)||this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!validNative(input))return {status:403,contentType:'application/json',body:'{"error":"scope_denied"}'};
+  return this.env.QUOTA_LEDGER.get(this.env.QUOTA_LEDGER.idFromName('single-free-account-pool-v1')).native(input,proof);
+ }
+ async nativeReceipt(id,worker,proof){
+  if(!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY)||this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!workerNames.includes(worker)||!/^[a-f0-9]{32}$/.test(id))return null;
+  return this.env.QUOTA_LEDGER.get(this.env.QUOTA_LEDGER.idFromName('single-free-account-pool-v1')).nativeReceipt(id,worker,proof);
+ }
  async roleOrder(input,proof){
   if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return {status:401,body:{ok:false,error:'unauthorized'},layer:'core-rpc'};
   if(!validRequest(input)||!['analyst','agent'].includes(input.role))return {status:400,body:{ok:false,error:'invalid_request'}};
