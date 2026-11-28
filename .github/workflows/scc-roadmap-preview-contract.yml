@@ -1,4 +1,4 @@
-name: SCC roadmap preview diagnostic and dated fallback contract
+name: SCC roadmap preview OAuth renewal regression
 on:
   push:
     branches: [feature/scc-runtime-validation-20261128]
