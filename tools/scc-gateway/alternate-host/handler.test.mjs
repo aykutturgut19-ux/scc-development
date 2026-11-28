@@ -8,13 +8,13 @@ const github={iss:'https://token.actions.githubusercontent.com',aud:'scc-supabas
 const team='aykutturgut19-5511',project='scc-master-dashboard-integration';
 const vercel={iss:'https://oidc.vercel.com/'+team,aud:'https://vercel.com/'+team,sub:'owner:'+team+':project:'+project+':environment:preview',owner:team,owner_id:'team_6wpSLEAfsRAZkNVrMjYqGpoV',project,project_id:'prj_GzuV4gUW2DfIP6qiDNPGiOEvKGAD',environment:'preview',exp:sec+7200,iat:sec,nbf:sec};
 const sign=async claims=>{const s=Buffer.from(JSON.stringify({alg:'RS256',kid:'test'})).toString('base64url')+'.'+Buffer.from(JSON.stringify(claims)).toString('base64url');return s+'.'+Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',pair.privateKey,new TextEncoder().encode(s))).toString('base64url')};
-let jwks=0;const handler=createHandler({now:()=>t,fetcher:async(url,o)=>{jwks++;a(['https://token.actions.githubusercontent.com/.well-known/jwks','https://oidc.vercel.com/'+team+'/.well-known/jwks'].includes(url));a.equal(o.redirect,'error');return new Response(JSON.stringify({keys:[jwk]}))}});
+let jwks=0,statusReads=0;const handler=createHandler({now:()=>t,statusReader:async()=>{statusReads++;return {active:false,sourceFrozen:false,countersReconciled:false,ovhHoldUntil:1798761600680}},fetcher:async(url,o)=>{jwks++;a(['https://token.actions.githubusercontent.com/.well-known/jwks','https://oidc.vercel.com/'+team+'/.well-known/jwks'].includes(url));a.equal(o.redirect,'error');return new Response(JSON.stringify({keys:[jwk]}))}});
 const req=(path,token,body)=>new Request('https://isolated.invalid/functions/v1/scc-central-pilot'+path,{method:'POST',headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
 const triage={id:'1'.repeat(32),role:'triage',area:'security',priority:100},role={id:'2'.repeat(32),role:'analyst'};
-a.equal((await handler(req('/v1/triage','',triage))).status,401);a.equal(jwks,0);
+a.equal((await handler(req('/v1/triage','',triage))).status,401);a.equal(jwks,0);a.equal(statusReads,0);
 const gt=await sign(github),vt=await sign(vercel);
 for(const [path,token,body] of [['/v1/triage',gt,triage],['/v1/role-order',vt,role],['/v1/role-order',vt,{...role,role:'agent'}]]){
- const r=await handler(req(path,token,body));a.equal(r.status,503);const j=await r.json();a.equal(j.oidcVerified,true);a.equal(j.modelCalls,0);a(j.ovhHoldSeconds>0);
+ const r=await handler(req(path,token,body));a.equal(r.status,503);const j=await r.json();a.equal(j.oidcVerified,true);a.equal(j.databaseVerified,true);a.equal(j.cutoverActive,false);a.equal(j.modelCalls,0);a(j.ovhHoldSeconds>0);
 }
 a.equal((await handler(req('/v1/triage',vt,triage))).status,401);
 a.equal((await handler(req('/v1/role-order',gt,role))).status,401);

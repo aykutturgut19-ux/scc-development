@@ -1,2 +1,3 @@
 import {createHandler} from './handler.mjs';
-Deno.serve(createHandler());
+import {createStatusReader} from './status-reader.mjs';
+Deno.serve(createHandler({statusReader:createStatusReader({getEnv:(name:string)=>Deno.env.get(name)})}));
