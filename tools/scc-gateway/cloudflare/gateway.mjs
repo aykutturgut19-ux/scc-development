@@ -29,13 +29,13 @@ export async function runRole({req,env,ledger,fetcher=cloudflareFetch,now=Date.n
  const until=e.SCC_PREVIEW_FREE_POOL_VALID_UNTIL;const date=Date.parse(until+'T00:00:00Z');if(!Number.isFinite(date)||new Date(date).toISOString().slice(0,10)!==until)return json({ok:false,error:'free_budget_not_confirmed'},503);
  if(env.SCC_FREE_GATEWAY_ENABLED!=='true'||!/^\d{4}-\d{2}-\d{2}$/.test(e.SCC_PREVIEW_FREE_POOL_VALID_UNTIL||'')||new Date(now()).toISOString().slice(0,10)>e.SCC_PREVIEW_FREE_POOL_VALID_UNTIL||(!routes(e,now()).length&&!workersAiEligible(env)))return json({ok:false,error:'free_budget_not_confirmed'},503);
  if(!ledger.claim(x.id,now()))return json({ok:false,error:'duplicate_request'},409);
- const eligible=routes(e,now());let realCalls=0;let retryAt=0;let diagnostic=null;
+ const eligible=routes(e,now());let realCalls=0;let retryAt=0;let diagnostic=null;let backupReason=null;
  const fallback=async()=>{
   if(realCalls>=2||!workersAiEligible(env))return null;
-  const r=await workersAi({input:x,env,ledger,now});realCalls+=r.calls;retryAt=Math.max(retryAt,r.retryAt||0);
+  const r=await workersAi({input:x,env,ledger,now});realCalls+=r.calls;retryAt=Math.max(retryAt,r.retryAt||0);backupReason=r.ok?null:r.reason;
   return r.ok?json({ok:true,role:x.role,...r.value,provider:cfProvider,modelCalls:realCalls}):null;
  };
- const limited=()=>json({ok:false,error:'free_quota_unavailable',modelCalls:realCalls},429,{'retry-after':String(Math.max(1,Math.ceil((retryAt-now())/1000)))});
+ const limited=()=>json({ok:false,error:'free_quota_unavailable',modelCalls:realCalls,...(backupReason?{backupReason}:{})},429,{'retry-after':String(Math.max(1,Math.ceil((retryAt-now())/1000)))});
  const fail=(error='model_unavailable')=>json({ok:false,error,modelCalls:realCalls,...(diagnostic?{diagnostic}:{})},502);
  const restricted=async(url,opts)=>{
   const route=eligible.find(r=>r.url===url);if(!route)throw Error('denied_route');
