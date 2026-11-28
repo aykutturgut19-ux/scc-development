@@ -11,6 +11,7 @@ const sign=async(extra={})=>{const body=enc({alg:'RS256',kid:'test'})+'.'+enc({.
 let jwks=0;
 const verify=token=>verifyGithub(token,{now:()=>t,fetcher:async(url,o)=>{jwks++;assert.equal(url,'https://token.actions.githubusercontent.com/.well-known/jwks');assert.equal(o.redirect,'error');return new Response(JSON.stringify({keys:[jwk]}))}});
 const token=await sign();assert(await verify(token));
+assert(await verifyGithub(token,{now:()=>t,jwks:JSON.stringify({keys:[jwk]}),fetcher:()=>{throw Error('must_not_fetch')}}));assert.equal(await verifyGithub(token,{now:()=>t,jwks:'{"keys":[]}'}),false);
 for(const extra of [{aud:'other'},{repository_id:'1'},{repository_owner_id:'1'},{ref:'refs/heads/main'},{event_name:'pull_request_target'},{workflow_ref:'other'},{exp:sec-1}])assert.equal(await verify(await sign(extra)),false);
 assert.equal(await verify(token.slice(0,-10)+'AAAAAAAAAA'),false);
 const env={SCC_GITHUB_OIDC_ENABLED:'true',SCC_FREE_GATEWAY_ENABLED:'true',SCC_FREE_BUDGET_VALID_UNTIL:'2026-11-30',SCC_GROQ_FREE_CONFIRMED:'true',SCC_GROQ_API_KEY:'synthetic-groq'};
