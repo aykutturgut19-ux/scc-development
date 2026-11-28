@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {reserveState,retryUntil,validRequest} from './quota-core.mjs';
+import {runRole} from './gateway.mjs';
+const t=Date.parse('2026-11-28T00:00:01Z'),key='a'.repeat(64),env={SCC_GATEWAY_ACCESS_KEY:key,SCC_FREE_GATEWAY_ENABLED:'true',SCC_FREE_BUDGET_VALID_UNTIL:'2026-11-30',SCC_GROQ_FREE_CONFIRMED:'true',SCC_GROQ_API_KEY:'synthetic-groq',SCC_OPENROUTER_FREE_CONFIRMED:'true',SCC_OPENROUTER_API_KEY:'synthetic-openrouter'};
+const req=(id,role='analyst',token=key,extra={})=>new Request('https://example.invalid/v1/role-order',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({id,role,...extra})});
+const states=new Map(),seen=new Set();
+const ledger={claim(id){if(seen.has(id))return false;seen.add(id);return true;},reserve(id,now){const r=reserveState(states.get(id),now);if(r.ok)states.set(id,r.state);return r},block(id,until){states.get(id).blockedUntil=until}};
+const ok=()=>new Response(JSON.stringify({choices:[{message:{content:'{"order":["activity","coverage","capacity"]}'}}]}));
+let calls=[];
+const fetcher=async(url,options)=>{calls.push(url);assert(!options.body.includes('synthetic'));assert(!options.body.includes('factory'));if(url.includes('groq.com'))return new Response('{}',{status:429,headers:{'retry-after':'1800'}});return ok()};
+const run=(r,e=env,clock=t)=>runRole({req:r,env:e,ledger,fetcher,now:()=>clock});
+let r=await run(req('1'.repeat(32),'analyst','b'.repeat(64)));assert.equal(r.status,401);assert.equal(calls.length,0);
+r=await run(req('1'.repeat(32),'analyst',key,{customer:'private'}));assert.equal(r.status,400);assert.equal(calls.length,0);
+r=await run(req('1'.repeat(32)),{...env,SCC_FREE_GATEWAY_ENABLED:'false'});assert.equal(r.status,503);
+r=await run(req('1'.repeat(32)),{...env,SCC_FREE_BUDGET_VALID_UNTIL:'2026-11-27'});assert.equal(r.status,503);
+r=await run(req('1'.repeat(32)));assert.equal(r.status,200);let j=await r.json();assert.equal(j.provider,'openrouter/free');assert.equal(j.modelCalls,2);
+r=await run(req('1'.repeat(32)));assert.equal(r.status,409);assert.equal(calls.length,2);
+r=await run(req('2'.repeat(32),'agent'));assert.equal(r.status,429);assert.equal(calls.length,2);
+r=await run(req('3'.repeat(32),'agent'),env,t+61000);assert.equal(r.status,200);j=await r.json();assert.equal(j.modelCalls,1);assert.equal(calls.length,3);
+assert.equal(states.get('groq').blockedUntil,t+1800000);
+let s;for(let i=0;i<20;i++){let x=reserveState(s,t+i*60000);assert(x.ok);s=x.state}
+assert.equal(reserveState(s,t+20*60000).ok,false);assert.equal(reserveState(s,t+86400000).ok,true);
+assert.equal(retryUntil('1200',t),t+1200000);
+assert.equal(validRequest({role:'developer',id:'4'.repeat(32)}),false);
+console.log('SCC_CENTRAL_GATEWAY_CONTRACT_PASS');
