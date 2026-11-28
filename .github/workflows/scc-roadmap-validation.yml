@@ -34,6 +34,17 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 1
+      - name: Select installed Python with TOML support on compatible runner
+        run: |
+          set -euo pipefail
+          py="$(find "${RUNNER_TOOL_CACHE:-/opt/hostedtoolcache}/Python" -maxdepth 4 -type f -name python3.12 -print | sort -V | tail -n 1)"
+          if [ -z "$py" ]; then py="$(command -v python3.12 || true)"; fi
+          test -n "$py"
+          "$py" -c 'import tomllib,sys; assert sys.version_info >= (3,11)'
+          mkdir -p "$RUNNER_TEMP/scc-runtime-bin"
+          ln -s "$py" "$RUNNER_TEMP/scc-runtime-bin/python3"
+          echo "$RUNNER_TEMP/scc-runtime-bin" >> "$GITHUB_PATH"
+          node -e 'if(+process.versions.node.split(".")[0]<22) process.exit(1)'
       - name: Restore reviewed runtime in disposable checkout
         id: setup
         run: |
@@ -44,13 +55,14 @@ jobs:
           cd /opt/scc-validation/repo
           git remote remove origin
           export PYTHONDONTWRITEBYTECODE=1
+          python3 -c 'import tomllib; print("SCC_TOML_RUNTIME_OK")'
           full=false
           browser=false
           if timeout 260s python3 tools/setup.py --download >"$RUNNER_TEMP/locked-setup.log" 2>&1; then
             full=true
           else
             echo SCC_FULL_LOCKED_SETUP_BLOCKED
-            tail -n 8 "$RUNNER_TEMP/locked-setup.log"
+            grep -E 'ModuleNotFoundError|ImportError|RuntimeError|AssertionError|CalledProcessError' "$RUNNER_TEMP/locked-setup.log" | tail -n 8 || true
           fi
           if timeout 180s python3 tools/scc-worker/runtime-browser-setup.py >"$RUNNER_TEMP/browser-setup.log" 2>&1; then
             browser=true
