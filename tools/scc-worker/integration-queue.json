@@ -1,0 +1,76 @@
+{
+  "version": 2,
+  "policy": {
+    "production": false,
+    "paidFallback": false,
+    "privateSourceExternalTransfer": false,
+    "requireTests": true
+  },
+  "tasks": [
+    {
+      "id": "SCC-INT-001",
+      "title": "Factory card Notion reconciliation",
+      "status": "ready",
+      "worker": "Pullfrog",
+      "reviewers": [
+        "Agency Agents",
+        "Playwright"
+      ],
+      "acceptance": [
+        "Identify actual source and schema",
+        "Reconcile last visit, trial, sample, supplier, dosage and capacity",
+        "Regression and isolated preview evidence"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "SCC-INT-002",
+      "title": "FreeLLMAPI compatibility and zero-cost routing",
+      "status": "ready",
+      "worker": "Open SWE",
+      "acceptance": [
+        "Verify license and provider privacy",
+        "Synthetic zero-cost response",
+        "Fail closed on paid fallback"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "SCC-INT-003",
+      "title": "Autonomous queue execution and isolated review",
+      "status": "blocked",
+      "worker": "OpenHands",
+      "dependencies": [
+        "SCC-INT-001",
+        "SCC-INT-002"
+      ],
+      "acceptance": [
+        "Claim task once",
+        "Test and review candidate",
+        "Record evidence in Notion"
+      ]
+    },
+    {
+      "id": "SCC-INT-004",
+      "title": "Health probe recognizes text-part model responses",
+      "status": "ready",
+      "worker": "Aider",
+      "reviewers": [
+        "AI Auditor",
+        "Pullfrog"
+      ],
+      "repairWorker": "Native Codex",
+      "dependencies": [],
+      "sourcePR": 48,
+      "sourceRun": 46125672691,
+      "sourceCommit": "b6758d2faf75fa686451c9c5269611b2140eb483",
+      "maxRepairs": 1,
+      "acceptance": [
+        "Keep Aider token budget at 2048",
+        "Recognize non-empty string and text parts only",
+        "Reject empty and reasoning-only content",
+        "No private CRM data, paid fallback or production change"
+      ]
+    }
+  ]
+}
