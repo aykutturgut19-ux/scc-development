@@ -1,5 +1,5 @@
 name: Issue 59 native MCP anonymous fixture
-# Final targeted RNG DAC repair: private mode-0400 device; stop on any negative test failure.
+# Single narrow-root acceptance: owner confirms no payment method; $5.49 included compute observed. No model calls.
 on:
   push:
     branches: [development/issue59-tool-pilot-20261129]
