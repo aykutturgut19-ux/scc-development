@@ -9,6 +9,16 @@
     "sha256": "213191984f1c8f29e968783774b5949d713fd54f2c01b0ee8fba4b7db73019bf",
     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12194008/fullTextXML"
   },
+  "PMC12526774": {
+    "bytes": 165761,
+    "doi": "10.3390/polym17192698",
+    "format": "JATS XML",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "pmcid": "PMC12526774",
+    "scope": "article text; external figures/supplements not downloaded",
+    "sha256": "4332b7c5e5975e3e12d55bfc917a0347e2a8e268db0f24da42adbab56fd0eda7",
+    "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12526774/fullTextXML"
+  },
   "PMC12899161": {
     "bytes": 212800,
     "doi": "10.3390/polym18030326",
