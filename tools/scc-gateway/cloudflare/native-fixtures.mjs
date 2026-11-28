@@ -1,5 +1,7 @@
 import {cloudflareFetch} from './safe-fetch.mjs';
-import {retryUntil} from './quota-core.mjs';
+import {retryUntil,earliestRetry} from './quota-core.mjs';
+import {nativeCloudflare} from './native-cloudflare.mjs';
+import {eligible as cfEligible} from './workers-ai-fallback.mjs';
 import {pullfrogPhase,validateFinding,outputResponse} from './pullfrog-output.mjs';
 export const workerNames=Object.freeze(['aider','codex','pullfrog','auditor']);
 const model='openai/gpt-oss-120b';
@@ -35,7 +37,14 @@ export async function runNative(input,{env,ledger,now=Date.now,fetcher=cloudflar
   return outputResponse({id:input.id,stream:input.stream,now:t,finding:{finding:'text_parts'},ack:true});
  }
  if(!ledger.claim(input.id,t))return failure(409,'duplicate_request');
- const q=ledger.reserve('groq',t);if(!q.ok){ledger.recordNative(input.id,input.worker,429,0,t);return failure(429,'free_quota_unavailable',0,String(Math.max(1,Math.ceil((q.retryAt-t)/1000))))}
+ const q=ledger.reserve('groq',t);if(!q.ok){
+  if(cfEligible(env)&&env.SCC_CF_NATIVE_FREE_CONFIRMED==='true'){
+   const backup=await nativeCloudflare({input,env,ledger,now,fixture:fixtures[input.worker]});
+   if(backup.status===200){ledger.recordNative(input.id,input.worker,200,1,t,'cloudflare/ai');return backup;}
+   const retryAt=earliestRetry(q.retryAt,backup.retryAt);ledger.recordNative(input.id,input.worker,backup.status,backup.modelCalls,t,'cloudflare/ai');
+   return failure(backup.status,backup.error,backup.modelCalls,String(Math.max(1,Math.ceil((retryAt-now())/1000))));
+  }
+  ledger.recordNative(input.id,input.worker,429,0,t);return failure(429,'free_quota_unavailable',0,String(Math.max(1,Math.ceil((q.retryAt-t)/1000))))}
  const f=fixtures[input.worker],isResponses=f.protocol==='responses';
  const body=isResponses?{model,input:f.prompt,stream:input.stream,max_output_tokens:512,store:false}:{model,messages:[{role:'user',content:f.prompt}],stream:input.worker==='pullfrog'?false:input.stream,max_tokens:512,temperature:0,...(['pullfrog','auditor'].includes(input.worker)?{response_format:{type:'json_object'}}:{})};
  const endpoint='https://api.groq.com/openai/v1/'+f.protocol;

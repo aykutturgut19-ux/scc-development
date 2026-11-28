@@ -1,5 +1,5 @@
 import pool from '../router/free-pool.cjs';
-import {equalToken,validRequest,retryUntil} from './quota-core.mjs';
+import {equalToken,validRequest,retryUntil,earliestRetry} from './quota-core.mjs';
 import {verifyGithub} from './github-oidc.mjs';
 import {cloudflareFetch} from './safe-fetch.mjs';
 import {workersAi,eligible as workersAiEligible,providerId as cfProvider} from './workers-ai-fallback.mjs';
@@ -32,15 +32,15 @@ export async function runRole({req,env,ledger,fetcher=cloudflareFetch,now=Date.n
  const eligible=routes(e,now());let realCalls=0;let retryAt=0;let diagnostic=null;let backupReason=null;
  const fallback=async()=>{
   if(realCalls>=2||!workersAiEligible(env))return null;
-  const r=await workersAi({input:x,env,ledger,now});realCalls+=r.calls;retryAt=Math.max(retryAt,r.retryAt||0);backupReason=r.ok?null:r.reason;
+  const r=await workersAi({input:x,env,ledger,now});realCalls+=r.calls;retryAt=earliestRetry(retryAt,r.retryAt||0);backupReason=r.ok?null:r.reason;
   return r.ok?json({ok:true,role:x.role,...r.value,provider:cfProvider,modelCalls:realCalls}):null;
  };
- const limited=()=>json({ok:false,error:'free_quota_unavailable',modelCalls:realCalls,...(backupReason?{backupReason}:{})},429,{'retry-after':String(Math.max(1,Math.ceil((retryAt-now())/1000)))});
+ const limited=()=>json({ok:false,error:'free_quota_unavailable',modelCalls:realCalls,...(backupReason?{backupReason}:{})},429,{'retry-after':String(Math.max(1,Math.ceil(((retryAt||now()+60000)-now())/1000)))});
  const fail=(error='model_unavailable')=>json({ok:false,error,modelCalls:realCalls,...(diagnostic?{diagnostic}:{})},502);
  const restricted=async(url,opts)=>{
   const route=eligible.find(r=>r.url===url);if(!route)throw Error('denied_route');
   const q=ledger.reserve(route.id,now());
-  if(!q.ok){retryAt=Math.max(retryAt,q.retryAt);return json({},429,{'retry-after':String(Math.max(1,Math.ceil((q.retryAt-now())/1000)))})}
+  if(!q.ok){retryAt=earliestRetry(retryAt,q.retryAt);return json({},429,{'retry-after':String(Math.max(1,Math.ceil((q.retryAt-now())/1000)))})}
   // OpenRouter's free account is an independent quota bucket, never a paid fallback.
   if(route.id==='openrouter/free'){
    const body=JSON.parse(opts.body);if(body.model!=='openrouter/free')throw Error('denied_paid_route');
@@ -58,7 +58,7 @@ export async function runRole({req,env,ledger,fetcher=cloudflareFetch,now=Date.n
    let cost;try{cost=(await r.clone().json())?.usage?.cost}catch{}
    if(typeof cost!=='number'||cost!==0){ledger.block(route.id,now()+86400000);diagnostic={provider:route.id,stage:'response_schema'};throw Error('free_cost_unverified')}
   }
-  if(r.status===429){const until=retryUntil(r.headers.get('retry-after'),now());ledger.block(route.id,until);retryAt=Math.max(retryAt,until)}
+  if(r.status===429){const until=retryUntil(r.headers.get('retry-after'),now());ledger.block(route.id,until);retryAt=earliestRetry(retryAt,until)}
   return r;
  };
  try{
@@ -78,5 +78,5 @@ export async function runRole({req,env,ledger,fetcher=cloudflareFetch,now=Date.n
   const result=eligible.length?await createPool({env:e,fetcher:restricted,now})(x.role):null;
   if(!result)return await fallback()||limited();
   return json({ok:true,role:x.role,order:result.order,provider:result.provider,modelCalls:realCalls});
- }catch{return fail()}
+ }catch{const backup=await fallback();return backup||(retryAt>0?limited():fail())}
 }

@@ -8,6 +8,8 @@ export class QuotaLedger extends DurableObject {
   sql.exec('CREATE TABLE IF NOT EXISTS quota (provider TEXT PRIMARY KEY, day INTEGER NOT NULL, minute INTEGER NOT NULL, daily INTEGER NOT NULL, perMinute INTEGER NOT NULL, blockedUntil INTEGER NOT NULL)');
   sql.exec('CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, expires INTEGER NOT NULL)');
   sql.exec('CREATE TABLE IF NOT EXISTS native_receipts (id TEXT PRIMARY KEY, worker TEXT NOT NULL, status INTEGER NOT NULL, modelCalls INTEGER NOT NULL, expires INTEGER NOT NULL)');
+  // Additive migration: do not reset any prior provider quotas or receipts.
+  if(![...sql.exec('PRAGMA table_info(native_receipts)')].some(c=>c.name==='provider'))sql.exec("ALTER TABLE native_receipts ADD COLUMN provider TEXT NOT NULL DEFAULT 'groq'");
  }
  claim(id,now){return this.ctx.storage.transactionSync(()=>{
   const s=this.ctx.storage.sql;s.exec('DELETE FROM requests WHERE expires <= ?',now);
@@ -26,13 +28,13 @@ export class QuotaLedger extends DurableObject {
   this.ctx.storage.sql.exec('UPDATE quota SET blockedUntil = max(blockedUntil, ?) WHERE provider = ?',until,provider);
  })}
  async fetch(req){return runRole({req,env:this.env,ledger:this})}
- recordNative(id,worker,status,modelCalls,now){const s=this.ctx.storage.sql;s.exec('DELETE FROM native_receipts WHERE expires <= ?',now);s.exec('INSERT OR REPLACE INTO native_receipts VALUES (?,?,?,?,?)',id,worker,status,modelCalls,now+86400000);}
+ recordNative(id,worker,status,modelCalls,now,provider='groq'){if(!providers.includes(provider))throw Error('unknown_provider');const s=this.ctx.storage.sql;s.exec('DELETE FROM native_receipts WHERE expires <= ?',now);s.exec('INSERT OR REPLACE INTO native_receipts (id,worker,status,modelCalls,expires,provider) VALUES (?,?,?,?,?,?)',id,worker,status,modelCalls,now+86400000,provider);}
  async native(input,proof){
   if(!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY)||this.env.SCC_GITHUB_OIDC_ENABLED!=='true')return {status:401,contentType:'application/json',body:'{"error":"unauthorized"}'};
   if(!validNative(input))return {status:400,contentType:'application/json',body:'{"error":"invalid_native_fixture"}'};
   return runNative(input,{env:this.env,ledger:this});
  }
- readNativeReceipt(id,worker,now){const v=[...this.ctx.storage.sql.exec('SELECT worker,status,modelCalls FROM native_receipts WHERE id=? AND worker=? AND expires>?',id,worker,now)][0];return v?{...v,provider:'groq'}:null;}
+ readNativeReceipt(id,worker,now){const v=[...this.ctx.storage.sql.exec('SELECT worker,status,modelCalls,provider FROM native_receipts WHERE id=? AND worker=? AND expires>?',id,worker,now)][0];return v?{...v}:null;}
  async nativeReceipt(id,worker,proof){
   if(!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY)||this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!workerNames.includes(worker)||!/^[a-f0-9]{32}$/.test(id))return null;
   return this.readNativeReceipt(id,worker,Date.now());

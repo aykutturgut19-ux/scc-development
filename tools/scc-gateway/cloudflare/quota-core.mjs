@@ -1,9 +1,11 @@
 // Central, account-wide quota ledger. No prompt, secret or customer data stored.
 export const providers=['groq','openrouter/free','cloudflare/ai'];
 export const policy=Object.freeze({minute:1,day:20,leaseMs:60_000});
+export function earliestRetry(current,candidate){return Number.isFinite(candidate)&&candidate>0?(current>0?Math.min(current,candidate):candidate):current;}
 export function retryUntil(value,now){
  const ms=typeof value==='string'&&/^\d+$/.test(value)?Number(value)*1000:typeof value==='string'?Date.parse(value)-now:0;
- return now+Math.max(600_000,Number.isFinite(ms)?ms:0);
+ // Honor explicit upstream Retry-After; unknown quota reasons retain conservative 10min cooldown.
+ return now+(Number.isFinite(ms)&&ms>0?Math.max(1000,ms):600_000);
 }
 export function reserveState(state,now){
  const day=Math.floor(now/86400000),minute=Math.floor(now/60000);

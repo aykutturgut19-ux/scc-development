@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {reserveState,retryUntil,validRequest} from './quota-core.mjs';
+import {reserveState,retryUntil,validRequest,earliestRetry} from './quota-core.mjs';
 import {runRole} from './gateway.mjs';
 const t=Date.parse('2026-11-28T00:00:01Z'),key='a'.repeat(64),env={SCC_GATEWAY_ACCESS_KEY:key,SCC_FREE_GATEWAY_ENABLED:'true',SCC_FREE_BUDGET_VALID_UNTIL:'2026-11-30',SCC_GROQ_FREE_CONFIRMED:'true',SCC_GROQ_API_KEY:'synthetic-groq',SCC_OPENROUTER_FREE_CONFIRMED:'true',SCC_OPENROUTER_API_KEY:'synthetic-openrouter'};
 const req=(id,role='analyst',token=key,extra={})=>new Request('https://example.invalid/v1/role-order',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({id,role,...extra})});
@@ -15,7 +15,7 @@ r=await run(req('1'.repeat(32)),{...env,SCC_FREE_GATEWAY_ENABLED:'false'});asser
 r=await run(req('1'.repeat(32)),{...env,SCC_FREE_BUDGET_VALID_UNTIL:'2026-11-27'});assert.equal(r.status,503);
 r=await run(req('1'.repeat(32)));assert.equal(r.status,200);let j=await r.json();assert.equal(j.provider,'openrouter/free');assert.equal(j.modelCalls,2);
 r=await run(req('1'.repeat(32)));assert.equal(r.status,409);assert.equal(calls.length,2);
-r=await run(req('2'.repeat(32),'agent'));assert.equal(r.status,429);assert.equal(calls.length,2);
+r=await run(req('2'.repeat(32),'agent'));assert.equal(r.status,429);assert.equal(calls.length,2);assert.equal(r.headers.get('retry-after'),'59');
 r=await run(req('3'.repeat(32),'agent'),env,t+61000);assert.equal(r.status,200);j=await r.json();assert.equal(j.modelCalls,1);assert.equal(calls.length,3);
 assert.equal(states.get('groq').blockedUntil,t+1800000);
 let s;for(let i=0;i<20;i++){let x=reserveState(s,t+i*60000);assert(x.ok);s=x.state}
@@ -44,3 +44,9 @@ const structured={order:['coverage','activity','capacity']};
 for(const fixture of [{response:structured},{success:true,result:{response:structured}},{result:{response:structured}},{choices:[{message:{parsed:structured}}]},{choices:[{message:{content:JSON.stringify(structured)}}]},structured])assert.deepEqual(typeof extractStructured(fixture,false)==='string'?JSON.parse(extractStructured(fixture,false)):extractStructured(fixture,false),structured);
 for(const fixture of [{success:false,result:{response:structured}},{choices:[{finish_reason:'content_filter',message:{content:JSON.stringify(structured)}}]},{tool_calls:[{}]},{response:null},{}])assert.equal(extractStructured(fixture,false),null);
 console.log('SCC_WORKERS_AI_RESPONSE_ENVELOPE_CONTRACT_PASS');
+
+assert.equal(earliestRetry(t+86400000,t+60000),t+60000);
+assert.equal(earliestRetry(t+60000,t+86400000),t+60000);
+assert.equal(retryUntil('15',t),t+15000);
+assert.equal(retryUntil(null,t),t+600000);
+console.log('SCC_EARLIEST_ELIGIBLE_QUOTA_RETRY_PASS');

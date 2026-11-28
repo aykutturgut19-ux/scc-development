@@ -1,4 +1,4 @@
-name: SCC OIDC-only bridge and compact dashboard role schema
+name: SCC shared earliest quota and Workers AI native fixture expansion
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -29,6 +29,7 @@ jobs:
           node tools/scc-gateway/cloudflare/safe-fetch.test.mjs
           node tools/scc-gateway/cloudflare/vercel-role.test.mjs
           node tools/scc-gateway/cloudflare/native-fixtures.test.mjs
+          node tools/scc-gateway/cloudflare/native-cloudflare.test.mjs
           node tools/scc-roadmap-preview/role-advisor.test.cjs
           node tools/scc-gateway/cloudflare/oidc-triage.test.mjs
           node tools/scc-worker/wide-worker-adapter.cjs selftest
@@ -59,14 +60,14 @@ jobs:
           const list=await get('/scripts');a(Array.isArray(list.result)&&!(list.result_info?.total_pages>1));
           a(list.result.some(x=>x.id==='scc-private-free-gateway-test'));a(list.result.some(x=>x.id==='scc-private-gateway-bridge-test'));
           const d=await get('/scripts/scc-private-free-gateway-test/deployments');
-          a.deepEqual(d.result.deployments[0].versions,[{version_id:'7fc5cd0a-72a9-49eb-b62c-0a27ed8b5dfa',percentage:100}]);
+          a.deepEqual(d.result.deployments[0].versions,[{version_id:'c9328d03-747f-4029-986d-6e65b9168cfc',percentage:100}]);
           const route=await get('/scripts/scc-private-free-gateway-test/subdomain');a.equal(route.result.enabled,false);a.equal(route.result.previews_enabled,false);
           const bridge=await get('/scripts/scc-private-gateway-bridge-test/deployments');
-          a.deepEqual(bridge.result.deployments[0].versions,[{version_id:'94b236b1-fb92-46f0-9383-2aee9a3307d2',percentage:100}]);
+          a.deepEqual(bridge.result.deployments[0].versions,[{version_id:'8f232884-1e6b-415e-b6a4-53c3d543c1ed',percentage:100}]);
           const br=await get('/scripts/scc-private-gateway-bridge-test/subdomain');a.equal(br.result.enabled,true);a.equal(br.result.previews_enabled,false);
           const sub=(await get('/subdomain')).result.subdomain;a(/^[a-z0-9-]{1,63}$/.test(sub));
           const cfg=fs.readFileSync('wrangler.toml','utf8');a(cfg.includes('workers_dev = false')&&cfg.includes('preview_urls = false')&&cfg.includes('SCC_OPENROUTER_FREE_CONFIRMED = "false"'));
-          fs.writeFileSync('wrangler.live.toml',cfg.replace('SCC_FREE_GATEWAY_ENABLED = "false"','SCC_FREE_GATEWAY_ENABLED = "true"').replace('SCC_GROQ_FREE_CONFIRMED = "false"','SCC_GROQ_FREE_CONFIRMED = "true"').replace('SCC_FREE_BUDGET_VALID_UNTIL = ""','SCC_FREE_BUDGET_VALID_UNTIL = "'+date+'"\nSCC_GITHUB_OIDC_ENABLED = "true"\nSCC_CF_AI_FREE_CONFIRMED = "true"')+'\n[ai]\nbinding = "AI"\n');
+          fs.writeFileSync('wrangler.live.toml',cfg.replace('SCC_FREE_GATEWAY_ENABLED = "false"','SCC_FREE_GATEWAY_ENABLED = "true"').replace('SCC_GROQ_FREE_CONFIRMED = "false"','SCC_GROQ_FREE_CONFIRMED = "true"').replace('SCC_FREE_BUDGET_VALID_UNTIL = ""','SCC_FREE_BUDGET_VALID_UNTIL = "'+date+'"\nSCC_GITHUB_OIDC_ENABLED = "true"\nSCC_CF_AI_FREE_CONFIRMED = "true"\nSCC_CF_NATIVE_FREE_CONFIRMED = "true"')+'\n[ai]\nbinding = "AI"\n');
           fs.writeFileSync(process.env.RUNNER_TEMP+'/scc-bridge-create-authorized','yes');
           fs.appendFileSync(process.env.GITHUB_OUTPUT,'gateway_url=https://scc-private-gateway-bridge-test.'+sub+'.workers.dev/v1/triage\n');
           console.log('SCC_CF_EXACT_CLOSED_CORE_VERIFIED');
@@ -93,8 +94,8 @@ jobs:
         run: |
           if test -f "$RUNNER_TEMP/scc-bridge-create-authorized"; then
             cd tools/scc-gateway/cloudflare
-            npx --offline --yes wrangler@4.168.0 rollback 94b236b1-fb92-46f0-9383-2aee9a3307d2 --config wrangler.bridge.toml --yes --message 'SCC free pool regression rollback'
-            npx --offline --yes wrangler@4.168.0 rollback 7fc5cd0a-72a9-49eb-b62c-0a27ed8b5dfa --config wrangler.toml --yes --message 'SCC free pool regression rollback'
+            npx --offline --yes wrangler@4.168.0 rollback 8f232884-1e6b-415e-b6a4-53c3d543c1ed --config wrangler.bridge.toml --yes --message 'SCC free pool regression rollback'
+            npx --offline --yes wrangler@4.168.0 rollback c9328d03-747f-4029-986d-6e65b9168cfc --config wrangler.toml --yes --message 'SCC free pool regression rollback'
           fi
   live-probe:
     needs: deploy
@@ -155,5 +156,5 @@ jobs:
           WRANGLER_SEND_METRICS: 'false'
         run: |
           cd tools/scc-gateway/cloudflare
-          npx --yes wrangler@4.168.0 rollback 94b236b1-fb92-46f0-9383-2aee9a3307d2 --config wrangler.bridge.toml --yes --message 'SCC free pool live regression rollback'
-          npx --offline --yes wrangler@4.168.0 rollback 7fc5cd0a-72a9-49eb-b62c-0a27ed8b5dfa --config wrangler.toml --yes --message 'SCC free pool live regression rollback'
+          npx --yes wrangler@4.168.0 rollback 8f232884-1e6b-415e-b6a4-53c3d543c1ed --config wrangler.bridge.toml --yes --message 'SCC free pool live regression rollback'
+          npx --offline --yes wrangler@4.168.0 rollback c9328d03-747f-4029-986d-6e65b9168cfc --config wrangler.toml --yes --message 'SCC free pool live regression rollback'
