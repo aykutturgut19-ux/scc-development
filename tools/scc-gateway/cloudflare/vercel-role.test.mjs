@@ -17,7 +17,7 @@ const key='b'.repeat(64),env={SCC_GITHUB_OIDC_ENABLED:'true',SCC_BRIDGE_INTERNAL
 let state,ids=new Set(),calls=0;
 const ledger={claim(id){if(ids.has(id))return false;ids.add(id);return true},reserve(provider,now){assert.equal(provider,'groq');const r=reserveState(state,now);if(r.ok)state=r.state;return r},block(){throw Error('unexpected')}};
 const provider=async(url,o)=>{calls++;assert.equal(url,'https://api.groq.com/openai/v1/chat/completions');const b=JSON.parse(o.body);const triage=b.messages[0].content.includes('Classify');return new Response(JSON.stringify({choices:[{message:{content:triage?'{"finding":"unknown","next":"manual_review"}':'{"order":["coverage","activity","capacity"]}'}}]}))};
-const central={SCC_PREVIEW_CENTRAL_GATEWAY_URL:'https://scc-private-gateway-bridge-test.example.workers.dev/v1/role-order'};
+const central={VERCEL_ENV:'preview',SCC_PREVIEW_CENTRAL_GATEWAY_URL:'https://scc-private-gateway-bridge-test.example.workers.dev/v1/role-order'};
 const r=client.createCentralRole({env:central,fetcher:async(url,o)=>{assert.equal(o.headers.Authorization,'Bearer '+token);assert.equal(new URL(url).pathname,'/v1/role-order');assert.deepEqual(Object.keys(JSON.parse(o.body)).sort(),['id','role']);return runRole({req:new Request('https://private.invalid/v1/role-order',{method:'POST',headers:{'content-type':'application/json','x-scc-bridge-auth':key},body:o.body}),env,ledger,now:()=>t,fetcher:provider})}});
 assert.equal((await r('analyst',token)).provider,'groq');assert.equal(calls,1);
 const triageReq=new Request('https://private.invalid/v1/triage',{method:'POST',headers:{'content-type':'application/json','x-scc-bridge-auth':key},body:JSON.stringify({id:'3'.repeat(32),role:'triage',area:'security',priority:100})});
