@@ -20,7 +20,7 @@ const access=await loadToken(env,fetcher),headers={Authorization:'Bearer '+acces
  const init=await rpc('initialize',{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'SCC central role runtime',version:'1'}},1);headers['MCP-Protocol-Version']=init.protocolVersion;
  await rpc('notifications/initialized',{},null);const list=await rpc('tools/list',{},2);return {rpc,tools:list.tools||[]};
 }
-async function readFactoryContext({env=process.env,fetcher=fetch,loadToken=token}={}){
+async function readFactoryContext({env=process.env,fetcher=fetch,loadToken,logger=()=>{},authFactory=createAuth}={}){
  assertRole('analyst');
  const {views,build}=require('../scc-gateway/factory-context.cjs');
  const auth=loadToken?{initial:()=>loadToken(env,fetcher),on401:async()=>{throw Error('notion_http_401')}}:await authFactory({env,fetcher,logger});
