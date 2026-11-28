@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const {routes,createPool}=require('../scc-gateway/router/free-pool.cjs');
+const {endpoint,createCentralRole}=require('./central-role-client.cjs');
 const keys=['coverage','activity','capacity'];
 const choices={analyst:['coverage','activity','capacity'],agent:['coverage','capacity','activity']};
 function localContext(data){
@@ -20,17 +21,17 @@ function render(role,x,order,provider){
  const actions={coverage:'Eksik tedarikçi ve veri kapsamı kayıtlarını kaynak kartından doğrula.',activity:'Tamamlanan ve planlanan aktiviteleri ayrı takip et; son numune ve deneme sonuçlarını gözden geçir.',capacity:'Kapasite ve üretim tahmini eksik olan tesisleri kontrol et; gerçekleşen üretim ile tahmini ayır.'};
  return (role==='analyst'?'AI Analist — kaynaklı durum değerlendirmesi':'AI Agent — salt okunur aksiyon önerisi')+'\n\n'+order.map(k=>blocks[k]+(role==='agent'?'\nÖneri: '+actions[k]:'')).join('\n\n')+'\n\nKaynak: canlı Notion. Sayısal değerler sunucuda hesaplandı. '+(provider?'Model yalnız genel bölüm sırasını önerdi; özel kayıtlar dış sağlayıcıya gönderilmedi.':'Ücretsiz model kotası dolu; değerlendirme sabit yerel kurallar ile oluşturuldu. Harici AI yanıtı değildir.')+' Herhangi bir kayıt değiştirilmedi.';
 }
-function configured(env,now=Date.now()){const enabled=env.SCC_PREVIEW_FREE_AI_ENABLED===undefined?env.SCC_FREE_AI_ENABLED==='true':env.SCC_PREVIEW_FREE_AI_ENABLED==='true';return env.VERCEL_ENV==='preview'&&enabled&&routes(env,now).length>0}
+function configured(env,now=Date.now()){const enabled=env.SCC_PREVIEW_FREE_AI_ENABLED===undefined?env.SCC_FREE_AI_ENABLED==='true':env.SCC_PREVIEW_FREE_AI_ENABLED==='true';return env.VERCEL_ENV==='preview'&&enabled&&(env.SCC_PREVIEW_CENTRAL_GATEWAY_ENABLED==='true'?Boolean(endpoint(env)):routes(env,now).length>0)}
 function createAdvisor({env=process.env,fetcher=fetch,now=Date.now}={}){
- const cache=new Map(),pending=new Map(),pool=createPool({env,fetcher,now});
+ const cache=new Map(),pending=new Map(),central=env.SCC_PREVIEW_CENTRAL_GATEWAY_ENABLED==='true',pool=central?createCentralRole({env,fetcher}):createPool({env,fetcher,now});
  const localResult=(role,local)=>({ok:true,role,source:'notion_mcp',answer:render(role,local,choices[role],null),mode:'local_quota_fallback',provider:null,reason:'model_http_429',writes:0});
- return async(role,data)=>{
+ return async(role,data,{oidcToken}={})=>{
   if(!Object.hasOwn(choices,role))throw Error('invalid_role');
   if(!configured(env,now()))throw Error('model_not_configured');
   const local=localContext(data),old=cache.get(role);let selected=old&&now()<old.expires?old:null;
-  if(!selected){if(!pending.has(role)){pending.set(role,(async()=>{const x=await pool(role);if(!x)return null;const entry={...x,expires:now()+600000};cache.set(role,entry);return entry;})().finally(()=>pending.delete(role)));}selected=await pending.get(role);}
+  if(!selected){if(!pending.has(role)){pending.set(role,(async()=>{const x=await pool(role,oidcToken);if(!x)return null;const entry={...x,expires:now()+600000};cache.set(role,entry);return entry;})().finally(()=>pending.delete(role)));}selected=await pending.get(role);}
   if(!selected)return localResult(role,local);
-  return {ok:true,role,source:'notion_mcp',answer:render(role,local,selected.order,selected.provider),mode:'model_assisted_local_analysis',provider:selected.provider,writes:0};
+  return {ok:true,role,source:'notion_mcp',answer:render(role,local,selected.order,selected.provider),mode:'model_assisted_local_analysis',provider:selected.provider,...(central?{transport:'central_gateway'}:{}),writes:0};
  };
 }
 module.exports={createAdvisor,configured,localContext};
