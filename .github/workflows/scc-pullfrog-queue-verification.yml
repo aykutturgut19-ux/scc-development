@@ -55,14 +55,14 @@ jobs:
         uses: pullfrog/pullfrog@19ed08a1c60d607423b3096ae625ddb70bc161ca
         with:
           cwd: pilot
-          model: groq/openai/gpt-oss-120b
+          model: openrouter/openrouter/free
           timeout: 3m
           push: disabled
           shell: disabled
           prompt: 'Act as the queue router for SCC-INT-004. Anonymous regression results: plain pass, text parts fail, reasoning-only pass, empty pass, mixed text/reasoning fail, null pass. Choose the repair category from text_parts, quota, no_repair. Choose the worker from Native Codex, Aider, none. Require independent retesting for any repair. Use set_output to return the JSON fields category, worker, retest. Do not access other tools, source, secrets or data.'
           output_schema: '{"type":"object","properties":{"category":{"type":"string","enum":["text_parts","quota","no_repair"]},"worker":{"type":"string","enum":["Native Codex","Aider","none"]},"retest":{"type":"boolean"}},"required":["category","worker","retest"],"additionalProperties":false}'
         env:
-          GROQ_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
       - name: Validate bounded routing decision
         id: verify
         env:
