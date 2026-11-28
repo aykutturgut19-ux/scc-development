@@ -232,13 +232,15 @@
       "runtimeEvidence": {
         "id": "legacy-phase4-browser",
         "status": "fail",
-        "exit": 1,
-        "diagnostics": [
-          "assertion"
-        ],
-        "reason": "assertion_or_runtime_failure",
-        "run": "46133709048",
-        "runner": "ubuntu-24.04"
+        "run": "46138519189",
+        "runner": "ubuntu-22.04",
+        "stage": "live_detail",
+        "reason": "locator_timeout"
+      },
+      "generalDispatchEvidence": {
+        "run": "46138715092",
+        "fingerprint": "3fdd81ba6869fba411f0193fbd1c2276980c81ca5a04b30cf69749ef23ad8fcb",
+        "state": "scope_required"
       }
     },
     "wide-current-dashboard-browser": {
@@ -1074,7 +1076,10 @@
       "visual-layout",
       "synthetic-dashboard-browser",
       "current-dashboard-browser"
-    ]
+    ],
+    "roadmap6Run": "46138707984",
+    "roadmap6Status": "in_progress",
+    "lastFailureRun": "46138519189"
   },
   "roadmapExecution": {
     "date": "2026-11-28",
@@ -1497,6 +1502,136 @@
       "paidFallback": false,
       "generalDispatch": "not_verified",
       "invoiceVerified": false
+    },
+    "productionWrites": 0
+  },
+  "generalDispatch": {
+    "3fdd81ba6869fba411f0193fbd1c2276980c81ca5a04b30cf69749ef23ad8fcb": {
+      "state": "scope_required",
+      "task": {
+        "id": "wide-legacy-phase4-browser",
+        "check": "legacy-phase4-browser",
+        "area": "dashboard",
+        "priority": 85,
+        "worker": "Native Codex",
+        "repairWorker": "Aider",
+        "reviewer": "AI Auditor",
+        "run": "46138519189",
+        "commit": "654c81bf398f7bcc960e2e5f3d85bd95083aa10b",
+        "fingerprint": "3fdd81ba6869fba411f0193fbd1c2276980c81ca5a04b30cf69749ef23ad8fcb",
+        "mode": "anonymous_triage_then_scope_required"
+      },
+      "triage": {
+        "state": "triaged",
+        "modelCalls": 1,
+        "task": "wide-legacy-phase4-browser",
+        "worker": "Native Codex",
+        "repairWorker": "Aider",
+        "reviewer": "AI Auditor",
+        "finding": "unknown",
+        "next": "manual_review",
+        "source": "model_triage_only",
+        "productionWrites": 0,
+        "codeExecuted": false
+      },
+      "modelCalls": 1,
+      "productionWrites": 0,
+      "execution": "no_unreviewed_patch",
+      "next": "register_exact_fixture_and_independent_regression",
+      "workflowRun": "46138715092",
+      "job": "140959680692",
+      "recordedAt": "2026-11-28"
+    }
+  },
+  "roadmapExecution6": {
+    "date": "2026-11-28",
+    "preview": {
+      "deploymentId": "dpl_42wVxsjN2StAmyZNX19eiR1MUwQn",
+      "url": "https://scc-master-dashboard-integration-9pgs29rr9-aykutturgut19-5511.vercel.app",
+      "ready": true,
+      "sourceCommit": "654c81bf398f7bcc960e2e5f3d85bd95083aa10b",
+      "ssoAllDeployments": true,
+      "authenticatedBrowserVerified": false,
+      "liveCapacityContract": "pass",
+      "roleContract": "pass",
+      "contractRun": "46138401848",
+      "aiMode": "model_assisted_local_analysis",
+      "actualRoleResponseVerified": false,
+      "privateDataSentToModel": false,
+      "productionWrites": 0
+    },
+    "capacity": {
+      "sourceRows": 255,
+      "sourceFactories": 85,
+      "sourceYears": [
+        2024,
+        2025,
+        2026
+      ],
+      "scope": "exact mapped factory identities",
+      "capacityCountPerYear": 61,
+      "productionCountPerYear": 55,
+      "allSourceProduction": {
+        "2024": 79588686.01020883,
+        "2025": 87307651.71814963,
+        "2026": 54998939.49644963
+      },
+      "periodEndMonth": {
+        "2024": 12,
+        "2025": 12,
+        "2026": 8
+      },
+      "nullPreserved": true,
+      "scopeTotalsInPreviewNotYetVerified": true
+    },
+    "research": {
+      "newSources": 10,
+      "newFindings": 82,
+      "totalSources": 55,
+      "totalFindings": 496,
+      "formulations": 5,
+      "experiments": 11,
+      "results": 50,
+      "privateSchema": true,
+      "indexedSources": 8,
+      "abstractSources": 1,
+      "fullTextSections": 1,
+      "fullTextComplete": false
+    },
+    "runtime": {
+      "distinctVerified": 31,
+      "total": 32,
+      "unresolved": [
+        "legacy-phase4-browser"
+      ],
+      "lastFailureRun": "46138519189",
+      "latestRetryRun": "46138707984",
+      "latestRetryStatus": "in_progress",
+      "sandboxRelaxed": false,
+      "fix": "normalized exact ID and explicit render state; close old detail before ambiguous/unmatched picker; precise test stages"
+    },
+    "worker": {
+      "generalRouteContract": "pass",
+      "actualDispatchRun": "46138715092",
+      "task": "wide-legacy-phase4-browser",
+      "modelCalls": 1,
+      "state": "scope_required",
+      "triage": {
+        "state": "triaged",
+        "modelCalls": 1,
+        "task": "wide-legacy-phase4-browser",
+        "worker": "Native Codex",
+        "repairWorker": "Aider",
+        "reviewer": "AI Auditor",
+        "finding": "unknown",
+        "next": "manual_review",
+        "source": "model_triage_only",
+        "productionWrites": 0,
+        "codeExecuted": false
+      },
+      "actualNativeGeneralRepair": "not_verified",
+      "schedule": "previous_main_offline_scan_only",
+      "paidFallback": false
     },
     "productionWrites": 0
   }
