@@ -1,7 +1,34 @@
 {
   "version": 1,
-  "tasks": {},
-  "history": [],
+  "tasks": {
+    "groq-dispatch-available-models": {
+      "id": "groq-dispatch-available-models",
+      "priority": 90,
+      "worker": "Aider",
+      "fingerprint": "8e109c01a916b3b6d39754f74730bff415edce0b21496b917f8ab23dde46a5ae",
+      "description": "CLI model selection ignores provider availability",
+      "state": "claimed",
+      "attempts": 1,
+      "run": "46127599813"
+    },
+    "groq-null-model-record": {
+      "id": "groq-null-model-record",
+      "priority": 60,
+      "worker": "Native Codex",
+      "fingerprint": "85809204b1a8a6db53f1439d09b114ebabfad3e555b0dce17997a2cdf5500878",
+      "description": "Null provider model record aborts preflight",
+      "state": "ready",
+      "attempts": 0
+    }
+  },
+  "history": [
+    {
+      "id": "groq-dispatch-available-models",
+      "event": "claimed",
+      "run": "46127599813",
+      "attempt": 1
+    }
+  ],
   "policy": {
     "maxTasksPerRun": 1,
     "maxAttempts": 2,
