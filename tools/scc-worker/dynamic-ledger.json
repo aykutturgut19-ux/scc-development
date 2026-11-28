@@ -136,18 +136,10 @@
       "checkStatus": "inconclusive",
       "dispatchMode": "requires_scoped_adapter",
       "runtimeEvidence": {
-        "id": "taste-full",
-        "status": "fail",
-        "exit": 0,
-        "diagnostics": [],
-        "reportFlags": {
-          "operational": true,
-          "timeout": false,
-          "quick_mode": false
-        },
-        "reason": "assertion_or_runtime_failure",
-        "run": "46133709048",
-        "runner": "ubuntu-24.04"
+        "run": "46134858445",
+        "status": "pass",
+        "recordedAt": "2026-11-28",
+        "scope": "specific_runtime_test"
       }
     },
     "wide-taste-layout": {
@@ -164,13 +156,10 @@
       "checkStatus": "inconclusive",
       "dispatchMode": "requires_scoped_adapter",
       "runtimeEvidence": {
-        "id": "taste-layout",
-        "status": "fail",
-        "exit": 0,
-        "diagnostics": [],
-        "reason": "assertion_or_runtime_failure",
-        "run": "46133709048",
-        "runner": "ubuntu-24.04"
+        "run": "46134858445",
+        "status": "pass",
+        "recordedAt": "2026-11-28",
+        "scope": "specific_runtime_test"
       }
     },
     "wide-three-animation": {
@@ -187,19 +176,10 @@
       "checkStatus": "inconclusive",
       "dispatchMode": "requires_scoped_adapter",
       "runtimeEvidence": {
-        "id": "three-animation",
-        "status": "fail",
-        "exit": 1,
-        "diagnostics": [
-          "chromium_launch",
-          "chromium_sandbox"
-        ],
-        "reportFlags": {
-          "passed": false
-        },
-        "reason": "sandbox_denied",
-        "run": "46133709048",
-        "runner": "ubuntu-24.04"
+        "run": "46134858445",
+        "status": "pass",
+        "recordedAt": "2026-11-28",
+        "scope": "specific_runtime_test"
       }
     },
     "wide-visual-layout": {
@@ -216,16 +196,10 @@
       "checkStatus": "inconclusive",
       "dispatchMode": "requires_scoped_adapter",
       "runtimeEvidence": {
-        "id": "visual-layout",
-        "status": "fail",
-        "exit": 1,
-        "diagnostics": [
-          "chromium_launch",
-          "chromium_sandbox"
-        ],
-        "reason": "sandbox_denied",
-        "run": "46133709048",
-        "runner": "ubuntu-24.04"
+        "run": "46134858445",
+        "status": "pass",
+        "recordedAt": "2026-11-28",
+        "scope": "specific_runtime_test"
       }
     },
     "wide-synthetic-dashboard-browser": {
@@ -242,16 +216,10 @@
       "checkStatus": "inconclusive",
       "dispatchMode": "requires_scoped_adapter",
       "runtimeEvidence": {
-        "id": "synthetic-dashboard-browser",
-        "status": "fail",
-        "exit": 1,
-        "diagnostics": [
-          "chromium_launch",
-          "chromium_sandbox"
-        ],
-        "reason": "sandbox_denied",
-        "run": "46133709048",
-        "runner": "ubuntu-24.04"
+        "run": "46134858445",
+        "status": "pass",
+        "recordedAt": "2026-11-28",
+        "scope": "specific_runtime_test"
       }
     },
     "wide-legacy-phase4-browser": {
@@ -293,16 +261,10 @@
       "checkStatus": "inconclusive",
       "dispatchMode": "requires_scoped_adapter",
       "runtimeEvidence": {
-        "id": "current-dashboard-browser",
-        "status": "fail",
-        "exit": 1,
-        "diagnostics": [
-          "chromium_launch",
-          "chromium_sandbox"
-        ],
-        "reason": "sandbox_denied",
-        "run": "46133709048",
-        "runner": "ubuntu-24.04"
+        "run": "46134858445",
+        "status": "pass",
+        "recordedAt": "2026-11-28",
+        "scope": "specific_runtime_test"
       }
     },
     "wide-coordinator-isolation": {
@@ -913,7 +875,7 @@
         "reason": "assertion_or_runtime_failure"
       }
     ],
-    "distinctVerified": 24,
+    "distinctVerified": 30,
     "distinctTotal": 32,
     "compatibleRetryRun": "46131888623",
     "compatibleRetryStatus": "failed",
@@ -1015,9 +977,8 @@
       }
     ],
     "latestBlockers": [
-      "locked browser libraries require newer GLIBC than Ubuntu 22.04",
-      "legacy dashboard fixture assertion",
-      "three design report contracts"
+      "impeccable runtime result",
+      "legacy browser interaction"
     ],
     "roadmap3Run": "46133709048",
     "roadmap3Status": "completed_failed_eight_unresolved",
@@ -1110,7 +1071,17 @@
       }
     ],
     "roadmap4Run": "46134858445",
-    "roadmap4Status": "in_progress"
+    "roadmap4Status": "completed_six_of_eight_passed",
+    "roadmap5Run": "46137490742",
+    "roadmap5Status": "in_progress",
+    "lastVerifiedNewChecks": [
+      "taste-full",
+      "taste-layout",
+      "three-animation",
+      "visual-layout",
+      "synthetic-dashboard-browser",
+      "current-dashboard-browser"
+    ]
   },
   "roadmapExecution": {
     "date": "2026-11-28",
@@ -1444,5 +1415,75 @@
       ],
       "status": "verified_preview"
     }
+  },
+  "roadmapExecution5": {
+    "date": "2026-11-28",
+    "preview": {
+      "deploymentId": "dpl_AYTop4P5weDZ3JMNoRvctep9jhDV",
+      "url": "https://scc-master-dashboard-integration-8eubz7mom-aykutturgut19-5511.vercel.app",
+      "sourceCommit": "b4402e2ef3c5a216b4195cc5193ee460c8558a73",
+      "mode": "live_notion_main_design_configured",
+      "ready": true,
+      "ssoAllDeployments": true,
+      "authenticatedBrowserVerified": false,
+      "contractRun": "46137193968",
+      "previousPreviewPreserved": true,
+      "rawResearchExposed": false,
+      "aiRoleCalls": "blocked_preview_read_only",
+      "referenceCharts": "dated_source"
+    },
+    "research": {
+      "newSources": 10,
+      "newFindings": 59,
+      "totalSources": 45,
+      "totalFindings": 414,
+      "formulations": 5,
+      "materials": 12,
+      "components": 14,
+      "experiments": 11,
+      "fieldExperiments": 7,
+      "labExperiments": 4,
+      "results": 50,
+      "privateSchema": true,
+      "fullTextComplete": false,
+      "newSourceFullTextSections": 2,
+      "newSourceIndexedOnly": 8
+    },
+    "runtime": {
+      "previousRun": "46134858445",
+      "newlyPassed": [
+        "taste-full",
+        "taste-layout",
+        "three-animation",
+        "visual-layout",
+        "synthetic-dashboard-browser",
+        "current-dashboard-browser"
+      ],
+      "distinctVerified": 30,
+      "total": 32,
+      "retryRun": "46137193968",
+      "latestRun": "46137490742",
+      "status": "in_progress",
+      "unresolved": [
+        "impeccable-browser",
+        "legacy-phase4-browser"
+      ],
+      "sandboxRelaxed": false
+    },
+    "worker": {
+      "run": "46137268161",
+      "scopedChainVerified": true,
+      "historicalAiderJob": "140919646116",
+      "historicalAuditorJob": "140921119972",
+      "historicalCodexJob": "140921163950",
+      "pullfrogJob": "140955324410",
+      "regressionJob": "140955723375",
+      "groqRejectedTokens": 12174,
+      "freeRoute": "openrouter/free",
+      "paidFallback": false,
+      "generalDispatch": "not_verified",
+      "invoiceVerified": false
+    },
+    "productionWrites": 0
   }
 }
