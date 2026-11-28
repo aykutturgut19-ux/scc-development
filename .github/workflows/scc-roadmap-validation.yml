@@ -1,4 +1,4 @@
-name: SCC roadmap contract and GLIBC-compatible runtime retry
+name: SCC roadmap 04 host-library sandbox and contract validation
 on:
   push:
     branches: [feature/scc-runtime-validation-20261128]
@@ -25,9 +25,10 @@ jobs:
           node tools/scc-gateway/test-notion-role-runtime.cjs
           node tools/scc-worker/wide-discovery.cjs selftest
           node tools/scc-worker/wide-worker-adapter.cjs selftest
+          node tools/scc-roadmap-preview/live-context-test.cjs
   runtime:
     if: github.ref == 'refs/heads/feature/scc-runtime-validation-20261128' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -37,7 +38,13 @@ jobs:
       - name: Verify runner compatibility without changing sandbox
         run: |
           set -euo pipefail
-          python3 -c 'import tomllib; print("SCC_TOML_RUNTIME_OK")'
+          py="$(find "${RUNNER_TOOL_CACHE:-/opt/hostedtoolcache}/Python" -maxdepth 4 -type f -name python3.12 -print | sort -V | tail -n 1)"
+          if [ -z "$py" ]; then py="$(command -v python3.12 || true)"; fi
+          test -n "$py"
+          "$py" -c 'import tomllib; print("SCC_TOML_RUNTIME_OK")'
+          mkdir -p "$RUNNER_TEMP/scc-runtime-bin"
+          ln -s "$py" "$RUNNER_TEMP/scc-runtime-bin/python3"
+          echo "$RUNNER_TEMP/scc-runtime-bin" >> "$GITHUB_PATH"
           node -e 'if(+process.versions.node.split(".")[0]<22) process.exit(1)'
           ldd --version | head -n1
       - name: Restore reviewed runtime in disposable checkout
@@ -70,6 +77,13 @@ jobs:
           fi
           echo "full=$full" >> "$GITHUB_OUTPUT"
           echo "browser=$browser" >> "$GITHUB_OUTPUT"
+      - name: Probe exact locked Chromium with trusted Ubuntu host libraries
+        run: |
+          set -euo pipefail
+          cd /opt/scc-validation/repo
+          env -i PATH="$PATH" HOME=/tmp CI=true SCC_CHROME_HOST_LIBS=1 tools/browser/chrome-safe --version
+          sudo unshare --net -- bash -c 'ip link set lo up; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp CI=true SCC_CHROME_HOST_LIBS=1 python3 tools/browser/test-guard.py' _ "$(id -un)" "$PATH"
+          echo SCC_HOST_CHROMIUM_HASH_AND_FLAGS_OK
       - name: Test all registered runtime checks with loopback-only network
         env:
           FULL: ${{ steps.setup.outputs.full }}
@@ -77,7 +91,7 @@ jobs:
         run: |
           set -euo pipefail
           cd /opt/scc-validation/repo
-          sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp PYTHONDONTWRITEBYTECODE=1 python3 tools/scc-worker/runtime-validation.py "$3" "$4" "$5" impeccable-browser taste-full taste-layout three-animation visual-layout synthetic-dashboard-browser legacy-phase4-browser current-dashboard-browser' _ "$(id -un)" "$PATH" "$RUNNER_TEMP/runtime.json" "$FULL" "$BROWSER"
+          sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp PYTHONDONTWRITEBYTECODE=1 SCC_CHROME_HOST_LIBS=1 python3 tools/scc-worker/runtime-validation.py "$3" "$4" "$5" impeccable-browser taste-full taste-layout three-animation visual-layout synthetic-dashboard-browser legacy-phase4-browser current-dashboard-browser' _ "$(id -un)" "$PATH" "$RUNNER_TEMP/runtime.json" "$FULL" "$BROWSER"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
