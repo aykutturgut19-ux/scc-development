@@ -18,6 +18,7 @@ jobs:
         run: |
           set -euo pipefail
           node tools/scc-roadmap-preview/context-contract.cjs
+          node tools/scc-roadmap-preview/live-context-test.cjs
           node --check tools/scc-roadmap-preview/roadmap.js
           node --check tools/examples/agency-agents/scc-master-dashboard-integration/phase4/browser.test.mjs
           node tools/scc-worker/wide-worker-adapter.cjs selftest
