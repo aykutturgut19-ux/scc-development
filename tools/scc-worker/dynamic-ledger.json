@@ -7,7 +7,7 @@
       "worker": "Aider",
       "fingerprint": "8e109c01a916b3b6d39754f74730bff415edce0b21496b917f8ab23dde46a5ae",
       "description": "CLI model selection ignores provider availability",
-      "state": "claimed",
+      "state": "blocked",
       "attempts": 1,
       "run": "46127599813"
     },
@@ -27,6 +27,12 @@
       "event": "claimed",
       "run": "46127599813",
       "attempt": 1
+    },
+    {
+      "id": "groq-dispatch-available-models",
+      "event": "blocked",
+      "run": "46127599813",
+      "pr": null
     }
   ],
   "policy": {
