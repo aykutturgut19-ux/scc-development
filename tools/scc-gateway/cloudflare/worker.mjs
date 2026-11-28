@@ -24,6 +24,13 @@ export class QuotaLedger extends DurableObject {
   this.ctx.storage.sql.exec('UPDATE quota SET blockedUntil = max(blockedUntil, ?) WHERE provider = ?',until,provider);
  })}
  async fetch(req){return runRole({req,env:this.env,ledger:this})}
+ async roleOrder(input,proof){
+  if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return {status:401,body:{ok:false,error:'unauthorized'},layer:'ledger-rpc'};
+  if(!validRequest(input)||!['analyst','agent'].includes(input.role))return {status:400,body:{ok:false,error:'invalid_request'}};
+  const req=new Request('https://private-gateway.invalid/v1/role-order',{method:'POST',headers:{'content-type':'application/json','x-scc-bridge-auth':proof},body:JSON.stringify(input)});
+  const response=await runRole({req,env:this.env,ledger:this});
+  return {status:response.status,body:await response.json(),retryAfter:response.headers.get('retry-after'),layer:response.headers.get('x-scc-auth-layer')};
+ }
  async triage(input,proof){
   if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return {status:401,body:{ok:false,error:'unauthorized'},layer:'ledger-rpc'};
   if(!validRequest(input)||input.role!=='triage')return {status:400,body:{ok:false,error:'invalid_request'}};
@@ -33,6 +40,11 @@ export class QuotaLedger extends DurableObject {
  }
 }
 export class GatewayEntrypoint extends WorkerEntrypoint {
+ async roleOrder(input,proof){
+  if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return {status:401,body:{ok:false,error:'unauthorized'},layer:'core-rpc'};
+  if(!validRequest(input)||!['analyst','agent'].includes(input.role))return {status:400,body:{ok:false,error:'invalid_request'}};
+  return this.env.QUOTA_LEDGER.get(this.env.QUOTA_LEDGER.idFromName('single-free-account-pool-v1')).roleOrder(input,proof);
+ }
  async triage(input,proof){
   if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return {status:401,body:{ok:false,error:'unauthorized'},layer:'core-rpc'};
   if(!validRequest(input)||input.role!=='triage')return {status:400,body:{ok:false,error:'invalid_request'}};
