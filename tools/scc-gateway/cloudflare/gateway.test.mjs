@@ -26,3 +26,15 @@ console.log('SCC_CENTRAL_GATEWAY_CONTRACT_PASS');
 
 let refused=0;const altState=new Map();const alt={claim:()=>true,reserve(id,now){if(id==='groq')return {ok:false,retryAt:now+60000};return {ok:true}},block(id){assert.equal(id,'openrouter/free');refused++}};
 const unsafe=await runRole({req:req('8'.repeat(32)),env,ledger:alt,now:()=>t,fetcher:async()=>new Response(JSON.stringify({choices:[{message:{content:'{"order":["activity","coverage","capacity"]}'}}],usage:{cost:0.01}}))});assert.notEqual(unsafe.status,200);assert.equal(refused,1);console.log('SCC_OPENROUTER_ZERO_COST_PRIVACY_CONTRACT_PASS');
+
+const shared=new Map(),taken=new Set();let cfCalls=0,groqCalls=0;
+const sharedLedger={claim(id){if(taken.has(id))return false;taken.add(id);return true},reserve(id,now){const r=reserveState(shared.get(id),now);if(r.ok)shared.set(id,r.state);return r},block(id,until){shared.get(id).blockedUntil=until}};
+const cfEnv={...env,SCC_OPENROUTER_FREE_CONFIRMED:'false',SCC_CF_AI_FREE_CONFIRMED:'true',AI:{async run(model,body){cfCalls++;assert.equal(model,'@cf/ibm-granite/granite-4.0-h-micro');assert.equal(body.max_tokens,128);assert.equal(body.stream,false);assert(!JSON.stringify(body).includes('customer'));return {response:'{"order":["coverage","activity","capacity"]}'}}}};
+const primary=async(url,o)=>{groqCalls++;assert.equal(url,'https://api.groq.com/openai/v1/chat/completions');return ok()};
+const sharedRun=(id,role='analyst',env=cfEnv,now=t)=>runRole({req:req(id,role),env,ledger:sharedLedger,now:()=>now,fetcher:primary});
+let live=await sharedRun('a'.repeat(32));assert.equal((await live.json()).provider,'groq');assert.equal(groqCalls,1);assert.equal(cfCalls,0);
+live=await sharedRun('b'.repeat(32),'agent');assert.equal(live.status,200);const backup=await live.json();assert.equal(backup.provider,'cloudflare/ai');assert.equal(backup.modelCalls,1);assert.equal(groqCalls,1);assert.equal(cfCalls,1);
+live=await sharedRun('c'.repeat(32));assert.equal(live.status,429);assert.equal((await live.json()).modelCalls,0);assert.equal(groqCalls,1);assert.equal(cfCalls,1);
+live=await sharedRun('b'.repeat(32),'agent');assert.equal(live.status,409);assert.equal(cfCalls,1);
+live=await sharedRun('d'.repeat(32),'agent',{...cfEnv,SCC_FREE_BUDGET_VALID_UNTIL:'2026-11-27'});assert.equal(live.status,503);assert.equal(cfCalls,1);
+console.log('SCC_WORKERS_AI_SHARED_LEDGER_CONTRACT_PASS');
