@@ -2,7 +2,6 @@ import {json,parse} from './gateway.mjs';
 import {nativePath,readNative} from './native-fixtures.mjs';
 import {verifyGithub,nativeIdentity} from './github-oidc.mjs';
 import {inspectVercel} from './vercel-oidc.mjs';
-import {verifyRoleAccess} from './preview-role-access.mjs';
 import {validToken} from './quota-core.mjs';
 export default {async fetch(req,env){
  const h=req.headers.get('authorization')||'',path=new URL(req.url).pathname;
@@ -22,8 +21,8 @@ export default {async fetch(req,env){
  }
  const roleRoute=path==='/v1/role-order';
  const token=h.startsWith('Bearer ')?h.slice(7):'';
- const oidc=roleRoute&&!token.startsWith('scc-role-v1.')?await inspectVercel(token):null;
- const permitted=!!token&&(roleRoute?(oidc?oidc.ok:await verifyRoleAccess(token)):await verifyGithub(token,{jwks:env.SCC_GITHUB_JWKS_JSON}));
+ const oidc=roleRoute?await inspectVercel(token):null;
+ const permitted=!!token&&(roleRoute?oidc.ok:await verifyGithub(token,{jwks:env.SCC_GITHUB_JWKS_JSON}));
  if(!permitted)return json({ok:false,error:'unauthorized'},401,{'x-scc-auth-layer':'bridge-v4',...(oidc?{'x-scc-oidc-stage':oidc.stage}:{})});
  if(req.method!=='POST'||!['/v1/triage','/v1/role-order'].includes(path))return json({ok:false,error:'not_found'},404);
  const body=await parse(req);if(!body||(roleRoute?!['analyst','agent'].includes(body.role):body.role!=='triage'))return json({ok:false,error:'invalid_request'},400);
