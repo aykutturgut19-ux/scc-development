@@ -29,7 +29,7 @@ const unsafe=await runRole({req:req('8'.repeat(32)),env,ledger:alt,now:()=>t,fet
 
 const shared=new Map(),taken=new Set();let cfCalls=0,groqCalls=0;
 const sharedLedger={claim(id){if(taken.has(id))return false;taken.add(id);return true},reserve(id,now){const r=reserveState(shared.get(id),now);if(r.ok)shared.set(id,r.state);return r},block(id,until){shared.get(id).blockedUntil=until}};
-const cfEnv={...env,SCC_OPENROUTER_FREE_CONFIRMED:'false',SCC_CF_AI_FREE_CONFIRMED:'true',AI:{async run(model,body){cfCalls++;assert.equal(model,'@cf/ibm-granite/granite-4.0-h-micro');assert.equal(body.max_tokens,128);assert.equal(body.stream,false);assert(!JSON.stringify(body).includes('customer'));return {response:'{"order":["coverage","activity","capacity"]}'}}}};
+const cfEnv={...env,SCC_OPENROUTER_FREE_CONFIRMED:'false',SCC_CF_AI_FREE_CONFIRMED:'true',AI:{async run(model,body){cfCalls++;assert.equal(model,'@cf/ibm-granite/granite-4.0-h-micro');assert.equal(body.max_tokens,128);assert.equal(body.stream,false);assert.equal(body.response_format.type,'json_schema');assert.equal(typeof body.prompt,'string');assert(!JSON.stringify(body).includes('customer'));return {response:{order:['coverage','activity','capacity']}}}}};
 const primary=async(url,o)=>{groqCalls++;assert.equal(url,'https://api.groq.com/openai/v1/chat/completions');return ok()};
 const sharedRun=(id,role='analyst',env=cfEnv,now=t)=>runRole({req:req(id,role),env,ledger:sharedLedger,now:()=>now,fetcher:primary});
 let live=await sharedRun('a'.repeat(32));assert.equal((await live.json()).provider,'groq');assert.equal(groqCalls,1);assert.equal(cfCalls,0);
