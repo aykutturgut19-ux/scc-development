@@ -1,4 +1,4 @@
-name: SCC isolated central gateway Vercel Preview role upgrade
+name: SCC isolated central gateway native fixture protocol upgrade
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
@@ -28,6 +28,7 @@ jobs:
           node tools/scc-gateway/cloudflare/gateway.test.mjs
           node tools/scc-gateway/cloudflare/safe-fetch.test.mjs
           node tools/scc-gateway/cloudflare/vercel-role.test.mjs
+          node tools/scc-gateway/cloudflare/native-fixtures.test.mjs
           node tools/scc-roadmap-preview/role-advisor.test.cjs
           node tools/scc-gateway/cloudflare/oidc-triage.test.mjs
           node tools/scc-worker/wide-worker-adapter.cjs selftest
@@ -58,10 +59,10 @@ jobs:
           const list=await get('/scripts');a(Array.isArray(list.result)&&!(list.result_info?.total_pages>1));
           a(list.result.some(x=>x.id==='scc-private-free-gateway-test'));a(list.result.some(x=>x.id==='scc-private-gateway-bridge-test'));
           const d=await get('/scripts/scc-private-free-gateway-test/deployments');
-          a.deepEqual(d.result.deployments[0].versions,[{version_id:'f30c44ed-e23c-485a-9947-4d5fe5e4426d',percentage:100}]);
+          a.deepEqual(d.result.deployments[0].versions,[{version_id:'63a275d1-b0c8-476d-8965-50a1f6716a2a',percentage:100}]);
           const route=await get('/scripts/scc-private-free-gateway-test/subdomain');a.equal(route.result.enabled,false);a.equal(route.result.previews_enabled,false);
           const bridge=await get('/scripts/scc-private-gateway-bridge-test/deployments');
-          a.deepEqual(bridge.result.deployments[0].versions,[{version_id:'5893a5cb-cf41-4fc8-acce-2ac7c858d7a1',percentage:100}]);
+          a.deepEqual(bridge.result.deployments[0].versions,[{version_id:'0f1e6117-4117-4ea3-9528-9e45f88e04ee',percentage:100}]);
           const br=await get('/scripts/scc-private-gateway-bridge-test/subdomain');a.equal(br.result.enabled,true);a.equal(br.result.previews_enabled,false);
           const jw=await fetch('https://token.actions.githubusercontent.com/.well-known/jwks',{redirect:'error',signal:AbortSignal.timeout(10000)});a(jw.ok);
           const raw=await jw.json();const keys=raw.keys.filter(k=>k.kty==='RSA'&&typeof k.kid==='string'&&typeof k.n==='string'&&typeof k.e==='string'&&(!k.alg||k.alg==='RS256')&&(!k.use||k.use==='sig')).map(k=>({kty:k.kty,kid:k.kid,n:k.n,e:k.e,alg:'RS256',use:'sig'}));a(keys.length>0&&keys.length<=20);
@@ -139,6 +140,7 @@ jobs:
             const roleUrl=url.replace('/v1/triage','/v1/role-order');
             const deniedRole=await fetch(roleUrl,{method:'POST',headers,body:JSON.stringify({id:'2'.repeat(32),role:'analyst'}),redirect:'error',signal:AbortSignal.timeout(15000)});
             assert.equal(deniedRole.status,401);console.log('SCC_CF_GITHUB_CANNOT_USE_DASHBOARD_ROLE_PASS');
+            const deniedNative=await fetch(url.replace('/v1/triage','/v1/native/aider/models'),{method:'GET',headers,redirect:'error',signal:AbortSignal.timeout(15000)});assert.equal(deniedNative.status,401);console.log('SCC_CF_TRIAGE_CANNOT_USE_NATIVE_ROLE_PASS');
             const env={...process.env,SCC_CENTRAL_GATEWAY_ENABLED:'true',SCC_CENTRAL_GATEWAY_OIDC_TOKEN:token};
             const ledger={version:1,policy:{production:false,paidFallback:false,maxTasksPerRun:1,maxAttempts:2},tasks:{},history:[]};
             const obs=[{id:'worker-gateway',status:'fail',run:'123',commit:'a'.repeat(40)}];
