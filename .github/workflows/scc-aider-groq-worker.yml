@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Authenticate Groq and confirm allowed models
+      - name: Authenticate Groq and confirm allowed models (configured Free Plan)
         env:
           GROQ_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
           SCC_DEV_GROQ_FREE_CONFIRMED: ${{ vars.SCC_DEV_GROQ_FREE_CONFIRMED }}
