@@ -32,4 +32,11 @@ const breq=headers=>new Request(ce.SCC_CENTRAL_GATEWAY_URL,{method:'POST',header
 const denied=await bridge.fetch(breq({'x-scc-bridge-auth':internal}),benv);assert.equal(denied.status,401);
 const success=await bridge.fetch(breq({authorization:'Bearer '+fresh,'x-scc-bridge-auth':'fake'}),benv);assert.equal(success.status,200);assert.equal((await success.json()).provider,'groq');assert.equal(calls,2);
 console.log('SCC_PRIVATE_BRIDGE_INTERNAL_AUTH_PASS');
+const diagnosticRequest=()=>new Request(ce.SCC_CENTRAL_GATEWAY_URL,{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({id:'4'.repeat(32),role:'triage',area:'security',priority:100})});
+for(const [fetcher,stage,expected] of [
+ [async()=>new Response(JSON.stringify({error:{code:'invalid_api_key',message:'PRIVATE_SECRET'}}),{status:401}),'upstream_http',401],
+ [async()=>{throw new TypeError('PRIVATE_SECRET')},'network',undefined],
+ [async()=>new Response(JSON.stringify({choices:[{finish_reason:'length',message:{content:''}}]})),'response_parse',undefined]
+]){const r=await runRole({req:diagnosticRequest(),env,ledger,verify,fetcher,now:()=>t});assert.equal(r.status,502);const j=await r.json();assert.equal(j.diagnostic.stage,stage);assert.equal(j.diagnostic.status,expected);assert(!JSON.stringify(j).includes('PRIVATE_SECRET'));assert.equal(j.modelCalls,1);}
+console.log('SCC_PROVIDER_DIAGNOSTIC_PASS');
 console.log('SCC_CENTRAL_OIDC_TRIAGE_CONTRACT_PASS');
