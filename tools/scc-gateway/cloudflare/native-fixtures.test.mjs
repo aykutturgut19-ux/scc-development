@@ -27,7 +27,11 @@ for(const [worker,fixture] of Object.entries(fixtures)){
   const req=new Request('https://example.invalid'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model:'scc-free-native',stream:true,messages:[{role:'user',content:fixture.marker},{role:'tool',tool_call_id:'call_scc_output_v1',content:'{"success":true}'}]})});
   const follow=await readNative(req,worker,endpoint);assert.deepEqual(follow,{worker,stream:true,phase:'ack'});
   const missing=await runNative({...follow,id:'f'.repeat(32)},{env,ledger,now:()=>clock,fetcher});assert.equal(missing.status,409);
-  const ack=await runNative({...follow,id:identifier},{env,ledger,now:()=>clock,fetcher});assert.equal(ack.status,200);assert.equal(ack.modelCalls,0);assert(ack.body.includes('Structured output submitted.'));
+  const ack=await runNative({...follow,id:identifier},{env,ledger,now:()=>clock,fetcher});assert.equal(ack.status,200);assert.equal(ack.modelCalls,0);assert(ack.body.includes('No additional model call.'));
+  const alternate=new Request('https://example.invalid'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model:'scc-free-native',stream:true,messages:[{role:'tool',tool_call_id:'sdk-generated-id',content:[{type:'text',text:'opaque tool reply'}]}]})});
+  const alt=await readNative(alternate,worker,endpoint);assert.deepEqual(alt,{worker,stream:true,phase:'ack'});
+  assert.equal((await runNative({...alt,id:identifier},{env,ledger,now:()=>clock,fetcher})).modelCalls,0);
+  assert.equal((await runNative({...alt,id:'e'.repeat(32)},{env,ledger,now:()=>clock,fetcher})).status,409);
   console.log('SCC_PULLFROG_STRUCTURED_COMPLETION_CONTRACT_PASS');
  }
 
