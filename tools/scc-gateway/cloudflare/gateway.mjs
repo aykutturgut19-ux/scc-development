@@ -1,6 +1,7 @@
 import pool from '../router/free-pool.cjs';
 import {equalToken,validRequest,retryUntil} from './quota-core.mjs';
 import {verifyGithub} from './github-oidc.mjs';
+import {cloudflareFetch} from './safe-fetch.mjs';
 const {createPool,routes}=pool;
 export const json=(body,status=200,extra={})=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json','cache-control':'private, no-store','x-content-type-options':'nosniff',...extra}});
 export function auth(req,env){
@@ -16,7 +17,7 @@ export async function parse(req){
   s+=decoder.decode();const x=JSON.parse(s);return validRequest(x)&&((new URL(req.url).pathname==='/v1/triage')===(x.role==='triage'))?x:null;
  }catch{return null}
 }
-export async function runRole({req,env,ledger,fetcher=fetch,now=Date.now,verify=verifyGithub}){
+export async function runRole({req,env,ledger,fetcher=cloudflareFetch,now=Date.now,verify=verifyGithub}){
  const identity=await authorize(req,env,verify);if(!identity)return json({ok:false,error:'unauthorized'},401,{'x-scc-auth-layer':'core'});
  const x=await parse(req);if(!x)return json({ok:false,error:'invalid_request'},400);
  if((identity==='triage')!==(x.role==='triage'))return json({ok:false,error:'scope_denied'},403);
@@ -35,7 +36,7 @@ export async function runRole({req,env,ledger,fetcher=fetch,now=Date.now,verify=
   if(!q.ok){retryAt=Math.max(retryAt,q.retryAt);return json({},429,{'retry-after':String(Math.max(1,Math.ceil((q.retryAt-now())/1000)))})}
   realCalls++;
   let r;
-  try{r=await fetcher(url,opts)}catch(err){diagnostic={provider:route.id,stage:'network',kind:err?.name==='AbortError'||err?.name==='TimeoutError'?'timeout':'fetch_error'};throw Error('provider_network_error')}
+  try{r=await fetcher(url,opts)}catch(err){diagnostic={provider:route.id,stage:'network',kind:err?.name==='AbortError'||err?.name==='TimeoutError'?'timeout':err?.message==='provider_redirect_denied'?'redirect_denied':'fetch_error'};throw Error('provider_network_error')}
   if(!r.ok){
    diagnostic={provider:route.id,stage:'upstream_http',status:r.status};
    try{const j=await r.clone().json();const code=j?.error?.code;const allowed=['invalid_api_key','invalid_request_error','json_validate_failed','model_not_found','model_decommissioned','model_not_available','rate_limit_exceeded','permission_denied','organization_restricted','insufficient_quota','authentication_error','invalid_value','unsupported_value'];if(allowed.includes(code))diagnostic.code=code;}catch{}
