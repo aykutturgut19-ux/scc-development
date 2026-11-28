@@ -1,0 +1,45 @@
+name: SCC isolated OVH real task and durable test quota
+on:
+  push:
+    branches: [fix/scc-roadmap06-factory-contract-20261128]
+    paths: ['.github/workflows/scc-ovh-scoped-test.yml']
+permissions:
+  contents: read
+concurrency:
+  group: scc-ovh-anonymous-test
+  cancel-in-progress: false
+jobs:
+  test:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Offline SQLite and existing contracts
+        run: |
+          set -euo pipefail
+          node -e 'if(+process.versions.node.split(".")[0]<22)process.exit(1)'
+          node tools/scc-gateway/cloudflare/ovh-test.test.mjs
+          node tools/scc-gateway/cloudflare/budget-policy.test.mjs
+          node tools/scc-gateway/cloudflare/native-fixtures.test.mjs
+          node tools/scc-gateway/cloudflare/vercel-role.test.mjs
+          node tools/scc-gateway/cloudflare/safe-fetch.test.mjs
+          node --check tools/scc-gateway/cloudflare/worker.mjs
+          node --check tools/scc-gateway/cloudflare/bridge.mjs
+      - name: Verify actual source defect before model review
+        run: |
+          set -euo pipefail
+          node -e 'const a=require("node:assert/strict"),fs=require("node:fs");const s=fs.readFileSync("tools/scc-worker/central-gateway-client.cjs","utf8");a(s.includes("modelCalls:null,transport:"));a(!s.includes("retryAfter:"));console.log("SCC_REAL_QUOTA_METADATA_DEFECT_PRESENT")'
+      - name: Four distinct scoped model decisions with persisted SQLite state
+        run: |
+          set -euo pipefail
+          umask 077
+          for role in pullfrog aider codex auditor; do
+            env -i PATH="$PATH" HOME="$RUNNER_TEMP" node tools/scc-gateway/cloudflare/ovh-real-task.mjs "$role" "$RUNNER_TEMP/ovh-test.sqlite"
+          done
+          node --input-type=module - "$RUNNER_TEMP/ovh-test.sqlite" <<'NODE'
+          import {DatabaseSync} from 'node:sqlite';import a from 'node:assert/strict';
+          const db=new DatabaseSync(process.argv[2]);const rows=db.prepare("SELECT worker,status,modelCalls,provider FROM native_receipts WHERE status=200 ORDER BY worker").all();a.equal(rows.length,4);a(rows.every(x=>x.modelCalls===1&&x.provider==='ovhcloud/test'));a.equal(db.prepare("SELECT daily FROM quota WHERE provider='ovhcloud/test'").get().daily,4);console.log('SCC_OVH_FOUR_ROLE_REVIEW_SQLITE_PASS');db.close();
+          NODE

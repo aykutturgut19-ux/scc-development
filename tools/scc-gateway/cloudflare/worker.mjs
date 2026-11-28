@@ -2,6 +2,8 @@ import {DurableObject,WorkerEntrypoint} from 'cloudflare:workers';
 import {auth,internalAuth,json,runRole} from './gateway.mjs';
 import {runNative,validNative,workerNames} from './native-fixtures.mjs';
 import {reserveState,providers,validRequest,equalToken} from './quota-core.mjs';
+import {runOvhTask,validOvhTest} from './ovh-test.mjs';
+import {cloudflareLeaseValid} from './budget-policy.mjs';
 export class QuotaLedger extends DurableObject {
  constructor(ctx,env){
   super(ctx,env);this.ctx=ctx;this.env=env;const sql=ctx.storage.sql;
@@ -27,6 +29,13 @@ export class QuotaLedger extends DurableObject {
  block(provider,until){if(!providers.includes(provider))throw Error('unknown_provider');this.ctx.storage.transactionSync(()=>{
   this.ctx.storage.sql.exec('UPDATE quota SET blockedUntil = max(blockedUntil, ?) WHERE provider = ?',until,provider);
  })}
+ async ovhTest(input,proof){
+  if(!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY)||this.env.SCC_GITHUB_OIDC_ENABLED!=='true')return {status:401,body:{ok:false,error:'unauthorized'}};
+  if(!validOvhTest(input))return {status:400,body:{ok:false,error:'invalid_test_scope'}};
+  // Host billing proof is separate from keyless provider eligibility.
+  if(this.env.SCC_FREE_GATEWAY_ENABLED!=='true'||!cloudflareLeaseValid(this.env.SCC_CF_PLAN_LEASE,Date.now()))return {status:503,body:{ok:false,error:'host_free_plan_unverified',modelCalls:0}};
+  return runOvhTask({input,env:this.env,ledger:this});
+ }
  async fetch(req){return runRole({req,env:this.env,ledger:this})}
  recordNative(id,worker,status,modelCalls,now,provider='groq'){if(!providers.includes(provider))throw Error('unknown_provider');const s=this.ctx.storage.sql;s.exec('DELETE FROM native_receipts WHERE expires <= ?',now);s.exec('INSERT OR REPLACE INTO native_receipts (id,worker,status,modelCalls,expires,provider) VALUES (?,?,?,?,?,?)',id,worker,status,modelCalls,now+86400000,provider);}
  async native(input,proof){
@@ -55,6 +64,10 @@ export class QuotaLedger extends DurableObject {
  }
 }
 export class GatewayEntrypoint extends WorkerEntrypoint {
+ async ovhTest(input,proof){
+  if(!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY)||this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!validOvhTest(input))return {status:403,body:{ok:false,error:'scope_denied'}};
+  return this.env.QUOTA_LEDGER.get(this.env.QUOTA_LEDGER.idFromName('single-free-account-pool-v1')).ovhTest(input,proof);
+ }
  async native(input,proof){
   if(!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY)||this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!validNative(input))return {status:403,contentType:'application/json',body:'{"error":"scope_denied"}'};
   return this.env.QUOTA_LEDGER.get(this.env.QUOTA_LEDGER.idFromName('single-free-account-pool-v1')).native(input,proof);

@@ -5,6 +5,20 @@ import {inspectVercel} from './vercel-oidc.mjs';
 import {validToken} from './quota-core.mjs';
 export default {async fetch(req,env){
  const h=req.headers.get('authorization')||'',path=new URL(req.url).pathname;
+ const ovh=/^\/v1\/test\/ovh\/(aider|codex|pullfrog|auditor)$/.exec(path);
+ if(ovh){
+  const id=h.startsWith('Bearer ')?await nativeIdentity(h.slice(7),ovh[1],{jwks:env.SCC_GITHUB_JWKS_JSON}):null;
+  if(!id)return json({ok:false,error:'unauthorized'},401);
+  if(req.method!=='POST'||!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||'')||!validToken(env.SCC_BRIDGE_INTERNAL_KEY))return json({ok:false,error:'invalid_test_scope'},400);
+  try{
+   const reader=req.body?.getReader();if(!reader)return json({ok:false,error:'invalid_test_scope'},400);
+   let size=0,raw='';const d=new TextDecoder();while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>16){await reader.cancel();return json({ok:false,error:'invalid_test_scope'},400)}raw+=d.decode(value,{stream:true})}raw+=d.decode();if(raw.trim()!=='{}')return json({ok:false,error:'invalid_test_scope'},400);
+   const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ovh-test:'+id));const testId=Array.from(new Uint8Array(hash).slice(0,16),x=>x.toString(16).padStart(2,'0')).join('');
+   const r=await env.PRIVATE_GATEWAY.ovhTest({id:testId,worker:ovh[1],task:'quota-metadata-v1'},env.SCC_BRIDGE_INTERNAL_KEY);
+   if(!r||![200,400,401,403,409,429,502,503].includes(r.status)||!r.body)return json({ok:false,error:'gateway_unavailable'},503);
+   return json(r.body,r.status,r.retryAfter?{'retry-after':r.retryAfter}:{});
+  }catch{return json({ok:false,error:'gateway_unavailable'},503)}
+ }
  const native=nativePath(path);
  if(native){
   const id=h.startsWith('Bearer ')?await nativeIdentity(h.slice(7),native.worker,{jwks:env.SCC_GITHUB_JWKS_JSON}):null;

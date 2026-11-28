@@ -7,6 +7,7 @@ preview_urls = false
 SCC_FREE_GATEWAY_ENABLED = "false"
 SCC_GROQ_FREE_CONFIRMED = "false"
 SCC_OPENROUTER_FREE_CONFIRMED = "false"
+SCC_OVH_TEST_ENABLED = "false"
 SCC_FREE_BUDGET_VALID_UNTIL = ""
 [[durable_objects.bindings]]
 name = "QUOTA_LEDGER"
