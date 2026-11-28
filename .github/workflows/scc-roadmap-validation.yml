@@ -1,0 +1,79 @@
+name: SCC roadmap contract and compatible runtime retry
+on:
+  push:
+    branches: [feature/scc-runtime-validation-20261128]
+    paths: ['.github/workflows/scc-roadmap-validation.yml']
+permissions:
+  contents: read
+concurrency:
+  group: scc-roadmap-validation
+  cancel-in-progress: false
+jobs:
+  contracts:
+    if: github.ref == 'refs/heads/feature/scc-runtime-validation-20261128' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Offline factory, authorization and worker contracts
+        run: |
+          set -euo pipefail
+          node tools/scc-gateway/factory-context.cjs
+          node tools/scc-gateway/factory-context-contract.cjs
+          node tools/scc-gateway/test-notion-role-runtime.cjs
+          node tools/scc-worker/wide-discovery.cjs selftest
+          node tools/scc-worker/wide-worker-adapter.cjs selftest
+  runtime:
+    if: github.ref == 'refs/heads/feature/scc-runtime-validation-20261128' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Restore reviewed runtime in disposable checkout
+        id: setup
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /opt/scc-validation
+          sudo chown "$(id -u):$(id -g)" /opt/scc-validation
+          git clone --no-hardlinks --quiet "$GITHUB_WORKSPACE" /opt/scc-validation/repo
+          cd /opt/scc-validation/repo
+          git remote remove origin
+          export PYTHONDONTWRITEBYTECODE=1
+          full=false
+          browser=false
+          if timeout 260s python3 tools/setup.py --download >"$RUNNER_TEMP/locked-setup.log" 2>&1; then
+            full=true
+          else
+            echo SCC_FULL_LOCKED_SETUP_BLOCKED
+            tail -n 8 "$RUNNER_TEMP/locked-setup.log"
+          fi
+          if timeout 180s python3 tools/scc-worker/runtime-browser-setup.py >"$RUNNER_TEMP/browser-setup.log" 2>&1; then
+            browser=true
+          else
+            echo SCC_BROWSER_LOCKED_SETUP_BLOCKED
+            tail -n 8 "$RUNNER_TEMP/browser-setup.log"
+          fi
+          if ! command -v bwrap >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends bubblewrap
+          fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+          echo "browser=$browser" >> "$GITHUB_OUTPUT"
+      - name: Test all registered runtime checks with loopback-only network
+        env:
+          FULL: ${{ steps.setup.outputs.full }}
+          BROWSER: ${{ steps.setup.outputs.browser }}
+        run: |
+          set -euo pipefail
+          cd /opt/scc-validation/repo
+          sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp PYTHONDONTWRITEBYTECODE=1 python3 tools/scc-worker/runtime-validation.py "$3" "$4" "$5" impeccable-browser taste-full taste-layout three-animation visual-layout synthetic-dashboard-browser legacy-phase4-browser current-dashboard-browser workflow-gates' _ "$(id -un)" "$PATH" "$RUNNER_TEMP/runtime.json" "$FULL" "$BROWSER"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scc-runtime-normalized-evidence
+          path: ${{ runner.temp }}/runtime.json
+          retention-days: 1
