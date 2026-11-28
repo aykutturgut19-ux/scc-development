@@ -72,18 +72,21 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: Discover one real regression and deduplicate against persistent memory
+        id: select
         run: |
           set -euo pipefail
           git show origin/scc/dynamic-queue-ledger:tools/scc-worker/dynamic-ledger.json > "$RUNNER_TEMP/ledger.json"
           node tools/scc-worker/scoped-worker.cjs select "$RUNNER_TEMP/ledger.json" "$RUNNER_TEMP/task.json"
-          jq -e '.id != null' "$RUNNER_TEMP/task.json" >/dev/null
+          if jq -e '.id != null' "$RUNNER_TEMP/task.json" >/dev/null; then echo 'ready=true' >> "$GITHUB_OUTPUT"; else echo 'ready=false' >> "$GITHUB_OUTPUT"; echo SCC_SCOPED_DUPLICATE_SUPPRESSED; fi
       - name: Request one anonymous bounded candidate using confirmed free model
+        if: steps.select.outputs.ready == 'true'
         env:
           SCC_ACTIONS_HARD_STOP_CONFIRMED: ${{ vars.SCC_ACTIONS_HARD_STOP_CONFIRMED }}
           SCC_DEV_GROQ_FREE_CONFIRMED: ${{ vars.SCC_DEV_GROQ_FREE_CONFIRMED }}
           GROQ_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
         run: node tools/scc-worker/scoped-worker.cjs generate "$RUNNER_TEMP/task.json" "$RUNNER_TEMP/candidate.json"
       - name: Independent offline before-after acceptance and regression
+        if: steps.select.outputs.ready == 'true'
         run: |
           set -euo pipefail
           runner="$(command -v node)"
@@ -94,9 +97,32 @@ jobs:
           test "$(git diff --name-only)" = tools/scc-worker/wide-worker-adapter.cjs
           echo SCC_SCOPED_WORKER_REGRESSION_VERIFIED
       - uses: actions/upload-artifact@v4
+        if: steps.select.outputs.ready == 'true'
         with:
           name: scc-scoped-worker-evidence
           path: |
             ${{ runner.temp }}/task.json
             ${{ runner.temp }}/candidate.json
           retention-days: 1
+  isolation:
+    if: github.ref == 'refs/heads/feature/scc-runtime-validation-20261128' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify Bubblewrap canary on compatible runner without relaxing sandbox
+        run: |
+          set -euo pipefail
+          if ! command -v bwrap >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends bubblewrap; fi
+          sudo mkdir -p /opt/scc-isolation
+          sudo chown "$(id -u):$(id -g)" /opt/scc-isolation
+          git clone --no-hardlinks --quiet "$GITHUB_WORKSPACE" /opt/scc-isolation/repo
+          cd /opt/scc-isolation/repo
+          git remote remove origin
+          rm -f tools/reports/phase2/coordinator-isolation.json
+          # The test itself requires an isolated filesystem, hidden credentials, and blocked external networking.
+          env -i PATH=/usr/bin:/bin HOME=/tmp PYTHONDONTWRITEBYTECODE=1 python3 tools/test_coordination.py
+          jq -e '.passed == true and .account_directories_hidden == true and .foreign_canary_preserved == true and .foreign_profile_write_denied == true' tools/reports/phase2/coordinator-isolation.json >/dev/null
+          echo SCC_COMPATIBLE_RUNNER_ISOLATION_PASS
