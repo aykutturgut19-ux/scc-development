@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import {chromium} from '../browser/node_modules/playwright/index.mjs';
+const root=path.resolve(import.meta.dirname,'../..'),dir=import.meta.dirname;
+const files={'/science.html':['text/html',fs.readFileSync(path.join(dir,'science.html'))],'/science.css':['text/css',fs.readFileSync(path.join(dir,'science.css'))],'/science.js':['text/javascript',fs.readFileSync(path.join(dir,'science.js'))],'/science-engine.js':['text/javascript',fs.readFileSync(path.join(dir,'science-engine.js'))],'/science-snapshot.json':['application/json',fs.readFileSync(path.join(dir,'science-snapshot.json'))],'/roadmap.css':['text/css',JSON.parse(fs.readFileSync(path.join(root,'tools/scc-roadmap-preview/main-roadmap06-bundle.json'),'utf8')).files.find(x=>x.file==='roadmap.css').data]};
+let external=0;
+const server=http.createServer((req,res)=>{if(files[req.url]){const [mime,body]=files[req.url];return res.writeHead(200,{'Content-Type':mime}).end(body)}return res.writeHead(404).end()});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
+let browser;try{browser=await chromium.launch({executablePath:path.join(root,'tools/browser/chrome-safe'),headless:true,chromiumSandbox:true,ignoreDefaultArgs:['--enable-unsafe-swiftshader','--unsafely-disable-devtools-self-xss-warnings']});const ctx=await browser.newContext();await ctx.route('**/*',r=>{if(new URL(r.request().url()).origin===origin)return r.continue();external++;return r.abort()});
+for(const width of [1440,768,390,320]){const p=await ctx.newPage();await p.setViewportSize({width,height:900});await p.goto(origin+'/science.html');await p.waitForFunction(()=>document.querySelectorAll('#experiments article').length===11);assert.equal(await p.locator('.metric-row').count(),50);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await p.locator('#family').selectOption('amine_pce');assert.equal(await p.locator('#experiments article').count(),2);await p.locator('#metric').selectOption('compressive_strength');assert.equal(await p.locator('.metric-row').count(),6);await p.locator('#calculate').click();assert((await p.locator('#answer').textContent()).includes('geçerli'));for(const [id,v] of Object.entries({dose:500,price:2,energySaving:2,electricity:.1,clinkerPoints:3,clinkerCost:50,replacementCost:20}))await p.locator('#'+id).fill(String(v));await p.locator('#calculate').click();assert((await p.locator('#answer').textContent()).includes('0,1 / ton'));assert.equal(await p.locator('#experiments img').count(),0);await p.close()}
+assert.equal(external,0);console.log('CCI_SCIENCE_BROWSER_4_VIEWPORTS_REAL_DATED_SNAPSHOT_PASS');
+}finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
