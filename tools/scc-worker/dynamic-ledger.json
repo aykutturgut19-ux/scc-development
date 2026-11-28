@@ -1965,7 +1965,7 @@
           },
           "bridge": {
             "name": "scc-private-gateway-bridge-test",
-            "version": "c56fbee5-2c22-486f-8265-e9352059877d",
+            "version": "7f666e44-9191-4a0a-98e3-ff37784c9afd",
             "routeEnabled": true,
             "previewUrlsEnabled": false,
             "access": "GitHub OIDC exact workflow/ref/repo/audience; anonymous triage only"
@@ -2079,6 +2079,35 @@
                 "provider": "groq",
                 "modelCalls": 1,
                 "additionalModelCalls": 0
+              },
+              "authRecovery": {
+                "date": "2026-11-28",
+                "failedDeployment": "dpl_5Zr2NFqeJRNFUd2pNNqaLESuXJKs",
+                "actualRuntimeEvidence": [
+                  "role_analyst_failed_model_http_401:502",
+                  "role_agent_failed_model_http_401:502",
+                  "notion_read_ok:200"
+                ],
+                "cause": "Runtime OIDC authorization failure; precise claim/signature mismatch not established",
+                "mode": "OIDC first; retry only explicit outer bridge 401; Preview scoped sensitive credential expires 2026-12-01T00:00:00Z; SHA-256 digest only in bridge, no key logged, no provider bypass",
+                "contractRun": "46154249000",
+                "bridgeRun": "46154336591",
+                "bridgeVersion": "7f666e44-9191-4a0a-98e3-ff37784c9afd",
+                "coreUnchanged": true,
+                "sourceCommit": "35d4d35a9794d149d2dbd062032d36769efc9c83",
+                "newDeployment": "dpl_BwWPsL9rp8idt4yqJ3GZjPcBsRVK",
+                "url": "https://scc-master-dashboard-integration-en5kumw6h-aykutturgut19-5511.vercel.app/workspace.html#agentHub",
+                "ready": true,
+                "changedOnly": [
+                  "src/api/context.js"
+                ],
+                "liveBuildProbe": "dpl_2LuEfqGe8q58xBEHF1scPGLgeSyk",
+                "liveBuildProof": "forced invalid OIDC 401 -> actual scoped authorization 200 with Groq; scope role malformed 400, triage/native 401; no CRM",
+                "actualUserRuntimeVerified": false,
+                "productionUnchanged": true,
+                "paidFallback": false,
+                "stableDispatcherCommit": "890c54d7dce9602c2773b7597b1b9ebc76a7d6e3",
+                "nativePilotVersionPinNeedsRefresh": true
               }
             },
             "cloudRoleUpgrade": {
