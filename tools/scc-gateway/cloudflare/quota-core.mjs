@@ -1,5 +1,5 @@
 // Central, account-wide quota ledger. No prompt, secret or customer data stored.
-export const providers=['groq','openrouter/free'];
+export const providers=['groq','openrouter/free','cloudflare/ai'];
 export const policy=Object.freeze({minute:1,day:20,leaseMs:60_000});
 export function retryUntil(value,now){
  const ms=typeof value==='string'&&/^\d+$/.test(value)?Number(value)*1000:typeof value==='string'?Date.parse(value)-now:0;
