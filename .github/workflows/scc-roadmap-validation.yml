@@ -1,4 +1,4 @@
-name: SCC roadmap 06 exact factory detail and live capacity validation
+name: SCC roadmap 06 last factory card explicit identity retest
 on:
   push:
     branches: [feature/scc-runtime-validation-20261128]
