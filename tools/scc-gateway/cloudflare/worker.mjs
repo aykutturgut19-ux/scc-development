@@ -26,8 +26,9 @@ export class QuotaLedger extends DurableObject {
  async fetch(req){return runRole({req,env:this.env,ledger:this})}
 }
 export default {async fetch(req,env){
- if(!auth(req,env))return json({ok:false,error:'unauthorized'},401);
- if(req.method!=='POST'||new URL(req.url).pathname!=='/v1/role-order')return json({ok:false,error:'not_found'},404);
+ const header=req.headers.get('authorization')||'';
+ if(!auth(req,env)&&!(env.SCC_GITHUB_OIDC_ENABLED==='true'&&header.startsWith('Bearer ')&&header.length<=8200&&header.split('.').length===3))return json({ok:false,error:'unauthorized'},401);
+ if(req.method!=='POST'||!['/v1/role-order','/v1/triage'].includes(new URL(req.url).pathname))return json({ok:false,error:'not_found'},404);
  try{return await env.QUOTA_LEDGER.get(env.QUOTA_LEDGER.idFromName('single-free-account-pool-v1')).fetch(req)}
  catch{return json({ok:false,error:'gateway_unavailable'},503)}
 }};
