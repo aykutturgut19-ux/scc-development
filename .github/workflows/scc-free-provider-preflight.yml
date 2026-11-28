@@ -1,88 +1,43 @@
-name: SCC plan attestation and actual worker usage verification
+name: SCC independent Cloudflare billing evidence read-only
 on:
   push:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
     paths: ['.github/workflows/scc-free-provider-preflight.yml']
 permissions: {}
 jobs:
-  check:
-    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_DEV_GROQ_FREE_CONFIRMED == 'true' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true'
+  billing:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Check existing OpenRouter account and exact ZDR endpoints
-        env:
-          OPENROUTER_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
-          SAMBANOVA_KEY: ${{ secrets.SCC_DEV_SAMBANOVA_API_KEY }}
-          MISTRAL_KEY: ${{ secrets.SCC_DEV_MISTRAL_API_KEY }}
-          COHERE_KEY: ${{ secrets.SCC_DEV_COHERE_API_KEY }}
-          GEMINI_KEY: ${{ secrets.SCC_DEV_GEMINI_API_KEY }}
-          FREE_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
-        run: |
-          node --input-type=module <<'NODE'
-          const key=process.env.OPENROUTER_KEY,date=process.env.FREE_UNTIL;
-          for(const name of ['SAMBANOVA','MISTRAL','COHERE','GEMINI'])console.log('SCC_CANDIDATE_'+name+'_SCOPED_KEY='+ (process.env[name+'_KEY']?'present':'absent'));
-          if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||date<new Date().toISOString().slice(0,10)){console.log('SCC_OPENROUTER_PROBE=budget_unconfirmed');process.exit(0)}
-          if(!key){console.log('SCC_OPENROUTER_ELIGIBILITY=missing_key');process.exit(0)}
-          try{
-            const r=await fetch('https://openrouter.ai/api/v1/key',{headers:{Authorization:'Bearer '+key},redirect:'error',signal:AbortSignal.timeout(10000)});
-            if(!r.ok){console.log('SCC_OPENROUTER_ELIGIBILITY=http_'+r.status);process.exit(0)}
-            const j=await r.json();if(j.data?.is_free_tier!==true){console.log('SCC_OPENROUTER_ELIGIBILITY=not_confirmed_free');process.exit(0);}
-            console.log('SCC_OPENROUTER_ELIGIBILITY=confirmed_free_account');
-            const catalog=await fetch('https://openrouter.ai/api/v1/endpoints/zdr',{headers:{Authorization:'Bearer '+key},redirect:'error',signal:AbortSignal.timeout(10000)});
-            if(!catalog.ok){console.log('SCC_OPENROUTER_ENDPOINT_CATALOG=http_'+catalog.status);process.exit(0)}
-            const list=(await catalog.json()).data;
-            const zero=v=>(typeof v==='string'&&v.trim()!==''||typeof v==='number')&&Number(v)===0;
-            const candidates=(Array.isArray(list)?list:[]).filter(m=>typeof m.model_id==='string'&&/^[a-z0-9_.-]+\/[a-z0-9_.-]+:free$/i.test(m.model_id)&&typeof m.tag==='string'&&/^[a-z0-9_.\/-]{1,100}$/i.test(m.tag)&&! /^(groq|cloudflare)(\/|$)/i.test(m.tag)&&zero(m.pricing?.prompt)&&zero(m.pricing?.completion)&&zero(m.pricing?.request)&&Object.values(m.pricing).every(zero)&&m.supported_parameters?.includes('max_tokens')&&m.status===0);
-            console.log('SCC_OPENROUTER_EXACT_FREE_ZDR_ENDPOINTS='+candidates.length);
-            if(!candidates.length){console.log('SCC_OPENROUTER_PROBE=no_exact_free_zdr_endpoint');process.exit(0)}
-            const preferred=candidates.sort((a,b)=>(b.uptime_last_1d||0)-(a.uptime_last_1d||0))[0];
-            console.log('SCC_OPENROUTER_CANDIDATE='+preferred.model_id+' endpoint='+preferred.tag);
-            const x=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:preferred.model_id,messages:[{role:'system',content:'Return only JSON with order, a permutation of coverage, activity, capacity.'},{role:'user',content:'Anonymous test: rank generic dashboard sections.'}],max_tokens:128,temperature:0,provider:{only:[preferred.tag],max_price:{prompt:0,completion:0,request:0},data_collection:'deny',zdr:true,allow_fallbacks:false},usage:{include:true}})});
-            if(!x.ok){console.log('SCC_OPENROUTER_PROBE=http_'+x.status);process.exit(0)}
-            const z=await x.json();let p;try{p=JSON.parse(z.choices?.[0]?.message?.content)}catch{}
-            if(z.usage?.cost!==0){console.log('SCC_OPENROUTER_PROBE=zero_cost_unverified');process.exit(0)}
-            if(!p||Object.keys(p).length!==1||!Array.isArray(p.order)||p.order.length!==3||new Set(p.order).size!==3||!p.order.every(k=>['coverage','activity','capacity'].includes(k))){console.log('SCC_OPENROUTER_PROBE=invalid_output');process.exit(0)}
-            console.log('SCC_OPENROUTER_PROBE=verified_zero_cost_response model='+preferred.model_id+' endpoint='+preferred.tag);
-          }catch{console.log('SCC_OPENROUTER_ELIGIBILITY=network_unverified')}
-          NODE
-      - name: Inspect Cloudflare billing plan read-only and test keyless anonymous OVH
+      - name: Inspect subscription and billing status without exposing payment details
         env:
           CF_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.SCC_CF_ACCOUNT_ID }}
         run: |
           node --input-type=module <<'NODE'
           const a=process.env.CF_ACCOUNT,t=process.env.CF_TOKEN;
-          if(/^[a-f0-9]{32}$/.test(a||'')&&t){
-            for(const path of ['/subscriptions','/workers/account-settings','/workers/scripts/scc-private-free-gateway-test/settings','/workers/scripts/scc-private-gateway-bridge-test/settings']){
-              try{
-                const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+a+path,{headers:{Authorization:'Bearer '+t},redirect:'error',signal:AbortSignal.timeout(10000)});
-                const j=await r.json();
-                console.log('SCC_CF_PLAN_READ '+path+' status='+r.status+' success='+(j.success===true));
-                if(r.ok&&j.success===true){
-                  if(path==='/subscriptions'&&Array.isArray(j.result)){
-                    const plans=j.result.map(s=>({plan:String(s.rate_plan?.id||'').replace(/[^a-z0-9_-]/gi,'').slice(0,80),name:String(s.rate_plan?.public_name||'').replace(/[^a-z0-9 _-]/gi,'').slice(0,80),price:typeof s.price==='number'?s.price:null,state:['Paid','Trial','Free','active','Active'].includes(s.state)?s.state:null}));
-                    console.log('SCC_CF_PLAN_METADATA='+JSON.stringify(plans));
-                  }
-                  if(path.endsWith('/settings'))console.log('SCC_CF_SCRIPT_USAGE_MODEL='+(['free','standard','bundled','unbound'].includes(j.result?.usage_model)?j.result.usage_model:'unverified'));
-                  if(path==='/workers/account-settings')console.log('SCC_CF_WORKERS_USAGE_MODEL='+(['free','standard','bundled','unbound'].includes(j.result?.default_usage_model)?j.result.default_usage_model:'unverified'));
-                }
-              }catch{console.log('SCC_CF_PLAN_READ_UNAVAILABLE '+path)}
-            }
+          if(!/^[a-f0-9]{32}$/.test(a||'')||!t)throw Error('missing credential');
+          const base='https://api.cloudflare.com/client/v4/accounts/'+a;
+          async function read(path){
+            try{
+              const r=await fetch(base+path,{headers:{Authorization:'Bearer '+t},redirect:'error',signal:AbortSignal.timeout(10000)});
+              const j=await r.json();console.log('SCC_CF_READ '+path+' http='+r.status+' success='+(j.success===true));
+              return r.ok&&j.success===true?j.result:null;
+            }catch{console.log('SCC_CF_READ_FAILED '+path);return null}
           }
-          try{
-            const base='https://oai.endpoints.kepler.ai.cloud.ovh.net/v1';
-            const r=await fetch(base+'/models',{redirect:'error',signal:AbortSignal.timeout(10000)});
-            if(!r.ok){console.log('SCC_OVH_CATALOG_HTTP='+r.status);process.exit(0)}
-            const j=await r.json(),ids=(Array.isArray(j.data)?j.data:[]).map(x=>x.id).filter(x=>typeof x==='string'&&/^[A-Za-z0-9._-]{1,100}$/.test(x));
-            const model=ids.find(x=>/^Mistral-Small-3.2-24B-Instruct-2506$/i.test(x));
-            console.log('SCC_OVH_CATALOG_COUNT='+ids.length);
-            if(!model){console.log('SCC_OVH_APPROVED_MODEL_NOT_LISTED');process.exit(0)}
-            // No key, account, billing identity, private data or redirect.
-            const q=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(20000),body:JSON.stringify({model,messages:[{role:'user',content:'Anonymous connectivity test. Return exactly JSON {"check":"ok"}.'}],max_tokens:128,temperature:0,stream:false,response_format:{type:'json_object'}})});
-            console.log('SCC_OVH_PROBE_HTTP='+q.status);
-            if(!q.ok)process.exit(0);
-            const x=await q.json();let v;const raw=x.choices?.[0]?.message?.content;try{if(typeof raw==='string'&&raw.length<=1024)v=JSON.parse(raw.trim().replace(/^\x60\x60\x60(?:json)?\s*([\s\S]*?)\s*\x60\x60\x60$/i,'$1'))}catch{};console.log('SCC_OVH_OUTPUT_META='+JSON.stringify({contentType:typeof raw,chars:typeof raw==='string'?raw.length:0,finish:['stop','length','content_filter'].includes(x.choices?.[0]?.finish_reason)?x.choices[0].finish_reason:'unknown'}))
-            console.log('SCC_OVH_PROBE='+ (v?.check==='ok'&&Object.keys(v).length===1?'valid_anonymous_response':'invalid_response')+' model='+model);
-          }catch{console.log('SCC_OVH_PROBE=network_unverified')}
+          const sub=await read('/subscriptions');
+          console.log('SCC_CF_SUBSCRIPTIONS='+ (Array.isArray(sub)?sub.length:'unverified'));
+          const usage=await read('/workers/account-settings');
+          console.log('SCC_CF_ACCOUNT_USAGE='+(['free','standard','bundled','unbound'].includes(usage?.default_usage_model)?usage.default_usage_model:'unverified'));
+          const profile=await read('/billing/profile');
+          // Never print profile, address, email, balance, card digits or account identifiers.
+          console.log('SCC_CF_BILLING_PROFILE='+ (profile&&typeof profile==='object'?'exists':'unverified_or_absent'));
+          if(profile&&typeof profile==='object')console.log('SCC_CF_PAYMENT_METHOD_INDICATOR='+ (profile.card_number||profile.payment_method||profile.paypal_email?'present':'not_reported'));
+          const p=await read('/billing/spend-policies');
+          console.log('SCC_CF_SPEND_POLICIES='+ (Array.isArray(p)?p.length:'unverified'));
+          const date=new Date().toISOString().slice(0,10);
+          const u=await read('/billable/usage?start_date='+date+'&end_date='+date);
+          console.log('SCC_CF_BILLABLE_USAGE_READ='+ (u!==null?'available':'unverified'));
+          console.log('SCC_CF_FREE_ATTESTATION='+ (Array.isArray(sub)&&sub.length===0&&usage?.default_usage_model==='free'?'candidate_requires_full_checks':'blocked'));
           NODE
