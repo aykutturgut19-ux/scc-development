@@ -1,0 +1,4 @@
+'use strict';const a=require('node:assert/strict'),{build}=require('./factory-context.cjs');
+const url='https://app.notion.com/p/'+'a'.repeat(32);const make=(i,d,status='Tamamlandı')=>({url:'https://app.notion.com/p/'+i.toString(16).padStart(32,'0'),Fabrika:JSON.stringify([url]),'date:Tarih:start':d,Durum:status});
+const data={plants:[{url,Firma:'Fixture'}],visits:[make(1,'2026-04-30'),make(2,'2026-05-14'),make(3,'2026-06-01'),make(4,'2026-11-20'),make(5,'2026-11-28','Planlandı'),make(6,'2026-12-01'),make(7,'2026-02-30'),make(8,'2027-01-01'),make(9,'2026-11-21','İptal')],samples:[],trials:[],market:[],capacity:[]};
+const m=build(data,{asOf:'2026-11-28'}).metrics;a.equal(m.counts.visits,9);a.equal(m.completed,4);a.equal(m.periodVisits,3);a.equal(m.mayCredit,1);a.deepEqual(m.monthly,[1,0,0,0,0,1,0]);a.equal(m.periodVisits,m.mayCredit+m.monthly.reduce((s,v)=>s+v,0));console.log('CS_VISIT_PERIOD_AND_MAY_CREDIT_PASS');

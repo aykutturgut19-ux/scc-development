@@ -1,0 +1,22 @@
+name: CS-01 independent visit period regression
+on:
+  push:
+    branches: [fix/scc-roadmap06-factory-contract-20261128]
+    paths: ['.github/workflows/cs01-visit-regression.yml']
+permissions:
+  contents: read
+jobs:
+  contract:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Independent offline regression
+        run: |
+          set -euo pipefail
+          for f in tools/scc-gateway/factory-context.cjs tools/scc-gateway/cs01-visit-period.test.cjs tools/scc-analytics/radar.test.cjs tools/scc-roadmap-preview/live-context-test.cjs; do
+            sudo unshare --net -- runuser -u "$(id -un)" -- "$(command -v node)" "$f"
+          done
