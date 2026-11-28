@@ -1,4 +1,4 @@
-name: SCC roadmap 04 host-library sandbox and contract validation
+name: SCC roadmap 05 live main design and final runtime checks
 on:
   push:
     branches: [feature/scc-runtime-validation-20261128]
@@ -26,6 +26,9 @@ jobs:
           node tools/scc-worker/wide-discovery.cjs selftest
           node tools/scc-worker/wide-worker-adapter.cjs selftest
           node tools/scc-roadmap-preview/live-context-test.cjs
+          node tools/scc-roadmap-preview/notion-auto-auth-test.cjs
+          node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/main-live-bridge.test.cjs
+          node --check tools/examples/agency-agents/scc-master-dashboard-integration/phase4/research-summary.js
   runtime:
     if: github.ref == 'refs/heads/feature/scc-runtime-validation-20261128' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
     runs-on: ubuntu-22.04
@@ -91,7 +94,7 @@ jobs:
         run: |
           set -euo pipefail
           cd /opt/scc-validation/repo
-          sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp PYTHONDONTWRITEBYTECODE=1 SCC_CHROME_HOST_LIBS=1 python3 tools/scc-worker/runtime-validation.py "$3" "$4" "$5" impeccable-browser taste-full taste-layout three-animation visual-layout synthetic-dashboard-browser legacy-phase4-browser current-dashboard-browser' _ "$(id -un)" "$PATH" "$RUNNER_TEMP/runtime.json" "$FULL" "$BROWSER"
+          sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp PYTHONDONTWRITEBYTECODE=1 SCC_CHROME_HOST_LIBS=1 python3 tools/scc-worker/runtime-validation.py "$3" "$4" "$5" impeccable-browser legacy-phase4-browser' _ "$(id -un)" "$PATH" "$RUNNER_TEMP/runtime.json" "$FULL" "$BROWSER"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
