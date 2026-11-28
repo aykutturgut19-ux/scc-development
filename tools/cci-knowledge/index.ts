@@ -1,0 +1,1 @@
+import {createHandler} from './handler.mjs';Deno.serve(createHandler({env:k=>Deno.env.get(k)}));

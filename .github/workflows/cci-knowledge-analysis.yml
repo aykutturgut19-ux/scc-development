@@ -1,0 +1,31 @@
+name: CI-01 analysis private live knowledge verification
+on:
+  push:
+    branches: [fix/scc-roadmap06-factory-contract-20261128]
+    paths: ['.github/workflows/cci-knowledge-analysis.yml']
+permissions: {}
+jobs:
+  live:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      id-token: write
+    steps:
+      - name: Live role-specific OIDC and bounded source verification, no model
+        run: |
+          node --input-type=module <<'NODE'
+          import a from 'node:assert/strict';
+          const role='analysis',other=role==='research'?'analysis':'research',base='https://ejprvnsbptlrjyitlazl.supabase.co/functions/v1/cci-knowledge-v1/v1/';
+          const u=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);u.searchParams.set('audience','cci-knowledge-'+role+'-v1');
+          const oidc=await fetch(u,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error'});a(oidc.ok);const token=(await oidc.json()).value;
+          const post=(path,body,t=token,extra={})=>fetch(base+path,{method:'POST',headers:{'content-type':'application/json',...(t?{authorization:'Bearer '+t}:{}),...extra},body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(12000)});
+          const cases=role==='research'?[['pce',8],['mineralogy',8]]:[['strength28',6],['energy',2]];
+          a.equal((await post(role,{query:cases[0][0]},'')).status,401);
+          a.equal((await post(other,{query:other==='research'?'pce':'energy'})).status,401);
+          a.equal((await post(role,{query:'crm'})).status,400);
+          a.equal((await post(role,{query:cases[0][0],sql:'select 1'})).status,400);
+          a.equal((await post(role,{query:cases[0][0]},token,{origin:'https://example.invalid'})).status,403);
+          for(const [query,count] of cases){const r=await post(role,{query});a.equal(r.status,200);const x=await r.json();a.equal(x.domain,'chemical_intelligence');a.equal(x.task,role);a.equal(x.rows.length,count);a.equal(x.modelCalls,0);a.equal(x.writes,0);a.equal(x.independentValidation,false);for(const row of x.rows){a(row.source_id&&row.title&&row.url.startsWith('https://'));a(!('full_text' in row)&&!('preparation_method' in row));if(role==='research')a(row.finding_id&&row.source_location);else a(row.result_id&&row.base!==null&&row.trial!==null)}console.log('CCI_LIVE_'+role.toUpperCase()+' '+JSON.stringify({query,status:200,count,modelCalls:0,writes:0}));}
+          console.log('CCI_ROLE_SCOPE_NEGATIVE_TESTS_PASS');
+          NODE
