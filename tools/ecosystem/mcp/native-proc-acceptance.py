@@ -38,6 +38,7 @@ def once(layout,args,timeout=35):
 class MCP:
     def __init__(self,layout):
         self.err=tempfile.TemporaryFile()
+        self.state=layout[2]
         self.p=subprocess.Popen(cmd(layout,[]),stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=self.err,env=ENV,start_new_session=True)
         self.buf=b''; self.seq=0
     def send(self,method,params,notify=False):
@@ -83,7 +84,16 @@ class MCP:
             try:os.killpg(self.p.pid,signal.SIGKILL)
             except ProcessLookupError:pass
             self.p.wait(timeout=5)
-        finally:self.err.close()
+        finally:
+            if exc[0] is not None:
+                for filename in ['cbm-daemon.log','daemon-conflicts.ndjson']:
+                    log=self.state/'cache/logs'/filename
+                    if log.is_file() and not log.is_symlink():
+                        with log.open('rb') as stream:
+                            stream.seek(max(0,log.stat().st_size-2400))
+                            print('SYNTHETIC_DAEMON_DIAGNOSTIC '+filename+' '+stream.read(2400).decode(errors='replace'),flush=True)
+                    else:print('SYNTHETIC_DAEMON_DIAGNOSTIC_MISSING '+filename,flush=True)
+            self.err.close()
 
 def strings(value):
     if isinstance(value,str):yield value
@@ -109,11 +119,11 @@ def main(archive):
             require(member.size==330641600,'native binary size')
             with t.extractfile(member) as src, binary.open('xb') as dst:shutil.copyfileobj(src,dst)
         binary.chmod(0o500);require(digest(binary)==BINARY_SHA,'native binary SHA256')
-        probe_src=(HERE/'native-jail-probe.c').read_text().replace('T(access("/proc/self/status",F_OK)<0);','T(access("/proc/self/status",F_OK)==0);T(access("/proc/1/exe",F_OK)==0);T(access("/proc/2/stat",F_OK)<0);')
+        probe_src=(HERE/'native-jail-probe.c').read_text().replace('T(access("/proc/self/status",F_OK)<0);','T(access("/proc/self/status",F_OK)==0);T(access("/proc/1/exe",F_OK)==0);T(access("/proc/2/stat",F_OK)<0);T((fd=open("/dev/null",O_RDWR))>=0);close(fd);')
         (root/'probe.c').write_text(probe_src)
         subprocess.run(['gcc','-static','-O2',str(root/'probe.c'),'-o',str(root/'probe')],check=True,env=ENV,timeout=20)
         proof=once(layout(root/'probe-jail',root/'probe'),[])
-        require('PASS 21 isolation assertions' in proof,'fresh proc and existing 21 isolation assertions')
+        require('PASS 22 isolation assertions' in proof,'fresh proc and existing 22 isolation assertions including null device')
         native=layout(root/'native',binary)
         require(digest(native[0]/'engine')==BINARY_SHA,'jail binary hash')
         require('0.12.1' in once(native,['--version']),'native version')
