@@ -1421,7 +1421,7 @@
       "url": "https://scc-master-dashboard-integration-c9jqimrbw-aykutturgut19-5511.vercel.app",
       "ready": true,
       "previousPreviewPreserved": true,
-      "liveRefreshVerified": false,
+      "liveRefreshVerified": true,
       "productionDeploy": false,
       "paidModelCalls": 0,
       "tests": [
@@ -1432,7 +1432,17 @@
         "terminal grant rejection",
         "ambiguous exchange durable lock",
         "fallback access gate"
-      ]
+      ],
+      "liveReadVerified": true,
+      "userOpened": true,
+      "verifiedAt": "2026-11-28T10:45:57Z",
+      "evidence": [
+        "session_ready:200",
+        "notion_refresh_attempt",
+        "notion_refresh_persisted:200",
+        "notion_read_ok:200"
+      ],
+      "status": "verified_preview"
     }
   }
 }
