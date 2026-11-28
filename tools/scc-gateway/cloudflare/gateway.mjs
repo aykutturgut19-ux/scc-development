@@ -3,7 +3,7 @@ import {equalToken,validRequest,retryUntil} from './quota-core.mjs';
 const {createPool,routes}=pool;
 export const json=(body,status=200,extra={})=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json','cache-control':'private, no-store','x-content-type-options':'nosniff',...extra}});
 export function auth(req,env){
- return equalToken(req.headers.get('authorization')?.replace(/^Bearer /,''),env.SCC_GATEWAY_ACCESS_KEY);
+ const header=req.headers.get('authorization')||'';return header.startsWith('Bearer ')&&equalToken(header.slice(7),env.SCC_GATEWAY_ACCESS_KEY);
 }
 export async function parse(req){
  if(req.method!=='POST'||new URL(req.url).pathname!=='/v1/role-order'||!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||''))return null;
@@ -20,6 +20,7 @@ export async function runRole({req,env,ledger,fetcher=fetch,now=Date.now}){
  const e={SCC_PREVIEW_FREE_POOL_VALID_UNTIL:env.SCC_FREE_BUDGET_VALID_UNTIL,
  SCC_GROQ_FREE_CONFIRMED:env.SCC_GROQ_FREE_CONFIRMED,SCC_GROQ_API_KEY:env.SCC_GROQ_API_KEY,SCC_GROQ_MODEL:'openai/gpt-oss-120b'};
  if(env.SCC_OPENROUTER_FREE_CONFIRMED==='true')e.SCC_OPENROUTER_API_KEY=env.SCC_OPENROUTER_API_KEY;
+ const until=e.SCC_PREVIEW_FREE_POOL_VALID_UNTIL;const date=Date.parse(until+'T00:00:00Z');if(!Number.isFinite(date)||new Date(date).toISOString().slice(0,10)!==until)return json({ok:false,error:'free_budget_not_confirmed'},503);
  if(env.SCC_FREE_GATEWAY_ENABLED!=='true'||!/^\d{4}-\d{2}-\d{2}$/.test(e.SCC_PREVIEW_FREE_POOL_VALID_UNTIL||'')||new Date(now()).toISOString().slice(0,10)>e.SCC_PREVIEW_FREE_POOL_VALID_UNTIL||!routes(e,now()).length)return json({ok:false,error:'free_budget_not_confirmed'},503);
  if(!ledger.claim(x.id,now()))return json({ok:false,error:'duplicate_request'},409);
  const eligible=routes(e,now());let realCalls=0;let retryAt=0;
