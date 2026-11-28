@@ -27,13 +27,19 @@ export async function runRole({req,env,ledger,fetcher=fetch,now=Date.now,verify=
  const until=e.SCC_PREVIEW_FREE_POOL_VALID_UNTIL;const date=Date.parse(until+'T00:00:00Z');if(!Number.isFinite(date)||new Date(date).toISOString().slice(0,10)!==until)return json({ok:false,error:'free_budget_not_confirmed'},503);
  if(env.SCC_FREE_GATEWAY_ENABLED!=='true'||!/^\d{4}-\d{2}-\d{2}$/.test(e.SCC_PREVIEW_FREE_POOL_VALID_UNTIL||'')||new Date(now()).toISOString().slice(0,10)>e.SCC_PREVIEW_FREE_POOL_VALID_UNTIL||!routes(e,now()).length)return json({ok:false,error:'free_budget_not_confirmed'},503);
  if(!ledger.claim(x.id,now()))return json({ok:false,error:'duplicate_request'},409);
- const eligible=routes(e,now());let realCalls=0;let retryAt=0;
+ const eligible=routes(e,now());let realCalls=0;let retryAt=0;let diagnostic=null;
+ const fail=(error='model_unavailable')=>json({ok:false,error,modelCalls:realCalls,...(diagnostic?{diagnostic}:{})},502);
  const restricted=async(url,opts)=>{
   const route=eligible.find(r=>r.url===url);if(!route)throw Error('denied_route');
   const q=ledger.reserve(route.id,now());
   if(!q.ok){retryAt=Math.max(retryAt,q.retryAt);return json({},429,{'retry-after':String(Math.max(1,Math.ceil((q.retryAt-now())/1000)))})}
   realCalls++;
-  const r=await fetcher(url,opts);
+  let r;
+  try{r=await fetcher(url,opts)}catch(err){diagnostic={provider:route.id,stage:'network',kind:err?.name==='AbortError'||err?.name==='TimeoutError'?'timeout':'fetch_error'};throw Error('provider_network_error')}
+  if(!r.ok){
+   diagnostic={provider:route.id,stage:'upstream_http',status:r.status};
+   try{const j=await r.clone().json();const code=j?.error?.code;const allowed=['invalid_api_key','invalid_request_error','json_validate_failed','model_not_found','model_decommissioned','model_not_available','rate_limit_exceeded','permission_denied','organization_restricted','insufficient_quota','authentication_error','invalid_value','unsupported_value'];if(allowed.includes(code))diagnostic.code=code;}catch{}
+  }
   if(r.status===429){const until=retryUntil(r.headers.get('retry-after'),now());ledger.block(route.id,until);retryAt=Math.max(retryAt,until)}
   return r;
  };
@@ -44,9 +50,9 @@ export async function runRole({req,env,ledger,fetcher=fetch,now=Date.now,verify=
     if(cfg.id==='groq')body.response_format={type:'json_object'};
     const response=await restricted(cfg.url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(12000),headers:{Authorization:'Bearer '+cfg.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
     if(response.status===429)continue;
-    if(!response.ok)return json({ok:false,error:'model_unavailable',modelCalls:realCalls},502);
-    const j=await response.json(),v=JSON.parse(j.choices?.[0]?.message?.content);
-    if(!v||Object.keys(v).sort().join(',')!=='finding,next'||!['dependency','implementation','configuration','unknown'].includes(v.finding)||!['scoped_fixture_required','manual_review'].includes(v.next))return json({ok:false,error:'model_invalid',modelCalls:realCalls},502);
+    if(!response.ok)return fail();
+    let j,v;try{j=await response.json();v=JSON.parse(j.choices?.[0]?.message?.content)}catch{diagnostic={provider:cfg.id,stage:'response_parse',finish:['stop','length','content_filter'].includes(j?.choices?.[0]?.finish_reason)?j.choices[0].finish_reason:'unknown'};return fail('model_invalid')}
+    if(!v||Object.keys(v).sort().join(',')!=='finding,next'||!['dependency','implementation','configuration','unknown'].includes(v.finding)||!['scoped_fixture_required','manual_review'].includes(v.next)){diagnostic={provider:cfg.id,stage:'response_schema'};return fail('model_invalid')}
     return json({ok:true,role:'triage',finding:v.finding,next:v.next,provider:cfg.id,modelCalls:realCalls});
    }
    return json({ok:false,error:'free_quota_unavailable',modelCalls:realCalls},429,{'retry-after':String(Math.max(1,Math.ceil((retryAt-now())/1000)))});
@@ -54,5 +60,5 @@ export async function runRole({req,env,ledger,fetcher=fetch,now=Date.now,verify=
   const result=await createPool({env:e,fetcher:restricted,now})(x.role);
   if(!result)return json({ok:false,error:'free_quota_unavailable',modelCalls:realCalls},429,{'retry-after':String(Math.max(1,Math.ceil((retryAt-now())/1000)))});
   return json({ok:true,role:x.role,order:result.order,provider:result.provider,modelCalls:realCalls});
- }catch{return json({ok:false,error:'model_unavailable',modelCalls:realCalls},502)}
+ }catch{return fail()}
 }
