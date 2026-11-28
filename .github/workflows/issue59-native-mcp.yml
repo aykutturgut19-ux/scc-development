@@ -27,7 +27,12 @@ jobs:
           node tools/ecosystem/mcp/code-memory-pilot.cjs
           node --test tools/ecosystem/worker/run.test.cjs
           node tools/ecosystem/mcp/test.cjs
-          sudo -n env -i PATH=/usr/bin:/bin LANG=C "$(command -v python3)" tools/ecosystem/mcp/native-host-preflight.py
+          host="/tmp/issue59-host-$GITHUB_RUN_ID"
+          sudo -n install -d -m 700 "$host"
+          for file in native-host-preflight.py native-jail.py native-proc-acceptance.py native-jail-probe.c; do
+            sudo -n install -m 600 "tools/ecosystem/mcp/$file" "$host/$file"
+          done
+          sudo -n env -i PATH=/usr/bin:/bin LANG=C /usr/bin/python3 "$host/native-host-preflight.py"
       - name: Download pinned public release only
         shell: bash
         run: |
@@ -39,7 +44,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sudo -n env -i PATH=/usr/bin:/bin LANG=C "$(command -v python3)" tools/ecosystem/mcp/native-proc-acceptance.py "$RUNNER_TEMP/cbm59/release.tar.gz"
+          sudo -n env -i PATH=/usr/bin:/bin LANG=C /usr/bin/python3 "/tmp/issue59-host-$GITHUB_RUN_ID/native-proc-acceptance.py" "$RUNNER_TEMP/cbm59/release.tar.gz"
       - name: Cleanup release
         if: always()
-        run: rm -f "$RUNNER_TEMP/cbm59/release.tar.gz"
+        run: |
+          rm -f "$RUNNER_TEMP/cbm59/release.tar.gz"
+          sudo -n rm -rf -- "/tmp/issue59-host-$GITHUB_RUN_ID"
