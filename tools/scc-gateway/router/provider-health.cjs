@@ -4,7 +4,7 @@ async function probe(env=process.env,fetcher=fetch){
  const out={};
  async function check(name,key,url,headers={},inference=false){
   if(!key){out[name]={configured:false};return;}
-  try{const r=await fetcher(url,{method:inference?'POST':'GET',headers:{Authorization:'Bearer '+key,...headers,...(inference?{'Content-Type':'application/json'}:{})},...(inference?{body:JSON.stringify({model:'openrouter/free',messages:[{role:'user',content:'Reply OK only.'}],max_tokens:32})}:{}),redirect:'error',signal:AbortSignal.timeout(25000)});let generated=false;if(inference&&r.ok){const j=await r.json();generated=Boolean(j.choices?.[0]?.message?.content?.trim?.());}out[name]={configured:true,status:r.status,generated};}
+  try{const r=await fetcher(url,{method:inference?'POST':'GET',headers:{Authorization:'Bearer '+key,...headers,...(inference?{'Content-Type':'application/json'}:{})},...(inference?{body:JSON.stringify({model:'openrouter/free',messages:[{role:'user',content:'Reply OK only.'}],max_tokens:2048})}:{}),redirect:'error',signal:AbortSignal.timeout(25000)});let generated=false;if(inference&&r.ok){const j=await r.json();generated=Boolean(j.choices?.[0]?.message?.content?.trim?.());}out[name]={configured:true,status:r.status,generated};}
   catch{out[name]={configured:true,status:'network_error'};}
  }
  const primary=env.SCC_OPENROUTER_API_KEY,alternate=env.OPENROUTER_API_KEY;
