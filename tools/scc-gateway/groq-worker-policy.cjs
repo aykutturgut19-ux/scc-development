@@ -11,7 +11,7 @@ async function preflight(env=process.env,fetcher=fetch){
  const r=await fetcher('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+key},redirect:'error',signal:AbortSignal.timeout(15000)});
  if(!r.ok)throw Error('groq_auth_http_'+r.status);
  const data=await r.json();
- const ids=new Set((data.data||[]).map(x=>x.id));
+ const ids=new Set((data.data||[]).map(x=>x?.id));
  const available=MODELS.filter(x=>ids.has(x));
  if(!available.length)throw Error('groq_allowed_models_unavailable');
  return {models:available.map(x=>'groq/'+x)};
