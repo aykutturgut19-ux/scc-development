@@ -1,0 +1,108 @@
+name: SCC independent daily discovery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/scc-wide-scheduler.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: scc-dynamic-queue-ledger
+  cancel-in-progress: false
+jobs:
+  scan:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      ready: ${{ steps.scan.outputs.ready }}
+      baseline: ${{ steps.scan.outputs.baseline }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: a94a7407f4e73f6ac1a376389f11842a861edd50
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Scan pinned verified development snapshot offline
+        id: scan
+        run: |
+          set -euo pipefail
+          ledger="$RUNNER_TEMP/ledger.json"
+          git show origin/scc/dynamic-queue-ledger:tools/scc-worker/dynamic-ledger.json > "$ledger"
+          if jq -e --arg date "$(date -u +%F)" '.wideSchedule.lastDate == $date' "$ledger" >/dev/null; then
+            echo "SCC_DAILY_ALREADY_RUN"
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "baseline=$(sha256sum "$ledger" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          runner="$(command -v node)"
+          sudo unshare --net -- runuser -u "$(id -un)" -- "$runner" tools/scc-worker/wide-discovery.cjs selftest
+          sudo unshare --net -- runuser -u "$(id -un)" -- "$runner" tools/scc-worker/wide-worker-adapter.cjs selftest
+          sudo unshare --net -- runuser -u "$(id -un)" -- "$runner" tools/scc-worker/wide-discovery.cjs scan "$ledger" "$RUNNER_TEMP/discovery.json" "$GITHUB_RUN_ID"
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.scan.outputs.ready == 'true'
+        with:
+          name: scc-scheduler-offline
+          path: ${{ runner.temp }}/ledger.json
+          retention-days: 1
+  persist:
+    needs: scan
+    if: needs.scan.outputs.ready == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: scc/dynamic-queue-ledger
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: scc-scheduler-offline
+          path: ${{ runner.temp }}/wide
+      - name: Validate and persist discovery only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASELINE: ${{ needs.scan.outputs.baseline }}
+        run: |
+          set -euo pipefail
+          ledger=tools/scc-worker/dynamic-ledger.json
+          test "$(sha256sum "$ledger" | cut -d' ' -f1)" = "$BASELINE" || { echo 'Ledger changed concurrently; safe stop'; exit 1; }
+          node - "$ledger" "$RUNNER_TEMP/wide/ledger.json" <<'JS'
+          const fs=require('node:fs'),a=require('node:assert/strict');
+          const [file,p]=process.argv.slice(2),old=JSON.parse(fs.readFileSync(file)),next=JSON.parse(fs.readFileSync(p));
+          a.equal(old.version,1);a.equal(next.version,1);a.deepEqual(old.policy,next.policy);
+          a.equal(next.policy.production,false);a.equal(next.policy.paidFallback,false);
+          a.deepEqual(old.importedEvidence,next.importedEvidence);
+          for(const [id,t] of Object.entries(old.tasks)) {
+            a(Object.hasOwn(next.tasks,id),'task removed');
+            if(!id.startsWith('wide-'))a.deepEqual(t,next.tasks[id]);
+          }
+          for(const [id,t] of Object.entries(next.tasks)) {
+            if(!id.startsWith('wide-'))a.deepEqual(t,old.tasks[id]);
+            else {
+              a.equal(t.id,id);a.match(t.fingerprint,/^[a-f0-9]{64}$/);
+              a(['triage_pending','coverage_blocked','resolved_observation'].includes(t.state));
+              if(old.tasks[id]){a.equal(t.fingerprint,old.tasks[id].fingerprint);a.equal(t.attempts,old.tasks[id].attempts)}
+              else a.equal(t.attempts,0);
+            }
+          }
+          a.deepEqual(next.history.slice(0,old.history.length),old.history);
+          for(const e of next.history.slice(old.history.length))a(e.id.startsWith('wide-'));
+          a.equal(next.wideDiscovery.lastRun,process.env.GITHUB_RUN_ID);
+          a.equal(Object.keys(next.wideDiscovery.checks).length,32);
+          next.wideDiscovery.verifiedCommit='a94a7407f4e73f6ac1a376389f11842a861edd50';
+          next.wideSchedule={lastDate:new Date().toISOString().slice(0,10),lastRun:process.env.GITHUB_RUN_ID,mode:'offline',modelCalls:0,productionWrites:0,budgetUSD:0};
+          fs.writeFileSync(file,JSON.stringify(next,null,2)+'\n');
+          JS
+          git config user.name 'scc-queue[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$ledger"
+          git commit -m "queue: daily offline discovery $GITHUB_RUN_ID"
+          gh auth setup-git
+          git push origin HEAD:refs/heads/scc/dynamic-queue-ledger
+          echo SCC_DAILY_LEDGER_PERSISTED
