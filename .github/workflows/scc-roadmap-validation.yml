@@ -1,4 +1,4 @@
-name: SCC roadmap 05 live main design and final runtime checks
+name: SCC roadmap 05 guarded CDP and actual accessible map label retest
 on:
   push:
     branches: [feature/scc-runtime-validation-20261128]
