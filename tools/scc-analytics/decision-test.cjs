@@ -1,0 +1,8 @@
+'use strict';const a=require('node:assert/strict'),m=require('./decision-engine.js'),d=require('./science-snapshot.json');
+const id='a'.repeat(32),week=(partial)=>({start:'2026-11-16',end:'2026-11-22',partial,stages:['visits','samples','trials','offers','sales'].map(key=>({key,records:0,facilities:0}))});
+const base={id,name:'Fixture',score:30,latest:{sample:'2026-11-18'},production2025:100,productionMethod:'Bölgesel KKO tahmini',technical:{cement:null,mill:null,clinker:null,dose:500}};
+const radar={mode:'live_notion_radar',modelCalls:0,writes:0,rows:[base],weekly:[week(false),week(true)],asOf:'2026-11-28'};
+let x=m.report(radar,d);a.equal(x.rows[0].technical.recipe,null);a.equal(x.rows[0].technical.leads.length,0);a.equal(x.rows[0].production.kind,'method_not_company_disclosed');a.equal(x.coverage.recipes,0);
+a.equal(m.cementKey('CEM II/A-LL 42,5R'),m.cementKey('CEM II/A-LL 42.5 R'));a.equal(m.cementKey('PPC'),null);a.equal(m.millKey('planetary laboratory ball mill'),null);
+const t={...base,technical:{...base.technical,cement:'CEM II/A-LL 42.5 R',mill:'ball mill',clinker:80}};x=m.report({...radar,rows:[t]},d);a.equal(x.rows[0].technical.leads.length,1);a.equal(x.rows[0].technical.leads[0].millMatch,true);a.equal(x.rows[0].technical.status,'measurement_required');a.equal(x.rows[0].technical.recipe,null);
+a.throws(()=>m.report({...radar,rows:[base,base]},d));a.throws(()=>m.report({...radar,weekly:[]},d));a.equal(m.report({...radar,rows:[{...base,production2025:null,score:null}]},d).rows[0].production.kind,'unknown');console.log('CCI_DECISION_SAFE_MATCH_WEEKLY_CONTRACT_PASS');

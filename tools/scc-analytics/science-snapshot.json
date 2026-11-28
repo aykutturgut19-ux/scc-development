@@ -1,7 +1,7 @@
 {
-  "asOf": "2026-11-28",
-  "sources": 57,
-  "findings": 516,
+  "asOf": "2026-11-28 (deney görüntüsü: paket 04; kaynak sayıları: paket 05)",
+  "sources": 65,
+  "findings": 534,
   "costRecords": 0,
   "sourceCoverage": [
     {
@@ -23,7 +23,7 @@
       "stored_full_text": 0
     },
     {
-      "n": 17,
+      "n": 25,
       "source_type": "article",
       "access_status": "indexed_excerpt_reviewed",
       "stored_full_text": 0
