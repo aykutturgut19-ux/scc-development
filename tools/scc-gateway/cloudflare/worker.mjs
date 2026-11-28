@@ -1,5 +1,5 @@
 import {DurableObject} from 'cloudflare:workers';
-import {auth,json,runRole} from './gateway.mjs';
+import {auth,internalAuth,json,runRole} from './gateway.mjs';
 import {reserveState,providers} from './quota-core.mjs';
 export class QuotaLedger extends DurableObject {
  constructor(ctx,env){
@@ -27,7 +27,7 @@ export class QuotaLedger extends DurableObject {
 }
 export default {async fetch(req,env){
  const header=req.headers.get('authorization')||'';
- if(!auth(req,env)&&!(env.SCC_GITHUB_OIDC_ENABLED==='true'&&header.startsWith('Bearer ')&&header.length<=8200&&header.split('.').length===3))return json({ok:false,error:'unauthorized'},401);
+ if(!auth(req,env)&&!internalAuth(req,env)&&!(env.SCC_GITHUB_OIDC_ENABLED==='true'&&header.startsWith('Bearer ')&&header.length<=8200&&header.split('.').length===3))return json({ok:false,error:'unauthorized'},401,{'x-scc-auth-layer':'core-entry'});
  if(req.method!=='POST'||!['/v1/role-order','/v1/triage'].includes(new URL(req.url).pathname))return json({ok:false,error:'not_found'},404);
  try{return await env.QUOTA_LEDGER.get(env.QUOTA_LEDGER.idFromName('single-free-account-pool-v1')).fetch(req)}
  catch{return json({ok:false,error:'gateway_unavailable'},503)}
