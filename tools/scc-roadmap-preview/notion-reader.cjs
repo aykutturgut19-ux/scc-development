@@ -1,17 +1,7 @@
 'use strict';
-const crypto=require('node:crypto');
+const {createAuth}=require('./notion-auto-auth.cjs');
 const policy=require('../scc-gateway/mcp-registry.json');
-const {supabaseStore}=require('../scc-gateway/oauth-supabase.cjs');
-const base='https://ejprvnsbptlrjyitlazl.supabase.co';
 function assertRole(role){if(!['analyst','agent'].includes(role)||policy.defaultPolicy!=='deny'||!policy.roles[role]?.includes('notion')||policy.services.notion.scope!=='read-only')throw Error('role_denied');}
-async function token(env,fetcher){
- const k=env.CCI_SUPABASE_SECRET_KEY,s=env.SCC_OAUTH_VAULT_KEY;if(!k||!s||s.length<32)throw Error('vault_not_configured');
- const h={apikey:k,'Content-Type':'application/json'};if(k.split('.').length===3)h.Authorization='Bearer '+k;
- const r=await fetcher(base+'/rest/v1/scc_gateway_vault?select=id&id=like.scc%3Aoauth%3Anotion%3Apilot%3A*&limit=2',{headers:h,redirect:'error',signal:AbortSignal.timeout(10000)});
- if(!r.ok)throw Error('vault_http_'+r.status);const rows=await r.json();if(rows.length!==1)throw Error('vault_identity_ambiguous');
- const id=rows[0].id,store=supabaseStore(base,k,fetcher);if(await store.get('scc:refresh-lock:'+id))throw Error('vault_refresh_locked');
- const v=await store.get(id);if(!v)throw Error('vault_token_missing');const b=Buffer.from(v,'base64url'),d=crypto.createDecipheriv('aes-256-gcm',crypto.createHash('sha256').update(s).digest(),b.subarray(0,12));d.setAAD(Buffer.from(id));d.setAuthTag(b.subarray(12,28));const t=JSON.parse(Buffer.concat([d.update(b.subarray(28)),d.final()]));if(!t.access_token)throw Error('vault_token_invalid');return t.access_token;
-}
 function unpack(result){
  if(result?.isError)throw Error('notion_tool_error');
  const candidates=[result?.structuredContent,result];
@@ -19,7 +9,7 @@ function unpack(result){
  for(const v of candidates){if(Array.isArray(v?.results))return v.results;if(Array.isArray(v?.data?.results))return v.data.results;}
  throw Error('notion_result_shape');
 }
-async function createReadSession({env=process.env,fetcher=fetch,loadToken=token}={}){
+async function createReadSession({env=process.env,fetcher=fetch,loadToken}={}){
 const access=await loadToken(env,fetcher),headers={Authorization:'Bearer '+access,'Content-Type':'application/json',Accept:'application/json, text/event-stream'};
  async function rpc(method,params,id){
   const r=await fetcher(policy.services.notion.url,{method:'POST',headers,body:JSON.stringify({jsonrpc:'2.0',method,params,...(id?{id}:{})}),redirect:'error',signal:AbortSignal.timeout(15000)});
@@ -33,7 +23,9 @@ const access=await loadToken(env,fetcher),headers={Authorization:'Bearer '+acces
 async function readFactoryContext({env=process.env,fetcher=fetch,loadToken=token}={}){
  assertRole('analyst');
  const {views,build}=require('../scc-gateway/factory-context.cjs');
- const {rpc,tools}=await createReadSession({env,fetcher,loadToken});
+ const auth=loadToken?{initial:()=>loadToken(env,fetcher),on401:async()=>{throw Error('notion_http_401')}}:await authFactory({env,fetcher,logger});
+ async function readOnce(access){
+ const {rpc,tools}=await createReadSession({env,fetcher,loadToken:async()=>access});
  const name='notion-query-data-sources';
  if(!tools.some(t=>t.name===name))throw Error('notion_rows_tool_unavailable');
  const sets={};let seq=3;
@@ -54,5 +46,7 @@ async function readFactoryContext({env=process.env,fetcher=fetch,loadToken=token
   if(cursor)throw Error('notion_page_budget_exhausted');
  }
  return build(sets);
+ }
+ const access=await auth.initial();try{return await readOnce(access)}catch(e){if(e.message!=='notion_http_401')throw e;const fresh=await auth.on401();return readOnce(fresh)}
 }
 module.exports={readFactoryContext};
