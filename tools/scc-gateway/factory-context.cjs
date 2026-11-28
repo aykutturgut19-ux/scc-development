@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const ids=Object.freeze({plants:'928e16fb-52aa-4d6a-9938-1664f4d36bda',visits:'9c74a4c3-4097-4331-af42-c693b51d4365',samples:'c19ba00c-8c40-45a4-b31e-fb1f6638445a',trials:'9f7d73c0-955a-4ad9-888a-fa1c403b087f'});
+const views=Object.freeze({plants:'41522dad-c33a-8172-9d82-000cf6f92efa',visits:'a3e4c22b-c140-49cb-8090-94878eef40d8',samples:'c395e210-b1cf-41e4-a0e2-2d73ef38cfb6',trials:'559a4830-8e9d-4c85-8f50-78cdb67a6bfc'});
 function notionId(value){
  if(typeof value!=='string')return null;
  if(/^[a-f0-9]{32}$/i.test(value))return value.toLowerCase();
@@ -39,5 +40,5 @@ function selftest(){
  const sets={plants:[{url,Firma:'Synthetic', 'Mevcut katkı tedarikçisi':'', 'DA dozaj g/t':0},{url:'https://app.notion.com/p/'+other,Firma:'Other'}],visits:[mk('c',{Fabrika:JSON.stringify([url]),'date:Tarih:start':'2026-11-18',Durum:'Tamamlandı',Ziyaret:'Done'}),mk('d',{Fabrika:JSON.stringify([url]),'date:Tarih:start':'2026-11-28',Durum:'Planlandı',Ziyaret:'Planned'})],samples:[mk('e',{Fabrika:JSON.stringify([url,'https://app.notion.com/p/'+other]),'date:Gönderim tarihi:start':'2026-11-18',Durum:'Gönderildi'})],trials:[mk('f',{Fabrika:JSON.stringify([url]),'date:Tarih:start':'2026-11-18',Durum:'Analiz bekliyor','Dozaj g/t':null,'Deneme dozajları g/t':'750; 500'})]};
  const r=build(sets,{asOf:'2026-11-28'});assert.equal(r.byId.get(id).latest.visits.title,'Done');assert.equal(r.byId.get(id).latest.samples,null);assert.equal(r.audit.samples.ambiguous,1);assert.equal(r.byId.get(id).latest.trials.dose,null);assert.equal(r.byId.get(id).latest.trials.doseAlternatives,'750; 500');assert.equal(r.byId.get(id).supplier,null);assert.equal(r.byId.get(id).strengthDose,0);assert.equal(notionId('https://evil.example/'+id),null);assert.equal(date('2026-02-30'),null);assert.throws(()=>build({...sets,plants:[sets.plants[0],sets.plants[0]]}));console.log('SCC_FACTORY_CONTEXT_SELFTEST_OK');
 }
-module.exports={ids,build,notionId,date};
+module.exports={ids,views,build,notionId,date};
 if(require.main===module)selftest();
