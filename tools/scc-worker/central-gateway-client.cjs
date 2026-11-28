@@ -14,7 +14,7 @@ async function request(e,env,fetcher=fetch){
  const r=await fetcher(cfg.url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(45000),headers:{Authorization:'Bearer '+cfg.token,'Content-Type':'application/json'},body:JSON.stringify({id:randomBytes(16).toString('hex'),role:'triage',area:e.area,priority:e.priority})});
  if(!r.ok){const layer=r.headers?.get?.('x-scc-auth-layer');return {state:'provider_blocked',status:r.status,modelCalls:null,transport:'central_gateway',...(['core-rpc','ledger-rpc','core','core-entry','bridge-v4'].includes(layer)?{layer}:{})};}
  const x=await r.json();
- if(x?.ok!==true||x.role!=='triage'||!['groq','openrouter/free'].includes(x.provider)||!['dependency','implementation','configuration','unknown'].includes(x.finding)||!['scoped_fixture_required','manual_review'].includes(x.next)||!Number.isInteger(x.modelCalls)||x.modelCalls<1||x.modelCalls>2)throw Error('invalid_central_gateway_response');
+ if(x?.ok!==true||x.role!=='triage'||!['groq','openrouter/free','cloudflare/ai'].includes(x.provider)||!['dependency','implementation','configuration','unknown'].includes(x.finding)||!['scoped_fixture_required','manual_review'].includes(x.next)||!Number.isInteger(x.modelCalls)||x.modelCalls<1||x.modelCalls>2)throw Error('invalid_central_gateway_response');
  return {state:'triaged',modelCalls:x.modelCalls,provider:x.provider,transport:'central_gateway',finding:x.finding,next:x.next};
 }
 module.exports={config,request};
