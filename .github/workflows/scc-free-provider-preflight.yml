@@ -1,0 +1,25 @@
+name: SCC free provider account eligibility only
+on:
+  push:
+    branches: [fix/scc-roadmap06-factory-contract-20261128]
+    paths: ['.github/workflows/scc-free-provider-preflight.yml']
+permissions: {}
+jobs:
+  check:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check existing OpenRouter account without inference or credential output
+        env:
+          OPENROUTER_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
+        run: |
+          node --input-type=module <<'NODE'
+          const key=process.env.OPENROUTER_KEY;
+          if(!key){console.log('SCC_OPENROUTER_ELIGIBILITY=missing_key');process.exit(0)}
+          try{
+            const r=await fetch('https://openrouter.ai/api/v1/key',{headers:{Authorization:'Bearer '+key},redirect:'error',signal:AbortSignal.timeout(10000)});
+            if(!r.ok){console.log('SCC_OPENROUTER_ELIGIBILITY=http_'+r.status);process.exit(0)}
+            const j=await r.json();console.log('SCC_OPENROUTER_ELIGIBILITY='+ (j.data?.is_free_tier===true?'confirmed_free_account':'not_confirmed_free'));
+          }catch{console.log('SCC_OPENROUTER_ELIGIBILITY=network_unverified')}
+          NODE
