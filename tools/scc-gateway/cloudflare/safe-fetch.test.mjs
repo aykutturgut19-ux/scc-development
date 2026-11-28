@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {createSafeFetch} from './safe-fetch.mjs';
+const endpoint='https://api.groq.com/openai/v1/chat/completions',opts={method:'POST',redirect:'error',headers:{Authorization:'Bearer synthetic'},body:'{}'};
+let calls=0;
+const good=createSafeFetch(async(url,o)=>{calls++;assert.equal(url,endpoint);assert.equal(o.redirect,'manual');assert.equal(o.headers.Authorization,'Bearer synthetic');return new Response('{}')});
+assert.equal((await good(endpoint,opts)).status,200);assert.equal(calls,1);
+await assert.rejects(()=>good('https://evil.example/',opts),/unsafe_endpoint/);await assert.rejects(()=>good(endpoint,{...opts,redirect:'follow'}),/unsafe_redirect_policy/);assert.equal(calls,1);
+const redirect=createSafeFetch(async(url,o)=>{calls++;assert.equal(url,endpoint);assert.equal(o.redirect,'manual');return new Response(null,{status:307,headers:{Location:'https://evil.example/'}})});
+await assert.rejects(()=>redirect(endpoint,opts),/provider_redirect_denied/);assert.equal(calls,2);
+console.log('SCC_CF_SAFE_FETCH_REDIRECT_CONTRACT_PASS');
