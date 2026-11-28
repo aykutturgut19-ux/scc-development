@@ -16,9 +16,10 @@ test('real worker boundaries over role-authenticated local socket; signed grants
   const receipt={scope:'synthetic',nativeAcceptanceRun:46194988591,revision,indexKey,engine:'0.12.1',publicArtifact:false,modelCalls:0,search:{cols:['name','label','lines','in','out'],groups:[{file:'example.js',qn_prefix:'fixture',rows:[[symbol,'Function','1',0,0]]}],total:1,count:1,returned:1,has_more:false,truncated:false}};
   c.recordTrustedReceipt(revision,files,receipt);
   const roles=['aider','codex','pullfrog','ai-auditor'],keys=Object.fromEntries(roles.map(r=>[r,crypto.randomBytes(32)]));
-  const ledger={version:1,tasks:{},history:[],policy:{maxTasksPerRun:1,maxAttempts:2,production:false,paidFallback:false}};
-  for(const r of queue.RULES){const t={id:r.id,worker:r.worker,priority:r.priority,fingerprint:crypto.createHash('sha256').update(r.id+'\n'+r.old).digest('hex')};queue.reconcile(ledger,[t]);queue.claim(ledger,t,'59')}
-  const permit=role=>c.issue(ledger,{taskId:queue.RULES.find(r=>r.worker===(role==='codex'?'Native Codex':'Aider')).id,run:'59',role,revision,indexKey,symbol});
+  const ledgers={};
+  for(const r of queue.RULES){const l={version:1,tasks:{},history:[],policy:{maxTasksPerRun:1,maxAttempts:2,production:false,paidFallback:false}};const t={id:r.id,worker:r.worker,priority:r.priority,fingerprint:crypto.createHash('sha256').update(r.id+'\n'+r.old).digest('hex')};queue.reconcile(l,[t]);queue.claim(l,t,'59');ledgers[r.worker]=l;}
+  let ledger=ledgers.Aider;
+  const permit=role=>{const worker=role==='codex'?'Native Codex':'Aider';ledger=ledgers[worker];return c.issue(ledger,{taskId:queue.RULES.find(r=>r.worker===worker).id,run:'59',role,revision,indexKey,symbol})};
   service=await listen({dir,coordinator:c,keys,loadTrusted:()=>({ledger,files,receipt})});
   assert.equal(fs.statSync(service.socket).mode&0o777,0o600);
   await assert.rejects(get(service.socket,keys.codex,'aider',permit('aider')),/DENIED/);
