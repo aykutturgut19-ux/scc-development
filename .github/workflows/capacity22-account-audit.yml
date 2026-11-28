@@ -31,6 +31,13 @@ jobs:
             const bridge=await get(base+'/workers/scripts/scc-private-gateway-bridge-test/settings',{headers:b(t)});
             const model=x=>['free','bundled','unbound','standard','paid'].includes(x)?x:null;
             log('PLAN',{subscriptionsHTTP:subs.status,subscriptions:subs.j?.success===true&&Array.isArray(subs.j.result)?subs.j.result.length:null,accountHTTP:account.status,accountUsageModel:model(account.j?.result?.settings?.usage_model),coreHTTP:core.status,coreUsageModel:model(core.j?.result?.usage_model),bridgeHTTP:bridge.status,bridgeUsageModel:model(bridge.j?.result?.usage_model),exactHardStopVerified:false});
+            const today=new Date().toISOString().slice(0,10),yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+            const billing=await get(base+'/billable/usage?from='+yesterday+'&to='+today,{headers:b(t)});
+            const info=await get(base+'/billable-usage/info',{headers:b(t)});
+            const v1=await get(base+'/billable-usage',{headers:b(t)});
+            const rows=billing.j?.success===true&&Array.isArray(billing.j.result)?billing.j.result:null;
+            const ai=rows?.filter(x=>/neurons/i.test(String(x.ConsumedUnit||'')+' '+String(x.x_BillableMetricName||'')+' '+String(x.x_BillableMetricId||'')));
+            log('BILLABLE_READ',{v2HTTP:billing.status,v2Success:billing.j?.success===true,records:rows?.length??null,neuronRecords:ai?.length??null,neuronRows:ai?.map(x=>({day:typeof x.ChargePeriodStart==='string'?x.ChargePeriodStart.slice(0,10):null,quantity:num(x.ConsumedQuantity),billedCost:num(x.BilledCost)}))??null,v1InfoHTTP:info.status,v1HTTP:v1.status,completeCurrentWindowVerified:false});
             const day=new Date().toISOString().slice(0,10),q=async(fields,limit=100)=>get('https://api.cloudflare.com/client/v4/graphql',{method:'POST',headers:{...b(t),'Content-Type':'application/json'},body:JSON.stringify({query:'query($a:string!,$d:Date!){viewer{accounts(filter:{accountTag:$a}){aiInferenceAdaptiveGroups(limit:'+limit+',filter:{date:$d}){'+fields+'}}}}',variables:{a,d:day}})});
             const shape=r=>({status:r.status,errors:r.j?.errors?.length||0,rows:r.j?.data?.viewer?.accounts?.[0]?.aiInferenceAdaptiveGroups});
             const sum='count sum{totalNeurons totalInputTokens totalOutputTokens}';
