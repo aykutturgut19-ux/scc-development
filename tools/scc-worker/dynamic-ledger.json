@@ -224,12 +224,29 @@
       "reviewer": "AI Auditor",
       "fingerprint": "62a6ebd8f041df67e25391d7d55b807e0d2747466e08d4c1a3d7e4bb2bdb7d0b",
       "description": "Offline check: legacy-phase4-browser",
-      "state": "coverage_blocked",
+      "state": "resolved_observation",
       "attempts": 0,
-      "run": "46128661935",
-      "checkStatus": "inconclusive",
+      "run": "46139247385",
+      "checkStatus": "pass",
       "dispatchMode": "requires_scoped_adapter",
       "runtimeEvidence": {
+        "id": "legacy-phase4-browser",
+        "status": "pass",
+        "run": "46139247385",
+        "job": "140961307715",
+        "commit": "453093ab948a0cae9c742d27a8417ad006ce80b3",
+        "runner": "ubuntu-22.04",
+        "exit": 0,
+        "network": "isolated_namespace_loopback_only",
+        "modelCalls": 0,
+        "productionWrites": 0
+      },
+      "generalDispatchEvidence": {
+        "run": "46138715092",
+        "fingerprint": "3fdd81ba6869fba411f0193fbd1c2276980c81ca5a04b30cf69749ef23ad8fcb",
+        "state": "scope_required"
+      },
+      "previousRuntimeEvidence": {
         "id": "legacy-phase4-browser",
         "status": "fail",
         "run": "46138519189",
@@ -237,10 +254,16 @@
         "stage": "live_detail",
         "reason": "locator_timeout"
       },
-      "generalDispatchEvidence": {
-        "run": "46138715092",
-        "fingerprint": "3fdd81ba6869fba411f0193fbd1c2276980c81ca5a04b30cf69749ef23ad8fcb",
-        "state": "scope_required"
+      "resolutionOrigin": "assistant_authored_scoped_fix_independent_ci_not_native_worker",
+      "resolutionEvidence": {
+        "fixCommits": [
+          "739def4418590cd2faba02d2b6d510333cc8491d",
+          "7ae80e17481dd0f680dea378c028d3b89a96e820",
+          "4f69fe5d6337b80eda94b288006ccb6b09ba237e",
+          "976dab05946416e390ed6626afdeb8c731bf8b9e"
+        ],
+        "ci": "46139247385",
+        "contractJob": "140961307945"
       }
     },
     "wide-current-dashboard-browser": {
@@ -526,6 +549,12 @@
       "attempt": 2,
       "modelCalls": 1,
       "pr": 53
+    },
+    {
+      "id": "wide-legacy-phase4-browser",
+      "event": "probe_passed_not_worker_verified",
+      "run": "46139247385",
+      "commit": "453093ab948a0cae9c742d27a8417ad006ce80b3"
     }
   ],
   "policy": {
@@ -696,11 +725,10 @@
         "reason": "browser-cache_required"
       },
       "legacy-phase4-browser": {
-        "status": "inconclusive",
+        "status": "pass",
         "area": "dashboard",
-        "lastRun": "46129313723",
-        "firstRun": "46128661935",
-        "reason": "browser-cache_required"
+        "lastRun": "46139247385",
+        "firstRun": "46128661935"
       },
       "current-dashboard-browser": {
         "status": "inconclusive",
@@ -782,7 +810,7 @@
     "retryRun": "46130338102",
     "runtimeJob": "140933854561",
     "isolationJob": "140933854707",
-    "status": "completed_with_eight_unresolved",
+    "status": "all_distinct_checks_verified_across_runs",
     "initialBlockers": [
       "locked Ubuntu archive package unavailable",
       "runner sandbox denied"
@@ -871,7 +899,7 @@
         "reason": "assertion_or_runtime_failure"
       }
     ],
-    "distinctVerified": 31,
+    "distinctVerified": 32,
     "distinctTotal": 32,
     "compatibleRetryRun": "46131888623",
     "compatibleRetryStatus": "failed",
@@ -972,9 +1000,7 @@
         "exit": 0
       }
     ],
-    "latestBlockers": [
-      "legacy-phase4-browser live_detail locator timeout"
-    ],
+    "latestBlockers": [],
     "roadmap3Run": "46133709048",
     "roadmap3Status": "completed_failed_eight_unresolved",
     "quotaDiagnosticRun": "46133709048",
@@ -1077,8 +1103,8 @@
       "synthetic-dashboard-browser",
       "current-dashboard-browser"
     ],
-    "roadmap6Run": "46138707984",
-    "roadmap6Status": "in_progress",
+    "roadmap6Run": "46139247385",
+    "roadmap6Status": "pass",
     "lastFailureRun": "46138519189"
   },
   "roadmapExecution": {
@@ -1634,5 +1660,87 @@
       "paidFallback": false
     },
     "productionWrites": 0
+  },
+  "roadmapExecution6Followup": {
+    "date": "2026-11-28",
+    "runtime": {
+      "distinctVerified": 32,
+      "total": 32,
+      "scope": "cumulative across CI runs; latest legacy browser and 11 contracts passed",
+      "evidence": {
+        "id": "legacy-phase4-browser",
+        "status": "pass",
+        "run": "46139247385",
+        "job": "140961307715",
+        "commit": "453093ab948a0cae9c742d27a8417ad006ce80b3",
+        "runner": "ubuntu-22.04",
+        "exit": 0,
+        "network": "isolated_namespace_loopback_only",
+        "modelCalls": 0,
+        "productionWrites": 0
+      }
+    },
+    "preview": {
+      "deploymentId": "dpl_66F4y3ht9miQExZ52zCaP4gYWizs",
+      "url": "https://scc-master-dashboard-integration-e0oxo8skj-aykutturgut19-5511.vercel.app",
+      "ready": true,
+      "sourceCommit": "453093ab948a0cae9c742d27a8417ad006ce80b3",
+      "sourceFileCount": 38,
+      "changedOnly": [
+        "workspace-2.js",
+        "workspace-11.js",
+        "workspace-16.js"
+      ],
+      "ssoAllDeployments": true,
+      "authenticatedBrowserVerified": false,
+      "actualRoleResponseVerified": false,
+      "priorApiPreserved": true
+    },
+    "capacity": {
+      "sourceRows": 255,
+      "sourceFactories": 85,
+      "mapFactories": 74,
+      "knownCapacity": 55,
+      "knownProduction": 49,
+      "paired": 49,
+      "estimatedCapacity": 3,
+      "years": [
+        {
+          "year": 2024,
+          "capacity": 132944556.2,
+          "production": 74271254.98497827,
+          "utilization": 60.3490069179093,
+          "periodEndMonth": 12
+        },
+        {
+          "year": 2025,
+          "capacity": 132944556.2,
+          "production": 81252864.62347236,
+          "utilization": 66.02190430542267,
+          "periodEndMonth": 12
+        },
+        {
+          "year": 2026,
+          "capacity": 132944556.2,
+          "production": 51335971.22899644,
+          "utilization": 62.56946008512108,
+          "periodEndMonth": 8
+        }
+      ],
+      "source": "direct Notion relation reconciliation; visual preview verification pending"
+    },
+    "worker": {
+      "previousDispatchRun": "46138715092",
+      "resolvedWithoutWorkerCodeExecution": true,
+      "generalNativeAutonomousRepairVerified": false,
+      "duplicateSuppression": "resolved observation recorded",
+      "paidFallback": false
+    },
+    "production": {
+      "deploymentId": "dpl_FyhzXKgSCCk9TS6R5DK6pXJCU2nb",
+      "state": "READY",
+      "writes": 0
+    },
+    "invoiceVerified": false
   }
 }
