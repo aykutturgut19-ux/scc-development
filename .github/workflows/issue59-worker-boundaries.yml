@@ -1,0 +1,40 @@
+name: Issue 59 authenticated worker boundary and private index store
+on:
+  push:
+    branches: [development/issue59-tool-pilot-20261129]
+    paths: ['.github/workflows/issue59-worker-boundaries.yml']
+permissions:
+  contents: read
+concurrency:
+  group: issue59-native-mcp-offline
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/development/issue59-tool-pilot-20261129' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: a5adf192ee3541e8be22c61de74cfae1c8c4af5d
+          path: queue-ref
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Actual pinned worker boundaries, authenticated local transport, durable index tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C queue-ref rev-parse HEAD)" = a5adf192ee3541e8be22c61de74cfae1c8c4af5d
+          node tools/ecosystem/mcp/patch-worker-boundaries.cjs "$GITHUB_WORKSPACE/queue-ref" "$GITHUB_WORKSPACE/tools/ecosystem/mcp/worker-memory-preflight.cjs"
+          n="$(command -v node)"
+          # No outbound network and no credential environment for code execution.
+          sudo -n unshare -n -- setpriv --reuid "$(id -u)" --regid "$(id -g)" --clear-groups --no-new-privs env -i PATH=/usr/bin:/bin HOME="$RUNNER_TEMP" LANG=C ISSUE59_QUEUE_ENGINE="$GITHUB_WORKSPACE/queue-ref/tools/scc-worker/dynamic-engine.cjs" ISSUE59_WORKER_CHECKOUT="$GITHUB_WORKSPACE/queue-ref" "$n" --test tools/ecosystem/mcp/local-worker-service.test.cjs tools/ecosystem/mcp/private-index-store.test.cjs tools/ecosystem/mcp/offline-coordinator.test.cjs tools/ecosystem/mcp/queue-memory-bridge.test.cjs
+      - name: Cleanup isolated checkout changes
+        if: always()
+        shell: bash
+        run: |
+          git -C queue-ref restore -- tools/scc-gateway/queue-integration-task.cjs tools/scc-worker/queue-review-structured.cjs
