@@ -104,11 +104,23 @@ def strings(value):
 
 def search(mcp):
     result=mcp.call('search_graph',{'project':PROJECT,'name_pattern':'^'+SYMBOL+'$','format':'json','limit':8})
-    vals=list(strings(result))
-    require(any(v==SYMBOL or v.endswith('.'+SYMBOL) for v in vals) and any(v=='example.js' or v.endswith('/example.js') for v in vals),'native exact fixture symbol and file')
+    cols=result.get('cols',[])
+    require(all(k in cols for k in ('name','label','lines')) and len(set(cols))==len(cols),'grouped search columns')
+    require(result.get('total')==result.get('returned')==result.get('count')==1 and result.get('has_more') is False and result.get('truncated') is False,'complete exact search page')
+    groups=result.get('groups',[])
+    require(len(groups)==1 and groups[0].get('file') in ('example.js','/project/example.js'),'exact fixture file')
+    rows=groups[0].get('rows',[])
+    require(len(rows)==1 and len(rows[0])==len(cols),'exact fixture row')
+    row=dict(zip(cols,rows[0]))
+    require(row['name']==SYMBOL and row['label']=='Function' and row['lines'] in ('1','1-1'),'native exact fixture symbol and line')
     return result
 
 def main(archive):
+    preflight=subprocess.run([sys.executable,str(HERE/'native-host-preflight.py')],env=ENV,stdin=subprocess.DEVNULL,capture_output=True,text=True,timeout=25)
+    if preflight.returncode!=0:
+        raise RuntimeError('host isolation preflight failed; native execution refused: '+preflight.stdout[-1500:])
+    proof=json.loads(preflight.stdout)
+    require(proof.get('ok') is True and len(proof.get('checks',{}))==6 and all(v is True for v in proof['checks'].values()),'fresh namespace proc preflight')
     require(digest(archive)==ARCHIVE_SHA,'pinned archive SHA256')
     with tempfile.TemporaryDirectory(prefix='cbm59-native-') as tmp:
         root=pathlib.Path(tmp); binary=root/'binary'
@@ -134,13 +146,13 @@ def main(archive):
         with MCP(native) as m:
             m.init()
             indexed=m.call('index_repository',{'repo_path':'/project','name':PROJECT,'mode':'fast','persistence':False})
-            require(indexed.get('status')=='indexed' and indexed.get('nodes',0)>0,'native indexed fixture')
+            require(indexed.get('status')=='indexed' and indexed.get('project')==PROJECT and indexed.get('nodes',0)>0 and indexed.get('artifact_present') is False,'native indexed fixture without public artifact')
             search(m)
         # New PID/mount/network namespace and new MCP process; same private temporary SQLite state.
         with MCP(native) as m:
             m.init()
             search(m)
-        require(any(p.is_file() and p.suffix=='.db' for p in (native[2]/'cache').rglob('*.db')),'native private SQLite state exists after restart')
+        require((native[2]/'cache'/f'{PROJECT}.db').is_file() and (native[2]/'cache'/f'{PROJECT}.db').stat().st_size>0,'native project-specific private SQLite state exists after restart')
         print('NATIVE_ACCEPTANCE_PASS model_calls=0 private_files=0 persistent_fixture_restart=1',flush=True)
 
 if __name__=='__main__':
