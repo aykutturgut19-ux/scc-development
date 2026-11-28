@@ -1,0 +1,58 @@
+name: Issue 59 worker integration and native graph archive
+on:
+  push:
+    branches: [development/issue59-worker-integration-20261129]
+    paths: ['.github/workflows/issue59-integration-archive.yml']
+permissions:
+  contents: read
+concurrency:
+  group: issue59-native-mcp-offline
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/development/issue59-worker-integration-20261129' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Copy only approved integration test code
+        shell: bash
+        run: |
+          set -euo pipefail
+          host="/tmp/issue59-integration-$GITHUB_RUN_ID"
+          sudo -n install -d -m 755 "$host" "$host/tools" "$host/tools/ecosystem" "$host/tools/ecosystem/mcp" "$host/tools/scc-worker" "$host/tools/scc-gateway"
+          for file in code-memory-pilot.cjs native-search-contract.cjs queue-memory-bridge.cjs offline-coordinator.cjs local-worker-service.cjs evidence-consumers.cjs worker-memory-preflight.cjs developer-memory-preflight.cjs role-key-isolation.test.cjs private-index-store.cjs native-archive-bridge.cjs native-archive-acceptance.py native-host-preflight.py native-jail.py native-jail-probe.c; do
+            sudo -n install -m 644 "tools/ecosystem/mcp/$file" "$host/tools/ecosystem/mcp/$file"
+          done
+          for file in dynamic-engine.cjs queue-review-structured.cjs; do
+            sudo -n install -m 644 "tools/scc-worker/$file" "$host/tools/scc-worker/$file"
+          done
+          sudo -n install -m 644 tools/scc-gateway/queue-integration-task.cjs "$host/tools/scc-gateway/queue-integration-task.cjs"
+      - name: Distinct OS identities, four actual integration entrypoints, key isolation
+        shell: bash
+        run: |
+          set -euo pipefail
+          host="/tmp/issue59-integration-$GITHUB_RUN_ID"
+          n="$(command -v node)"
+          sudo -n unshare -n -- env -i PATH=/usr/bin:/bin LANG=C "$n" "$host/tools/ecosystem/mcp/role-key-isolation.test.cjs"
+      - name: Download verified public binary for new graph archive lifecycle test
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --max-time 75 -o "$RUNNER_TEMP/issue59-archive.tar.gz" 'https://github.com/DeusData/codebase-memory-mcp/releases/download/v0.12.1/codebase-memory-mcp-linux-amd64-portable.tar.gz'
+          echo "8c3d0341064301e78ecc84cf7348d4e2c6562a0f57448243ea560aaa34de36c1  $RUNNER_TEMP/issue59-archive.tar.gz" | sha256sum -c -
+      - name: Actual native graph sealed and restored to fresh cache without reindex
+        shell: bash
+        run: |
+          set -euo pipefail
+          host="/tmp/issue59-integration-$GITHUB_RUN_ID"
+          sudo -n env -i PATH=/usr/bin:/bin LANG=C /usr/bin/python3 "$host/tools/ecosystem/mcp/native-archive-acceptance.py" "$RUNNER_TEMP/issue59-archive.tar.gz" "$(command -v node)" "$GITHUB_SHA"
+      - name: Remove all transient state
+        if: always()
+        shell: bash
+        run: |
+          sudo -n rm -rf -- "/tmp/issue59-integration-$GITHUB_RUN_ID"
+          rm -f "$RUNNER_TEMP/issue59-archive.tar.gz"
