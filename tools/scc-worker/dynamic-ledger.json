@@ -1959,13 +1959,13 @@
           },
           "core": {
             "name": "scc-private-free-gateway-test",
-            "version": "be2f1681-18ce-4a0e-99f2-e8b9254910cb",
+            "version": "999ad464-cec3-449b-b972-b54de40b1bd4",
             "routeEnabled": false,
             "previewUrlsEnabled": false
           },
           "bridge": {
             "name": "scc-private-gateway-bridge-test",
-            "version": "7f666e44-9191-4a0a-98e3-ff37784c9afd",
+            "version": "8c83bd4d-6582-40a7-aa43-3fd97c122945",
             "routeEnabled": true,
             "previewUrlsEnabled": false,
             "access": "GitHub OIDC exact workflow/ref/repo/audience; anonymous triage only"
@@ -2220,6 +2220,49 @@
               "budget renewal after 2026-11-30",
               "full FreeLLMAPI host separate"
             ]
+          },
+          "oidcAndPoolFollowup": {
+            "date": "2026-11-28",
+            "oidc": {
+              "strictIdentityChecksUnchanged": true,
+              "diagnosticsDeployed": true,
+              "preview": "dpl_FxJVhMP1wx9bAMhksBEBXPj3Leth",
+              "url": "https://scc-master-dashboard-integration-d5b4jsbhz-aykutturgut19-5511.vercel.app/workspace.html#agentHub",
+              "source": "e6aefdade0111a24d6d84fe17db421ed104fe810",
+              "runtimeDiagnosticObserved": false,
+              "rootCauseResolved": false,
+              "temporaryKeyRetained": true,
+              "expiry": "2026-11-30",
+              "noRawClaimsLogged": true
+            },
+            "openrouter": {
+              "accountFreeVerified": true,
+              "preflightRun": "46154971725",
+              "probeRun": "46155116711",
+              "status": 404,
+              "enabled": false,
+              "zeroPricePrivacyGuardsTested": true
+            },
+            "workersAi": {
+              "bindingDeployed": true,
+              "provider": "cloudflare/ai",
+              "model": "@cf/ibm-granite/granite-4.0-h-micro",
+              "firstRun": "46155416477",
+              "secondRun": "46155696052",
+              "actualProviderResponseVerified": false,
+              "secondReason": "response_missing",
+              "calls": 1,
+              "sharedLedgerContractPassed": true,
+              "realBothBucketsExhausted429ZeroCalls": true,
+              "enabledAsBoundedPilot": true,
+              "scope": "anonymous role and triage only; native remains Groq",
+              "daily": 20,
+              "minute": 1
+            },
+            "productionUnchanged": true,
+            "paidFallback": false,
+            "stableDispatcherCommit": "50f576e063baf7a85e1d42789358e04a3a259808",
+            "nativePilotVersionPinNeedsRefresh": true
           }
         }
       },
