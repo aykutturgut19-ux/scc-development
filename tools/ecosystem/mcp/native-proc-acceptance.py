@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Synthetic-only native MCP acceptance. No model calls, credentials, private code or uploads."""
-import hashlib, json, os, pathlib, select, shutil, signal, subprocess, sys, tarfile, tempfile, time
+import hashlib, json, os, pathlib, select, shutil, signal, stat, subprocess, sys, tarfile, tempfile, time
 HERE=pathlib.Path(__file__).resolve().parent
 ARCHIVE_SHA='8c3d0341064301e78ecc84cf7348d4e2c6562a0f57448243ea560aaa34de36c1'
 BINARY_SHA='77745491f0a9c346d6da23eed4d92b5feaa31a27a883c9faa4fa9f47c8183705'
@@ -21,6 +21,9 @@ def layout(root, executable):
     for name in ['project','state','proc','dev']: (jail/name).mkdir()
     (jail/'dev/null').touch()
     (jail/'dev/urandom').touch()
+    # Private exact Linux RNG inode; host device permissions are untouched.
+    os.mknod(root/'rng-device',stat.S_IFCHR|0o400,os.makedev(1,9))
+    (root/'rng-device').chmod(0o400)
     shutil.copyfile(executable,jail/'engine'); (jail/'engine').chmod(0o500)
     (source/'example.js').write_text('function cbmFixtureReserve(x) { return x + 1; }\nfunction cbmFixtureRoute(x) { return cbmFixtureReserve(x); }\n')
     (state/'cache').mkdir(mode=0o700)
