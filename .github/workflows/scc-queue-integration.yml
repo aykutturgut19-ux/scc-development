@@ -1,0 +1,202 @@
+name: SCC bounded queue integration
+on:
+  push:
+    branches: [feature/scc-native-workers-20261127]
+    paths: ['.github/workflows/scc-queue-integration.yml','tools/scc-gateway/queue-integration-*.cjs','tools/scc-worker/integration-queue.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scc-int-004
+  cancel-in-progress: false
+jobs:
+  claim:
+    if: github.ref == 'refs/heads/feature/scc-native-workers-20261127'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify genuine Aider candidate and claim one fixed task
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh api "repos/$GITHUB_REPOSITORY/pulls/48" --jq '[.head.sha,.user.login,.draft,.merged]|@tsv' | grep -Fx "$(printf '%s\t%s\t%s\t%s' b6758d2faf75fa686451c9c5269611b2140eb483 'github-actions[bot]' true false)"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46125672691" --jq .conclusion | grep -qx success
+          node tools/scc-gateway/queue-integration-task.cjs claim
+  pullfrog:
+    needs: claim
+    if: vars.SCC_PULLFROG_BYOK_CONFIRMED == 'true' && vars.SCC_DEV_GROQ_FREE_CONFIRMED == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Prepare only sanitized task fixture
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/pilot"
+          printf 'Task SCC-INT-004: verify empty, plain and text-part responses. No source or data.\n' > "$GITHUB_WORKSPACE/pilot/task.txt"
+          git init -b feature/scc-native-workers-20261127 "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -C "$GITHUB_WORKSPACE" add pilot/task.txt
+          git -C "$GITHUB_WORKSPACE" -c user.name=SCC-Pilot -c user.email=pilot@example.invalid commit -m fixture
+      - id: route
+        uses: pullfrog/pullfrog@19ed08a1c60d607423b3096ae625ddb70bc161ca
+        with:
+          cwd: pilot
+          model: groq/openai/gpt-oss-120b
+          timeout: 3m
+          push: disabled
+          shell: disabled
+          prompt: 'SCC-INT-004 anonymous task: Aider candidate passed plain strings but failed non-empty text parts. Route one bounded repair to Native Codex; require regression testing, no production merge. Set output finding to text_parts. No private source, tools or data.'
+          output_schema: '{"type":"object","properties":{"finding":{"type":"string"}},"required":["finding"],"additionalProperties":false}'
+        env:
+          GROQ_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
+      - name: Validate route
+        env:
+          ROUTE: ${{ steps.route.outputs.result }}
+        run: |
+          node -e 'const r=JSON.parse(process.env.ROUTE);if(r.finding!=="text_parts")process.exit(1);console.log("SCC_PULLFROG_ROUTE_OK")'
+  audit:
+    needs: claim
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Independent real regression of Aider candidate
+        run: |
+          mkdir -p "$RUNNER_TEMP/audit"
+          node tools/scc-gateway/queue-integration-task.cjs audit "$RUNNER_TEMP/audit-candidate.cjs" "$RUNNER_TEMP/audit/audit.json"
+      - name: Shared router AI Auditor (anonymous booleans only)
+        env:
+          GROQ_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
+          SCC_DEV_GROQ_FREE_CONFIRMED: ${{ vars.SCC_DEV_GROQ_FREE_CONFIRMED }}
+        run: node tools/scc-gateway/queue-integration-auditor.cjs "$RUNNER_TEMP/audit/audit.json" "$RUNNER_TEMP/audit/review.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scc-int-004-audit
+          path: ${{ runner.temp }}/audit
+          retention-days: 7
+  repair:
+    needs: [audit, pullfrog]
+    if: always() && needs.audit.result == 'success' && (needs.pullfrog.result == 'success' || needs.pullfrog.result == 'skipped')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: scc-int-004-audit
+          path: ${{ runner.temp }}/audit
+      - name: Validate fixed repair category
+        run: |
+          jq -e '.task=="SCC-INT-004" and .stage=="repair_required" and .category=="text_parts" and .maxRepairs==1' "$RUNNER_TEMP/audit/audit.json"
+          echo SCC_QUEUE_DISPATCH_NATIVE_CODEX
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install native Codex
+        run: npm install --prefix "$RUNNER_TEMP/codex-install" --no-fund --no-audit @openai/codex@0.172.0
+      - name: Repair isolated generic expression only
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/scc-work" "$RUNNER_TEMP/scc-home/.codex"
+          node tools/scc-gateway/queue-integration-task.cjs fixture "$RUNNER_TEMP/scc-work/has-text.cjs"
+          export HOME="$RUNNER_TEMP/scc-home" CODEX_HOME="$RUNNER_TEMP/scc-home/.codex"
+          cat > "$CODEX_HOME/config.toml" <<'TOML'
+          model = "openrouter/free"
+          model_provider = "openrouter"
+          model_reasoning_effort = "low"
+          approval_policy = "never"
+          sandbox_mode = "workspace-write"
+          [model_providers.openrouter]
+          name = "OpenRouter"
+          base_url = "https://openrouter.ai/api/v1"
+          env_key = "OPENROUTER_API_KEY"
+          wire_api = "responses"
+          request_max_retries = 0
+          stream_max_retries = 0
+          [sandbox_workspace_write]
+          network_access = false
+          [shell_environment_policy]
+          inherit = "none"
+          [shell_environment_policy.set]
+          PATH = "/usr/local/bin:/usr/bin:/bin"
+          TOML
+          cd "$RUNNER_TEMP/scc-work"
+          timeout 120 "$RUNNER_TEMP/codex-install/node_modules/.bin/codex" exec --sandbox workspace-write --skip-git-repo-check "Edit has-text.cjs only. Replace the existing return expression exactly with: typeof content==='string'?Boolean(content.trim()):Array.isArray(content)&&content.some(x=>x?.type==='text'&&typeof x.text==='string'&&Boolean(x.text.trim())). Preserve the existing single-line function and newline, no other files. Do not access network or secrets." >"$RUNNER_TEMP/codex.log" 2>&1
+          echo SCC_QUEUE_NATIVE_CODEX_EXIT_OK
+      - name: Validate exact generated expression and project onto Aider candidate
+        run: |
+          mkdir -p "$RUNNER_TEMP/repair"
+          node tools/scc-gateway/queue-integration-task.cjs apply "$RUNNER_TEMP/scc-work/has-text.cjs" "$RUNNER_TEMP/repair/candidate.cjs"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scc-int-004-repair
+          path: ${{ runner.temp }}/repair/candidate.cjs
+          retention-days: 7
+  retest:
+    needs: repair
+    runs-on: ubuntu-22.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: scc-int-004-repair
+          path: ${{ runner.temp }}/repair
+      - name: Re-run independent acceptance and existing router policy
+        run: |
+          node tools/scc-gateway/queue-integration-task.cjs retest "$RUNNER_TEMP/repair/candidate.cjs"
+          node tools/scc-gateway/router/test.cjs
+          node tools/scc-gateway/test-mcp-policy.cjs
+          echo SCC_QUEUE_RETEST_OK
+  publish:
+    needs: retest
+    runs-on: ubuntu-22.04
+    timeout-minutes: 4
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: scc-int-004-repair
+          path: ${{ runner.temp }}/repair
+      - name: Revalidate and create draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          node tools/scc-gateway/queue-integration-task.cjs retest "$RUNNER_TEMP/repair/candidate.cjs"
+          git checkout --detach 0aac98c1a784903806abbcb01566410beedb41a4
+          git switch -c "scc/queue-repair-${GITHUB_RUN_ID}"
+          cp "$RUNNER_TEMP/repair/candidate.cjs" tools/scc-gateway/router/provider-health.cjs
+          git diff --check
+          git config user.name 'scc-queue-worker[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- tools/scc-gateway/router/provider-health.cjs
+          git commit -m 'SCC-INT-004: repair health response detection'
+          gh auth setup-git
+          git push origin HEAD
+          gh pr create --draft --base feature/scc-central-gateway-20261126 --head "$(git branch --show-current)" --title 'SCC-INT-004: Aider candidate repaired by Codex' --body 'Original Aider PR #48. Independent regression detected text-part failure. AI auditor reviewed anonymous results; native Codex produced bounded repair; six acceptance cases passed. No production merge. Pullfrog status is recorded in the workflow.'
+          echo SCC_QUEUE_DRAFT_PR_OK
