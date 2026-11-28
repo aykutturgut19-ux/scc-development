@@ -3,6 +3,9 @@ on:
   push:
     branches: [feature/scc-wide-discovery-20261128]
     paths: ['tools/scc-worker/wide-discovery.cjs', '.github/workflows/scc-wide-discovery.yml']
+  pull_request:
+    branches: [feature/scc-native-workers-20261127]
+    paths: ['tools/scc-worker/wide-discovery.cjs', '.github/workflows/scc-wide-discovery.yml']
   workflow_dispatch:
   schedule:
     - cron: '17 3 * * *'
@@ -13,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   scan:
-    if: github.event_name == 'push' || vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true'
+    if: github.event_name == 'push' || github.event_name == 'pull_request' || vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
@@ -37,7 +40,7 @@ jobs:
           retention-days: 3
   persist:
     needs: scan
-    if: github.event_name != 'push' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true' && (github.ref == 'refs/heads/feature/scc-wide-discovery-20261128' || github.event_name == 'schedule')
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true' && (github.ref == 'refs/heads/feature/scc-wide-discovery-20261128' || github.event_name == 'schedule')
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
