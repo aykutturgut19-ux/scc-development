@@ -1108,7 +1108,9 @@
         ],
         "reason": "sandbox_denied"
       }
-    ]
+    ],
+    "roadmap4Run": "46134858445",
+    "roadmap4Status": "in_progress"
   },
   "roadmapExecution": {
     "date": "2026-11-28",
@@ -1325,6 +1327,62 @@
       "quotaRetest": "pass",
       "scopedWorkerRun": "46134272523",
       "scopedWorker": "pass"
+    },
+    "productionWrites": 0
+  },
+  "roadmapExecution4": {
+    "date": "2026-11-28",
+    "preview": {
+      "deploymentId": "dpl_DBR6LkevFMxQXzWjpTpCj9VFcEyP",
+      "url": "https://scc-master-dashboard-integration-c4qgdb17p-aykutturgut19-5511.vercel.app",
+      "ready": true,
+      "target": "preview",
+      "mode": "live_notion_configured",
+      "ssoAllDeployments": true,
+      "authenticatedBrowserVerified": false,
+      "liveOAuthVerified": false,
+      "syntheticContractRun": "46134709199",
+      "syntheticContractPassed": true,
+      "researchAggregateDate": "2026-11-28",
+      "rawResearchExposed": false
+    },
+    "research": {
+      "newSources": 10,
+      "newFindings": 77,
+      "totalSources": 35,
+      "totalFindings": 355,
+      "formulations": 4,
+      "materials": 6,
+      "components": 8,
+      "experiments": 11,
+      "fieldExperiments": 7,
+      "labExperiments": 4,
+      "results": 46,
+      "privateSchema": true,
+      "fullTextComplete": false
+    },
+    "worker": {
+      "historicalAiderJob": "140919646116",
+      "historicalCodexJob": "140921163950",
+      "historicalAuditorJob": "140921119972",
+      "evidenceRun": "46134797272",
+      "historicalEvidence": "pass",
+      "pullfrog": "provider_limit_blocked",
+      "pullfrogJob": "140947611229",
+      "tokensPerMinuteLimit": 8000,
+      "requestedTokens": 12030,
+      "finalRetest": "skipped",
+      "paidFallback": false,
+      "generalDispatch": "not_verified"
+    },
+    "runtime": {
+      "run": "46134858445",
+      "status": "in_progress",
+      "priorDistinctVerified": 24,
+      "total": 32,
+      "contracts": "pass",
+      "budget": "pass",
+      "alternative": "host_distribution_libraries_locked_chromium_no_sandbox_relaxation"
     },
     "productionWrites": 0
   }
