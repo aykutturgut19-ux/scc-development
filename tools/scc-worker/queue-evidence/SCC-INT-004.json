@@ -1,0 +1,67 @@
+{
+  "task": "SCC-INT-004",
+  "status": "review_pending_pullfrog",
+  "source": {
+    "worker": "Aider",
+    "model": "groq/openai/gpt-oss-120b",
+    "pullRequest": 48,
+    "run": 46125672691,
+    "commit": "b6758d2faf75fa686451c9c5269611b2140eb483"
+  },
+  "audit": {
+    "run": 46126152729,
+    "job": 140921119972,
+    "aiAuditor": "groq/openai/gpt-oss-120b",
+    "before": {
+      "plain": true,
+      "parts": false,
+      "reasoning": true,
+      "empty": true,
+      "mixed": false,
+      "null": true
+    }
+  },
+  "repair": {
+    "worker": "Native Codex",
+    "run": 46126152729,
+    "job": 140921163950,
+    "artifact": 15255424896,
+    "sha256": "0f32aee810d57589804cdc2e3d1b482604a7ad278f8b29bf709836cf227ba017"
+  },
+  "retest": {
+    "run": 46126359608,
+    "job": 140921714364,
+    "after": {
+      "plain": true,
+      "parts": true,
+      "reasoning": true,
+      "empty": true,
+      "mixed": true,
+      "null": true
+    },
+    "router": "pass",
+    "mcpPolicy": "pass"
+  },
+  "publication": {
+    "run": 46126359608,
+    "job": 140921763057,
+    "pullRequest": 49,
+    "commit": "57dd445c247c67aed8869b1075e6b5394425013f",
+    "draft": true,
+    "merged": false
+  },
+  "pullfrog": {
+    "status": "skipped",
+    "reason": "BYOK and workflow model confirmation not verified"
+  },
+  "production": {
+    "deployment": "dpl_DkMPdnXpP8MspDCFVo6RLb2oSVMw",
+    "changed": false
+  },
+  "limitations": [
+    "Fixed bounded task only; not arbitrary dynamic dispatch",
+    "Aider candidate reused from prior genuine run",
+    "Resume required after skipped dependency and nondeterministic repeat",
+    "Pullfrog real execution pending"
+  ]
+}
