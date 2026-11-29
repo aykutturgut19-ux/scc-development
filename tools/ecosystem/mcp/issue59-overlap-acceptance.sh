@@ -19,25 +19,27 @@ b=22222222-2222-4222-8222-222222222222
 rev="$(printf 'a%.0s' {1..40})"
 dig="$(printf 'b%.0s' {1..64})"
 # A holds the row lock until commit. Observe B actually blocked on a PG lock.
-p -c "SET application_name='issue59-a'; BEGIN; SELECT issue59_lease_pilot.acquire_task('$a',10,'overlap-task','$rev'); SELECT pg_sleep(4); COMMIT;" >"$logs/a.out" &
+p -c "SET application_name='issue59-a'" -c 'BEGIN' -c "SELECT issue59_lease_pilot.acquire_task('$a',10,'overlap-task','$rev')" -c 'SELECT pg_sleep(4)' -c 'COMMIT' >"$logs/a.out" &
 pa=$!
 locked=0
 for _ in {1..30}; do
  if [[ "$(p -c "SELECT count(*) FROM pg_stat_activity WHERE application_name='issue59-a' AND wait_event='PgSleep'")" == 1 ]]; then locked=1; break; fi
  sleep .1
 done
-[[ "$locked" == 1 ]]
-p -c "SET application_name='issue59-b'; SELECT coalesce(issue59_lease_pilot.acquire_task('$b',10,'overlap-task','$rev')::text,'denied');" >"$logs/b.out" &
+[[ "$locked" == 1 ]] || { echo "ISSUE59_OVERLAP_FAIL owner_not_sleeping"; exit 1; }
+echo "ISSUE59_OVERLAP_OBS owner_holds_transaction"
+p -c "SET application_name='issue59-b'" -c "SELECT coalesce(issue59_lease_pilot.acquire_task('$b',10,'overlap-task','$rev')::text,'denied')" >"$logs/b.out" &
 pb=$!
 blocked=0
 for _ in {1..25}; do
  if [[ "$(p -c "SELECT count(*) FROM pg_stat_activity WHERE application_name='issue59-b' AND wait_event_type='Lock' AND cardinality(pg_blocking_pids(pid))>0")" == 1 ]]; then blocked=1; break; fi
  sleep .1
 done
-[[ "$blocked" == 1 ]]
+[[ "$blocked" == 1 ]] || { echo "ISSUE59_OVERLAP_FAIL contender_lock_not_observed"; exit 1; }
+echo "ISSUE59_OVERLAP_OBS contender_waiting_on_lock"
 wait "$pa"; wait "$pb"
-grep -qx '1' "$logs/a.out"
-grep -qx 'denied' "$logs/b.out"
+grep -qx '1' "$logs/a.out" || { echo "ISSUE59_OVERLAP_FAIL owner_fence_output"; exit 1; }
+grep -qx 'denied' "$logs/b.out" || { echo "ISSUE59_OVERLAP_FAIL contender_denial_output"; exit 1; }
 echo 'ISSUE59_OVERLAP_PASS actual_lock_wait_and_single_owner'
 # Actual expiry, not an UPDATE or a simulated clock.
 sleep 7
