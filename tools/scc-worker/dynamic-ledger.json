@@ -449,6 +449,41 @@
         "productionWrites": 0,
         "liveAutoWrite": false,
         "notes": "Independent signed child ran five new isolated dependency controls on a pinned ledger checkout. Current persistent ledger receives verified evidence through connector CAS, not remote autonomous worker. Attempts remain unchanged; 15 canonical controls still absent, 5 have isolated candidate coverage."
+      },
+      "currentContractAcceptance": {
+        "taskId": "wide-coordinator-pr52-integration",
+        "sourceCommit": "3a6aba0bdb21efe8f3720703655ffd278f09a8cc",
+        "run": "20261129003",
+        "nonce": "d52fcca9255593153e3e768a8c48babd",
+        "passed": [
+          "wide-dashboard-auth",
+          "wide-dashboard-ai-role",
+          "wide-notion-role",
+          "wide-capacity-255",
+          "wide-factory-map",
+          "wide-map-pins",
+          "wide-worker-router",
+          "wide-dashboard-panel",
+          "wide-worker-gateway"
+        ],
+        "held": [
+          "wide-current-dashboard-browser"
+        ],
+        "modelCalls": 0,
+        "productionWrites": 0,
+        "approved": false,
+        "workerDigest": "95e43607fddc6f32e4a03afa294620c7fbc2e33657aff3ca5bd61bae3bb4e39f",
+        "scope": "pinned current CS source; isolated deterministic worker; no live writes",
+        "runId": 46281205356,
+        "jobId": 141403553763,
+        "sourceRevision": "2f06df569ee362536bc1dea40ead3c48385d727f",
+        "sourceLedgerRevision": "ee1f068db262b2e5647c4e7fd93384d1caf69583",
+        "atomicLocalLedger": true,
+        "duplicateSuppressed": true,
+        "previousControlsPreserved": 5,
+        "remainingDependencyContracts": 1,
+        "liveAutoWrite": false,
+        "notes": "Current source checks use pinned CS branch and preview bundle; canonical Issue59 controls not transplanted. Browser hold. Existing signed preflight with ephemeral memory context; current actual Git ledger receipt imported via connector CAS. No autonomous remote push."
       }
     }
   },
@@ -644,6 +679,15 @@
       "revision": "8f2d68bd5160fc6f4a1ed5ea13ff650090b20eb8",
       "passed": 5,
       "remaining": 10
+    },
+    {
+      "id": "wide-coordinator-pr52-integration",
+      "event": "current_contract_acceptance",
+      "run": "46281205356",
+      "revision": "2f06df569ee362536bc1dea40ead3c48385d727f",
+      "modelCalls": 0,
+      "passed": 9,
+      "remaining": 1
     }
   ],
   "policy": {
