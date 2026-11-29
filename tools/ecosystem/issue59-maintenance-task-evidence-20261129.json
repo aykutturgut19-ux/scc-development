@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-29",
+  "issue": 59,
+  "run": 46270252325,
+  "job": 141369348899,
+  "revision": "8deff841497c0db21181afb8d59247d10bb3e107",
+  "task": "worker-entrypoint-readiness-audit",
+  "actualTask": "Read-only tracked repository source audit via existing auditor preflight, fixed source list, Git revision, syntax checks, atomic PostgreSQL payload and digest receipt; duplicate same-revision acquisition denied.",
+  "result": {
+    "syntaxOk": 5,
+    "missing": 1,
+    "readiness": "blocked",
+    "missingPath": "tools/scc-gateway/groq-worker-policy.cjs",
+    "missingOnMain": true,
+    "presentOnHistoricalFixBranch": "fix/scc-roadmap06-factory-contract-20261128",
+    "historicalBlob": "ddf80c7cbf0a3b5fa76e6d804d73c23d646500af",
+    "resolution": "Do not copy older policy blindly: it contains two dynamic-engine known defect patterns and network preflight. Reconcile current canonical provider policy and explicit offline dispatch guards before integration."
+  },
+  "limitations": [
+    "Synthetic signed memory context, real checked-out repository source",
+    "Disposable PostgreSQL, no live deployment",
+    "No autonomous model inference or actual issue-to-PR cycle"
+  ],
+  "science": {
+    "auditCommit": "de0d64a68e476ab2a3c8d3b56e62cade228c2b8e",
+    "fullTextOrClaim": 15,
+    "partial": 59,
+    "pending": 54,
+    "decisionRelease": false
+  },
+  "preserved": [
+    "44/44 Capacity",
+    "3/3 overlap",
+    "4/4 results",
+    "5/5 protocol",
+    "17/17 Hallmark",
+    "5/5 queue",
+    "real Notion session and refresh"
+  ],
+  "productionChanged": false,
+  "modelCalls": 0,
+  "archiveKeyChanged": false
+}
