@@ -1,0 +1,318 @@
+{
+  "date": "2026-11-29",
+  "baseline": {
+    "verified": 18,
+    "partial": 110,
+    "observations": 67,
+    "hypotheses": 5,
+    "inferenceChecks": 11
+  },
+  "studies": [
+    {
+      "doi": "10.1155/2018/8917059",
+      "source": "https://pdfs.semanticscholar.org/8898/462b87b6524529ba258fd84617ce2c92c83e.pdf",
+      "scope": "article body and extracted tables, PDF screenshot unavailable",
+      "scale": "laboratory",
+      "binder": "CEM II/A-B/W research series; exact EN class not inferred from replacement alone",
+      "mill": "Bond ball mill",
+      "observations": [
+        [
+          "fly ash substitution",
+          "5,20,35%",
+          "Methods"
+        ],
+        [
+          "gypsum basis",
+          "5% of clinker mass",
+          "Methods"
+        ],
+        [
+          "ash classification",
+          "calcareous W / ASTM C",
+          "Methods"
+        ],
+        [
+          "grinding duration",
+          "120 min fixed",
+          "Methods"
+        ],
+        [
+          "additive dosage",
+          "200 and 800 g/t reported; active fraction unknown",
+          "Methods"
+        ],
+        [
+          "samples",
+          "33 main + one lime-containing variant",
+          "Methods"
+        ],
+        [
+          "20% ash Blaine",
+          "3570–3660 cm²/g",
+          "3.1"
+        ],
+        [
+          "35% ash Blaine",
+          "~3800 cm²/g",
+          "3.1"
+        ],
+        [
+          "20% ash 28d range",
+          "51.84–56.87 MPa",
+          "3.2"
+        ],
+        [
+          "35% ash 2d range",
+          "10.46–14.11 MPa",
+          "3.2"
+        ],
+        [
+          "35% ash 28d range",
+          "46.03–51.07 MPa",
+          "3.2"
+        ],
+        [
+          "glycol result",
+          "strength loss observed",
+          "Abstract"
+        ],
+        [
+          "dose response",
+          "higher dose sometimes reduced strength",
+          "Conclusion"
+        ]
+      ],
+      "limitations": [
+        "fixed time, not matched fineness",
+        "commercial chemicals undisclosed",
+        "20% substitution not automatically CEM II/B; classification requires main constituent basis excluding set regulator",
+        "internal inconsistency: conclusion water demand/setting wording; retain unresolved",
+        "no industrial validation"
+      ]
+    },
+    {
+      "doi": "10.1016/j.powtec.2011.12.065",
+      "source": "https://www.academia.edu/58237799/An_industrial_comparative_study_of_cement_clinker_grinding_systems_regarding_the_specific_energy_consumption_and_cement_properties",
+      "scope": "article body, tables 2–3",
+      "scale": "industrial",
+      "binder": "CEM I 42.5 R",
+      "mill": "combined HPRM/ball vs HPRM-only vs Horomill",
+      "observations": [
+        [
+          "feed",
+          "95% clinker/5% gypsum",
+          "Methods"
+        ],
+        [
+          "Blaine cm²/g",
+          [
+            3572,
+            3656,
+            3577
+          ],
+          "Table 2"
+        ],
+        [
+          "45µm residue %",
+          [
+            14.1,
+            7.6,
+            9.3
+          ],
+          "Table 2"
+        ],
+        [
+          "product temperature °C",
+          [
+            104,
+            92,
+            63
+          ],
+          "Table 2"
+        ],
+        [
+          "whole circuit kWh/t",
+          [
+            30.6,
+            34,
+            37.3
+          ],
+          "Table 2"
+        ],
+        [
+          "main equipment kWh/t",
+          [
+            27.3,
+            29.9,
+            33.7
+          ],
+          "Table 2"
+        ],
+        [
+          "throughput t/h",
+          [
+            200,
+            95,
+            48
+          ],
+          "Table 2"
+        ],
+        [
+          "initial set min",
+          [
+            145,
+            160,
+            182
+          ],
+          "Table 3"
+        ],
+        [
+          "2d MPa",
+          [
+            27.85,
+            35.63,
+            28.2
+          ],
+          "Table 3"
+        ],
+        [
+          "28d MPa",
+          [
+            55.1,
+            57.85,
+            53.63
+          ],
+          "Table 3"
+        ],
+        [
+          "combined product HP fraction",
+          "53%",
+          "3.1"
+        ],
+        [
+          "C3S reactivity",
+          "pressure-related increase hypothesized, not measured directly",
+          "3.3"
+        ]
+      ],
+      "limitations": [
+        "no chemical-additive comparison, not an HPGR additive trial",
+        "CEM I comparator only",
+        "design capacities differ, no throughput-dependent optimization",
+        "gypsum dehydration explanation needs direct sulfate phase measurement"
+      ]
+    },
+    {
+      "doi": "10.1038/s41598-026-35585-4",
+      "source": "https://www.nature.com/articles/s41598-026-35585-4",
+      "scope": "publisher article body, methods and results",
+      "scale": "laboratory",
+      "binder": "CEM I 42.5 R",
+      "mill": "Bond ball mill",
+      "observations": [
+        [
+          "chemistry",
+          "TIPA, DEIPA, DEG organic-acid esterification",
+          "Methods"
+        ],
+        [
+          "acid types",
+          "acetic, propanoic, hexanoic",
+          "Methods"
+        ],
+        [
+          "synthesis ratio discrepancy",
+          "methods 1:1; results approximately 1.2:1, unresolved",
+          "Methods vs Results"
+        ],
+        [
+          "FTIR",
+          "carbonyl band shifts support ester formation; cannot alone quantify conversion",
+          "Fig 1"
+        ],
+        [
+          "Blaine",
+          "3900±100 cm²/g",
+          "Methods"
+        ],
+        [
+          "grinding dose",
+          "0.025,0.05,0.1% clinker+gypsum",
+          "Methods"
+        ],
+        [
+          "paste w/c",
+          0.32,
+          "Methods"
+        ],
+        [
+          "PCE addition",
+          "separate paste admixture; not PCE grinding hybrid",
+          "Methods"
+        ],
+        [
+          "PCE adsorption relative change unmodified TIPA/DEIPA/DEG %",
+          [
+            -30,
+            -7,
+            -4
+          ],
+          "Fig 2"
+        ],
+        [
+          "DEIPA modification",
+          "little PSD change",
+          "Table 4"
+        ],
+        [
+          "modified DEG",
+          "finer PSD",
+          "Table 4"
+        ],
+        [
+          "TIPA 28d relative strength",
+          "+14–18% across tested doses",
+          "Results"
+        ]
+      ],
+      "limitations": [
+        "CEM I only; no CEM II/HPGR transfer",
+        "ratio inconsistency and unknown conversion prohibit synthesis release",
+        "PCE adsorption and rheology are distinct endpoints",
+        "mortar constant flow; compare w/c separately",
+        "not commercial formulation"
+      ]
+    }
+  ],
+  "newObservations": 37,
+  "hypotheses": [
+    {
+      "id": "I-06",
+      "claim": "HPGR pressure/PSD and gypsum dehydration can change baseline strength and set independently of additive; compare chemistry only against matched mill controls.",
+      "support": [
+        "10.1016/j.powtec.2011.12.065",
+        "10.1155/2018/8917059"
+      ],
+      "status": "hypothesis",
+      "required": "matched clinker mineralogy, sulfate speciation, feed and fineness; HPGR blank and additive pairs"
+    },
+    {
+      "id": "I-07",
+      "claim": "Modified amine/PCE compatibility depends on reaction identity and adsorption; ambiguous synthesis ratio blocks quantitative synthesis transfer.",
+      "support": [
+        "10.1038/s41598-026-35585-4",
+        "10.3390/polym18212674"
+      ],
+      "status": "hypothesis",
+      "required": "resolve ratio with authors, conversion/acid value and characterization; matched CEM II/A-B experiments"
+    }
+  ],
+  "openGaps": [
+    "direct industrial CEM II/B chemical additive trial outside Turkey",
+    "HPGR with matched chemical-additive control",
+    "verified clinker phase composition and sulfate form",
+    "VRM independent trials beyond existing supplier study"
+  ],
+  "releaseAllowed": false,
+  "commercialFormulationGenerated": false
+}
