@@ -1,0 +1,29 @@
+name: Issue 59 general offline coordinator
+on:
+  push:
+    branches: [development/issue59-worker-integration-20261129]
+    paths: ['.github/workflows/issue59-general-offline.yml','roadmap2/general-offline-coordinator/**']
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 00d65457dec15e9e81e8847083a2b0a0fcedd49e
+          path: isolated-source
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: db346520adf262fdedb6f23abee01e6a0a89e399
+          path: isolated-ledger
+          persist-credentials: false
+      - name: New generalized discovery and signed offline task (network isolated)
+        run: |
+          sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp CI=true node roadmap2/general-offline-coordinator/run.cjs isolated-ledger isolated-source' _ "$(id -un)" "$PATH"
