@@ -1,0 +1,100 @@
+{
+  "date": "2026-11-29",
+  "source": "https://grc.sika.com/dam/dms/corporate/q/glo-progress-with-grinding-aids-for-vertical-roller-mills.pdf",
+  "title": "Progress with grinding aids for VRMs",
+  "author": "Matthias Dietrich, Sika",
+  "publication": "Global Cement Magazine June 2018",
+  "scope": "supplier technical report, accessible text and tables; PDF screenshot cache miss",
+  "observations": [
+    {
+      "metric": "pilot feed",
+      "value": 130,
+      "unit": "kg/h",
+      "location": "p1"
+    },
+    {
+      "metric": "pilot pressure",
+      "value": 150,
+      "unit": "bar",
+      "location": "p1"
+    },
+    {
+      "metric": "pilot target Blaine",
+      "value": 4200,
+      "unit": "cm²/g",
+      "location": "p1"
+    },
+    {
+      "metric": "pilot response and washout",
+      "value": "10–20 min response; up to 90 min blank recovery",
+      "location": "p2–3"
+    },
+    {
+      "metric": "industrial water injection",
+      "values": [
+        3.8,
+        2.4,
+        1.8
+      ],
+      "unit": "%",
+      "location": "Table 2"
+    },
+    {
+      "metric": "industrial vibration",
+      "values": [
+        5.1,
+        4.7,
+        3.9
+      ],
+      "unit": "mm/s",
+      "location": "Table 2"
+    },
+    {
+      "metric": "industrial throughput",
+      "values": [
+        143,
+        156,
+        159
+      ],
+      "unit": "t/h",
+      "location": "Table 2"
+    },
+    {
+      "metric": "industrial energy",
+      "values": [
+        38,
+        34.9,
+        34.2
+      ],
+      "unit": "kWh/t",
+      "location": "Table 2"
+    },
+    {
+      "metric": "industrial Blaine",
+      "values": [
+        4110,
+        4140,
+        4390
+      ],
+      "unit": "cm²/g",
+      "location": "Table 2"
+    }
+  ],
+  "comparisonOrder": [
+    "blank",
+    "standard grinding aid",
+    "VRM-specific grinding aid"
+  ],
+  "reportedDose": "both treated 0.05%; exact active fraction unavailable",
+  "binder": "CEM I industrial; pilot clinker alone",
+  "interpretation": "Pressure differential, circulation and washout period are process-specific confounders. Do not equate powder pack-set to bed stability.",
+  "caveats": [
+    "supplier report, undisclosed chemistry; independent replication absent",
+    "pilot and industrial conditions must stay separate",
+    "industrial Blaine differs",
+    "Table 1 product 5 raw productivity and vibration do not reconcile with narrative percentage comparisons; preserve raw table and flag denominator ambiguity",
+    "not direct CEM II/B industrial evidence"
+  ],
+  "releaseAllowed": false,
+  "commercialFormulationGenerated": false
+}
