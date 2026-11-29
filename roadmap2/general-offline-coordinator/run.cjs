@@ -1,5 +1,6 @@
 'use strict';
 const a=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),{execFileSync,execFile}=require('node:child_process'),{promisify}=require('node:util'),m=require('./manifest.json'),{scan,discover,claim,finish,digest}=require('./core.cjs');
+if(process.argv[2]==='--schedule-plan'){try{if(process.argv.length!==5)throw Error('SCHEDULE_ARGUMENTS');const result=require('./core.cjs').schedulePlan(path.resolve(process.argv[3]),path.resolve(process.argv[4]),Date.now());console.log('MR3_SCHEDULE_PLAN '+JSON.stringify(result));}catch(e){console.error(e.message);process.exitCode=1}return;}
 const repo=path.resolve(process.argv[2]),source=path.resolve(process.argv[3]),ref='refs/heads/issue59-general-isolated',file='tools/scc-worker/dynamic-ledger.json';
 const git=(args,input)=>execFileSync('git',args,{cwd:repo,encoding:'utf8',input,timeout:10000,maxBuffer:2097152,env:{PATH:'/usr/bin:/bin',HOME:'/nonexistent',LANG:'C',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_AUTHOR_NAME:'offline-audit',GIT_AUTHOR_EMAIL:'offline@example.invalid',GIT_COMMITTER_NAME:'offline-audit',GIT_COMMITTER_EMAIL:'offline@example.invalid'}}).trim();
 const read=()=>JSON.parse(git(['show',ref+':'+file])),head=()=>git(['rev-parse',ref]);
