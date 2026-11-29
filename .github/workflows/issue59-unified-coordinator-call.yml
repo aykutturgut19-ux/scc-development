@@ -1,0 +1,15 @@
+name: Issue 59 unified restored native coordinator
+on:
+  push:
+    branches: [development/issue59-worker-integration-20261129]
+    paths: ['.github/workflows/issue59-unified-coordinator-call.yml']
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: issue59-native-mcp-offline
+  cancel-in-progress: false
+jobs:
+  acceptance:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    uses: aykutturgut19-ux/scc-development/.github/workflows/issue59-unified-coordinator-reusable.yml@c5ea671c5254c6a897d5b055717b0477325e0272
