@@ -1,0 +1,63 @@
+{
+  "scope": "offline dependency candidates, not active runtime",
+  "pr": 52,
+  "prHead": "a94a7407f4e73f6ac1a376389f11842a861edd50",
+  "restoredControls": [
+    "wide-mcp-policy",
+    "wide-oauth-pkce",
+    "wide-oauth-vault",
+    "wide-refresh",
+    "wide-supabase-refresh"
+  ],
+  "dependencies": [
+    {
+      "path": "mcp-registry.json",
+      "originalBlob": "797ec489beff508303fd93eeef0f3816e6ddaa60",
+      "change": "exact original"
+    },
+    {
+      "path": "oauth-pkce.cjs",
+      "originalBlob": "29bb8cb4ed9efd57e66238ee17791ffc6e807bf5",
+      "change": "exact original"
+    },
+    {
+      "path": "oauth-vault.cjs",
+      "originalBlob": "f1609f3be81e8a2a1a66b3643c2477feac6a92aa",
+      "change": "exact original"
+    },
+    {
+      "path": "oauth-redis.cjs",
+      "originalBlob": "d6473a4295612c2591e6f466dab89e92a6311778",
+      "change": "default transport denied; explicit mock only"
+    },
+    {
+      "path": "oauth-supabase.cjs",
+      "originalBlob": "b7dc0a7fef2ac23ebb34627b232357b2cb89508f",
+      "change": "default transport denied; explicit mock only"
+    },
+    {
+      "path": "notion-refresh-coordinator.cjs",
+      "originalBlob": "b8702db0f389f4a0d27285a8c155f18cf7539715",
+      "change": "default transport denied; explicit mock only"
+    },
+    {
+      "path": "notion-oauth-client.cjs",
+      "originalBlob": "bfd98d50ff32f25346ce3728504ebb3a903b0202",
+      "change": "default transport denied; explicit mock only"
+    }
+  ],
+  "heldControls": [
+    "wide-dashboard-auth",
+    "wide-current-dashboard-browser",
+    "wide-notion-role",
+    "wide-capacity-255",
+    "wide-dashboard-ai-role",
+    "wide-factory-map",
+    "wide-worker-router",
+    "wide-dashboard-panel",
+    "wide-map-pins",
+    "wide-worker-gateway"
+  ],
+  "noProductionWrites": true,
+  "noModelCalls": true
+}
