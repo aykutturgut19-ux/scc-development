@@ -284,6 +284,17 @@
         "status": "pass",
         "recordedAt": "2026-11-28",
         "scope": "specific_runtime_test"
+      },
+      "reconciliationEvidence": {
+        "sourceTask": "wide-coordinator-pr52-integration",
+        "runId": 46282418259,
+        "jobId": 141407377645,
+        "sourceCommit": "3a6aba0bdb21efe8f3720703655ffd278f09a8cc",
+        "digest": "e450b29e262be69bbb80b910962daf435e8c42202dff4581d1a49d50c05b848d",
+        "isolatedPassed": true,
+        "canonicalIntegrationPending": true,
+        "liveUserAcceptancePending": true,
+        "decision": "Do not redispatch the same isolated browser check; retain coverage_blocked for canonical/live scope."
       }
     },
     "wide-coordinator-isolation": {
@@ -561,6 +572,18 @@
         "atomicLocalLedger": true,
         "duplicateSuppressed": true,
         "liveAutoWrite": false
+      },
+      "repairEvidence": {
+        "revision": "a9012fd50e041ec475c051041fb29d16c2a30829",
+        "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/ai.js",
+        "oldBlob": "4fc3e7851359d71cee8c2817b94b8968b22f3592",
+        "newBlob": "4a5680d7b9ebf3c0c09839399d0266912f9f0d2f",
+        "targetedLocalNodeCases": 8,
+        "modelCalls": 0,
+        "outboundCalls": 0,
+        "productionWrites": 0,
+        "scope": "Issue59 development candidate only; HTTP410, cache private/no-store; existing test updated but full suite not rerun",
+        "reviewRequired": true
       }
     },
     "general-offline-coverage-status-reconciliation-7da9bcbab040ce78": {
@@ -578,9 +601,18 @@
       },
       "sourceRevision": "00d65457dec15e9e81e8847083a2b0a0fcedd49e",
       "modelDispatch": false,
-      "state": "ready",
+      "state": "resolved_observation",
       "attempts": 0,
-      "dispatchMode": "deterministic_offline_audit"
+      "dispatchMode": "deterministic_offline_audit",
+      "reconciliationEvidence": {
+        "sourceTask": "wide-current-dashboard-browser",
+        "runId": 46282418259,
+        "jobId": 141407377645,
+        "digest": "e450b29e262be69bbb80b910962daf435e8c42202dff4581d1a49d50c05b848d",
+        "method": "connector read-only review of existing successful Actions log; not a new worker execution",
+        "decision": "historical state is blocked for canonical/live integration only; isolated result reconciled",
+        "modelCalls": 0
+      }
     },
     "general-offline-canonical-control-inventory-f4e4cd4a37bed0a2": {
       "id": "general-offline-canonical-control-inventory-f4e4cd4a37bed0a2",
@@ -851,6 +883,25 @@
       "revision": "4aca53a3167c04a975de6fc9a347914b014dd5e6",
       "modelCalls": 0,
       "scope": "signed isolated worker receipt imported by connector CAS"
+    },
+    {
+      "id": "wide-current-dashboard-browser",
+      "event": "mr3_scope_reconciled",
+      "sourceRun": "46282418259",
+      "modelCalls": 0
+    },
+    {
+      "id": "general-offline-coverage-status-reconciliation-7da9bcbab040ce78",
+      "event": "resolved_observation",
+      "sourceRun": "46282418259",
+      "method": "evidence_review",
+      "modelCalls": 0
+    },
+    {
+      "id": "general-offline-legacy-direct-model-path-a64c0c5dd76ac87d",
+      "event": "candidate_repair_recorded",
+      "revision": "a9012fd50e041ec475c051041fb29d16c2a30829",
+      "modelCalls": 0
     }
   ],
   "policy": {
