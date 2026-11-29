@@ -27,3 +27,5 @@ jobs:
 # Single corrective execution: fixture UTF-8 parity with deployed page.
 
 # Final acceptance: engagement evidence regression with unchanged budget guard.
+
+# New acceptance: local action filters and explicit limited recommendation count; no extra CRM queries.
