@@ -1,0 +1,75 @@
+{
+  "issue": 59,
+  "date": "2026-11-29",
+  "priorHead": "15beda663626bab81da6c5dca61f0f09d98cb775",
+  "key": {
+    "ownerReportedUpdated": true,
+    "run": 46249990848,
+    "job": 141305830353,
+    "sha": "d061374bbd754449c72db6272b073aab87d1a3c7",
+    "conclusion": "failure",
+    "marker": "KEY_PRESENT_BUT_NOT_64_HEX",
+    "present": true,
+    "formatValid": false,
+    "reason": "exact secret contents not accessible; whitespace, command text or other malformed content not distinguished",
+    "keyValueDisclosed": false,
+    "cryptoExecuted": false,
+    "archiveChanged": false,
+    "previousEvidencePreserved": true,
+    "action": "stop retries until owner uses local secure direct secret provisioning; do not paste key into chat"
+  },
+  "fencedCommit": {
+    "project": "CCI-AI-Gateway",
+    "schema": "issue59_lease_pilot",
+    "migration": "issue59_fenced_task_commit_pilot",
+    "sourceCommit": "76ad3678bb3eb71b1655303fd9ee1925d20e47b2",
+    "newTables": [
+      "task_claims",
+      "task_receipts"
+    ],
+    "functions": [
+      "acquire_task",
+      "commit_task"
+    ],
+    "tests": {
+      "initialFence": 3,
+      "takeoverFence": 4,
+      "wrongTaskDenied": true,
+      "wrongRevisionDenied": true,
+      "wrongOwnerDenied": true,
+      "expiredOwnerDenied": true,
+      "invalidDigestDenied": true,
+      "currentCommit": true,
+      "duplicateCommitDenied": true,
+      "duplicateTaskDenied": true,
+      "finalIdle": true,
+      "exactReceipts": 1,
+      "totalReceipts": 1,
+      "finalFence": 4,
+      "lastOutcome": "completed"
+    },
+    "roleAccess": {
+      "anon": false,
+      "authenticated": false,
+      "service_role": false
+    },
+    "scope": "admin-only synthetic pilot; simulated expiration by admin adjustment; no overlapping race test; no external side-effect sink fencing or live queue integration; digest receipt not actual job output"
+  },
+  "safety": {
+    "newHostedJobs": 1,
+    "maximumJobMinutes": 2,
+    "githubCurrentBillingRechecked": false,
+    "modelCalls": 0,
+    "existingApplicationTablesChanged": false,
+    "productionChanged": false,
+    "capacityChanged": false,
+    "privateCodeIndexed": false,
+    "liveQueueMutations": 0,
+    "priorTestsRepeated": false,
+    "excluded": [
+      "Everything Claude Code",
+      "Ruflo"
+    ]
+  },
+  "next": "Correct key via secure direct CLI pipeline or copy only generated hex output; then bounded acceptance without displaying key. Independently keyed native archive and renewable read-only grant remain gated. Test overlapping lease clients and sink fencing before live use; complete Hallmark upstream lint without repeating accepted browser tests."
+}
