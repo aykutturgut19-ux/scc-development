@@ -1,0 +1,65 @@
+name: Issue 59 independent archive key acceptance
+on:
+  push:
+    branches: [development/issue59-worker-integration-20261129]
+    paths: ['.github/workflows/issue59-independent-key-check.yml']
+permissions: {}
+concurrency:
+  group: issue59-native-mcp-offline
+  cancel-in-progress: false
+jobs:
+  key-check:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Validate independently provisioned key without disclosure
+        shell: bash
+        env:
+          ARCHIVE_KEY: ${{ secrets.SCC_CBM_ARCHIVE_KEY_V1 }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          'use strict';
+          const crypto = require('node:crypto');
+          const assert = require('node:assert/strict');
+          const raw = process.env.ARCHIVE_KEY || '';
+          delete process.env.ARCHIVE_KEY;
+          if (!/^[a-fA-F0-9]{64}$/.test(raw)) {
+            console.error('KEY_MISSING_OR_INVALID_FORMAT');
+            process.exit(1);
+          }
+          const normalized = raw.toLowerCase();
+          if (new Set(normalized).size < 8 || [1,2,4,8,16,32].some(n => normalized === normalized.slice(0,n).repeat(64/n))) {
+            console.error('OBVIOUS_WEAK_KEY_PATTERN_DENIED');
+            process.exit(1);
+          }
+          const key = Buffer.from(normalized, 'hex');
+          // No checkout, external dependencies, network requests, storage or artifacts.
+          // CBM2 compatible framing and associated-data contract, synthetic payload only.
+          const aad = Buffer.from(JSON.stringify(['issue59','CBM2','0.12.1','synthetic','a'.repeat(40),'b'.repeat(64),'github-v1']));
+          const bytes = Buffer.from('SQLite format 3\0issue59-key-check');
+          function seal(k) {
+            const iv = crypto.randomBytes(12);
+            const c = crypto.createCipheriv('aes-256-gcm', k, iv);
+            c.setAAD(aad);
+            return Buffer.concat([Buffer.from('CBM2'),iv,c.update(bytes),c.final(),c.getAuthTag()]);
+          }
+          function open(blob,k,metadata) {
+            const d = crypto.createDecipheriv('aes-256-gcm',k,blob.subarray(4,16));
+            d.setAAD(metadata);
+            d.setAuthTag(blob.subarray(-16));
+            return Buffer.concat([d.update(blob.subarray(16,-16)),d.final()]);
+          }
+          try {
+            const first = seal(key), second = seal(key);
+            assert.ok(open(first,key,aad).equals(bytes));
+            assert.ok(!first.equals(second));
+            const bad = Buffer.from(first); bad[20] ^= 1;
+            assert.throws(()=>open(bad,key,aad));
+            const wrong = Buffer.from(key); wrong[0] ^= 1;
+            assert.throws(()=>open(first,wrong,aad)); wrong.fill(0);
+            assert.throws(()=>open(first,key,Buffer.from('different revision')));
+            console.log('INDEPENDENT_GITHUB_KEY_ACCEPTED format=hex256 roundtrip=pass tamper_denied=1 wrong_key_denied=1 metadata_denied=1 random_iv=pass');
+          } finally { key.fill(0); bytes.fill(0); }
+          NODE
