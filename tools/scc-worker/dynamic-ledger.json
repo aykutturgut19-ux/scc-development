@@ -606,6 +606,30 @@
         "otherLegacyEntryPointsAuditPending": true,
         "canonicalAcceptancePending": true,
         "releaseApproved": false
+      },
+      "mr3CandidateNodeAcceptance": {
+        "revision": "797eef9724a3999636d29ec7439ab63ec8652cd1",
+        "parent": "c909e2fbdc7e9b6e300d9caa051cb737805620be",
+        "nodeVersion": "22.16.0",
+        "scenarios": 54,
+        "testFiles": 4,
+        "sourceBlobVerified": 4,
+        "testBlobVerified": 4,
+        "canonicalPathsPresent": 17,
+        "canonicalBehaviorAccepted": false,
+        "bundlePanelExact": true,
+        "bundleAdvisorExact": true,
+        "bundleDirectProviderUrlAbsent": true,
+        "schedulerPinnedSource": "c909e2fbdc7e9b6e300d9caa051cb737805620be",
+        "schedulerPinnedLedger": "7b83dfcf2624668d5cfb321480497a243b111547",
+        "schedulerActivation": false,
+        "legacyWorkflowsHeld": 4,
+        "alternateBundlesHeld": 2,
+        "scope": "Local Node test execution on four exact source blobs copied into isolated local directory; synthetic inputs and denied fetch. Bundle and tree comparisons static. Full Node bundle, remaining legacy tests/native entrypoints, scheduler cutover and release acceptance pending.",
+        "outboundCalls": 0,
+        "modelCalls": 0,
+        "productionWrites": 0,
+        "releaseApproved": false
       }
     },
     "general-offline-legacy-direct-model-path-a64c0c5dd76ac87d": {
@@ -1022,6 +1046,13 @@
       "revision": "c909e2fbdc7e9b6e300d9caa051cb737805620be",
       "modelCalls": 0,
       "passed": 14
+    },
+    {
+      "id": "wide-coordinator-pr52-integration",
+      "event": "mr3_candidate_node_acceptance",
+      "revision": "797eef9724a3999636d29ec7439ab63ec8652cd1",
+      "modelCalls": 0,
+      "passed": 54
     }
   ],
   "policy": {
