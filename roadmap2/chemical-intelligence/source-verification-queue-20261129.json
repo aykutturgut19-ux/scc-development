@@ -44,10 +44,16 @@
       "source_id": "a5403e5e-4feb-40c2-84fc-6f01fb3e71a4",
       "topic": "package06_closure_evidence_1",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "fulltext_passage_verified",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061814006989"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061814006989",
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.academia.edu/105270356/The_influences_and_selection_of_grinding_chemicals_in_cement_grinding_circuits",
+      "fulltext_location": "Introduction; 2.2 sampling; conclusions",
+      "audit_note": "Six commercial products: three pure grinding aids and three combined grinding/strength products tested at one CEM II A-M (LW) 42.5 R circuit.",
+      "evidence_kind": "industrial_case_study",
+      "decision_hold": "Source text checked; independent release, cement composition, product and dose applicability remain required."
     },
     {
       "id": "0bfbe8d8-31fb-4c03-838b-da91b9283891",
@@ -196,10 +202,16 @@
       "source_id": "a5403e5e-4feb-40c2-84fc-6f01fb3e71a4",
       "topic": "package06_closure_evidence_5",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "fulltext_passage_verified",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061814006989"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061814006989",
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.academia.edu/105270356/The_influences_and_selection_of_grinding_chemicals_in_cement_grinding_circuits",
+      "fulltext_location": "Sections 3.2–3.3; Table 9; conclusion",
+      "audit_note": "TEA-based F selected as most suitable for the tested circuit based on combined quality and economics, not best for every individual metric. Costs of energy, chemical, clinker and additives considered.",
+      "evidence_kind": "industrial_case_study",
+      "decision_hold": "Source text checked; independent release, cement composition, product and dose applicability remain required."
     },
     {
       "id": "2bb56dae-2673-4414-95ed-0bfaf687607e",
@@ -364,10 +376,16 @@
       "source_id": "a5403e5e-4feb-40c2-84fc-6f01fb3e71a4",
       "topic": "package06_closure_evidence_2",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "fulltext_passage_verified",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061814006989"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061814006989",
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.academia.edu/105270356/The_influences_and_selection_of_grinding_chemicals_in_cement_grinding_circuits",
+      "fulltext_location": "Introduction, p.200",
+      "audit_note": "Liquid grinding additives fed via fresh-feed conveyor.",
+      "evidence_kind": "industrial_case_study",
+      "decision_hold": "Source text checked; independent release, cement composition, product and dose applicability remain required."
     },
     {
       "id": "46bda332-aa0e-49e0-9781-0379e03f7770",
@@ -384,10 +402,16 @@
       "source_id": "a5403e5e-4feb-40c2-84fc-6f01fb3e71a4",
       "topic": "package06_closure_evidence_3",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "fulltext_passage_verified",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061814006989"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061814006989",
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.academia.edu/105270356/The_influences_and_selection_of_grinding_chemicals_in_cement_grinding_circuits",
+      "fulltext_location": "Introduction, p.200; Tables 4–5",
+      "audit_note": "Tested at manufacturer-specified doses, not a dose-response optimization.",
+      "evidence_kind": "industrial_case_study",
+      "decision_hold": "Source text checked; independent release, cement composition, product and dose applicability remain required."
     },
     {
       "id": "47b3a342-aaaf-424c-88a8-6a3cda54f700",
@@ -790,10 +814,12 @@
       "source_id": "40b316c1-6c30-4229-8592-c4afd1f92ac7",
       "topic": "package06_closure_paper_3",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352492821003780"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352492821003780",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S2352492821003780",
+      "audit_note": "Publisher abstract explicitly matches early C-S-H Fe/Ca 0.016 to 0.036 with TIPA; full methods inaccessible."
     },
     {
       "id": "981b02d5-9fd3-4b99-816d-05570d85601f",
@@ -811,10 +837,12 @@
       "source_id": "594e0cb1-85ae-4f46-9a28-2e2cf13ae430",
       "topic": "package06_closure_evidence_1",
       "evidence_level": "review_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://onlinelibrary.wiley.com/doi/10.1155/2023/6697842"
+      "source_url": "https://onlinelibrary.wiley.com/doi/10.1155/2023/6697842",
+      "public_source": "https://doi.org/10.1155/2023/6697842",
+      "audit_note": "Indexed review text explicitly states common addition 0.01–0.1% cement mass; not a measured optimum."
     },
     {
       "id": "9b1dbca6-bdbb-402d-996f-9db1a4aa50cd",
@@ -841,10 +869,12 @@
       "source_id": "5e643cd8-b495-42f1-8d5d-5b5785b4899f",
       "topic": "package06_close_4",
       "evidence_level": "patent_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/CN114230217A/en"
+      "source_url": "https://patents.google.com/patent/CN114230217A/en",
+      "public_source": "https://patents.google.com/patent/CN114230217A/en",
+      "audit_note": "Indexed dependent claim specifies 1.5 per mille; 1500 g/t conversion correct. Direct claim page access failed; legal status and full context pending."
     },
     {
       "id": "9dfc08f5-b301-4b50-80dd-b6d28750402c",
@@ -881,10 +911,16 @@
       "source_id": "a5403e5e-4feb-40c2-84fc-6f01fb3e71a4",
       "topic": "package06_closure_evidence_4",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "fulltext_passage_verified",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061814006989"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061814006989",
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.academia.edu/105270356/The_influences_and_selection_of_grinding_chemicals_in_cement_grinding_circuits",
+      "fulltext_location": "Section 2.2; Table 5; section 3.3",
+      "audit_note": "Reference clinker 79 wt%, mixed products 75 wt%; 4 percentage points or about 5.06% relative reduction. F retained higher 28-day strength under these study conditions; no general guarantee.",
+      "evidence_kind": "industrial_case_study",
+      "decision_hold": "Source text checked; independent release, cement composition, product and dose applicability remain required."
     },
     {
       "id": "a133613b-5311-491a-a370-67c67dcb39db",
@@ -1036,10 +1072,12 @@
       "source_id": "40b316c1-6c30-4229-8592-c4afd1f92ac7",
       "topic": "package06_closure_paper_2",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352492821003780"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352492821003780",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S2352492821003780",
+      "audit_note": "Publisher abstract matches early C-S-H Si/Ca 0.61 to 0.51 with TIPA; full methods inaccessible."
     },
     {
       "id": "bc63959e-fda0-42f2-b2ff-f10c84df8dc4",
@@ -1186,10 +1224,12 @@
       "source_id": "594e0cb1-85ae-4f46-9a28-2e2cf13ae430",
       "topic": "package06_closure_evidence_2",
       "evidence_level": "review_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://onlinelibrary.wiley.com/doi/10.1155/2023/6697842"
+      "source_url": "https://onlinelibrary.wiley.com/doi/10.1155/2023/6697842",
+      "public_source": "https://doi.org/10.1155/2023/6697842",
+      "audit_note": "Indexed review text supports harder grinding of belite-rich compared with alite-rich clinker; review not new experiment."
     },
     {
       "id": "de793121-f934-48a1-8146-b8847eb91b69",
@@ -1435,17 +1475,17 @@
   ],
   "audit": {
     "date": "2026-11-29",
-    "method": "24/24 exact title and patent/DOI/PII identity matches in public search results. Partial findings compared only to visible publisher/university/index excerpts. No fulltext proof or decision eligibility. No DB writes.",
-    "partialMatches": 54,
-    "fullVerified": 10,
-    "pendingWithoutMatch": 64,
+    "method": "Source identity matched 24/24. Individual evidence status in records. No live database write or release.",
+    "partialMatches": 59,
+    "fullVerified": 15,
+    "pendingWithoutMatch": 54,
     "sourcesIdentityMatched": 24,
     "latestPass": {
       "date": "2026-11-29",
-      "newPartialMatches": 2,
-      "newFulltext": 0,
-      "source": "https://patents.google.com/patent/US20220127193A1/en",
-      "method": "Exact patent indexed description snippets returned. Direct find requests for US20220127193A1, CA3226592A1 and US20260146002A1 failed with cache miss; related publication numbers not substituted. No live data writes or decision release."
+      "newFulltext": 5,
+      "newPartialMatches": 5,
+      "method": "Public article text available through indexed Academia page; source passages read, DOI 10.1016/j.conbuildmat.2014.06.079 confirmed. No full article copied or archived. Publisher abstract and patent/review index excerpts for five additional records; direct pages failed.",
+      "source": "https://www.academia.edu/105270356/The_influences_and_selection_of_grinding_chemicals_in_cement_grinding_circuits"
     }
   },
   "sources": [
