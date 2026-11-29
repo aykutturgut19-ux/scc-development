@@ -1,0 +1,84 @@
+name: Issue 59 one-time native cloud archive transfer
+on:
+  workflow_call:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  export:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: fcfc93135c5ae6150d031d4fcb821f95ea07cc9e
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Prepare pinned native runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = fcfc93135c5ae6150d031d4fcb821f95ea07cc9e
+          base="$RUNNER_TEMP/issue59-cloud"
+          mkdir -m 700 "$base"
+          printf 'ISSUE59_TMP=%s\n' "$base" >> "$GITHUB_ENV"
+          host="/tmp/issue59-cloud-$GITHUB_RUN_ID-export"
+          sudo -n install -d -m 700 "$host"
+          for file in native-cross-job.py native-archive-acceptance.py native-host-preflight.py native-jail.py; do
+            sudo -n install -m 600 "tools/ecosystem/mcp/$file" "$host/$file"
+          done
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --max-time 75 -o "$base/release.tar.gz" 'https://github.com/DeusData/codebase-memory-mcp/releases/download/v0.12.1/codebase-memory-mcp-linux-amd64-portable.tar.gz'
+          echo "8c3d0341064301e78ecc84cf7348d4e2c6562a0f57448243ea560aaa34de36c1  $base/release.tar.gz" | sha256sum -c -
+      - name: Create native graph in isolated VM
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo -n env -i PATH=/usr/bin:/bin LANG=C /usr/bin/python3 "/tmp/issue59-cloud-$GITHUB_RUN_ID-export/native-cross-job.py" export "$ISSUE59_TMP/release.tar.gz" "$ISSUE59_TMP/graph.sqlite"
+          sudo -n chown "$(id -u):$(id -g)" "$ISSUE59_TMP/graph.sqlite"
+      - name: Encrypt and upload to private Supabase bucket
+        run: node tools/ecosystem/mcp/oidc-archive-transfer.cjs upload "$ISSUE59_TMP/graph.sqlite"
+      - name: Delete transient plaintext and runtime
+        if: always()
+        shell: bash
+        run: |
+          sudo -n rm -rf -- "/tmp/issue59-cloud-$GITHUB_RUN_ID-export" "$RUNNER_TEMP/issue59-cloud"
+  restore:
+    needs: export
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: fcfc93135c5ae6150d031d4fcb821f95ea07cc9e
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Prepare pinned native runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = fcfc93135c5ae6150d031d4fcb821f95ea07cc9e
+          base="$RUNNER_TEMP/issue59-cloud"
+          mkdir -m 700 "$base"
+          printf 'ISSUE59_TMP=%s\n' "$base" >> "$GITHUB_ENV"
+          host="/tmp/issue59-cloud-$GITHUB_RUN_ID-restore"
+          sudo -n install -d -m 700 "$host"
+          for file in native-cross-job.py native-archive-acceptance.py native-host-preflight.py native-jail.py; do
+            sudo -n install -m 600 "tools/ecosystem/mcp/$file" "$host/$file"
+          done
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --max-time 75 -o "$base/release.tar.gz" 'https://github.com/DeusData/codebase-memory-mcp/releases/download/v0.12.1/codebase-memory-mcp-linux-amd64-portable.tar.gz'
+          echo "8c3d0341064301e78ecc84cf7348d4e2c6562a0f57448243ea560aaa34de36c1  $base/release.tar.gz" | sha256sum -c -
+      - name: Retrieve encrypted graph from private bucket in second VM
+        run: node tools/ecosystem/mcp/oidc-archive-transfer.cjs download "$ISSUE59_TMP/graph.sqlite"
+      - name: Query restored native graph without indexing
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo -n env -i PATH=/usr/bin:/bin LANG=C /usr/bin/python3 "/tmp/issue59-cloud-$GITHUB_RUN_ID-restore/native-cross-job.py" restore "$ISSUE59_TMP/release.tar.gz" "$ISSUE59_TMP/graph.sqlite"
+      - name: Delete transient plaintext and runtime
+        if: always()
+        shell: bash
+        run: |
+          sudo -n rm -rf -- "/tmp/issue59-cloud-$GITHUB_RUN_ID-restore" "$RUNNER_TEMP/issue59-cloud"
