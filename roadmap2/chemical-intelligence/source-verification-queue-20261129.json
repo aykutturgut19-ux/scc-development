@@ -20,10 +20,12 @@
       "source_id": "14981a99-3a90-4679-a0bd-1981f0f714f3",
       "topic": "package06_close_2",
       "evidence_level": "patent_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/US20220127193A1/en"
+      "source_url": "https://patents.google.com/patent/US20220127193A1/en",
+      "public_source": "https://patents.google.com/patent/US20220127193A1/en",
+      "audit_note": "Exact US20220127193A1 indexed description supports 15 min, preferably 5 min, most preferably 60 sec or less, for humidity readings; not a proven optimal industrial sampling interval."
     },
     {
       "id": "06ad569e-61da-4420-b66b-666b442bb98a",
@@ -764,10 +766,12 @@
       "source_id": "14981a99-3a90-4679-a0bd-1981f0f714f3",
       "topic": "package06_close_3",
       "evidence_level": "patent_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/US20220127193A1/en"
+      "source_url": "https://patents.google.com/patent/US20220127193A1/en",
+      "public_source": "https://patents.google.com/patent/US20220127193A1/en",
+      "audit_note": "Exact US20220127193A1 indexed description supports humidity-sensor based adjustment of water and grinding aid, bounded by vibration or predetermined maximum; threshold wording not fully inspected."
     },
     {
       "id": "8e36cfc9-399f-43c8-8bef-b446c62f3025",
@@ -1432,18 +1436,16 @@
   "audit": {
     "date": "2026-11-29",
     "method": "24/24 exact title and patent/DOI/PII identity matches in public search results. Partial findings compared only to visible publisher/university/index excerpts. No fulltext proof or decision eligibility. No DB writes.",
-    "partialMatches": 52,
+    "partialMatches": 54,
     "fullVerified": 10,
-    "pendingWithoutMatch": 66,
+    "pendingWithoutMatch": 64,
     "sourcesIdentityMatched": 24,
     "latestPass": {
-      "method": "Exact CN114835426B claims 1, 2, 3, 6 returned in public index; exact CA description returned, direct claim fetch failed. No experiment or legal status validation. No full text copies stored. US A1 direct access failed; B2 successor not substituted.",
-      "newFulltext": 6,
+      "date": "2026-11-29",
       "newPartialMatches": 2,
-      "sourceUrls": [
-        "https://patents.google.com/patent/CN114835426B/en",
-        "https://patents.google.com/patent/CA3226592A1/en"
-      ]
+      "newFulltext": 0,
+      "source": "https://patents.google.com/patent/US20220127193A1/en",
+      "method": "Exact patent indexed description snippets returned. Direct find requests for US20220127193A1, CA3226592A1 and US20260146002A1 failed with cache miss; related publication numbers not substituted. No live data writes or decision release."
     }
   },
   "sources": [
