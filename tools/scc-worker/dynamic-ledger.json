@@ -567,6 +567,24 @@
         "capacityDispatch": false,
         "modelCalls": 0,
         "productionWrites": 0
+      },
+      "mr3SchedulerCandidateEvidence": {
+        "revision": "1f1168baa4cdc42d6e022edff57c4814cfd766d0",
+        "sourceRevision": "c7d5033e2ca6a6789a5f514f55aca3caed92306a",
+        "sourceLedgerRevision": "52015edffc29bcf0bfe7ac88d81194a2fd16b0dc",
+        "coreBlob": "0ff05b4d5b47ea06f13a708e2d51b0e16b3a7dcc",
+        "v8DecisionChecks": 12,
+        "localNodeGitChecks": 6,
+        "nodeVersion": "22.16.0",
+        "actualLedgerDecision": "no_ready_task",
+        "knownResolved": 2,
+        "taskCount": 23,
+        "scope": "Actual pinned ledger and tree-derived findings for V8 decision checks; exact repository core blob and extracted offline engine functions in local synthetic Git repos for Node integration. Not full repo CI, actual cron, remote autonomous write or Capacity cutover.",
+        "schedulerActivation": false,
+        "capacityDispatch": false,
+        "remoteWrites": false,
+        "modelCalls": 0,
+        "productionWrites": 0
       }
     },
     "general-offline-legacy-direct-model-path-a64c0c5dd76ac87d": {
@@ -969,6 +987,13 @@
       "event": "mr3_shared_admission_hardened",
       "revision": "c7d5033e2ca6a6789a5f514f55aca3caed92306a",
       "modelCalls": 0
+    },
+    {
+      "id": "wide-coordinator-pr52-integration",
+      "event": "mr3_read_only_scheduler_candidate",
+      "revision": "1f1168baa4cdc42d6e022edff57c4814cfd766d0",
+      "modelCalls": 0,
+      "passed": 18
     }
   ],
   "policy": {
