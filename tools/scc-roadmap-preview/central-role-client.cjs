@@ -3,8 +3,10 @@ const {randomBytes}=require('node:crypto');
 function endpoint(env){
  try{const url=new URL(env.SCC_PREVIEW_CENTRAL_GATEWAY_URL);if(url.protocol!=='https:'||url.username||url.password||url.port||url.search||url.hash||url.pathname!=='/v1/role-order'||!/^scc-private-gateway-bridge-test\.[a-z0-9-]+\.workers\.dev$/.test(url.hostname))return null;return url.href}catch{return null}
 }
+const MODEL_DISPATCH_APPROVED=false; // MR3 candidate, independent account proof required before code-reviewed activation.
 function createCentralRole({env,fetcher=fetch}){
  return async(role,token)=>{
+  if(!MODEL_DISPATCH_APPROVED)throw Error('free_account_unverified');
   const url=endpoint(env);if(!url||!['analyst','agent'].includes(role)||env.VERCEL_ENV!=='preview')throw Error('central_role_identity_unavailable');
   const hasOIDC=typeof token==='string'&&token.length<=8192&&token.split('.').length===3;
   if(!hasOIDC){console.log('SCC_PREVIEW_OIDC_DIAGNOSTIC=missing_token');throw Error('central_role_identity_unavailable');}

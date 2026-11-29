@@ -24,7 +24,9 @@ async function quotaMetadata(r){
  }catch{}
  return {modelCalls,retryAfter};
 }
+const MODEL_DISPATCH_APPROVED=false; // MR3 candidate remains closed regardless of environment flags.
 async function request(e,env,fetcher=fetch){
+ if(!MODEL_DISPATCH_APPROVED)throw Error('free_account_unverified');
  const cfg=config(env);if(!cfg)throw Error('central_gateway_disabled');
  if(!['workers','security','crm','dashboard'].includes(e.area)||![75,80,85,90,95,100].includes(e.priority))throw Error('invalid_triage_envelope');
  const r=await fetcher(cfg.url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(45000),headers:{Authorization:'Bearer '+cfg.token,'Content-Type':'application/json'},body:JSON.stringify({id:randomBytes(16).toString('hex'),role:'triage',area:e.area,priority:e.priority})});
