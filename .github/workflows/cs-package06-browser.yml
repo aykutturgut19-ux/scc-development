@@ -29,3 +29,5 @@ jobs:
 # Final acceptance: engagement evidence regression with unchanged budget guard.
 
 # New acceptance: local action filters and explicit limited recommendation count; no extra CRM queries.
+
+# New acceptance: verified source navigation, real read timestamp and error fallback.
