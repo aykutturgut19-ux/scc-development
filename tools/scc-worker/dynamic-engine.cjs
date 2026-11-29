@@ -71,6 +71,7 @@ async function validate(id,original,out){
 }
 async function main(){
  const [cmd,...a]=process.argv.slice(2);
+ if(cmd==='methodology'){assert.equal(a.length,3,'methodology requires trusted ledger, request, output');const policy=require('../ecosystem/mcp/superpowers-policy.cjs');save(a[2],policy.selectMethod(read(a[0]),read(a[1])));return}
  if(cmd==='discover'){const found=await discover();save(a[0],found);console.log('SCC_DYNAMIC_DISCOVERED='+JSON.stringify(found.map(t=>t.id)));return}
  if(cmd==='plan'){const l=read(a[0]),found=await discover();reconcile(l,found);save(a[1],eligible(l,found).map(({id,priority,worker,description})=>({id,priority,worker,description})));return}
  if(cmd==='claim'){
