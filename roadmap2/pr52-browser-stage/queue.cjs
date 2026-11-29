@@ -3,7 +3,7 @@ const crypto=require('node:crypto'),m=require('./manifest.json');
 const digest=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 function discover(l,now){
  if(l?.version!==1||l.policy?.production!==false||l.policy?.paidFallback!==false||l.policy?.maxTasksPerRun!==1||l.policy?.maxAttempts!==2||!Number.isSafeInteger(now))throw Error('POLICY_DENIED');
- const t=l.tasks?.[m.taskId],r=t?.currentContractAcceptance;if(t?.state!=='coverage_blocked'||t.modelDispatch!==false||r?.runId!==m.priorRun||r.workerDigest!==m.priorDigest||r.modelCalls!==0||r.productionWrites!==0||r.passed?.length!==9||r.held?.length!==1||r.held[0]!==m.stage||t.signedOfflineAcceptance?.passed?.length!==5)throw Error('BASELINE_DENIED');
+ const t=l.tasks?.[m.taskId],r=t?.currentContractAcceptance;if(!['coverage_blocked','claimed'].includes(t?.state)||t.modelDispatch!==false||r?.runId!==m.priorRun||r.workerDigest!==m.priorDigest||r.modelCalls!==0||r.productionWrites!==0||r.passed?.length!==9||r.held?.length!==1||r.held[0]!==m.stage||t.signedOfflineAcceptance?.passed?.length!==5)throw Error('BASELINE_DENIED');
  if(t.browserStageAcceptance){if(t.browserStageAcceptance.sourceCommit!==m.sourceCommit||t.browserStageAcceptance.stage!==m.stage||t.browserStageAcceptance.modelCalls!==0||t.browserStageAcceptance.productionWrites!==0||t.browserStageAcceptance.passed!==true)throw Error('RESULT_CONFLICT');return {state:'already_recorded',modelDispatch:false}}
  if(Object.values(l.tasks).some(x=>x.state==='claimed'))return {state:'active_claim',modelDispatch:false};
  if(t.attempts>=l.policy.maxAttempts)return {state:'attempts_exhausted',modelDispatch:false};
