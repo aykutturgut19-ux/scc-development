@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   discover:
-    if: github.ref == 'refs/heads/feature/scc-native-workers-20261127' && vars.SCC_DEV_GROQ_FREE_CONFIRMED == 'true'
+    if: ${{ false }} # MR3 candidate: historical native dispatch held
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -38,6 +38,7 @@ jobs:
           path: ${{ runner.temp }}/plan/plan.json
           retention-days: 3
   claim:
+    if: ${{ false }} # MR3 candidate: historical native dispatch held
     needs: discover
     runs-on: ubuntu-latest
     timeout-minutes: 4
@@ -76,7 +77,7 @@ jobs:
           echo "worker=$(jq -r '.worker // ""' "$RUNNER_TEMP/selected.json")" >> "$GITHUB_OUTPUT"
   develop:
     needs: claim
-    if: needs.claim.outputs.task != ''
+    if: ${{ false }} # MR3 candidate: historical native dispatch held
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     env:
@@ -176,7 +177,7 @@ jobs:
           retention-days: 5
   audit:
     needs: [claim, develop]
-    if: needs.develop.result == 'success'
+    if: ${{ false }} # MR3 candidate: historical native dispatch held
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -209,7 +210,7 @@ jobs:
           retention-days: 5
   publish:
     needs: [claim, audit]
-    if: needs.audit.result == 'success'
+    if: ${{ false }} # MR3 candidate: historical native dispatch held
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -250,7 +251,7 @@ jobs:
           echo "SCC_DYNAMIC_PR_CREATED=$url"
   finalize:
     needs: [claim, develop, audit, publish]
-    if: always() && needs.claim.result == 'success' && needs.claim.outputs.task != ''
+    if: ${{ false }} # MR3 candidate: historical native dispatch held
     runs-on: ubuntu-latest
     timeout-minutes: 4
     permissions:

@@ -11,6 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   offline-policy:
+    if: ${{ false }} # MR3 candidate: historical native dispatch held
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     steps:
@@ -20,7 +21,7 @@ jobs:
       - run: node tools/scc-gateway/groq-worker-policy.test.cjs
   generate:
     needs: offline-policy
-    if: github.ref == 'refs/heads/feature/scc-native-workers-20261127' && vars.SCC_DEV_GROQ_FREE_CONFIRMED == 'true'
+    if: ${{ false }} # MR3 candidate: historical native dispatch held
     runs-on: ubuntu-22.04
     timeout-minutes: 12
     steps:
@@ -119,6 +120,7 @@ jobs:
           path: ${{ runner.temp }}/scc-artifact/candidate.cjs
           retention-days: 3
   publish:
+    if: ${{ false }} # MR3 candidate: historical native dispatch held
     needs: generate
     runs-on: ubuntu-22.04
     timeout-minutes: 4

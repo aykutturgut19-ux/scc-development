@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   dispatch:
-    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    if: ${{ false }} # MR3 candidate: historical native dispatch held
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
