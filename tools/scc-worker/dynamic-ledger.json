@@ -547,6 +547,26 @@
           "integratedRuntimeValidated": false
         },
         "canonicalTransplant": false
+      },
+      "mr3SharedAdmission": {
+        "revision": "c7d5033e2ca6a6789a5f514f55aca3caed92306a",
+        "priorRevision": "5d3e659059c21d91126a528915520f0be040be1b",
+        "checks": [
+          {
+            "passed": 14,
+            "scope": "identity, priority, worker, duplicate, lease, attempt ceiling, no model admission"
+          },
+          {
+            "passed": 4,
+            "scope": "worker envelope projection, detail/revision integrity, resolved task not redispatched"
+          }
+        ],
+        "testScope": "V8 extracted exact functions; no native runtime integration or new CI",
+        "canonicalIntegrationPending": true,
+        "schedulerCutoverPending": true,
+        "capacityDispatch": false,
+        "modelCalls": 0,
+        "productionWrites": 0
       }
     },
     "general-offline-legacy-direct-model-path-a64c0c5dd76ac87d": {
@@ -942,6 +962,12 @@
       "id": "wide-coordinator-pr52-integration",
       "event": "mr3_inventory_and_lease_candidate",
       "revision": "c73fbd227a679f1bd01151c6fe0deb479f2ecaea",
+      "modelCalls": 0
+    },
+    {
+      "id": "wide-coordinator-pr52-integration",
+      "event": "mr3_shared_admission_hardened",
+      "revision": "c7d5033e2ca6a6789a5f514f55aca3caed92306a",
       "modelCalls": 0
     }
   ],
