@@ -1,0 +1,139 @@
+{
+  "issue": 59,
+  "date": "2026-11-29",
+  "preserved": {
+    "priorHead": "1daafe96cd6241402d118790e9549b9f3a8a9c52",
+    "unifiedRun": 46232807772,
+    "superpowersRed": "ba3f31ecdfae579d1758e05c61e36493b02d4fdf",
+    "superpowersGreen": "94ba536fd9dc995c7c4151a8805b37c465159d41",
+    "queueRegression": "5/5 prior",
+    "hallmarkRouting": "17/17 prior",
+    "originalManifestBlob": "9ec3ecdf5a72eb2aafd06ed4d6b5655c5c4a3f5b",
+    "inventoryCount": 20
+  },
+  "lease": {
+    "project": "CCI-AI-Gateway",
+    "plan": "free verified",
+    "schema": "issue59_lease_pilot",
+    "migration": "issue59_distributed_lease_pilot",
+    "commit": "e9e417de11af79fdb4b5b4f93a1da89e493916ca",
+    "functions": [
+      "acquire",
+      "renew",
+      "finish"
+    ],
+    "features": [
+      "row-level SELECT FOR UPDATE",
+      "server clock after lock acquired",
+      "single row lease",
+      "monotonic fence",
+      "10-120 second TTL",
+      "5 minute renewal cap",
+      "finish owner and fence and expiry guard",
+      "private schema RLS and revoked client role access"
+    ],
+    "observedSessions": [
+      {
+        "pid": 78042,
+        "start": "2026-11-29T06:43:08.905384Z",
+        "end": "2026-11-29T06:43:09.908161Z",
+        "fence": 1
+      },
+      {
+        "pid": 78043,
+        "start": "2026-11-29T06:43:11.169816Z",
+        "end": "2026-11-29T06:43:12.171882Z",
+        "fence": null
+      }
+    ],
+    "observedChecks": [
+      "first owner acquired",
+      "second owner denied during active lease",
+      "wrong owner denied",
+      "stale fence denied",
+      "renew succeeded",
+      "invalid TTL denied",
+      "bad outcome denied",
+      "admin simulated expiry",
+      "takeover fence 2",
+      "old owner finish denied",
+      "old owner renew denied",
+      "current owner finish succeeded",
+      "repeat finish denied",
+      "idle final row"
+    ],
+    "rolePrivileges": {
+      "anon": false,
+      "authenticated": false,
+      "service_role": false
+    },
+    "final": {
+      "idle": true,
+      "fence": 2,
+      "lastCompletedFence": 2,
+      "lastOutcome": "blocked"
+    },
+    "limitations": [
+      "separate database sessions did not overlap; race stress not verified",
+      "expiry simulated by admin test adjustment, no real wait",
+      "admin-only private pilot, not connected to live queue",
+      "fencing must also be enforced at every production mutation sink"
+    ]
+  },
+  "design": {
+    "hallmarkVersion": "2.0.0",
+    "upstreamCommit": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+    "scope": "new read-only evidence screen; existing dashboard untouched",
+    "root": "tools/ecosystem/design/issue59-operations",
+    "blobs": {
+      "html": "2ded5cbb3ce477d67dc748b564ba375e54a310e3",
+      "css": "a9dc4cfb52ca26a34d7e5e5b48748c82e29b63b6",
+      "test": "a83a81ed50bd301b385f0a5919320aeaabb56801"
+    },
+    "browser": "Chromium 144.0.7559.96 via Python Playwright",
+    "testMode": "page.set_content with exact local HTML and CSS inlined; browser policy refused file:// and localhost navigation; no security policy changed",
+    "viewports": [
+      "320x780",
+      "390x844",
+      "768x1024",
+      "1280x800",
+      "1920x1080"
+    ],
+    "passed": 5,
+    "failed": 0,
+    "verified": [
+      "no horizontal overflow",
+      "visible keyboard focus",
+      "native details without JavaScript",
+      "zero external requests",
+      "desktop primary action in viewport",
+      "max container width"
+    ],
+    "upstreamSloplint": "not run; public raw script download unavailable in local environment; selected Hallmark floor applied manually, not full upstream certification",
+    "production": false,
+    "externalComp": false,
+    "externalAssets": false,
+    "designAuthority": "Hallmark only, Playwright QA"
+  },
+  "independentKey": {
+    "status": "blocked: owner-only provisioning",
+    "secretName": "SCC_CBM_ARCHIVE_KEY_V1",
+    "connectorSecretWrite": false,
+    "newSecretCreated": false,
+    "existingVaultPilotPreserved": true,
+    "guide": "tools/ecosystem/issue59-key-lease-handover.md"
+  },
+  "safety": {
+    "newHostedJobs": 0,
+    "modelCalls": 0,
+    "productionChanges": 0,
+    "capacityChanges": 0,
+    "privateSourceIndexed": 0,
+    "newPilotSchema": 1,
+    "liveQueueMutations": 0,
+    "inventoryUnchanged": 20,
+    "eccExcluded": true,
+    "rufloExcluded": true
+  },
+  "next": "Owner provisions independent secret without sharing value; then one bounded read-only key presence and pinned job gate. Test true overlapping database transactions using separate authorized Linux clients; enforce fencing at queue commit sink before live integration. Run pinned upstream Hallmark lint when execution environment permits, no dashboard redesign; no models before provider hard-stop."
+}
