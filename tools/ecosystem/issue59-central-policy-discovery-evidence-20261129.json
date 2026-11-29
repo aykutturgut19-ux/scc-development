@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-29",
+  "issue": 59,
+  "sourceCommit": "bf2f2552d69089db9b31bf521416fca8c3951b8f",
+  "run": 46270808619,
+  "job": 141371066477,
+  "passed": 2,
+  "priorMaintenanceEvidence": "331f30f23ba1e4aa04a0141087502464ebe43669",
+  "changes": [
+    "Restored missing Groq policy as offline catalog validator; direct CLI dispatch denied even with legacy confirmation and fake key.",
+    "Dynamic engine evaluates central-only metadata fixture and checks no dispatch, while historical known-source probes remain intact.",
+    "Signed existing auditor protocol runs actual two-rule discovery on checked-out branch, persists result bytes and digest in disposable PostgreSQL; repeat same-revision acquisition denied."
+  ],
+  "result": {
+    "rulesChecked": [
+      "groq-dispatch-available-models",
+      "groq-null-model-record"
+    ],
+    "discovered": [],
+    "modelCalls": 0,
+    "dispatchAllowed": false,
+    "approved": false
+  },
+  "limitations": [
+    "Offline fixture catalog, not actual provider entitlement or account quota evidence",
+    "Two finite rules only, not general repository discovery",
+    "No live queue or central provider activation; no issue-to-PR autonomous model execution",
+    "Prior test records preserved, not rerun"
+  ],
+  "science": {
+    "auditCommit": "b198b3e210e85a3ee621c96213a049c980b9491f",
+    "fullTextOrClaimPassage": 15,
+    "partial": 71,
+    "pending": 42,
+    "newPartial": 12,
+    "newFullText": 0,
+    "decisionRelease": false
+  },
+  "preserved": [
+    "44/44 Capacity",
+    "3/3 overlapping SQL",
+    "4/4 result sink",
+    "5/5 protocol",
+    "17/17 Hallmark",
+    "5/5 queue",
+    "real Notion session and refresh"
+  ],
+  "productionChanged": false,
+  "liveDatabaseChanged": false,
+  "archiveKeyChanged": false,
+  "modelCalls": 0
+}
