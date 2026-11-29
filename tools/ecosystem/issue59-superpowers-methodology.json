@@ -1,0 +1,69 @@
+{
+  "issue": 59,
+  "date": "2026-11-29",
+  "superpowers": {
+    "repo": "https://github.com/obra/superpowers",
+    "tag": "v7.0.2",
+    "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+    "license": "MIT",
+    "mode": "selective adapted methodology; no upstream installer/plugin runtime",
+    "selected": [
+      "writing-plans",
+      "test-driven-development",
+      "systematic-debugging",
+      "requesting-code-review",
+      "verification-before-completion"
+    ],
+    "policy": "tools/ecosystem/mcp/superpowers-policy.cjs",
+    "test": "tools/ecosystem/mcp/superpowers-policy.test.cjs",
+    "policyBlob": "5bfa4257b09016f58e5a40e9ae527cec22062821",
+    "testBlob": "73fce6706123781050fb76327c4833c4c14120c3",
+    "queueEntry": "tools/scc-worker/dynamic-engine.cjs methodology <trusted-ledger> <trusted-request> <output>",
+    "queueBlob": "27b5a33e3f8cd4db5ffd12fbf717012e95f35672",
+    "localTest": {
+      "node": "22.16.0",
+      "unitPassed": 20,
+      "unitFailed": 0,
+      "actualQueueCliPassed": true,
+      "wrongWorkerCliDenied": true,
+      "queueLedgerUnchanged": true,
+      "localBlobIdentitiesMatched": true
+    },
+    "activation": "explicit on-demand on isolated integration branch only; no installed upstream plugin, no automatic agent dispatch, no proof of live worker use",
+    "scope": "deterministic method selection and evidence shape checks; no trusted-runner attestation or independent model review proved"
+  },
+  "team": {
+    "originalManifestCount": 20,
+    "originalManifestBlob": "9ec3ecdf5a72eb2aafd06ed4d6b5655c5c4a3f5b",
+    "legacyStatusesUnchanged": true,
+    "methodologyIsNotSecondScheduler": true,
+    "onDemand": 10,
+    "standby": 7,
+    "blocked": 3,
+    "policy": [
+      "one active claim at a time",
+      "one role-appropriate methodology per phase",
+      "reuse existing task/attempt/revision and reference digest",
+      "no duplicate agent dispatch",
+      "no production/paid fallback",
+      "no implicit approvals"
+    ],
+    "excluded": [
+      "Everything Claude Code",
+      "Ruflo"
+    ]
+  },
+  "independentKeyCustody": {
+    "status": "not provisioned",
+    "reason": "the existing synthetic archive key resides in the same Supabase administrative domain; GitHub connector lacks secure secret provisioning; no approved independent KMS/secret transfer available",
+    "requiredForPrivateArchive": [
+      "new independent random AES-256 key in secure GitHub secret store or separately authorized key manager; never in Git, chat, logs or Supabase",
+      "new key ID and revision-bound AES-GCM archive; do not reuse the synthetic pilot key",
+      "storage broker returns ciphertext only; key injected only in trusted pinned runner and stripped before worker subprocesses",
+      "separate secret rotation and recovery authorization, revoke scoped grants by default, explicit object/byte/expiry limit",
+      "review private source allowlist and verify durable key recovery and grant revocation before enabling"
+    ],
+    "proposedSecretName": "SCC_CBM_ARCHIVE_KEY_V1",
+    "productionActive": false
+  }
+}
