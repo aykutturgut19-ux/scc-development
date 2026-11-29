@@ -1,0 +1,54 @@
+name: Issue 59 unified restored native coordinator
+on:
+  workflow_call:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  acceptance:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 7957d2c59b572c025cded23804c76002575340a0
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify approved checkout and prepare temporary runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = 7957d2c59b572c025cded23804c76002575340a0
+          chmod 700 "$GITHUB_WORKSPACE"
+          base="$RUNNER_TEMP/issue59-unified"
+          mkdir -m 700 "$base"
+          printf 'ISSUE59_TMP=%s\n' "$base" >> "$GITHUB_ENV"
+          host="/tmp/issue59-unified-$GITHUB_RUN_ID"
+          sudo -n install -d -m 755 "$host" "$host/tools" "$host/tools/ecosystem" "$host/tools/ecosystem/mcp" "$host/tools/scc-worker" "$host/tools/scc-gateway"
+          for file in restore-native-query.py native-archive-acceptance.py native-host-preflight.py native-jail.py code-memory-pilot.cjs native-search-contract.cjs queue-memory-bridge.cjs offline-coordinator.cjs local-worker-service.cjs evidence-consumers.cjs worker-memory-preflight.cjs developer-memory-preflight.cjs restored-native-coordinator.cjs; do
+            sudo -n install -m 644 "tools/ecosystem/mcp/$file" "$host/tools/ecosystem/mcp/$file"
+          done
+          for file in dynamic-engine.cjs queue-review-structured.cjs; do
+            sudo -n install -m 644 "tools/scc-worker/$file" "$host/tools/scc-worker/$file"
+          done
+          sudo -n install -m 644 tools/scc-gateway/queue-integration-task.cjs "$host/tools/scc-gateway/queue-integration-task.cjs"
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --max-time 75 -o "$base/release.tar.gz" 'https://github.com/DeusData/codebase-memory-mcp/releases/download/v0.12.1/codebase-memory-mcp-linux-amd64-portable.tar.gz'
+          echo "8c3d0341064301e78ecc84cf7348d4e2c6562a0f57448243ea560aaa34de36c1  $base/release.tar.gz" | sha256sum -c -
+      - name: Read existing ciphertext and decrypt exact approved archive
+        run: node tools/ecosystem/mcp/coordinator-cloud-read.cjs "$ISSUE59_TMP/graph.sqlite"
+      - name: One native query and four isolated worker entrypoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          host="/tmp/issue59-unified-$GITHUB_RUN_ID"
+          sudo -n install -d -m 700 "$host/state"
+          sudo -n env -i PATH=/usr/bin:/bin LANG=C /usr/bin/python3 "$host/tools/ecosystem/mcp/restore-native-query.py" "$ISSUE59_TMP/release.tar.gz" "$ISSUE59_TMP/graph.sqlite" "$host/state/search.json"
+          rm -f "$ISSUE59_TMP/graph.sqlite"
+          sudo -n unshare -n -- env -i PATH=/usr/bin:/bin LANG=C "$(command -v node)" "$host/tools/ecosystem/mcp/restored-native-coordinator.cjs" "$host/state/search.json"
+      - name: Clean every transient file
+        if: always()
+        shell: bash
+        run: |
+          sudo -n rm -rf -- "/tmp/issue59-unified-$GITHUB_RUN_ID" "$RUNNER_TEMP/issue59-unified"
