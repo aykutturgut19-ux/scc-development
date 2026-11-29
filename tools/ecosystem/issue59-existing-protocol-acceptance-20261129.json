@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-29",
+  "issue": 59,
+  "sourceCommit": "aa0534039663f1e0646107aeb15ba79b0949db32",
+  "run": 46269656895,
+  "job": 141367467544,
+  "passed": 5,
+  "roles": [
+    "aider",
+    "codex",
+    "pullfrog",
+    "ai-auditor"
+  ],
+  "scope": "Existing model-disabled memory-preflight CLI entrypoints executed as separate local child processes with synthetic context and per-role local socket credentials; actual stdout saved atomically to disposable PostgreSQL with SHA256 receipt.",
+  "guard": "Deferred database constraints reject digest-only commit_task and finish(completed) for registered result roles; rollback verified.",
+  "notProven": [
+    "actual model inference",
+    "actual autonomous issue-to-PR execution",
+    "live queue integration",
+    "separate operating-system principals in this new test",
+    "provider billing hard stop"
+  ],
+  "preserved": [
+    "44/44 Capacity",
+    "3/3 overlapping SQL",
+    "4/4 result sink",
+    "17/17 Hallmark",
+    "5/5 queue"
+  ],
+  "productionChanged": false,
+  "liveDatabaseChanged": false,
+  "modelCalls": 0,
+  "archiveKeyChanged": false,
+  "commercialPreview": {
+    "deployment": "dpl_3TeAAb5eRwNJW49eaqKf8D8LJnKF",
+    "authenticatedApiObserved": [
+      "2026-11-29T13:44:56.773Z session_ready 200",
+      "2026-11-29T13:45:01.775Z notion_refresh_persisted 200",
+      "2026-11-29T13:45:07.143Z notion_read_ok 200",
+      "2026-11-29T13:45:17.634Z cache_hit 200",
+      "2026-11-29T13:48:30.540Z notion_read_ok 200"
+    ],
+    "uiInteractionNotProven": true
+  },
+  "science": {
+    "auditCommit": "464da048f813061907f49081d86b4c0352122e39",
+    "fullTextOrClaimPassage": 10,
+    "partial": 54,
+    "pending": 64,
+    "decisionRelease": false
+  }
+}
