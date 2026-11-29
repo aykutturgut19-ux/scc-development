@@ -360,5 +360,182 @@
   "productionChanged": false,
   "modelCalls": 0,
   "testsRerun": 0,
-  "notes": "All exact historical test blobs retained as inert .txt files. Two active candidates only; other 15 held until source and dependency reconciliation. Not claiming test success."
+  "notes": "All exact historical test blobs retained as inert .txt files. Two active candidates only; other 15 held until source and dependency reconciliation. Not claiming test success.",
+  "mr3Inventory": {
+    "date": "2026-11-29",
+    "sourceRevisions": {
+      "worker": "a9012fd50e041ec475c051041fb29d16c2a30829",
+      "cs": "3a6aba0bdb21efe8f3720703655ffd278f09a8cc",
+      "capacity": "2b718efe607eb50dcd3eb7fd08fb9b06a7537bcb",
+      "ledger": "241bb088f7888e527d490de35f801e4d130e77ba"
+    },
+    "records": [
+      {
+        "id": "wide-dashboard-auth",
+        "path": "tools/scc-gateway/test-dashboard-auth.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "7982e2c1ff16b93e58f1c3a1672a8a34841c4a42",
+        "capacityBlob": "7982e2c1ff16b93e58f1c3a1672a8a34841c4a42",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-mcp-policy",
+        "path": "tools/scc-gateway/test-mcp-policy.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "e35992c9c1f9c0afefebf5f479fd325de40c9896",
+        "capacityBlob": "e35992c9c1f9c0afefebf5f479fd325de40c9896",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-oauth-pkce",
+        "path": "tools/scc-gateway/test-oauth-pkce.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "51ba70ee4814af26bb4b1a361c3cc8cb4af9b6c0",
+        "capacityBlob": "51ba70ee4814af26bb4b1a361c3cc8cb4af9b6c0",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-oauth-vault",
+        "path": "tools/scc-gateway/test-oauth-vault.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "26a6b50a49a6727ffd9d11c1409baaf1d9623cdb",
+        "capacityBlob": "26a6b50a49a6727ffd9d11c1409baaf1d9623cdb",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-current-dashboard-browser",
+        "path": "tools/scc-gateway/test-dashboard-browser.mjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "eca2fc40c724b1509d2508fded6e48a6b53032bc",
+        "capacityBlob": "eca2fc40c724b1509d2508fded6e48a6b53032bc",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-dynamic-engine",
+        "path": "tools/scc-worker/dynamic-engine.test.cjs",
+        "originalPreserved": true,
+        "workerBlob": "4f21a37cc30cba3f3a127bf2ac25bb446218e131",
+        "csBlob": "df00f99b7b84dc4642a2bafcddfbd400693f411a",
+        "capacityBlob": "df00f99b7b84dc4642a2bafcddfbd400693f411a",
+        "disposition": "adapted_worker_candidate_preferred"
+      },
+      {
+        "id": "wide-notion-role",
+        "path": "tools/scc-gateway/test-notion-role-runtime.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "b1eb5f040c0090319f26f7ab12c8da2f9ea3f133",
+        "capacityBlob": "b1eb5f040c0090319f26f7ab12c8da2f9ea3f133",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-refresh",
+        "path": "tools/scc-gateway/test-refresh-coordinator.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "f31dab0e0282f9063b9a10bdcea410383dd4392a",
+        "capacityBlob": "f31dab0e0282f9063b9a10bdcea410383dd4392a",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-supabase-refresh",
+        "path": "tools/scc-gateway/test-supabase-refresh-adapter.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "1125f2323f29cb21f7adb62c4ce0990e60157a68",
+        "capacityBlob": "1125f2323f29cb21f7adb62c4ce0990e60157a68",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-capacity-255",
+        "path": "tools/tests/phase4-capacity-255-regression.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "18367bf15e74a986e535a4dac8e12a0d359cf2c2",
+        "capacityBlob": "18367bf15e74a986e535a4dac8e12a0d359cf2c2",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-dashboard-ai-role",
+        "path": "tools/scc-gateway/test-ai-api-role.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "bf51b2d853546b56afe7e70eff99e8186df2d2fb",
+        "capacityBlob": "bf51b2d853546b56afe7e70eff99e8186df2d2fb",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-factory-map",
+        "path": "tools/tests/scc-85-plant-dashboard.test.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "a953febed8106c18d14303ecb0c4c0045c2c266e",
+        "capacityBlob": "a953febed8106c18d14303ecb0c4c0045c2c266e",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-worker-groq",
+        "path": "tools/scc-gateway/groq-worker-policy.test.cjs",
+        "originalPreserved": true,
+        "workerBlob": "e6c7522658b0e5ed3f9cfeacb9122f352280d092",
+        "csBlob": "3ecc8a39fd39f88714a58d83f0f8472f30720bff",
+        "capacityBlob": "3ecc8a39fd39f88714a58d83f0f8472f30720bff",
+        "disposition": "adapted_worker_candidate_preferred"
+      },
+      {
+        "id": "wide-worker-router",
+        "path": "tools/scc-gateway/router/test.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "fd3769d980c519890277ae6aea856a39e48decba",
+        "capacityBlob": "fd3769d980c519890277ae6aea856a39e48decba",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-dashboard-panel",
+        "path": "tools/scc-gateway/test-ai-panel.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "43ef30d3c3de4dce17f8a66778fc468fc308aa5e",
+        "capacityBlob": "43ef30d3c3de4dce17f8a66778fc468fc308aa5e",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-map-pins",
+        "path": "tools/tests/scc-map-safe-11-pins.test.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "7cc3266a469faf8617698cc2d12a37a7feb474b8",
+        "capacityBlob": "7cc3266a469faf8617698cc2d12a37a7feb474b8",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-worker-gateway",
+        "path": "tools/scc-gateway/test-worker-gateway.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "2f4c7fba8d880657e9f5de3f26e1d2cf7747c7aa",
+        "capacityBlob": "2f4c7fba8d880657e9f5de3f26e1d2cf7747c7aa",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      }
+    ],
+    "originalsPreserved": 17,
+    "csPresent": 17,
+    "capacityPresent": 17,
+    "workerPresent": 2,
+    "workerAbsent": 15,
+    "isolatedAcceptance": 15,
+    "scope": "tracked inventory complete; canonical merged behavior acceptance remains open; two adapted tests not automatically executed",
+    "leaseTests": {
+      "passed": 15,
+      "scope": "V8 actual pure function execution; new lease logic only; not node/CI integration"
+    },
+    "modelCalls": 0,
+    "productionWrites": 0
+  }
 }
