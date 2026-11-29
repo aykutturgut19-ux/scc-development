@@ -4,12 +4,14 @@ import {runNative,validNative,workerNames} from './native-fixtures.mjs';
 import {reserveState,providers,validRequest,equalToken} from './quota-core.mjs';
 import {runOvhTask,validOvhTest} from './ovh-test.mjs';
 import {cloudflareLeaseValid} from './budget-policy.mjs';
+import {LegacyAdmissionFence} from './legacy-admission-fence.mjs';
 export class QuotaLedger extends DurableObject {
  constructor(ctx,env){
   super(ctx,env);this.ctx=ctx;this.env=env;const sql=ctx.storage.sql;
   sql.exec('CREATE TABLE IF NOT EXISTS quota (provider TEXT PRIMARY KEY, day INTEGER NOT NULL, minute INTEGER NOT NULL, daily INTEGER NOT NULL, perMinute INTEGER NOT NULL, blockedUntil INTEGER NOT NULL)');
   sql.exec('CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, expires INTEGER NOT NULL)');
   sql.exec('CREATE TABLE IF NOT EXISTS native_receipts (id TEXT PRIMARY KEY, worker TEXT NOT NULL, status INTEGER NOT NULL, modelCalls INTEGER NOT NULL, expires INTEGER NOT NULL)');
+  this.admission=new LegacyAdmissionFence(sql,f=>ctx.storage.transactionSync(f));
   // Additive migration: do not reset any prior provider quotas or receipts.
   if(![...sql.exec('PRAGMA table_info(native_receipts)')].some(c=>c.name==='provider'))sql.exec("ALTER TABLE native_receipts ADD COLUMN provider TEXT NOT NULL DEFAULT 'groq'");
  }
@@ -22,7 +24,8 @@ export class QuotaLedger extends DurableObject {
   s.exec('INSERT INTO requests VALUES (?,?)',id,now+86400000);return true;
  })}
  reserve(provider,now){if(!providers.includes(provider))throw Error('unknown_provider');return this.ctx.storage.transactionSync(()=>{
-  const s=this.ctx.storage.sql;const old=[...s.exec('SELECT * FROM quota WHERE provider = ?',provider)][0];const result=reserveState(old,now),v=result.state;
+  const s=this.ctx.storage.sql;if(!this.admission.legacyAllowed())return {ok:false,retryAt:now+60000,reason:'migration_frozen'};
+  const old=[...s.exec('SELECT * FROM quota WHERE provider = ?',provider)][0];const result=reserveState(old,now),v=result.state;
   if(result.ok)s.exec('INSERT OR REPLACE INTO quota VALUES (?,?,?,?,?,?)',provider,v.day,v.minute,v.daily,v.perMinute,v.blockedUntil);
   return result;
  })}
@@ -44,14 +47,14 @@ export class QuotaLedger extends DurableObject {
   if(!validOvhTest(input))return {status:400,body:{ok:false,error:'invalid_test_scope'}};
   // Host billing proof is separate from keyless provider eligibility.
   if(this.env.SCC_FREE_GATEWAY_ENABLED!=='true'||!cloudflareLeaseValid(this.env.SCC_CF_PLAN_LEASE,Date.now()))return {status:503,body:{ok:false,error:'host_free_plan_unverified',modelCalls:0}};
-  return runOvhTask({input,env:this.env,ledger:this});
+  return this.admission.run(()=>runOvhTask({input,env:this.env,ledger:this}),()=>({status:503,body:{ok:false,error:'migration_frozen',modelCalls:0}}));
  }
- async fetch(req){return runRole({req,env:this.env,ledger:this})}
+ async fetch(req){return this.admission.run(()=>runRole({req,env:this.env,ledger:this}),()=>json({ok:false,error:'migration_frozen',modelCalls:0},503))}
  recordNative(id,worker,status,modelCalls,now,provider='groq'){if(!providers.includes(provider))throw Error('unknown_provider');const s=this.ctx.storage.sql;s.exec('DELETE FROM native_receipts WHERE expires <= ?',now);s.exec('INSERT OR REPLACE INTO native_receipts (id,worker,status,modelCalls,expires,provider) VALUES (?,?,?,?,?,?)',id,worker,status,modelCalls,now+86400000,provider);}
  async native(input,proof){
   if(!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY)||this.env.SCC_GITHUB_OIDC_ENABLED!=='true')return {status:401,contentType:'application/json',body:'{"error":"unauthorized"}'};
   if(!validNative(input))return {status:400,contentType:'application/json',body:'{"error":"invalid_native_fixture"}'};
-  return runNative(input,{env:this.env,ledger:this});
+  return this.admission.run(()=>runNative(input,{env:this.env,ledger:this}),()=>({status:503,contentType:'application/json',body:'{"error":"migration_frozen"}',modelCalls:0}));
  }
  readNativeReceipt(id,worker,now){const v=[...this.ctx.storage.sql.exec('SELECT worker,status,modelCalls,provider FROM native_receipts WHERE id=? AND worker=? AND expires>?',id,worker,now)][0];return v?{...v}:null;}
  async nativeReceipt(id,worker,proof){
@@ -62,14 +65,14 @@ export class QuotaLedger extends DurableObject {
   if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return {status:401,body:{ok:false,error:'unauthorized'},layer:'ledger-rpc'};
   if(!validRequest(input)||!['analyst','agent'].includes(input.role))return {status:400,body:{ok:false,error:'invalid_request'}};
   const req=new Request('https://private-gateway.invalid/v1/role-order',{method:'POST',headers:{'content-type':'application/json','x-scc-bridge-auth':proof},body:JSON.stringify(input)});
-  const response=await runRole({req,env:this.env,ledger:this});
+  const response=await this.admission.run(()=>runRole({req,env:this.env,ledger:this}),()=>json({ok:false,error:'migration_frozen',modelCalls:0},503));
   return {status:response.status,body:await response.json(),retryAfter:response.headers.get('retry-after'),layer:response.headers.get('x-scc-auth-layer')};
  }
  async triage(input,proof){
   if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return {status:401,body:{ok:false,error:'unauthorized'},layer:'ledger-rpc'};
   if(!validRequest(input)||input.role!=='triage')return {status:400,body:{ok:false,error:'invalid_request'}};
   const req=new Request('https://private-gateway.invalid/v1/triage',{method:'POST',headers:{'content-type':'application/json','x-scc-bridge-auth':proof},body:JSON.stringify(input)});
-  const response=await runRole({req,env:this.env,ledger:this});
+  const response=await this.admission.run(()=>runRole({req,env:this.env,ledger:this}),()=>json({ok:false,error:'migration_frozen',modelCalls:0},503));
   return {status:response.status,body:await response.json(),retryAfter:response.headers.get('retry-after'),layer:response.headers.get('x-scc-auth-layer')};
  }
 }
