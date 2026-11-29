@@ -630,6 +630,26 @@
         "modelCalls": 0,
         "productionWrites": 0,
         "releaseApproved": false
+      },
+      "mr3Execution05": {
+        "revision": "68ca8c2f829a53af9b69ddbb977a4d80573611aa",
+        "previousCandidate": "797eef9724a3999636d29ec7439ab63ec8652cd1",
+        "httpCases": 17,
+        "sourceBlob": "69166bfb81f628b3d42d3320965479affd1d3dc7",
+        "testBlob": "1c6bee12d523d687fe84ccf00587701c43acb379",
+        "legacyWorkflowJobsHeld": 13,
+        "legacyWorkflowsHeld": 4,
+        "alternateBundlesStandbyMetadataOnly": 2,
+        "canonicalPaths": 17,
+        "schedulerSyntheticGitDecision": "no_ready_task",
+        "schedulerActualSourcePin": "797eef9724a3999636d29ec7439ab63ec8652cd1",
+        "schedulerActualLedgerPin": "ad82b050fb0f0e71ccd4282f71e3d5ff3c337832",
+        "scope": "Real Node loopback HTTP with synthetic reader; static bundle patch; exact scheduler core with extracted engine and synthetic Git projection. Not complete candidate/real Vercel or actual pinned repository scheduler execution.",
+        "modelCalls": 0,
+        "outboundCalls": 0,
+        "productionWrites": 0,
+        "schedulerActivated": false,
+        "releaseApproved": false
       }
     },
     "general-offline-legacy-direct-model-path-a64c0c5dd76ac87d": {
@@ -1053,6 +1073,13 @@
       "revision": "797eef9724a3999636d29ec7439ab63ec8652cd1",
       "modelCalls": 0,
       "passed": 54
+    },
+    {
+      "id": "wide-coordinator-pr52-integration",
+      "event": "mr3_candidate_http_and_legacy_hold",
+      "revision": "68ca8c2f829a53af9b69ddbb977a4d80573611aa",
+      "modelCalls": 0,
+      "passed": 17
     }
   ],
   "policy": {
