@@ -442,11 +442,15 @@
       "source_id": "ed452ccf-cab8-481e-b643-d28849a7c694",
       "topic": "package06_close_2",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "partial_public_excerpt_match",
+      "verification_status": "fulltext_passage_verified",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
       "source_url": "https://doi.org/10.1016/j.conbuildmat.2020.121293",
-      "audit_note": "DOI excerpt confirms 100 and 200 ppm in LC3 calorimetry; mixing-water route and mass basis not independently shown."
+      "audit_note": "The main levels were 100/200 ppm on binder mass, added via mixing water before casting; higher TEA levels in other experiments. Hydration/paste tests, not a measured mill trial.",
+      "previous_verification_status": "partial_public_excerpt_match",
+      "public_source": "https://www.researchgate.net/publication/346024379_Assessing_the_effect_of_alkanolamine_grinding_aids_in_limestone_calcined_clay_cements_hydration",
+      "fulltext_location": "Section 2.2, mixture design, pp. 2–3; indexed article text lines 477–506",
+      "decision_hold": "Laboratory scope and independent release gate; no industrial extrapolation. No licensed fulltext copy stored."
     },
     {
       "id": "5e114397-405b-40e9-a517-7fa69f5faff8",
@@ -463,10 +467,15 @@
       "source_id": "ed452ccf-cab8-481e-b643-d28849a7c694",
       "topic": "package06_close_1",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "fulltext_passage_verified",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://doi.org/10.1016/j.conbuildmat.2020.121293"
+      "source_url": "https://doi.org/10.1016/j.conbuildmat.2020.121293",
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.researchgate.net/publication/346024379_Assessing_the_effect_of_alkanolamine_grinding_aids_in_limestone_calcined_clay_cements_hydration",
+      "fulltext_location": "Section 2.2, lines 458–475",
+      "audit_note": "54% OPC, 30% calcined clay, 15% limestone, 1% gypsum, w/b 0.4; LC3-50 refers to 50% clinker, not 54% clinker.",
+      "decision_hold": "Laboratory scope and independent release gate; no industrial extrapolation. No licensed fulltext copy stored."
     },
     {
       "id": "5fc0ac0e-5e1d-40a4-8156-c7f0625c4c0a",
@@ -668,10 +677,15 @@
       "source_id": "ed452ccf-cab8-481e-b643-d28849a7c694",
       "topic": "package06_close_4",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "fulltext_passage_verified",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://doi.org/10.1016/j.conbuildmat.2020.121293"
+      "source_url": "https://doi.org/10.1016/j.conbuildmat.2020.121293",
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.researchgate.net/publication/346024379_Assessing_the_effect_of_alkanolamine_grinding_aids_in_limestone_calcined_clay_cements_hydration",
+      "fulltext_location": "Section 3.2, Fig. 11, lines 1312–1357",
+      "audit_note": "R3 test with 500 ppm TEA: iron-free MK difference within variability; iron-rich Cy slight early acceleration but later equivalent reaction. Keep this condition; not a universal null effect.",
+      "decision_hold": "Laboratory scope and independent release gate; no industrial extrapolation. No licensed fulltext copy stored."
     },
     {
       "id": "86238333-a7fa-4288-a968-f5c8977fccf0",
@@ -1095,11 +1109,15 @@
       "source_id": "ed452ccf-cab8-481e-b643-d28849a7c694",
       "topic": "package06_close_3",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "partial_public_excerpt_match",
+      "verification_status": "fulltext_passage_verified",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
       "source_url": "https://doi.org/10.1016/j.conbuildmat.2020.121293",
-      "audit_note": "DOI excerpt supports 7d ferrite depletion with 200 ppm TIPA and ~90% TEA/DEIPA; 74% control unconfirmed."
+      "audit_note": "At 7 d, 200 ppm TIPA depleted anhydrous ferrite; TEA/DEIPA approximately 90% hydration, control 74%. Phase hydration, not percentage increase in compressive strength.",
+      "previous_verification_status": "partial_public_excerpt_match",
+      "public_source": "https://www.researchgate.net/publication/346024379_Assessing_the_effect_of_alkanolamine_grinding_aids_in_limestone_calcined_clay_cements_hydration",
+      "fulltext_location": "Section 3.1, Fig. 7, lines 1076–1096",
+      "decision_hold": "Laboratory scope and independent release gate; no industrial extrapolation. No licensed fulltext copy stored."
     },
     {
       "id": "dd641bca-654c-423b-a2b5-ed1f1a3de2ec",
@@ -1344,15 +1362,14 @@
   "audit": {
     "date": "2026-11-29",
     "method": "24/24 exact title and patent/DOI/PII identity matches in public search results. Partial findings compared only to visible publisher/university/index excerpts. No fulltext proof or decision eligibility. No DB writes.",
-    "partialMatches": 37,
-    "fullVerified": 0,
-    "pendingWithoutMatch": 91,
+    "partialMatches": 35,
+    "fullVerified": 4,
+    "pendingWithoutMatch": 89,
     "sourcesIdentityMatched": 24,
     "latestPass": {
-      "newPartialMatches": 11,
-      "method": "Publisher abstract and indexed text directly visible in current search results; direct full text opens denied/cache miss. No fulltext claim, no DB changes, no decision eligibility.",
-      "alternateAccessRoutes": 4,
-      "legalStatusFlag": 1
+      "method": "Read publicly available article text and compare four records against methods/results, not just abstract; no fulltext copy archived; all decision eligibility remains false",
+      "fulltextNew": 4,
+      "source": "10.1016/j.conbuildmat.2020.121293"
     }
   },
   "sources": [
@@ -1398,6 +1415,17 @@
       "latestAccessAudit": {
         "alternateUrl": "https://www.sciencedirect.com/science/article/pii/S0950061820332979",
         "access": "Open access indexed; direct publisher request HTTP403, DOI cache miss. ResearchGate index reports CC BY-NC-ND; no commercial fulltext archive authorized."
+      },
+      "fulltextPassageAccess": {
+        "url": "https://www.researchgate.net/publication/346024379_Assessing_the_effect_of_alkanolamine_grinding_aids_in_limestone_calcined_clay_cements_hydration",
+        "doi": "10.1016/j.conbuildmat.2020.121293",
+        "locations": [
+          "2.2",
+          "3.1 Fig. 7",
+          "3.2 Fig. 11"
+        ],
+        "archiveStored": false,
+        "licence": "No redistribution claimed; only paraphrased verification notes"
       }
     },
     {
