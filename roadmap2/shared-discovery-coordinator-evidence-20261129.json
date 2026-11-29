@@ -1,0 +1,330 @@
+{
+  "date": "2026-11-29",
+  "issue": 59,
+  "sourceCommit": "97b33f96481c87b3e5728ae5e1a4105a3a14bf20",
+  "baseBeforeCandidate": "b15da2e4d2bfd63bd4e0ce2013db55dffcf9e343",
+  "registryBlob": "6e70963851233cf89e86c18d5f4ab1913012a795",
+  "coordinatorBlob": "4d07c219fe83d6f42401b05be055b7ba368a9609",
+  "ledgerBlob": "b56d020ac0d466f8e69e768ad630a7d028863c3b",
+  "priorLedgerTasks": 19,
+  "treeEntries": 634,
+  "treeTruncated": false,
+  "scope": "GitHub tracked-file presence audit, not runtime failure or repeated tests",
+  "checks": 32,
+  "present": 15,
+  "missing": 17,
+  "unknown": 0,
+  "observations": [
+    {
+      "id": "wide-coordinator-isolation",
+      "area": "security",
+      "priority": 100,
+      "path": "tools/test_coordination.py",
+      "presence": "present",
+      "blob": "ba152f1f5815437eac7d051309fa450e0e2553a5",
+      "priorState": "coverage_blocked"
+    },
+    {
+      "id": "wide-credential-scanner",
+      "area": "security",
+      "priority": 100,
+      "path": "tools/test_precommit_audit.py",
+      "presence": "present",
+      "blob": "24154fd723b47e20bcfd97d2b3767e9f0241eafc",
+      "priorState": null
+    },
+    {
+      "id": "wide-dashboard-auth",
+      "area": "security",
+      "priority": 100,
+      "path": "tools/scc-gateway/test-dashboard-auth.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null
+    },
+    {
+      "id": "wide-mcp-policy",
+      "area": "security",
+      "priority": 100,
+      "path": "tools/scc-gateway/test-mcp-policy.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null
+    },
+    {
+      "id": "wide-oauth-pkce",
+      "area": "security",
+      "priority": 100,
+      "path": "tools/scc-gateway/test-oauth-pkce.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null
+    },
+    {
+      "id": "wide-oauth-vault",
+      "area": "security",
+      "priority": 100,
+      "path": "tools/scc-gateway/test-oauth-vault.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null
+    },
+    {
+      "id": "wide-safety-gates",
+      "area": "security",
+      "priority": 100,
+      "path": "tools/test_safety_gates.py",
+      "presence": "present",
+      "blob": "da948ee07e7266cbbf5cdf8309f40bac35f6cd62",
+      "priorState": null
+    },
+    {
+      "id": "wide-browser-guard",
+      "area": "security",
+      "priority": 95,
+      "path": "tools/browser/test-guard.py",
+      "presence": "present",
+      "blob": "042786b7b9d462643b86c174dba3ffb9f6c7ece5",
+      "priorState": "coverage_blocked"
+    },
+    {
+      "id": "wide-crm-api",
+      "area": "crm",
+      "priority": 95,
+      "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api.test.cjs",
+      "presence": "present",
+      "blob": "796ac6d671da7e6736b9f61a2934a65c151d836b",
+      "priorState": null
+    },
+    {
+      "id": "wide-current-dashboard-browser",
+      "area": "dashboard",
+      "priority": 95,
+      "path": "tools/scc-gateway/test-dashboard-browser.mjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": "coverage_blocked"
+    },
+    {
+      "id": "wide-dynamic-engine",
+      "area": "workers",
+      "priority": 95,
+      "path": "tools/scc-worker/dynamic-engine.test.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null
+    },
+    {
+      "id": "wide-notion-role",
+      "area": "crm",
+      "priority": 95,
+      "path": "tools/scc-gateway/test-notion-role-runtime.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null
+    },
+    {
+      "id": "wide-refresh",
+      "area": "security",
+      "priority": 95,
+      "path": "tools/scc-gateway/test-refresh-coordinator.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null
+    },
+    {
+      "id": "wide-supabase-refresh",
+      "area": "crm",
+      "priority": 95,
+      "path": "tools/scc-gateway/test-supabase-refresh-adapter.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null
+    },
+    {
+      "id": "wide-capacity-255",
+      "area": "crm",
+      "priority": 90,
+      "path": "tools/tests/phase4-capacity-255-regression.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": "resolved_observation"
+    },
+    {
+      "id": "wide-dashboard-ai-role",
+      "area": "dashboard",
+      "priority": 90,
+      "path": "tools/scc-gateway/test-ai-api-role.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null
+    },
+    {
+      "id": "wide-domain-reconciliation",
+      "area": "crm",
+      "priority": 90,
+      "path": "tools/examples/agency-agents/scc-master-dashboard-integration/domain.test.mjs",
+      "presence": "present",
+      "blob": "53e408d17dee47ff6d52c2c7a8b822c761148473",
+      "priorState": null
+    },
+    {
+      "id": "wide-factory-map",
+      "area": "dashboard",
+      "priority": 90,
+      "path": "tools/tests/scc-85-plant-dashboard.test.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": "resolved_observation"
+    },
+    {
+      "id": "wide-worker-groq",
+      "area": "workers",
+      "priority": 90,
+      "path": "tools/scc-gateway/groq-worker-policy.test.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null
+    },
+    {
+      "id": "wide-worker-router",
+      "area": "workers",
+      "priority": 90,
+      "path": "tools/scc-gateway/router/test.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null
+    },
+    {
+      "id": "wide-workflow-gates",
+      "area": "workers",
+      "priority": 90,
+      "path": "tools/test_workflow_gates.py",
+      "presence": "present",
+      "blob": "2b0717bb4953f83d5e87695d94560aa6abbb2b58",
+      "priorState": "coverage_blocked"
+    },
+    {
+      "id": "wide-dashboard-panel",
+      "area": "dashboard",
+      "priority": 85,
+      "path": "tools/scc-gateway/test-ai-panel.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null
+    },
+    {
+      "id": "wide-legacy-phase4-browser",
+      "area": "dashboard",
+      "priority": 85,
+      "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/browser.test.mjs",
+      "presence": "present",
+      "blob": "107e783f2236f6f05b90c501cd5a998b110be440",
+      "priorState": "coverage_blocked"
+    },
+    {
+      "id": "wide-map-pins",
+      "area": "dashboard",
+      "priority": 85,
+      "path": "tools/tests/scc-map-safe-11-pins.test.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": "resolved_observation"
+    },
+    {
+      "id": "wide-offline-restore",
+      "area": "workers",
+      "priority": 85,
+      "path": "tools/test_restore.py",
+      "presence": "present",
+      "blob": "e8489a4691b0c9dae4811cba148b6738a83b408f",
+      "priorState": "coverage_blocked"
+    },
+    {
+      "id": "wide-worker-gateway",
+      "area": "workers",
+      "priority": 85,
+      "path": "tools/scc-gateway/test-worker-gateway.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null
+    },
+    {
+      "id": "wide-synthetic-dashboard-browser",
+      "area": "dashboard",
+      "priority": 80,
+      "path": "tools/examples/agency-agents/scc-master-dashboard-integration/browser.test.mjs",
+      "presence": "present",
+      "blob": "6084e5f6b657879d1461e02cb41f333b9fc1609f",
+      "priorState": "coverage_blocked"
+    },
+    {
+      "id": "wide-three-animation",
+      "area": "dashboard",
+      "priority": 80,
+      "path": "tools/browser/test-three.mjs",
+      "presence": "present",
+      "blob": "47cde2b4014081abb08250831d0403d9214be84a",
+      "priorState": "coverage_blocked"
+    },
+    {
+      "id": "wide-visual-layout",
+      "area": "dashboard",
+      "priority": 80,
+      "path": "tools/browser/test-visual.mjs",
+      "presence": "present",
+      "blob": "f740d87a4be20c68cddbf1f0bb179a01c4e01650",
+      "priorState": "coverage_blocked"
+    },
+    {
+      "id": "wide-impeccable-browser",
+      "area": "dashboard",
+      "priority": 75,
+      "path": "tools/browser/test-impeccable.py",
+      "presence": "present",
+      "blob": "7e15181d36568c8bf456c8fa63e17bc89318d8d4",
+      "priorState": "coverage_blocked"
+    },
+    {
+      "id": "wide-taste-full",
+      "area": "dashboard",
+      "priority": 75,
+      "path": "tools/browser/test-taste-full.py",
+      "presence": "present",
+      "blob": "2ff39fe11a29abb9efd750b55290f312ab231bdc",
+      "priorState": "coverage_blocked"
+    },
+    {
+      "id": "wide-taste-layout",
+      "area": "dashboard",
+      "priority": 75,
+      "path": "tools/browser/test-taste.py",
+      "presence": "present",
+      "blob": "494d5ee2ca74e4bc3f48bdb2b15149e538a8b32b",
+      "priorState": "coverage_blocked"
+    }
+  ],
+  "priorAcceptance": "12 new pure JS planner assertions executed on actual pinned 8-path subset and real existing ledger; signed runtime, atomic durable reconciliation not executed",
+  "priorityAction": {
+    "id": "wide-coordinator-pr52-integration",
+    "relatedPR": 52,
+    "relatedIssue": 1,
+    "mode": "offline_reconciliation_only",
+    "firstGap": "wide-dashboard-auth",
+    "existingTaskIdsPreserved": true,
+    "newLiveTasks": 0
+  },
+  "science": {
+    "commit": "7f05fbeb24c6125a7f80cb751f2582e995ace258",
+    "reviewed": 42,
+    "fullVerified": 15,
+    "partial": 106,
+    "pending": 7,
+    "decisionRelease": false
+  },
+  "modelCalls": 0,
+  "testsRerun": 0,
+  "productionChanged": false,
+  "archiveKeyChanged": false,
+  "liveLedgerChanged": false
+}
