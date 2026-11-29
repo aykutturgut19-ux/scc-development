@@ -530,6 +530,23 @@
         "canonicalTransplant": false,
         "productionApproved": false,
         "scope": "dependency coverage, not deployment acceptance"
+      },
+      "canonicalInventoryEvidence": {
+        "revision": "c73fbd227a679f1bd01151c6fe0deb479f2ecaea",
+        "manifestBlob": "ac9f696486895f70cbd56da9373e4c390f69cd6c",
+        "originalsPreserved": 17,
+        "csPresent": 17,
+        "capacityPresent": 17,
+        "workerAbsent": 15,
+        "scope": "inventory only; current integrated canonical runtime not accepted",
+        "method": "actual Git tree blob comparison",
+        "modelCalls": 0,
+        "leaseRecoveryCandidate": {
+          "revision": "c73fbd227a679f1bd01151c6fe0deb479f2ecaea",
+          "pureChecks": 15,
+          "integratedRuntimeValidated": false
+        },
+        "canonicalTransplant": false
       }
     },
     "general-offline-legacy-direct-model-path-a64c0c5dd76ac87d": {
@@ -642,9 +659,20 @@
       },
       "sourceRevision": "00d65457dec15e9e81e8847083a2b0a0fcedd49e",
       "modelDispatch": false,
-      "state": "ready",
+      "state": "resolved_observation",
       "attempts": 0,
-      "dispatchMode": "deterministic_offline_audit"
+      "dispatchMode": "deterministic_offline_audit",
+      "reconciliationEvidence": {
+        "revision": "c73fbd227a679f1bd01151c6fe0deb479f2ecaea",
+        "manifestBlob": "ac9f696486895f70cbd56da9373e4c390f69cd6c",
+        "originalsPreserved": 17,
+        "csPresent": 17,
+        "capacityPresent": 17,
+        "workerAbsent": 15,
+        "scope": "inventory only; current integrated canonical runtime not accepted",
+        "method": "actual Git tree blob comparison",
+        "modelCalls": 0
+      }
     }
   },
   "history": [
@@ -901,6 +929,19 @@
       "id": "general-offline-legacy-direct-model-path-a64c0c5dd76ac87d",
       "event": "candidate_repair_recorded",
       "revision": "a9012fd50e041ec475c051041fb29d16c2a30829",
+      "modelCalls": 0
+    },
+    {
+      "id": "general-offline-canonical-control-inventory-f4e4cd4a37bed0a2",
+      "event": "resolved_observation",
+      "revision": "c73fbd227a679f1bd01151c6fe0deb479f2ecaea",
+      "method": "tracked_inventory",
+      "modelCalls": 0
+    },
+    {
+      "id": "wide-coordinator-pr52-integration",
+      "event": "mr3_inventory_and_lease_candidate",
+      "revision": "c73fbd227a679f1bd01151c6fe0deb479f2ecaea",
       "modelCalls": 0
     }
   ],
