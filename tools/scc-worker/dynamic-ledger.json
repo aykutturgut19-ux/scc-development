@@ -585,6 +585,27 @@
         "remoteWrites": false,
         "modelCalls": 0,
         "productionWrites": 0
+      },
+      "mr3ReleaseCandidate": {
+        "revision": "c909e2fbdc7e9b6e300d9caa051cb737805620be",
+        "parent": "3a6aba0bdb21efe8f3720703655ffd278f09a8cc",
+        "capacitySource": "2b718efe607eb50dcd3eb7fd08fb9b06a7537bcb",
+        "workerSource": "1f1168baa4cdc42d6e022edff57c4814cfd766d0",
+        "capacityFilesVerified": 20,
+        "workerSourcePaths": 29,
+        "htmlCssUnchanged": 4,
+        "workflowFilesUnchanged": 58,
+        "bundleNonAiFilesUnchanged": 10,
+        "targetedV8Checks": 14,
+        "outboundCalls": 0,
+        "modelCalls": 0,
+        "productionWrites": 0,
+        "capacityActivated": false,
+        "liveSchedulerActivated": false,
+        "fullNodeRegressionPending": true,
+        "otherLegacyEntryPointsAuditPending": true,
+        "canonicalAcceptancePending": true,
+        "releaseApproved": false
       }
     },
     "general-offline-legacy-direct-model-path-a64c0c5dd76ac87d": {
@@ -994,6 +1015,13 @@
       "revision": "1f1168baa4cdc42d6e022edff57c4814cfd766d0",
       "modelCalls": 0,
       "passed": 18
+    },
+    {
+      "id": "wide-coordinator-pr52-integration",
+      "event": "mr3_single_candidate_assembly",
+      "revision": "c909e2fbdc7e9b6e300d9caa051cb737805620be",
+      "modelCalls": 0,
+      "passed": 14
     }
   ],
   "policy": {
