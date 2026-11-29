@@ -2,9 +2,10 @@
 set -euo pipefail
 # Disposable local PostgreSQL; no Supabase/production credentials, no TCP listener.
 root="$(mktemp -d)"
+logs="$(mktemp -d)"
 pgbin="$(pg_config --bindir)"
 sudo chown postgres:postgres "$root"
-cleanup(){ sudo -u postgres "$pgbin/pg_ctl" -D "$root/data" -m immediate stop >/dev/null 2>&1 || true; sudo rm -rf "$root"; }
+cleanup(){ sudo -u postgres "$pgbin/pg_ctl" -D "$root/data" -m immediate stop >/dev/null 2>&1 || true; sudo rm -rf "$root"; rm -rf "$logs"; }
 trap cleanup EXIT
 sudo -u postgres "$pgbin/initdb" -D "$root/data" -A trust --no-locale >/dev/null
 sudo -u postgres "$pgbin/pg_ctl" -D "$root/data" -l "$root/server.log" -o "-c listen_addresses='' -k $root" -w start >/dev/null
@@ -18,7 +19,7 @@ b=22222222-2222-4222-8222-222222222222
 rev="$(printf 'a%.0s' {1..40})"
 dig="$(printf 'b%.0s' {1..64})"
 # A holds the row lock until commit. Observe B actually blocked on a PG lock.
-p -c "SET application_name='issue59-a'; BEGIN; SELECT issue59_lease_pilot.acquire_task('$a',10,'overlap-task','$rev'); SELECT pg_sleep(4); COMMIT;" >"$root/a.out" &
+p -c "SET application_name='issue59-a'; BEGIN; SELECT issue59_lease_pilot.acquire_task('$a',10,'overlap-task','$rev'); SELECT pg_sleep(4); COMMIT;" >"$logs/a.out" &
 pa=$!
 locked=0
 for _ in {1..30}; do
@@ -26,7 +27,7 @@ for _ in {1..30}; do
  sleep .1
 done
 [[ "$locked" == 1 ]]
-p -c "SET application_name='issue59-b'; SELECT coalesce(issue59_lease_pilot.acquire_task('$b',10,'overlap-task','$rev')::text,'denied');" >"$root/b.out" &
+p -c "SET application_name='issue59-b'; SELECT coalesce(issue59_lease_pilot.acquire_task('$b',10,'overlap-task','$rev')::text,'denied');" >"$logs/b.out" &
 pb=$!
 blocked=0
 for _ in {1..25}; do
@@ -35,8 +36,8 @@ for _ in {1..25}; do
 done
 [[ "$blocked" == 1 ]]
 wait "$pa"; wait "$pb"
-grep -qx '1' "$root/a.out"
-grep -qx 'denied' "$root/b.out"
+grep -qx '1' "$logs/a.out"
+grep -qx 'denied' "$logs/b.out"
 echo 'ISSUE59_OVERLAP_PASS actual_lock_wait_and_single_owner'
 # Actual expiry, not an UPDATE or a simulated clock.
 sleep 7
