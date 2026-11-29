@@ -1,0 +1,31 @@
+name: Issue 59 fenced result coordinator acceptance
+on:
+  push:
+    branches: [development/issue59-worker-integration-20261129]
+    paths: ['.github/workflows/issue59-result-coordinator.yml','tools/ecosystem/mcp/issue59-result-sink.sql','tools/ecosystem/mcp/result-coordinator.cjs','tools/ecosystem/mcp/result-coordinator.test.cjs']
+permissions:
+  contents: read
+jobs:
+  results:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Local PostgreSQL and coordinator, no network or cloud secrets
+        run: |
+          set -euo pipefail
+          root="$(mktemp -d)"
+          pgbin="$(pg_config --bindir)"
+          sudo chown postgres:postgres "$root"
+          trap 'sudo -u postgres "$pgbin/pg_ctl" -D "$root/data" -m immediate stop >/dev/null 2>&1 || true; sudo rm -rf "$root"' EXIT
+          sudo -u postgres "$pgbin/initdb" -D "$root/data" -A trust --no-locale >/dev/null
+          sudo -u postgres "$pgbin/pg_ctl" -D "$root/data" -l "$root/server.log" -o "-c listen_addresses='' -k $root" -w start >/dev/null
+          p(){ sudo -u postgres env PGHOST="$root" PGUSER=postgres PGDATABASE=postgres "$pgbin/psql" -X -qAt -v ON_ERROR_STOP=1 "$@"; }
+          p -c 'CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;'
+          p < tools/ecosystem/mcp/issue59-distributed-lease-pilot.sql
+          p < tools/ecosystem/mcp/issue59-fenced-task-commit.sql
+          p < tools/ecosystem/mcp/issue59-result-sink.sql
+          PGHOST="$root" PGBIN="$pgbin" node --experimental-sqlite tools/ecosystem/mcp/result-coordinator.test.cjs
