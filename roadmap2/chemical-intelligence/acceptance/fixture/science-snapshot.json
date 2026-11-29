@@ -1,0 +1,957 @@
+{
+  "asOf": "2026-11-28 (deney görüntüsü: paket 04; kaynak sayıları: paket 05)",
+  "sources": 65,
+  "findings": 534,
+  "costRecords": 0,
+  "sourceCoverage": [
+    {
+      "n": 4,
+      "source_type": "article",
+      "access_status": "abstract_and_indexed_sections_reviewed",
+      "stored_full_text": 0
+    },
+    {
+      "n": 2,
+      "source_type": "article",
+      "access_status": "abstract_reviewed",
+      "stored_full_text": 0
+    },
+    {
+      "n": 7,
+      "source_type": "article",
+      "access_status": "full_text_sections_reviewed",
+      "stored_full_text": 0
+    },
+    {
+      "n": 25,
+      "source_type": "article",
+      "access_status": "indexed_excerpt_reviewed",
+      "stored_full_text": 0
+    },
+    {
+      "n": 6,
+      "source_type": "industry_report",
+      "access_status": "full_text_sections_reviewed",
+      "stored_full_text": 0
+    },
+    {
+      "n": 1,
+      "source_type": "industry_report",
+      "access_status": "indexed_excerpt_reviewed",
+      "stored_full_text": 0
+    },
+    {
+      "n": 14,
+      "source_type": "patent",
+      "access_status": "full_text_sections_reviewed",
+      "stored_full_text": 0
+    },
+    {
+      "n": 5,
+      "source_type": "patent",
+      "access_status": "indexed_excerpt_reviewed",
+      "stored_full_text": 0
+    },
+    {
+      "n": 1,
+      "source_type": "thesis",
+      "access_status": "abstract_reviewed",
+      "stored_full_text": 0
+    }
+  ],
+  "findingCoverage": 32,
+  "experiments": [
+    {
+      "id": "E01",
+      "scale": "reported_industrial_trial",
+      "cement": "CEM II/B-M 42.5N",
+      "clinker": 63,
+      "dose": 400,
+      "mill": null,
+      "mineralogy": null,
+      "comparator": "blank",
+      "location": "Case 1 Table 1",
+      "limitation": null,
+      "title": "Admixtures and sustainability",
+      "sourceType": "industry_report",
+      "access": "full_text_sections_reviewed",
+      "url": null,
+      "formulation": null,
+      "family": "unknown",
+      "doseBasis": "unknown",
+      "validation": null,
+      "results": [
+        {
+          "age": null,
+          "base": 4460,
+          "unit": "cm2/g",
+          "trial": 4780,
+          "metric": "blaine"
+        },
+        {
+          "age": 2,
+          "base": 17.6,
+          "unit": "MPa",
+          "trial": 18.4,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": 28,
+          "base": 46.8,
+          "unit": "MPa",
+          "trial": 47.3,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": null,
+          "base": 85,
+          "unit": "t/h",
+          "trial": 99,
+          "metric": "mill_output"
+        },
+        {
+          "age": null,
+          "base": 14.6,
+          "unit": "%",
+          "trial": 13.1,
+          "metric": "residue_45um"
+        },
+        {
+          "age": null,
+          "base": 49.4,
+          "unit": "kWh/t",
+          "trial": 42.4,
+          "metric": "specific_energy"
+        }
+      ]
+    },
+    {
+      "id": "E02",
+      "scale": "reported_industrial_trial",
+      "cement": "CEM II/B-L",
+      "clinker": null,
+      "dose": 300,
+      "mill": null,
+      "mineralogy": null,
+      "comparator": "same grinding aid without adipic acid",
+      "location": "Example 1 B",
+      "limitation": null,
+      "title": "Portland cement with increased shelf-life",
+      "sourceType": "patent",
+      "access": "full_text_sections_reviewed",
+      "url": null,
+      "formulation": null,
+      "family": "unknown",
+      "doseBasis": "unknown",
+      "validation": null,
+      "results": [
+        {
+          "age": null,
+          "base": 9.23,
+          "unit": "%",
+          "trial": 1.42,
+          "metric": "lumps_after_12_weeks"
+        }
+      ]
+    },
+    {
+      "id": "E03",
+      "scale": "reported_industrial_trial",
+      "cement": "CEM III/A 32.5 R",
+      "clinker": null,
+      "dose": 250,
+      "mill": null,
+      "mineralogy": null,
+      "comparator": "traditional glycol grinding aid, same dosage",
+      "location": "Figure 6",
+      "limitation": null,
+      "title": "Polycarboxylate polymer powered grinding efficiency",
+      "sourceType": "industry_report",
+      "access": "full_text_sections_reviewed",
+      "url": null,
+      "formulation": null,
+      "family": "unknown",
+      "doseBasis": "unknown",
+      "validation": null,
+      "results": [
+        {
+          "age": null,
+          "base": 109,
+          "unit": "t/h",
+          "trial": 116,
+          "metric": "mill_output"
+        }
+      ]
+    },
+    {
+      "id": "E04",
+      "scale": "patent_reported_lab_trial",
+      "cement": "Slag-blended cement (EN class unverified)",
+      "clinker": 75,
+      "dose": 200,
+      "mill": null,
+      "mineralogy": null,
+      "comparator": null,
+      "location": "Table 4 and Table 9",
+      "limitation": "throughput and energy units inconsistent with laboratory method; excluded from structured outputs",
+      "title": "Grinding aid for cement and preparation method therefor",
+      "sourceType": "patent",
+      "access": "full_text_sections_reviewed",
+      "url": null,
+      "formulation": "US20240051883A1 III-5 (dry-active basis)",
+      "family": "amine_pce",
+      "doseBasis": "dry_active_formulation",
+      "validation": "patent_reported_not_independently_validated",
+      "results": [
+        {
+          "age": 1,
+          "base": 15,
+          "unit": "MPa",
+          "trial": 17.6,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": 7,
+          "base": 28,
+          "unit": "MPa",
+          "trial": 30.5,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": 28,
+          "base": 43,
+          "unit": "MPa",
+          "trial": 45.9,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": null,
+          "base": 23,
+          "unit": "cm",
+          "trial": 25.2,
+          "metric": "fluidity"
+        },
+        {
+          "age": null,
+          "base": 27,
+          "unit": "%",
+          "trial": 25.3,
+          "metric": "water_demand"
+        }
+      ]
+    },
+    {
+      "id": "E05",
+      "scale": "patent_reported_lab_trial",
+      "cement": "PPC with 25% fly ash; EN class unverified",
+      "clinker": null,
+      "dose": 200,
+      "mill": null,
+      "mineralogy": null,
+      "comparator": null,
+      "location": "Grinding examples",
+      "limitation": null,
+      "title": "Cement grinding aid composition",
+      "sourceType": "patent",
+      "access": "full_text_sections_reviewed",
+      "url": null,
+      "formulation": "US20150336848A1 CGA#13",
+      "family": "amine_mixture",
+      "doseBasis": "unknown",
+      "validation": "patent_reported_not_independently_validated",
+      "results": [
+        {
+          "age": null,
+          "base": 3519,
+          "unit": "cm2/g",
+          "trial": 3680,
+          "metric": "blaine"
+        }
+      ]
+    },
+    {
+      "id": "E06",
+      "scale": "reported_industrial_trial",
+      "cement": "CEM II/A-LL 42.5 R",
+      "clinker": 80,
+      "dose": 2000,
+      "mill": "ball mill",
+      "mineralogy": null,
+      "comparator": "blank",
+      "location": "Tables 1–3",
+      "limitation": "Blaine also increased",
+      "title": "Investigation about the effect of chemical grinding aids on cement milling and separation efficiency",
+      "sourceType": "industry_report",
+      "access": "full_text_sections_reviewed",
+      "url": null,
+      "formulation": null,
+      "family": "unknown",
+      "doseBasis": "unknown",
+      "validation": null,
+      "results": [
+        {
+          "age": null,
+          "base": 389,
+          "unit": "m2/kg",
+          "trial": 411,
+          "metric": "blaine"
+        },
+        {
+          "age": 1,
+          "base": 9.1,
+          "unit": "MPa",
+          "trial": 12.4,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": 2,
+          "base": 20,
+          "unit": "MPa",
+          "trial": 24.8,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": 7,
+          "base": 34.5,
+          "unit": "MPa",
+          "trial": 38.3,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": 28,
+          "base": 47.2,
+          "unit": "MPa",
+          "trial": 47.6,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": null,
+          "base": 109,
+          "unit": "t/h",
+          "trial": 115,
+          "metric": "mill_output"
+        },
+        {
+          "age": null,
+          "base": 51,
+          "unit": "µm",
+          "trial": 41,
+          "metric": "separator_cut_size_d50"
+        }
+      ]
+    },
+    {
+      "id": "E07",
+      "scale": "reported_industrial_trial",
+      "cement": "CEM II/A-S 42.5 R",
+      "clinker": 80,
+      "dose": 250,
+      "mill": "closed circuit ball mill",
+      "mineralogy": null,
+      "comparator": "no grinding aid",
+      "location": "§6 p.10",
+      "limitation": null,
+      "title": "Effect of grinding aids in the cement industry",
+      "sourceType": "industry_report",
+      "access": "full_text_sections_reviewed",
+      "url": null,
+      "formulation": null,
+      "family": "unknown",
+      "doseBasis": "unknown",
+      "validation": null,
+      "results": [
+        {
+          "age": null,
+          "base": 104.5,
+          "unit": "t/h",
+          "trial": 130.8,
+          "metric": "mill_output"
+        },
+        {
+          "age": null,
+          "base": 36.4,
+          "unit": "%",
+          "trial": 31.6,
+          "metric": "residue_32um"
+        },
+        {
+          "age": null,
+          "base": 28.9,
+          "unit": "%",
+          "trial": 23.6,
+          "metric": "residue_40um"
+        },
+        {
+          "age": null,
+          "base": 14.8,
+          "unit": "%",
+          "trial": 10.9,
+          "metric": "residue_63um"
+        },
+        {
+          "age": null,
+          "base": 6.9,
+          "unit": "%",
+          "trial": 5.1,
+          "metric": "residue_90um"
+        }
+      ]
+    },
+    {
+      "id": "E08",
+      "scale": "reported_industrial_trial",
+      "cement": "CEM II/B-S 32.5 R",
+      "clinker": null,
+      "dose": 200,
+      "mill": null,
+      "mineralogy": null,
+      "comparator": "amino alcohol 200 g/t",
+      "location": "Table 1 Figure 2a",
+      "limitation": null,
+      "title": "Finest strength development",
+      "sourceType": "industry_report",
+      "access": "full_text_sections_reviewed",
+      "url": null,
+      "formulation": null,
+      "family": "unknown",
+      "doseBasis": "unknown",
+      "validation": null,
+      "results": [
+        {
+          "age": null,
+          "base": 3090,
+          "unit": "cm2/g",
+          "trial": 3125,
+          "metric": "blaine"
+        },
+        {
+          "age": 1,
+          "base": 7.2,
+          "unit": "MPa",
+          "trial": 9.1,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": 2,
+          "base": 17.6,
+          "unit": "MPa",
+          "trial": 19.4,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": 7,
+          "base": 32.9,
+          "unit": "MPa",
+          "trial": 36.2,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": 28,
+          "base": 50.9,
+          "unit": "MPa",
+          "trial": 54.9,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": null,
+          "base": 70,
+          "unit": "t/h",
+          "trial": 71,
+          "metric": "mill_output"
+        },
+        {
+          "age": null,
+          "base": 31.5,
+          "unit": "%",
+          "trial": 24.9,
+          "metric": "residue_32um"
+        },
+        {
+          "age": null,
+          "base": 26.8,
+          "unit": "%",
+          "trial": 26.4,
+          "metric": "water_demand"
+        }
+      ]
+    },
+    {
+      "id": "E09",
+      "scale": "patent_reported_lab_trial",
+      "cement": "PPC with 25% fly ash; EN class unverified",
+      "clinker": null,
+      "dose": 200,
+      "mill": null,
+      "mineralogy": null,
+      "comparator": null,
+      "location": "Grinding examples",
+      "limitation": null,
+      "title": "Cement grinding aid composition",
+      "sourceType": "patent",
+      "access": "full_text_sections_reviewed",
+      "url": null,
+      "formulation": "US20150336848A1 CGA#10",
+      "family": "amine_mixture",
+      "doseBasis": "unknown",
+      "validation": "patent_reported_not_independently_validated",
+      "results": [
+        {
+          "age": null,
+          "base": 3519,
+          "unit": "cm2/g",
+          "trial": 3770,
+          "metric": "blaine"
+        }
+      ]
+    },
+    {
+      "id": "E10",
+      "scale": "patent_reported_lab_trial",
+      "cement": "Slag-blended cement (EN class unverified)",
+      "clinker": 75,
+      "dose": 200,
+      "mill": null,
+      "mineralogy": null,
+      "comparator": null,
+      "location": "Table 4 and Table 9",
+      "limitation": "throughput and energy units inconsistent with laboratory method; excluded from structured outputs",
+      "title": "Grinding aid for cement and preparation method therefor",
+      "sourceType": "patent",
+      "access": "full_text_sections_reviewed",
+      "url": null,
+      "formulation": "US20240051883A1 III-4 (dry-active basis)",
+      "family": "amine_pce",
+      "doseBasis": "dry_active_formulation",
+      "validation": "patent_reported_not_independently_validated",
+      "results": [
+        {
+          "age": 1,
+          "base": 15,
+          "unit": "MPa",
+          "trial": 17.8,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": 7,
+          "base": 28,
+          "unit": "MPa",
+          "trial": 29.9,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": 28,
+          "base": 43,
+          "unit": "MPa",
+          "trial": 44.9,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": null,
+          "base": 23,
+          "unit": "cm",
+          "trial": 25.5,
+          "metric": "fluidity"
+        },
+        {
+          "age": null,
+          "base": 27,
+          "unit": "%",
+          "trial": 25.5,
+          "metric": "water_demand"
+        }
+      ]
+    },
+    {
+      "id": "E11",
+      "scale": "reported_industrial_trial",
+      "cement": "Blended cement (EN class not specified)",
+      "clinker": 83,
+      "dose": 700,
+      "mill": null,
+      "mineralogy": null,
+      "comparator": "A comparative; 900 g/t",
+      "location": "Example 4 Tables 7–9",
+      "limitation": null,
+      "title": "Grinding aid",
+      "sourceType": "patent",
+      "access": "full_text_sections_reviewed",
+      "url": null,
+      "formulation": "EP2582643B1 Example 4 C (as-supplied mass basis)",
+      "family": "amine_mixture",
+      "doseBasis": "as_supplied_formulation",
+      "validation": "patent_reported_not_independently_validated",
+      "results": [
+        {
+          "age": null,
+          "base": 3400,
+          "unit": "cm2/g",
+          "trial": 3460,
+          "metric": "blaine"
+        },
+        {
+          "age": 1,
+          "base": 15.98,
+          "unit": "MPa",
+          "trial": 19.48,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": 2,
+          "base": 25.16,
+          "unit": "MPa",
+          "trial": 29.41,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": 7,
+          "base": 44.8,
+          "unit": "MPa",
+          "trial": 47.01,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": 28,
+          "base": 56.72,
+          "unit": "MPa",
+          "trial": 58.35,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": null,
+          "base": 180,
+          "unit": "min",
+          "trial": 150,
+          "metric": "final_set"
+        },
+        {
+          "age": null,
+          "base": 120,
+          "unit": "min",
+          "trial": 110,
+          "metric": "initial_set"
+        },
+        {
+          "age": null,
+          "base": 92,
+          "unit": "t/h",
+          "trial": 102,
+          "metric": "mill_output"
+        },
+        {
+          "age": null,
+          "base": 1.6,
+          "unit": "%",
+          "trial": 1.3,
+          "metric": "residue_45um"
+        },
+        {
+          "age": null,
+          "base": 44.8,
+          "unit": "kWh/t",
+          "trial": 41.5,
+          "metric": "specific_energy"
+        }
+      ]
+    },
+    {
+      "id": "E12",
+      "scale": "patent_reported_lab_trial",
+      "cement": "Ground clinker; EN class unverified",
+      "clinker": null,
+      "dose": 500,
+      "mill": "laboratory drum ball mill",
+      "mineralogy": {
+        "C2S": 20,
+        "C3A": 10,
+        "C3S": 60,
+        "C4AF": 10
+      },
+      "comparator": "no addition, same target Blaine",
+      "location": "Tables 2–4; Cement Clinker Used",
+      "limitation": "Patent applicant; no 28-day strength, energy not measured.",
+      "title": "Additive for mineral binding agents having reduced brown discoloration potential",
+      "sourceType": "patent",
+      "access": "full_text_sections_reviewed",
+      "url": "https://patents.google.com/patent/US9028609B2/en",
+      "formulation": "US9028609B2 Z2",
+      "family": "pce_glycol",
+      "doseBasis": "clinker_mass",
+      "validation": "patent_reported_not_independently_validated",
+      "results": [
+        {
+          "age": 1,
+          "base": 14.2,
+          "unit": "MPa",
+          "trial": 14.5,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": 2,
+          "base": 25.1,
+          "unit": "MPa",
+          "trial": 26.4,
+          "metric": "compressive_strength"
+        },
+        {
+          "age": null,
+          "base": 75,
+          "unit": "min",
+          "trial": 68,
+          "metric": "grinding_time"
+        }
+      ]
+    },
+    {
+      "id": "E13",
+      "scale": "literature_reported_lab_trial",
+      "cement": "95% clinker / 5% gypsum; EN class unverified",
+      "clinker": 95,
+      "dose": 200,
+      "mill": "planetary laboratory ball mill",
+      "mineralogy": {
+        "C2S": 22.62,
+        "C3A": 9.96,
+        "C3S": 52.33,
+        "C4AF": 11.01
+      },
+      "comparator": "blank, same grinding time",
+      "location": "Methods; Tables 2–3",
+      "limitation": "Laboratuvar, sabit öğütme süresi; enerji ve saha performansı doğrulanmadı.",
+      "title": "The fractal characteristics of cement-based materials with grinding aid via BSE image analysis",
+      "sourceType": "article",
+      "access": "full_text_sections_reviewed",
+      "url": "https://www.nature.com/articles/s41598-025-21516-2",
+      "formulation": "Wang 2025 MTEA",
+      "family": "modified_amine",
+      "doseBasis": "clinker_mass",
+      "validation": "literature_lab_not_independently_validated",
+      "results": [
+        {
+          "age": null,
+          "base": 21.84,
+          "unit": "µm",
+          "trial": 15.28,
+          "metric": "median_particle_size"
+        },
+        {
+          "age": null,
+          "base": 338,
+          "unit": "m2/kg",
+          "trial": 362,
+          "metric": "specific_surface_area"
+        }
+      ]
+    },
+    {
+      "id": "E14",
+      "scale": "literature_reported_lab_trial",
+      "cement": "95% clinker / 5% gypsum; EN class unverified",
+      "clinker": 95,
+      "dose": 200,
+      "mill": "planetary laboratory ball mill",
+      "mineralogy": {
+        "C2S": 22.62,
+        "C3A": 9.96,
+        "C3S": 52.33,
+        "C4AF": 11.01
+      },
+      "comparator": "blank, same grinding time",
+      "location": "Methods; Tables 2–3",
+      "limitation": "Laboratuvar, sabit öğütme süresi; enerji ve saha performansı doğrulanmadı.",
+      "title": "The fractal characteristics of cement-based materials with grinding aid via BSE image analysis",
+      "sourceType": "article",
+      "access": "full_text_sections_reviewed",
+      "url": "https://www.nature.com/articles/s41598-025-21516-2",
+      "formulation": "Wang 2025 TEA",
+      "family": "amine",
+      "doseBasis": "clinker_mass",
+      "validation": "literature_lab_not_independently_validated",
+      "results": [
+        {
+          "age": null,
+          "base": 21.84,
+          "unit": "µm",
+          "trial": 15.19,
+          "metric": "median_particle_size"
+        },
+        {
+          "age": null,
+          "base": 338,
+          "unit": "m2/kg",
+          "trial": 365,
+          "metric": "specific_surface_area"
+        }
+      ]
+    },
+    {
+      "id": "E15",
+      "scale": "literature_reported_lab_trial",
+      "cement": "95% clinker / 5% gypsum; EN class unverified",
+      "clinker": 95,
+      "dose": 200,
+      "mill": "planetary laboratory ball mill",
+      "mineralogy": {
+        "C2S": 22.62,
+        "C3A": 9.96,
+        "C3S": 52.33,
+        "C4AF": 11.01
+      },
+      "comparator": "blank, same grinding time",
+      "location": "Methods; Tables 2–3",
+      "limitation": "Laboratuvar, sabit öğütme süresi; enerji ve saha performansı doğrulanmadı.",
+      "title": "The fractal characteristics of cement-based materials with grinding aid via BSE image analysis",
+      "sourceType": "article",
+      "access": "full_text_sections_reviewed",
+      "url": "https://www.nature.com/articles/s41598-025-21516-2",
+      "formulation": "Wang 2025 TEA-CNA",
+      "family": "amine_composite",
+      "doseBasis": "clinker_mass",
+      "validation": "literature_lab_not_independently_validated",
+      "results": [
+        {
+          "age": null,
+          "base": 21.84,
+          "unit": "µm",
+          "trial": 16.13,
+          "metric": "median_particle_size"
+        },
+        {
+          "age": null,
+          "base": 338,
+          "unit": "m2/kg",
+          "trial": 348,
+          "metric": "specific_surface_area"
+        }
+      ]
+    },
+    {
+      "id": "E16",
+      "scale": "literature_reported_lab_trial",
+      "cement": "95% clinker / 5% gypsum; EN class unverified",
+      "clinker": 95,
+      "dose": 200,
+      "mill": "planetary laboratory ball mill",
+      "mineralogy": {
+        "C2S": 22.62,
+        "C3A": 9.96,
+        "C3S": 52.33,
+        "C4AF": 11.01
+      },
+      "comparator": "blank, same grinding time",
+      "location": "Methods; Tables 2–3",
+      "limitation": "Laboratuvar, sabit öğütme süresi; enerji ve saha performansı doğrulanmadı.",
+      "title": "The fractal characteristics of cement-based materials with grinding aid via BSE image analysis",
+      "sourceType": "article",
+      "access": "full_text_sections_reviewed",
+      "url": "https://www.nature.com/articles/s41598-025-21516-2",
+      "formulation": "Wang 2025 TIPA",
+      "family": "amine",
+      "doseBasis": "clinker_mass",
+      "validation": "literature_lab_not_independently_validated",
+      "results": [
+        {
+          "age": null,
+          "base": 21.84,
+          "unit": "µm",
+          "trial": 14.86,
+          "metric": "median_particle_size"
+        },
+        {
+          "age": null,
+          "base": 338,
+          "unit": "m2/kg",
+          "trial": 367,
+          "metric": "specific_surface_area"
+        }
+      ]
+    }
+  ],
+  "optimizationCohorts": [
+    {
+      "id": "wang-2025",
+      "label": "Conch 2025 · sabit 30 dk · D50 / yüzey alanı",
+      "ids": [
+        "E13",
+        "E14",
+        "E15",
+        "E16"
+      ],
+      "metrics": [
+        {
+          "key": "median_particle_size",
+          "age": null,
+          "dir": "min",
+          "unit": "µm"
+        },
+        {
+          "key": "specific_surface_area",
+          "age": null,
+          "dir": "max",
+          "unit": "m2/kg"
+        }
+      ],
+      "basis": "clinker_mass",
+      "clinker": 95
+    },
+    {
+      "id": "hybrid-patent",
+      "label": "US20240051883A1 · cüruflu çimento · 1/7/28g dayanım",
+      "ids": [
+        "E04",
+        "E10"
+      ],
+      "metrics": [
+        {
+          "key": "compressive_strength",
+          "age": 1,
+          "dir": "max",
+          "unit": "MPa"
+        },
+        {
+          "key": "compressive_strength",
+          "age": 7,
+          "dir": "max",
+          "unit": "MPa"
+        },
+        {
+          "key": "compressive_strength",
+          "age": 28,
+          "dir": "max",
+          "unit": "MPa"
+        }
+      ],
+      "basis": "unknown",
+      "clinker": 75
+    },
+    {
+      "id": "amine-patent",
+      "label": "US20150336848A1 · %25 uçucu küllü · Blaine",
+      "ids": [
+        "E05",
+        "E09"
+      ],
+      "metrics": [
+        {
+          "key": "blaine",
+          "age": null,
+          "dir": "max",
+          "unit": "cm2/g"
+        }
+      ],
+      "basis": "unknown",
+      "clinker": null
+    }
+  ],
+  "reviews": [
+    {
+      "title": "An approach to modified grinding aid for green cement production",
+      "url": "https://www.nature.com/articles/s41598-026-35585-4",
+      "note": "CEM I 42.5R, laboratuvar Bond tipi değirmen; modifiye TIPA/DEIPA/DEG ve ayrı PCE uyum değerlendirmesi. Üretim reçetesi doğrulanmadı."
+    },
+    {
+      "title": "The effect of modifying grinding aids with PCE on grinding efficiency and powder flowability",
+      "url": "https://www.nature.com/articles/s41598-026-46801-6",
+      "note": "CEM I 42.5R; 500/1000 g/t toplam klinker+alçı. P-DEIPA için %14,4 enerji tasarrufu, saf TIPA için 52 MPa 28g bildirildi. Farklı hedefler; CEM II veya VRM doğrulaması değil."
+    }
+  ]
+}

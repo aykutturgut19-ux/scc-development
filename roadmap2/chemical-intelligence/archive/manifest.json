@@ -1,0 +1,62 @@
+{
+  "PMC12194008": {
+    "bytes": 122855,
+    "doi": "10.3390/ma18122712",
+    "format": "JATS XML",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "pmcid": "PMC12194008",
+    "scope": "article text; external figures/supplements not downloaded",
+    "sha256": "213191984f1c8f29e968783774b5949d713fd54f2c01b0ee8fba4b7db73019bf",
+    "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12194008/fullTextXML"
+  },
+  "PMC12526774": {
+    "bytes": 165761,
+    "doi": "10.3390/polym17192698",
+    "format": "JATS XML",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "pmcid": "PMC12526774",
+    "scope": "article text; external figures/supplements not downloaded",
+    "sha256": "4332b7c5e5975e3e12d55bfc917a0347e2a8e268db0f24da42adbab56fd0eda7",
+    "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12526774/fullTextXML"
+  },
+  "PMC12899161": {
+    "bytes": 212800,
+    "doi": "10.3390/polym18030326",
+    "format": "JATS XML",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "pmcid": "PMC12899161",
+    "scope": "article text; external figures/supplements not downloaded",
+    "sha256": "e86a60fff2e8b210747c8d269de72886f8e048418b771f60ed25fe101bfd00f9",
+    "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12899161/fullTextXML"
+  },
+  "PMC13333852": {
+    "bytes": 155578,
+    "doi": "10.1038/s41598-026-46801-6",
+    "format": "JATS XML",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "pmcid": "PMC13333852",
+    "scope": "article text; external figures/supplements not downloaded",
+    "sha256": "9d45f2f3d372034d5e95013b3511636c594e192782983c15fd048ff07f41d104",
+    "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13333852/fullTextXML"
+  },
+  "PMC13766187": {
+    "bytes": 366848,
+    "doi": "10.3390/polym18212674",
+    "format": "JATS XML",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "pmcid": "PMC13766187",
+    "scope": "article text; external figures/supplements not downloaded",
+    "sha256": "89a87f37aefa1e1cb0562c597789d2e45bb72ce8aeecc6283a1654b25df17d96",
+    "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13766187/fullTextXML"
+  },
+  "PMC9501213": {
+    "bytes": 66806,
+    "doi": "10.3390/polym14183905",
+    "format": "JATS XML",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "pmcid": "PMC9501213",
+    "scope": "article text; external figures/supplements not downloaded",
+    "sha256": "4c755a7a8589f33105d0e969be8733dcd79524d62f5ead375dd5a52e9afef1bb",
+    "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9501213/fullTextXML"
+  }
+}

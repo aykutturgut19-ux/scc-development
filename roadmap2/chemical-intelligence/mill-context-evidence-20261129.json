@@ -1,0 +1,361 @@
+{
+  "date": "2026-11-29",
+  "priorCounts": {
+    "fulltextPassages": 18,
+    "partialMatches": 110,
+    "structuredObservations": 33,
+    "hypotheses": 3
+  },
+  "studies": [
+    {
+      "id": "CII-LL-2014-BM",
+      "source": "https://cadd.mapei.com/wp-content/uploads/2002/04/2014-04-ICMA_Magistri_Final-Paper.pdf",
+      "evidence": "supplier_industrial_conference_report",
+      "binder": "CEM II/A-LL 42.5 R",
+      "scale": "industrial",
+      "mill": "ball_mill_closed_circuit",
+      "composition": {
+        "clinker": 80,
+        "gypsum": 5,
+        "limestone": 15
+      },
+      "additive": "commercial alkanolamine blend + inorganic accelerator; undisclosed exact composition",
+      "dose": {
+        "gPerT": 2000,
+        "basis": "finished_cement",
+        "activeFraction": null
+      },
+      "location": "Experimental; Tables 1–3",
+      "observations": [
+        [
+          "throughput",
+          "t/h",
+          109,
+          115
+        ],
+        [
+          "Blaine",
+          "cm²/g",
+          3890,
+          4110
+        ],
+        [
+          "32 µm residue",
+          "%",
+          20.7,
+          17.9
+        ],
+        [
+          "1d mortar strength",
+          "MPa",
+          9.1,
+          12.4
+        ],
+        [
+          "2d mortar strength",
+          "MPa",
+          20,
+          24.8
+        ],
+        [
+          "7d mortar strength",
+          "MPa",
+          34.5,
+          38.3
+        ],
+        [
+          "28d mortar strength",
+          "MPa",
+          47.2,
+          47.6
+        ],
+        [
+          "separator cut size",
+          "µm",
+          51,
+          41
+        ],
+        [
+          "separator bypass",
+          "%",
+          8.2,
+          8.7
+        ],
+        [
+          "circuit coefficient",
+          "ratio",
+          2.63,
+          3.33
+        ]
+      ],
+      "limitations": [
+        "withdrawal trial; process parameters changed; four hours stabilization before blank sampling",
+        "Blaine differed; cannot isolate chemical strength effect",
+        "mineralogy, active content and actual plant location not disclosed",
+        "reported strength reproducibility ±5%; 28d difference is within this context",
+        "supplier-authored; screenshot unavailable, accessible complete text tables used"
+      ]
+    },
+    {
+      "id": "CIII-B-2011-VRM",
+      "source": "https://cadd.mapei.com/wp-content/uploads/2011/12/2011-12-World-Cement-_-Mapei-paper_Dec-2011-issue.pdf",
+      "evidence": "supplier_industrial_report",
+      "binder": "CEM III/B 42.5 N",
+      "scale": "industrial",
+      "mill": "VRM LM 35 2+2",
+      "composition": {
+        "clinker": 33,
+        "gypsum": 2,
+        "slag": 65
+      },
+      "additive": "commercial product; chemistry undisclosed",
+      "dose": {
+        "gPerT": 400,
+        "basis": "finished_cement",
+        "activeFraction": null
+      },
+      "location": "p.2 Table 1 & Fig.1 (screenshot inspected); p.3 Table 2",
+      "observations": [
+        [
+          "throughput",
+          "t/h",
+          57,
+          64
+        ],
+        [
+          "specific energy",
+          "kWh/t",
+          30,
+          27.6
+        ],
+        [
+          "2d mortar strength",
+          "MPa",
+          11,
+          15
+        ],
+        [
+          "7d mortar strength",
+          "MPa",
+          30,
+          33
+        ],
+        [
+          "28d mortar strength",
+          "MPa",
+          43,
+          45
+        ],
+        [
+          "classifier bypass",
+          "%",
+          15,
+          9
+        ],
+        [
+          "classifier imperfection",
+          "ratio",
+          0.26,
+          0.16
+        ]
+      ],
+      "limitations": [
+        "CEM III/B comparator, not CEM II",
+        "baseline Blaine 4500; treated Blaine not reported in inspected table",
+        "active fraction and clinker phases unknown",
+        "separator feed inferred using circulation assumption 8–12",
+        "reported energy reduction 9% vs displayed raw values imply 8%; preserve both, no silent correction"
+      ]
+    },
+    {
+      "id": "PC-2022-LAB",
+      "source": "https://doi.org/10.3390/polym14183905",
+      "archive": "PMC9501213",
+      "blob": "d725cb1b2410644310e9c5d9bc985b21a9a3be02",
+      "evidence": "peer_reviewed_lab",
+      "binder": "Portland clinker-gypsum lab blend; PO42.5 reference",
+      "scale": "lab",
+      "mill": "ball_mill",
+      "composition": {
+        "clinker": 95,
+        "gypsum": 5
+      },
+      "dose": {
+        "gPerT": 300,
+        "basis": "reported grinding addition; active fraction of blends not resolved",
+        "activeFraction": null
+      },
+      "location": "Methods 2.2–2.3; Table 1; Fig.5–6",
+      "observations": [
+        [
+          "grinding duration",
+          "min",
+          25
+        ],
+        [
+          "PC solids",
+          "%",
+          39.8
+        ],
+        [
+          "average particle size reduction PC",
+          "µm",
+          3.65
+        ],
+        [
+          "average particle size reduction PC+TEA",
+          "µm",
+          4
+        ],
+        [
+          "average particle size reduction PC+TIPA",
+          "µm",
+          4.7
+        ],
+        [
+          "3d strength change PC+TEA",
+          "MPa",
+          6.8
+        ],
+        [
+          "3d strength change PC+TIPA",
+          "MPa",
+          6.1
+        ],
+        [
+          "28d strength change PC+TEA",
+          "MPa",
+          5.9
+        ],
+        [
+          "28d strength change PC+TIPA",
+          "MPa",
+          7.7
+        ]
+      ],
+      "limitations": [
+        "not CEM II",
+        "grinding and paste fluidity tests use different dosage conditions; internal dosage reporting discrepancy",
+        "author proposed C3A/C4AF and sulfate mechanism from calorimetry; not isolated phase experiment",
+        "no industrial transfer"
+      ]
+    },
+    {
+      "id": "GA-TIME-2025-LAB",
+      "source": "https://doi.org/10.3390/ma18122712",
+      "archive": "PMC12194008",
+      "blob": "96351f1684ba0e4ea972242d11ebf998cee1acf3",
+      "evidence": "peer_reviewed_lab",
+      "binder": "96% clinker / 4% gypsum lab Portland cement",
+      "scale": "lab",
+      "mill": "ball_mill",
+      "composition": {
+        "clinker": 96,
+        "gypsum": 4
+      },
+      "dose": {
+        "gPerT": [
+          250,
+          500,
+          750,
+          1000
+        ],
+        "basis": "clinker_plus_gypsum",
+        "activeFraction": null
+      },
+      "location": "Materials and Methods; Figure 1; results discussion",
+      "observations": [
+        [
+          "duration short",
+          "min",
+          25
+        ],
+        [
+          "duration long",
+          "min",
+          50
+        ],
+        [
+          "EG Blaine gain short",
+          "%",
+          19
+        ],
+        [
+          "TIPA Blaine gain short",
+          "%",
+          9
+        ],
+        [
+          "EG Blaine gain long",
+          "%",
+          9
+        ],
+        [
+          "TIPA Blaine gain long",
+          "%",
+          22
+        ],
+        [
+          "M-TEA-2 Blaine gain short",
+          "%",
+          16
+        ],
+        [
+          "M-TEA-2 Blaine gain long",
+          "%",
+          18
+        ]
+      ],
+      "limitations": [
+        "relative gains as reported; not a dosage-specific universal ranking",
+        "SMOTE synthetic modeling data not experimental evidence",
+        "not CEM II or VRM"
+      ]
+    }
+  ],
+  "observations": 34,
+  "newHypotheses": [
+    {
+      "id": "I-04",
+      "scope": "industrial CEM II/A-LL BM versus CEM III/B VRM",
+      "claim": "Classification changes and strength gains can co-occur; compare process-specific metrics rather than transferring dosages.",
+      "validation": "matched binder, same fineness/PSD, steady state controls, mill-specific process parameters",
+      "transfer": {
+        "directQuantitativeTransfer": false,
+        "conditionalMechanismComparison": true,
+        "reasons": [
+          "binder",
+          "mill",
+          "active_fraction_unknown",
+          "mineralogy_unknown",
+          "supplier_evidence"
+        ],
+        "formulationAllowed": false
+      }
+    },
+    {
+      "id": "I-05",
+      "scope": "lab amine/PCE and different grinding duration",
+      "claim": "Chemistry rankings can reverse with residence time; PSD, dosage basis and sulfate/phase response are effect modifiers.",
+      "validation": "fixed cement mineralogy; matched dose and active fraction; time-resolved grinding and calorimetry",
+      "transfer": {
+        "directQuantitativeTransfer": false,
+        "conditionalMechanismComparison": true,
+        "reasons": [
+          "binder",
+          "dose_basis",
+          "active_fraction_unknown",
+          "mineralogy_unknown"
+        ],
+        "formulationAllowed": false
+      }
+    }
+  ],
+  "tests": {
+    "passed": 11,
+    "scope": "V8 executed identical pure functions below; no model"
+  },
+  "releaseAllowed": false,
+  "commercialFormulationGenerated": false,
+  "limitations": "No new database verification status upgrades; observations from source papers not equivalent to independently validated claims. CEM II/B and HPGR matched industrial trials remain missing."
+}

@@ -1,0 +1,256 @@
+{
+  "date": "2026-11-29",
+  "purpose": "mechanism-level evidence enrichment; no commercial formulation, no source-count inflation or decision release",
+  "baseline": {
+    "fulltextPassages": 18,
+    "partialMatches": 110,
+    "unmatched": 0
+  },
+  "studies": [
+    {
+      "doi": "10.1016/j.conbuildmat.2020.121293",
+      "url": "https://www.researchgate.net/publication/346024379_Assessing_the_effect_of_alkanolamine_grinding_aids_in_limestone_calcined_clay_cements_hydration",
+      "scope": "accessible article body, lab paste, not mill trial",
+      "linkedFindingIds": [
+        "5b00c54a-e492-4528-9117-82c1aa009198",
+        "5f47ee5d-ccd3-440e-a787-2121766756ff",
+        "8616e65f-b107-4ded-a4f5-678df5977c0b",
+        "d96a7d2a-c73e-49f8-8e15-359404ff8726"
+      ],
+      "observations": [
+        [
+          "mix",
+          "54% OPC/30% calcined clay/15% limestone/1% gypsum; w/b 0.4",
+          "2.2"
+        ],
+        [
+          "addition_route",
+          "aqueous addition; 100/200 ppm binder mass",
+          "2.2"
+        ],
+        [
+          "ages",
+          "1,2,3,7,14,28 d; sealed 2 cm paste cubes",
+          "2.3"
+        ],
+        [
+          "ferrite",
+          "200 ppm, 7 d: TIPA nearly depleted ferrite; TEA/DEIPA ~90%, control 74%",
+          "Fig 7"
+        ],
+        [
+          "sulfate",
+          "ettringite quantity limited by sulfate availability",
+          "3.1/Fig 8"
+        ],
+        [
+          "phase",
+          "TEA/DEIPA increased Hc/Mc precipitation",
+          "Fig 8"
+        ],
+        [
+          "pore_solution",
+          "iron detected with TEA after 2 d; control below 0.055 mmol/L",
+          "Fig 9"
+        ],
+        [
+          "iron_control",
+          "removing clinker ferrite attenuated aluminate enhancement",
+          "Fig 10"
+        ],
+        [
+          "metakaolin",
+          "500 ppm TEA R3: no clear sustained acceleration",
+          "Fig 11"
+        ],
+        [
+          "high_dose",
+          "2000 ppm TEA showed undersulfation signal and reduced alite rate",
+          "Fig 12"
+        ],
+        [
+          "microstructure",
+          "7 d AFm area fraction 2.3% control vs 6.2% at 500 ppm TEA",
+          "Fig 14–15"
+        ]
+      ],
+      "limitations": [
+        "LC3-50, not generic CEM II/A-B",
+        "hydrate area fraction not bulk mass fraction",
+        "laboratory paste strength not industrial mortar test"
+      ]
+    },
+    {
+      "doi": "10.1038/s41598-026-46801-6",
+      "url": "https://www.nature.com/articles/s41598-026-46801-6",
+      "archive": "PMC13333852",
+      "scope": "article methods and results text, lab Bond mill; CEM I comparator, secondary priority",
+      "observations": [
+        [
+          "binder",
+          "96% clinker/4% gypsum, CEM I 42.5R",
+          "Materials"
+        ],
+        [
+          "mill",
+          "5 kg Bond mill, 1.5 kW",
+          "Clinker grinding method"
+        ],
+        [
+          "fineness",
+          "3900±100 cm²/g target",
+          "Materials"
+        ],
+        [
+          "dose",
+          "0.05/0.1% total clinker+gypsum mass",
+          "Materials"
+        ],
+        [
+          "sample_count",
+          "22 including no-GA control",
+          "Materials"
+        ],
+        [
+          "PCE_solids",
+          "30.12%",
+          "Table 2"
+        ],
+        [
+          "PCE_Mw",
+          "37000 Da; PDI 2.1",
+          "Table 2"
+        ],
+        [
+          "energy",
+          "P-DEIPA 13.52–14.43% relative improvement",
+          "Table 3"
+        ],
+        [
+          "flow",
+          "P-TIPA Carr index reduction 30–34%",
+          "Table 5"
+        ],
+        [
+          "strength",
+          "TIPA highest reported 40.5/52 MPa early/late; exact ages to check separately",
+          "Abstract"
+        ],
+        [
+          "mechanism",
+          "near-zero zeta potential and adsorption/steric mechanism proposed",
+          "Figs 5–6"
+        ]
+      ],
+      "limitations": [
+        "not CEM II or VRM",
+        "relative lab energy only; published energy unit normalization unresolved",
+        "physical blend effects not proof of chemical synergy across compositions"
+      ]
+    },
+    {
+      "doi": "10.3390/polym18212674",
+      "url": "https://www.mdpi.com/2073-4360/18/21/2674",
+      "archive": "PMC13766187",
+      "archiveBlob": "bbf6306f9834c2fec90cccee7f762c5240c1c8fa",
+      "scope": "existing archived JATS article body; lab ground clinker/gypsum then slag replacement",
+      "observations": [
+        [
+          "binder",
+          "96% clinker/4% gypsum before slag blending",
+          "Methods"
+        ],
+        [
+          "mill",
+          "Bond laboratory ball mill; 5 kg, 1.5 kW",
+          "Methods"
+        ],
+        [
+          "dose",
+          "0.05% on clinker+gypsum mass, not final slag-blended binder",
+          "Methods"
+        ],
+        [
+          "slag_types",
+          "two BFS types with differing chemical/physical properties",
+          "Methods"
+        ],
+        [
+          "replacement",
+          "0,30,45,60% by mass for strength",
+          "Methods"
+        ],
+        [
+          "hydration",
+          "45% replacement; XRD/TGA/SEM 24 h,3,28 d",
+          "Methods"
+        ],
+        [
+          "strength_ages",
+          "1,3,7,28,56 d",
+          "Methods"
+        ],
+        [
+          "Blaine",
+          "3810 control vs 3840–3940 cm²/g treated",
+          "Table 4"
+        ],
+        [
+          "PSD",
+          "TIPA D90 69.9→49.2 µm; D50 17.3→14.9 µm",
+          "Table 4"
+        ],
+        [
+          "PSD_fine",
+          "TIPA <32 µm 68.28→76.66%; >45 µm 19.29→11.14%",
+          "Table 4"
+        ],
+        [
+          "dilution",
+          "modified aids mitigate but do not eliminate loss at 45%; dilution dominates at 60%",
+          "Abstract/conclusion"
+        ]
+      ],
+      "limitations": [
+        "no industrial co-grinding conclusion; separately blended BFS",
+        "no direct transfer to all CEM II",
+        "dose basis must normalize before comparison"
+      ]
+    }
+  ],
+  "crossSourceInferences": [
+    {
+      "id": "I-01",
+      "evidence": [
+        "10.1038/s41598-026-46801-6",
+        "10.3390/polym18212674"
+      ],
+      "hypothesis": "Match PSD as well as Blaine; energy/flow gains do not guarantee strength gains.",
+      "requiredTest": "same cement, mill, dose basis; PSD D10/D50/D90 plus strength at fixed Blaine",
+      "status": "conditional_research_hypothesis"
+    },
+    {
+      "id": "I-02",
+      "evidence": [
+        "10.1016/j.conbuildmat.2020.121293",
+        "10.3390/polym18212674"
+      ],
+      "hypothesis": "Aluminate/ferrite response depends on sulfate and available clinker phases; slag dilution changes transferability.",
+      "requiredTest": "C3A/C4AF and sulfate factorial comparisons, hydration and strength, matched composition",
+      "status": "conditional_research_hypothesis"
+    },
+    {
+      "id": "I-03",
+      "evidence": [
+        "10.1038/s41598-026-46801-6",
+        "10.3390/polym18212674"
+      ],
+      "hypothesis": "Physical grinding synergy and chemical modification may rank differently by binder and endpoint.",
+      "requiredTest": "separate and hybrid controls, matched active dose and as-supplied dose, both energy and strength",
+      "status": "conditional_research_hypothesis"
+    }
+  ],
+  "releaseAllowed": false,
+  "commercialFormulationGenerated": false,
+  "notes": "These are structured study observations, not 32 new independently verified database findings. Original 128 statuses unchanged. No new archive download, no source text redistributed."
+}
