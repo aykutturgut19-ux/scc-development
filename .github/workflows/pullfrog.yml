@@ -16,6 +16,7 @@ permissions:
 
 jobs:
   pullfrog:
+    if: ${{ false }} # MR3-01 candidate hold
     runs-on: ubuntu-latest
     permissions:
       id-token: write

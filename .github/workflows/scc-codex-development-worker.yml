@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   generate:
-    if: github.ref == 'refs/heads/feature/scc-native-workers-20261127'
+    if: ${{ false }} # MR3-01 candidate hold; previous condition retained in parent
     runs-on: ubuntu-22.04
     timeout-minutes: 12
     steps:
@@ -94,6 +94,7 @@ jobs:
           path: ${{ runner.temp }}/scc-artifact/candidate.cjs
           retention-days: 3
   publish:
+    if: ${{ false }} # MR3-01 candidate hold
     needs: generate
     runs-on: ubuntu-22.04
     timeout-minutes: 4

@@ -612,5 +612,62 @@
       "modelCalls": 0
     },
     "legacyContextTestFixtureUpdatedNotExecuted": true
+  },
+  "mr3Execution06": {
+    "base": "68ca8c2f829a53af9b69ddbb977a4d80573611aa",
+    "localNode": "22.16.0",
+    "nativeCases": 16,
+    "nativePreflightBlob": "7f0dd8eb68409506bee0f2f3a1b4a3c35a2eae95",
+    "providerHealthBlob": "a6a361b1c7fbd1ea56fa8ac891cfb824011176ff",
+    "scope": "actual Node child process and module; synthetic env and deny network preload; not live provider",
+    "newCandidateHeldJobs": {
+      "scc-aider-gateway-worker.yml": [
+        "generate",
+        "publish"
+      ],
+      "scc-codex-development-worker.yml": [
+        "generate",
+        "publish"
+      ],
+      "scc-pullfrog-pilot.yml": [
+        "pilot"
+      ],
+      "pullfrog.yml": [
+        "pullfrog"
+      ],
+      "scc-roadmap-scoped-worker.yml": [
+        "bounded"
+      ],
+      "scc-central-native-pilot.yml": [
+        "preflight",
+        "aider",
+        "codex",
+        "pullfrog",
+        "auditor"
+      ],
+      "scc-alternate-live-oidc.yml": [
+        "live"
+      ],
+      "scc-ovh-scoped-test.yml": [
+        "test"
+      ]
+    },
+    "jobCount": 14,
+    "workflowAcceptance": "static candidate edit; no hosted dispatch",
+    "schedulerPin": {
+      "sourceCommit": "68ca8c2f829a53af9b69ddbb977a4d80573611aa",
+      "ledgerCommit": "85fa84cbaceb570cef905221d387d9328d2c0c49",
+      "mode": "read_only_candidate",
+      "modelDispatch": false,
+      "capacityDispatch": false,
+      "remoteWrites": false,
+      "requiresReviewForNewFindings": true
+    },
+    "schedulerFullCheckout": false,
+    "alternativeBundleEnforcement": false,
+    "bundleRuntimeAccepted": false,
+    "releaseApproved": false,
+    "modelCalls": 0,
+    "productionWrites": 0
   }
 }

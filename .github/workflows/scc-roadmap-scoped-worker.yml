@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   bounded:
-    if: github.ref == 'refs/heads/feature/scc-runtime-validation-20261128' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    if: ${{ false }} # MR3-01 candidate hold; previous condition retained in parent
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:

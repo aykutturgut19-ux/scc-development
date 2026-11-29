@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   pilot:
-    if: vars.SCC_PULLFROG_ENABLED == 'true' && github.ref == 'refs/heads/feature/scc-autonomous-queue-20261124'
+    if: ${{ false }} # MR3-01 candidate hold; previous condition retained in parent
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
