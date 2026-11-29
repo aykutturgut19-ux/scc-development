@@ -472,16 +472,19 @@
       "source_id": "14981a99-3a90-4679-a0bd-1981f0f714f3",
       "topic": "package06_close_1",
       "evidence_level": "patent_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
       "source_url": "https://patents.google.com/patent/US20220127193A1/en",
       "lastReview": {
         "date": "2026-11-29",
-        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "method": "Exact publication indexed text; direct retrieval cache miss; complete claims section when available",
         "decisionRelease": false
       },
-      "audit_note": "Exact range, claim number or measurement context not established; direct patent pages unavailable or excerpt insufficient. Keep pending."
+      "audit_note": "Indexed source text confirms outlet, dedusted flow, chimney and recirculation/inlet locations; direct document retrieval cache miss. Not evidence of optimal control.",
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://patents.google.com/patent/US20220127193A1/en",
+      "source_excerpt_location": "US20220127193A1, Fig. 1 sensor-location description"
     },
     {
       "id": "46c0eb4f-621a-4fbf-81b9-3317d99a64d0",
@@ -875,32 +878,38 @@
       "source_id": "9ed819bd-4fa6-450e-858b-5673048811de",
       "topic": "package06_close_1",
       "evidence_level": "patent_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
       "source_url": "https://patents.google.com/patent/US20260146002A1/en",
       "lastReview": {
         "date": "2026-11-29",
-        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "method": "Exact publication indexed text; direct retrieval cache miss; complete claims section when available",
         "decisionRelease": false
       },
-      "audit_note": "Exact range, claim number or measurement context not established; direct patent pages unavailable or excerpt insufficient. Keep pending."
+      "audit_note": "Indexed exact publication supports clinker range and preferred range; patent family WO2024094517A1 confirms total dry blended cement basis. Direct US document unavailable.",
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://patents.google.com/patent/US20260146002A1/en",
+      "source_excerpt_location": "US20260146002A1, blended cement composition, item (a)"
     },
     {
       "id": "856ec545-4a4e-4b7c-9857-4778512fbfe9",
       "source_id": "5e643cd8-b495-42f1-8d5d-5b5785b4899f",
       "topic": "package06_close_3",
       "evidence_level": "patent_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
       "source_url": "https://patents.google.com/patent/CN114230217A/en",
       "lastReview": {
         "date": "2026-11-29",
-        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "method": "Exact publication indexed text; direct retrieval cache miss; complete claims section when available",
         "decisionRelease": false
       },
-      "audit_note": "Exact range, claim number or measurement context not established; direct patent pages unavailable or excerpt insufficient. Keep pending."
+      "audit_note": "Complete indexed claims section supports 1–3 per mille addition into grinding material (claim 8); claim 9 specifies 1.5 per mille. Exact mass basis not explicitly stated in translated claim 8; retain partial, not validated dose.",
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://patents.google.com/patent/CN114230217A/en",
+      "source_excerpt_location": "CN114230217A, claims 8–9"
     },
     {
       "id": "8616e65f-b107-4ded-a4f5-678df5977c0b",
@@ -1197,16 +1206,19 @@
       "source_id": "9ed819bd-4fa6-450e-858b-5673048811de",
       "topic": "package06_close_3",
       "evidence_level": "patent_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
       "source_url": "https://patents.google.com/patent/US20260146002A1/en",
       "lastReview": {
         "date": "2026-11-29",
-        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "method": "Exact publication indexed text; direct retrieval cache miss; complete claims section when available",
         "decisionRelease": false
       },
-      "audit_note": "Exact range, claim number or measurement context not established; direct patent pages unavailable or excerpt insufficient. Keep pending."
+      "audit_note": "Indexed US description supports optional gypsum interval and preferred value; patent family WO2024094517A1 corroborates dry basis. Direct document cache miss.",
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://patents.google.com/patent/US20260146002A1/en",
+      "source_excerpt_location": "US20260146002A1, blended cement composition, item (c)"
     },
     {
       "id": "b0260536-c6b7-4441-b3d3-fbc4cd0837fd",
@@ -1314,16 +1326,21 @@
       "source_id": "0dedc8f2-ef98-4bc9-96de-0a30f0a47cc4",
       "topic": "package06_close_4",
       "evidence_level": "patent_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "fulltext_passage_verified",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
       "source_url": "https://patents.google.com/patent/CA3226592A1/en",
       "lastReview": {
         "date": "2026-11-29",
-        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "method": "Exact publication indexed text; direct retrieval cache miss; complete claims section when available",
         "decisionRelease": false
       },
-      "audit_note": "Exact range, claim number or measurement context not established; direct patent pages unavailable or excerpt insufficient. Keep pending."
+      "audit_note": "Claim 7 explicitly covers ball, vertical roller and high-pressure roller mills for dry mineral grinding, especially limestone. Not an industrial cement trial.",
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://patents.google.com/patent/CA3226592A1/en",
+      "fulltext_location": "CA3226592A1, claim 7 (complete indexed Claims section)",
+      "evidence_kind": "patent_claim_text_not_independent_experiment",
+      "decision_hold": "Claim passage only; independent performance, applicability, safety and freedom to operate not established."
     },
     {
       "id": "bfe001ef-3454-4932-acd1-a568af96c953",
@@ -1420,16 +1437,21 @@
       "source_id": "0dedc8f2-ef98-4bc9-96de-0a30f0a47cc4",
       "topic": "package06_close_5",
       "evidence_level": "patent_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "fulltext_passage_verified",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
       "source_url": "https://patents.google.com/patent/CA3226592A1/en",
       "lastReview": {
         "date": "2026-11-29",
-        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "method": "Exact publication indexed text; direct retrieval cache miss; complete claims section when available",
         "decisionRelease": false
       },
-      "audit_note": "Exact range, claim number or measurement context not established; direct patent pages unavailable or excerpt insufficient. Keep pending."
+      "audit_note": "Three individual dependent claims specify MDEA, DEG and glycerol respectively. Scope is dry mineral grinding; no independent formulation validation.",
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://patents.google.com/patent/CA3226592A1/en",
+      "fulltext_location": "CA3226592A1, claims 2, 3 and 4 (complete indexed Claims section)",
+      "evidence_kind": "patent_claim_text_not_independent_experiment",
+      "decision_hold": "Claim passage only; independent performance, applicability, safety and freedom to operate not established."
     },
     {
       "id": "d1d3ac0e-2d10-4de7-bf58-13a554d64bc5",
@@ -1533,16 +1555,21 @@
       "source_id": "0dedc8f2-ef98-4bc9-96de-0a30f0a47cc4",
       "topic": "package06_close_6",
       "evidence_level": "patent_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "fulltext_passage_verified",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
       "source_url": "https://patents.google.com/patent/CA3226592A1/en",
       "lastReview": {
         "date": "2026-11-29",
-        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "method": "Exact publication indexed text; direct retrieval cache miss; complete claims section when available",
         "decisionRelease": false
       },
-      "audit_note": "Exact range, claim number or measurement context not established; direct patent pages unavailable or excerpt insufficient. Keep pending."
+      "audit_note": "Claim 11(e) confirms water/mineral-binder mass ratio 0.1–0.8, preferred 0.25–0.6; further preferred 0.3–0.5. Construction material water ratio, not additive dose.",
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://patents.google.com/patent/CA3226592A1/en",
+      "fulltext_location": "CA3226592A1, claim 11(e) (complete indexed Claims section)",
+      "evidence_kind": "patent_claim_text_not_independent_experiment",
+      "decision_hold": "Claim passage only; independent performance, applicability, safety and freedom to operate not established."
     },
     {
       "id": "e2170be6-3e38-475b-8d26-375583bcdf75",
@@ -1822,11 +1849,26 @@
   "audit": {
     "date": "2026-11-29",
     "method": "Source identity matched 24/24. Individual evidence status in records. No live database write or release.",
-    "partialMatches": 106,
-    "fullVerified": 15,
-    "pendingWithoutMatch": 7,
+    "partialMatches": 110,
+    "fullVerified": 18,
+    "pendingWithoutMatch": 0,
     "sourcesIdentityMatched": 24,
     "latestPass": {
+      "date": "2026-11-29",
+      "reviewed": 7,
+      "newPartialMatches": 4,
+      "newFulltext": 3,
+      "remainingPending": 0,
+      "method": "Exact patent indexed excerpts and complete CA3226592A1 claims section; no full document archival, no decision release.",
+      "sources": [
+        "https://patents.google.com/patent/US20220127193A1/en",
+        "https://patents.google.com/patent/US20260146002A1/en",
+        "https://patents.google.com/patent/CN114230217A/en",
+        "https://patents.google.com/patent/CA3226592A1/en",
+        "https://patents.google.com/patent/WO2024094517A1"
+      ]
+    },
+    "priorPass": {
       "date": "2026-11-29",
       "reviewed": 42,
       "newPartialMatches": 35,
@@ -1850,20 +1892,6 @@
         "https://patents.google.com/patent/US20260146002A1/en",
         "https://zkg.de/en/artikel/zkg_Moisture_management_in_vertical_roller_mills-3827828.html",
         "https://www.patentsencyclopedia.com/app/20220127193"
-      ]
-    },
-    "priorPass": {
-      "date": "2026-11-29",
-      "newPartialMatches": 12,
-      "newFulltext": 0,
-      "method": "Compared actual database finding text with accessible university and TRID abstracts and indexed publisher/patent text. Direct fulltext/claim access 403/cache miss; no fulltext upgrade or decision release.",
-      "sources": [
-        "https://www.sciencedirect.com/science/article/pii/S2352492821003780",
-        "https://patents.google.com/patent/CN114230217A/en",
-        "https://onlinelibrary.wiley.com/doi/10.1155/2023/6697842",
-        "https://research.hacettepe.edu.tr/en/publications/effects-of-grinding-aid-dosage-on-circuit-performance-and-cement--2/",
-        "https://research.hacettepe.edu.tr/en/publications/effects-of-grinding-aids-on-model-parameters-of-a-cement-ball-mil-2/",
-        "https://trid.trb.org/View/1361973"
       ]
     }
   },
