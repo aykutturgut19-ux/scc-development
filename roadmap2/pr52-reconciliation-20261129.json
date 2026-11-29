@@ -720,5 +720,65 @@
     "releaseApproved": false,
     "modelCalls": 0,
     "productionWrites": 0
+  },
+  "mr3Execution08": {
+    "base": "93ca4470bb7da7fe602fec3f7ad2275a44027a5f",
+    "bundleRuntime": {
+      "bundleBlob": "784d26b69df63fd4b558562b76e86691d97c2e86",
+      "embeddedApiBlob": "37494cba65c00025a825a0798083b1f70f2339e1",
+      "embeddedBytes": 42376,
+      "version": "v22.16.0",
+      "cases": 17,
+      "testPath": "tools/scc-roadmap-preview/mr3-bundle-runtime.test.cjs",
+      "testBlob": "840236ce0b06b0c2d808b723b15fbb892a251332",
+      "scope": "exact embedded API extracted unchanged and required by real Node over 127.0.0.1, real AES-GCM/randomBytes/timingSafeEqual and synthetic vault/Notion fetch fixtures",
+      "fixtureVaultReads": 3,
+      "fixtureNotionRpc": 11,
+      "fixtureNotionQueries": 8,
+      "modelCalls": 0,
+      "externalNetwork": 0,
+      "writes": 0,
+      "reproduction": "In a clean temporary directory create api/context.js from the exact main-roadmap06-bundle.json files entry; copy this test file to that directory, run env -i PATH=$PATH HOME=/tmp node mr3-bundle-runtime.test.cjs. Do not use live credentials."
+    },
+    "scheduler": {
+      "sourceCommit": "93ca4470bb7da7fe602fec3f7ad2275a44027a5f",
+      "rollbackCommit": "d64592f8910275722566b9e0dfcbbc303e4424a8",
+      "ledgerCommit": "85fa84cbaceb570cef905221d387d9328d2c0c49",
+      "ledgerBlob": "caeb325b9bf222dff15ab938d5d737139ab72cec",
+      "coreBlob": "0ff05b4d5b47ea06f13a708e2d51b0e16b3a7dcc",
+      "engineBlob": "84ef8491996d22d95c08ca9dd16fd0257fe6df81",
+      "cases": 14,
+      "gitReads": 18,
+      "taskCount": 23,
+      "knownResolved": 1,
+      "currentState": "no_ready_task",
+      "rollbackState": "no_ready_task",
+      "fullRemoteLedger": true,
+      "sourceAndRollbackTreeEntries": 820,
+      "scope": "V8 exact full core and engine, full actual ledger and actual recursive GitHub tree read adapter; no local full checkout or CLI",
+      "remoteWrites": false,
+      "modelCalls": 0
+    },
+    "gitObjectProof": {
+      "cases": 3,
+      "scope": "actual local git mktree --missing and reconstructed unsigned commit objects hash exactly to GitHub source, rollback and ledger SHA; full subtrees and blob checkout not reconstructed",
+      "roots": [
+        "8995a165edad6efa375cfac775c6f7a8f5068e7c",
+        "77129e01bc58ce175f8e583fea04051637c51e87",
+        "29af4d3f6248363bedebdb7f0f3782aa8e96e655"
+      ]
+    },
+    "vercel": {
+      "project": "prj_GzuV4gUW2DfIP6qiDNPGiOEvKGAD",
+      "ssoProtection": "all",
+      "latestPreview": "dpl_3TeAAb5eRwNJW49eaqKf8D8LJnKF",
+      "candidateDeployments": 0,
+      "externalConsumerVerified": false,
+      "shareLinkCreated": false
+    },
+    "schedulerFullCheckout": false,
+    "releaseApproved": false,
+    "productionWrites": 0,
+    "modelCalls": 0
   }
 }
