@@ -192,10 +192,12 @@
       "source_id": "36d5a905-9223-48b3-89fe-87edb09e819a",
       "topic": "package06_closure_evidence_4",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061820327124"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061820327124",
+      "public_source": "https://research.hacettepe.edu.tr/en/publications/effects-of-grinding-aid-dosage-on-circuit-performance-and-cement--2/",
+      "audit_note": "University abstract confirms shorter residence and coarser mill discharge upon GA addition; monotonic dose dependence for residence not explicitly established."
     },
     {
       "id": "2705a002-cf39-49d0-b0bc-701ed3d8c006",
@@ -334,20 +336,24 @@
       "source_id": "36d5a905-9223-48b3-89fe-87edb09e819a",
       "topic": "package06_closure_evidence_3",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061820327124"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061820327124",
+      "public_source": "https://research.hacettepe.edu.tr/en/publications/effects-of-grinding-aid-dosage-on-circuit-performance-and-cement--2/",
+      "audit_note": "University abstract confirms constant throughput and mill/classifier operating parameters; rotor speed and airflow not separately enumerated."
     },
     {
       "id": "43659b5f-8078-473a-afd8-e249d6d8071e",
       "source_id": "9706abef-9987-4fe6-8a44-4205afcfdfa7",
       "topic": "package06_closure_paper_5",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0008884614001914"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0008884614001914",
+      "public_source": "https://trid.trb.org/View/1361973",
+      "audit_note": "TRID abstract confirms later acceleration of alite hydration."
     },
     {
       "id": "43e6053e-3cf5-4091-962e-f9fd802ab2ea",
@@ -366,10 +372,12 @@
       "source_id": "40b316c1-6c30-4229-8592-c4afd1f92ac7",
       "topic": "package06_closure_paper_6",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352492821003780"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352492821003780",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S2352492821003780",
+      "audit_note": "Publisher indexed text confirms TIPA surpasses TEA at day three; exact conditions pending."
     },
     {
       "id": "448b9d4d-0468-44e0-b7ec-1f36f63b2925",
@@ -486,10 +494,12 @@
       "source_id": "9706abef-9987-4fe6-8a44-4205afcfdfa7",
       "topic": "package06_closure_paper_7",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0008884614001914"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0008884614001914",
+      "public_source": "https://trid.trb.org/View/1361973",
+      "audit_note": "TRID licensed abstract explicitly lists XRPD, SEM, DSC-TG and micro-Raman for phase evolution."
     },
     {
       "id": "58dada4d-3d8f-4e3a-a8fa-2c967c550be3",
@@ -523,10 +533,12 @@
       "source_id": "9706abef-9987-4fe6-8a44-4205afcfdfa7",
       "topic": "package06_closure_paper_8",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0008884614001914"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0008884614001914",
+      "public_source": "https://trid.trb.org/View/1361973",
+      "audit_note": "TRID abstract confirms mercury intrusion porosimetry for pore-size distribution and porosity."
     },
     {
       "id": "5f47ee5d-ccd3-440e-a787-2121766756ff",
@@ -1050,10 +1062,12 @@
       "source_id": "40b316c1-6c30-4229-8592-c4afd1f92ac7",
       "topic": "package06_closure_paper_7",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352492821003780"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352492821003780",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S2352492821003780",
+      "audit_note": "Publisher indexed text confirms TIPA stronger at day 28; exact conditions pending."
     },
     {
       "id": "ba0d8e30-fd97-4622-8917-303e83f347dd",
@@ -1189,20 +1203,24 @@
       "source_id": "594e0cb1-85ae-4f46-9a28-2e2cf13ae430",
       "topic": "package06_closure_evidence_4",
       "evidence_level": "review_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://onlinelibrary.wiley.com/doi/10.1155/2023/6697842"
+      "source_url": "https://onlinelibrary.wiley.com/doi/10.1155/2023/6697842",
+      "public_source": "https://onlinelibrary.wiley.com/doi/10.1155/2023/6697842",
+      "audit_note": "Indexed review text explicitly supports dose-dependent acceleration or retardation; primary experiment not verified."
     },
     {
       "id": "d7af369f-e189-470b-9463-1bcc1806d498",
       "source_id": "bf62763b-8dee-4e41-a81e-c91194cf5a5f",
       "topic": "package06_closure_evidence_1",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/abs/pii/S0032591018310714"
+      "source_url": "https://www.sciencedirect.com/science/article/abs/pii/S0032591018310714",
+      "public_source": "https://research.hacettepe.edu.tr/en/publications/effects-of-grinding-aids-on-model-parameters-of-a-cement-ball-mil-2/",
+      "audit_note": "University abstract confirms perfect mixing model for mill and Whiten equation for classifier."
     },
     {
       "id": "d96a7d2a-c73e-49f8-8e15-359404ff8726",
@@ -1423,10 +1441,12 @@
       "source_id": "9706abef-9987-4fe6-8a44-4205afcfdfa7",
       "topic": "package06_closure_paper_6",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0008884614001914"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0008884614001914",
+      "public_source": "https://trid.trb.org/View/1361973",
+      "audit_note": "TRID abstract confirms later decrease in pore size and porosity."
     },
     {
       "id": "fb3394eb-003a-4f89-a2f4-ffd1547b4226",
@@ -1457,35 +1477,46 @@
       "source_id": "40b316c1-6c30-4229-8592-c4afd1f92ac7",
       "topic": "package06_closure_paper_5",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352492821003780"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352492821003780",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S2352492821003780",
+      "audit_note": "Publisher indexed text confirms TEA stronger at day one; exact test conditions pending."
     },
     {
       "id": "fe6072bc-4a43-4b87-9929-ff0b9b344c5a",
       "source_id": "5e643cd8-b495-42f1-8d5d-5b5785b4899f",
       "topic": "package06_close_1",
       "evidence_level": "patent_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/CN114230217A/en"
+      "source_url": "https://patents.google.com/patent/CN114230217A/en",
+      "public_source": "https://patents.google.com/patent/CN114230217A/en",
+      "audit_note": "Indexed abstract matches stated mass ranges and water balance; claim text not retrieved, translated amine identity and legal status pending."
     }
   ],
   "audit": {
     "date": "2026-11-29",
     "method": "Source identity matched 24/24. Individual evidence status in records. No live database write or release.",
-    "partialMatches": 59,
+    "partialMatches": 71,
     "fullVerified": 15,
-    "pendingWithoutMatch": 54,
+    "pendingWithoutMatch": 42,
     "sourcesIdentityMatched": 24,
     "latestPass": {
       "date": "2026-11-29",
-      "newFulltext": 5,
-      "newPartialMatches": 5,
-      "method": "Public article text available through indexed Academia page; source passages read, DOI 10.1016/j.conbuildmat.2014.06.079 confirmed. No full article copied or archived. Publisher abstract and patent/review index excerpts for five additional records; direct pages failed.",
-      "source": "https://www.academia.edu/105270356/The_influences_and_selection_of_grinding_chemicals_in_cement_grinding_circuits"
+      "newPartialMatches": 12,
+      "newFulltext": 0,
+      "method": "Compared actual database finding text with accessible university and TRID abstracts and indexed publisher/patent text. Direct fulltext/claim access 403/cache miss; no fulltext upgrade or decision release.",
+      "sources": [
+        "https://www.sciencedirect.com/science/article/pii/S2352492821003780",
+        "https://patents.google.com/patent/CN114230217A/en",
+        "https://onlinelibrary.wiley.com/doi/10.1155/2023/6697842",
+        "https://research.hacettepe.edu.tr/en/publications/effects-of-grinding-aid-dosage-on-circuit-performance-and-cement--2/",
+        "https://research.hacettepe.edu.tr/en/publications/effects-of-grinding-aids-on-model-parameters-of-a-cement-ball-mil-2/",
+        "https://trid.trb.org/View/1361973"
+      ]
     }
   },
   "sources": [
