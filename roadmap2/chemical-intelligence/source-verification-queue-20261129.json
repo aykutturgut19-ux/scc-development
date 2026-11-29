@@ -380,10 +380,12 @@
       "source_id": "c7c69009-9b91-4f56-9963-af50e48c61c0",
       "topic": "package06_closure_paper_6",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0032591015300723"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0032591015300723",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0032591015300723",
+      "audit_note": "Publisher abstract reports THEED's later-strength contribution and DEIPA's shorter setting time."
     },
     {
       "id": "4ae3cdc0-6619-493a-ae88-e81055048490",
@@ -471,10 +473,12 @@
       "source_id": "c7c69009-9b91-4f56-9963-af50e48c61c0",
       "topic": "package06_closure_paper_2",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0032591015300723"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0032591015300723",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0032591015300723",
+      "audit_note": "Publisher abstract confirms powder-flow improvement by DEIPA and EDIPA."
     },
     {
       "id": "60748cfb-ddce-416a-b012-6aec3ffc469b",
@@ -492,10 +496,12 @@
       "source_id": "c7c69009-9b91-4f56-9963-af50e48c61c0",
       "topic": "package06_closure_paper_3",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0032591015300723"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0032591015300723",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0032591015300723",
+      "audit_note": "Publisher abstract supports reduced compressibility at specified normal stress."
     },
     {
       "id": "6707bdd5-b103-4671-b456-ad779b02118e",
@@ -597,20 +603,24 @@
       "source_id": "8027f370-8816-40ca-8a7d-d9e15c4eac61",
       "topic": "package06_closure_evidence_2",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0008884614000957"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0008884614000957",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0008884614000957",
+      "audit_note": "Publisher abstract confirms finer product and lower flow when energy is held fixed."
     },
     {
       "id": "72fcddf1-1768-44e2-8322-e82b36486602",
       "source_id": "8027f370-8816-40ca-8a7d-d9e15c4eac61",
       "topic": "package06_closure_evidence_3",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0008884614000957"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0008884614000957",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0008884614000957",
+      "audit_note": "Publisher abstract supports increased yield stress and viscosity at fixed energy."
     },
     {
       "id": "770a4cb2-509b-467c-8303-12de231b302a",
@@ -700,10 +710,12 @@
       "source_id": "676d7944-11cc-46cd-a2ba-eca4492ce32f",
       "topic": "package06_closure_paper_1",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352710224007824"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352710224007824",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S2352710224007824",
+      "audit_note": "Publisher abstract confirms EDIPA and DEIPA inclusion and comparison of addition routes; three-agent count not independently confirmed."
     },
     {
       "id": "917e8cbd-d56e-428c-bd83-c53b05891a20",
@@ -906,10 +918,12 @@
       "source_id": "c7c69009-9b91-4f56-9963-af50e48c61c0",
       "topic": "package06_closure_paper_1",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0032591015300723"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0032591015300723",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0032591015300723",
+      "audit_note": "Publisher abstract supports reduction of 45 micrometre residue."
     },
     {
       "id": "b7f84ce6-839a-4a17-89a1-f02575850e1b",
@@ -936,10 +950,12 @@
       "source_id": "c7c69009-9b91-4f56-9963-af50e48c61c0",
       "topic": "package06_closure_paper_4",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0032591015300723"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0032591015300723",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0032591015300723",
+      "audit_note": "Publisher abstract supports reduced pressure drop at specified normal stress."
     },
     {
       "id": "bafe5600-31ed-4f03-a4ca-dd0115152d9e",
@@ -1047,10 +1063,12 @@
       "source_id": "8027f370-8816-40ca-8a7d-d9e15c4eac61",
       "topic": "package06_closure_evidence_4",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0008884614000957"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0008884614000957",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0008884614000957",
+      "audit_note": "Publisher abstract supports increased flow and lower yield stress and viscosity at fixed Blaine."
     },
     {
       "id": "d6dfbc44-5270-4b27-b5b9-b28408945084",
@@ -1169,10 +1187,12 @@
       "source_id": "bcc45f04-b0fe-4966-885c-46071bef48e6",
       "topic": "package06_closure_evidence_4",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352710225000944"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352710225000944",
+      "public_source": "https://www.sciencedirect.com/science/article/abs/pii/S2352710225000944",
+      "audit_note": "Publisher abstract confirms low-dose TEA enhances C3A/C4AF hydration and AFt/AFm formation; exact conditions pending."
     },
     {
       "id": "f0aacc41-3894-409a-b075-ab863fc15a80",
@@ -1281,10 +1301,12 @@
       "source_id": "c7c69009-9b91-4f56-9963-af50e48c61c0",
       "topic": "package06_closure_paper_5",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0032591015300723"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0032591015300723",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0032591015300723",
+      "audit_note": "Publisher abstract confirms higher 3-day and 28-day strength; dosage and conditions not available."
     },
     {
       "id": "fbbc14bb-1deb-4cb6-b3c8-05df759c6018",
@@ -1322,10 +1344,16 @@
   "audit": {
     "date": "2026-11-29",
     "method": "24/24 exact title and patent/DOI/PII identity matches in public search results. Partial findings compared only to visible publisher/university/index excerpts. No fulltext proof or decision eligibility. No DB writes.",
-    "partialMatches": 26,
+    "partialMatches": 37,
     "fullVerified": 0,
-    "pendingWithoutMatch": 102,
-    "sourcesIdentityMatched": 24
+    "pendingWithoutMatch": 91,
+    "sourcesIdentityMatched": 24,
+    "latestPass": {
+      "newPartialMatches": 11,
+      "method": "Publisher abstract and indexed text directly visible in current search results; direct full text opens denied/cache miss. No fulltext claim, no DB changes, no decision eligibility.",
+      "alternateAccessRoutes": 4,
+      "legalStatusFlag": 1
+    }
   },
   "sources": [
     {
@@ -1353,7 +1381,11 @@
       "patent_number": null,
       "url": "https://www.sciencedirect.com/science/article/pii/S0950061825007238",
       "identity": "exact_title_and_identifier_match_in_public_index",
-      "fulltextVerified": false
+      "fulltextVerified": false,
+      "latestAccessAudit": {
+        "alternateUrl": "https://biblio.ugent.be/publication/01KK1MDJW2BMZAJQDX856TM9QX",
+        "access": "Repository index advertises accepted manuscript; direct page cache miss; full text and licence not inspected."
+      }
     },
     {
       "source_id": "ed452ccf-cab8-481e-b643-d28849a7c694",
@@ -1362,7 +1394,11 @@
       "patent_number": null,
       "url": "https://doi.org/10.1016/j.conbuildmat.2020.121293",
       "identity": "exact_title_and_identifier_match_in_public_index",
-      "fulltextVerified": false
+      "fulltextVerified": false,
+      "latestAccessAudit": {
+        "alternateUrl": "https://www.sciencedirect.com/science/article/pii/S0950061820332979",
+        "access": "Open access indexed; direct publisher request HTTP403, DOI cache miss. ResearchGate index reports CC BY-NC-ND; no commercial fulltext archive authorized."
+      }
     },
     {
       "source_id": "9ed819bd-4fa6-450e-858b-5673048811de",
@@ -1380,7 +1416,11 @@
       "patent_number": "CN114230217A",
       "url": "https://patents.google.com/patent/CN114230217A/en",
       "identity": "exact_title_and_identifier_match_in_public_index",
-      "fulltextVerified": false
+      "fulltextVerified": false,
+      "latestAccessAudit": {
+        "alternateUrl": "https://patents.google.com/patent/CN114230217A/en",
+        "access": "Google Patents index lists 2023-08-11 RJ01 rejection event and pending status. Legal status conflicting; official registry check required, not granted patent or validated recipe."
+      }
     },
     {
       "source_id": "741f3226-4f72-4f35-a472-28ef3c694c05",
@@ -1479,7 +1519,11 @@
       "patent_number": "US20220127193A1",
       "url": "https://patents.google.com/patent/US20220127193A1/en",
       "identity": "exact_title_and_identifier_match_in_public_index",
-      "fulltextVerified": false
+      "fulltextVerified": false,
+      "latestAccessAudit": {
+        "alternateUrl": "https://www.patentsencyclopedia.com/app/20220127193",
+        "access": "Alternative patent text index located; direct page cache miss; no claim-level verification."
+      }
     },
     {
       "source_id": "644543fe-57a1-4753-91e0-2887b4b9a2c2",
