@@ -1,0 +1,4 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {discover,reconcile,select,claim,finish,eligible}=require('./dynamic-engine.cjs');
+(async()=>{const found=await discover();assert(found.length>=1);const l={version:1,tasks:{},history:[],policy:{maxTasksPerRun:1,maxAttempts:2,production:false,paidFallback:false}};reconcile(l,found);const a=select(l,found,'not-allowed');assert.equal(a.id,found[0].id);claim(l,a,'1');assert(!eligible(l,found).some(t=>t.id===a.id));assert.throws(()=>finish(l,a.id,'2',true,'4'));finish(l,a.id,'1',true,'4');assert(!eligible(l,found).some(t=>t.id===a.id));if(found[1]){const b=select(l,found);claim(l,b,'2');finish(l,b.id,'2',false,'');assert.equal(eligible(l,found).length,0)}assert.equal(l.history[0].event,'claimed');console.log('SCC_DYNAMIC_POLICY_TESTS_OK')})().catch(e=>{console.error(e.message);process.exitCode=1});

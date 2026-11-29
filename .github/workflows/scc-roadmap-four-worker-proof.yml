@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   evidence:
-    if: github.ref == 'refs/heads/feature/scc-runtime-validation-20261128' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    if: ${{ false }} # MR3 candidate: historical native dispatch held
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
@@ -42,7 +42,7 @@ jobs:
           echo SCC_NATIVE_HISTORICAL_EVIDENCE_OK
   pullfrog:
     needs: evidence
-    if: needs.evidence.result == 'success'
+    if: ${{ false }} # MR3 candidate: historical native dispatch held
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     permissions:
@@ -87,7 +87,7 @@ jobs:
           node -e 'const a=require("node:assert/strict"),r=JSON.parse(process.env.ROUTE);a.deepEqual(r,{finding:"text_parts"});console.log("SCC_PULLFROG_ROUTE_OK")'
   regression:
     needs: [evidence, pullfrog]
-    if: needs.evidence.result == 'success' && needs.pullfrog.result == 'success'
+    if: ${{ false }} # MR3 candidate: historical native dispatch held
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:

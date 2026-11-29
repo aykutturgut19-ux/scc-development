@@ -1,24 +1,21 @@
 'use strict';
+// Compatibility policy for the offline discovery branch. It does NOT grant model access.
+// The live central gateway owns provider entitlement, credentials, quotas and inference.
 const MODELS=Object.freeze(['openai/gpt-oss-120b','openai/gpt-oss-20b']);
-function authorized(env){
- if(env.SCC_DEV_GROQ_FREE_CONFIRMED!=='true')throw Error('free_plan_not_confirmed');
- const key=env.GROQ_API_KEY||'';
- if(!/^gsk_[A-Za-z0-9_-]+$/.test(key))throw Error('groq_secret_missing_or_invalid');
- return key;
+const CENTRAL_ONLY=true;
+function authorized(){throw Error('central_gateway_required')}
+function selectAvailable(rows){
+ if(!Array.isArray(rows)||rows.length>4096)throw Error('invalid_catalog');
+ const ids=new Set(rows.filter(x=>x&&typeof x==='object'&&typeof x.id==='string').map(x=>x.id));
+ return MODELS.filter(x=>ids.has(x)).map(x=>'groq/'+x);
 }
-async function preflight(env=process.env,fetcher=fetch){
- const key=authorized(env);
- const r=await fetcher('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+key},redirect:'error',signal:AbortSignal.timeout(15000)});
- if(!r.ok)throw Error('groq_auth_http_'+r.status);
- const data=await r.json();
- const ids=new Set((data.data||[]).map(x=>x.id));
- const available=MODELS.filter(x=>ids.has(x));
- if(!available.length)throw Error('groq_allowed_models_unavailable');
- return {models:available.map(x=>'groq/'+x)};
+async function preflight(env,readOfflineCatalog){
+ if(typeof readOfflineCatalog!=='function')throw Error('central_gateway_required');
+ // No URL, secret, fetch or automatic provider call. Fixture metadata is not account evidence.
+ const x=await readOfflineCatalog();
+ if(x?.scope!=='offline_fixture'||x.modelCalls!==0||!Array.isArray(x.data))throw Error('offline_catalog_required');
+ const models=selectAvailable(x.data);if(!models.length)throw Error('groq_allowed_models_unavailable');
+ return {models,scope:'offline_fixture',dispatchAllowed:false,modelCalls:0};
 }
-if(require.main===module){
- if(process.argv[2]==='--models'){
-  try{authorized(process.env);console.log(MODELS.map(x=>'groq/'+x).join(' '));}catch(e){console.error(e.message);process.exitCode=1;}
- }else preflight().then(r=>console.log('SCC_GROQ_AUTH_OK='+JSON.stringify(r))).catch(e=>{console.error('SCC_GROQ_PREFLIGHT_FAILED='+e.message);process.exitCode=1;});
-}
-module.exports={MODELS,authorized,preflight};
+if(require.main===module){console.error('central_gateway_required');process.exitCode=1}
+module.exports={MODELS,CENTRAL_ONLY,authorized,selectAvailable,preflight};

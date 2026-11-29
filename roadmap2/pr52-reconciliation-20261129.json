@@ -1,0 +1,784 @@
+{
+  "date": "2026-11-29",
+  "base": "9290d609cc38ad88cfc478338d35ac7290c0d49f",
+  "pr": 52,
+  "prHead": "a94a7407f4e73f6ac1a376389f11842a861edd50",
+  "records": [
+    {
+      "id": "wide-dashboard-auth",
+      "area": "security",
+      "priority": 100,
+      "path": "tools/scc-gateway/test-dashboard-auth.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "7982e2c1ff16b93e58f1c3a1672a8a34841c4a42",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-dashboard-auth.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/scc-gateway/preview/dashboard-auth.cjs",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-mcp-policy",
+      "area": "security",
+      "priority": 100,
+      "path": "tools/scc-gateway/test-mcp-policy.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "e35992c9c1f9c0afefebf5f479fd325de40c9896",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-mcp-policy.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/scc-gateway/mcp-registry.json",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-oauth-pkce",
+      "area": "security",
+      "priority": 100,
+      "path": "tools/scc-gateway/test-oauth-pkce.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "51ba70ee4814af26bb4b1a361c3cc8cb4af9b6c0",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-oauth-pkce.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/scc-gateway/oauth-pkce.cjs",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-oauth-vault",
+      "area": "security",
+      "priority": 100,
+      "path": "tools/scc-gateway/test-oauth-vault.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "26a6b50a49a6727ffd9d11c1409baaf1d9623cdb",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-oauth-vault.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/scc-gateway/oauth-vault.cjs",
+          "status": "missing"
+        },
+        {
+          "path": "tools/scc-gateway/oauth-redis.cjs",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-current-dashboard-browser",
+      "area": "dashboard",
+      "priority": 95,
+      "path": "tools/scc-gateway/test-dashboard-browser.mjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": "coverage_blocked",
+      "originalBlob": "1bf0eec5bdb59f108c4d97b7b4f0834f13b02657",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-dashboard-browser.mjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/browser/node_modules/playwright/index.mjs",
+          "status": "missing"
+        },
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/workspace.html",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-dynamic-engine",
+      "area": "workers",
+      "priority": 95,
+      "path": "tools/scc-worker/dynamic-engine.test.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "df00f99b7b84dc4642a2bafcddfbd400693f411a",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-worker/dynamic-engine.test.cjs.txt",
+      "dependencies": [],
+      "status": "adapted_test_candidate",
+      "reason": "Historical assertion requires known regression to exist; repaired policy must not recreate defects"
+    },
+    {
+      "id": "wide-notion-role",
+      "area": "crm",
+      "priority": 95,
+      "path": "tools/scc-gateway/test-notion-role-runtime.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "b1eb5f040c0090319f26f7ab12c8da2f9ea3f133",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-notion-role-runtime.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/scc-gateway/notion-role-runtime.cjs",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-refresh",
+      "area": "security",
+      "priority": 95,
+      "path": "tools/scc-gateway/test-refresh-coordinator.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "f31dab0e0282f9063b9a10bdcea410383dd4392a",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-refresh-coordinator.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/scc-gateway/notion-refresh-coordinator.cjs",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-supabase-refresh",
+      "area": "crm",
+      "priority": 95,
+      "path": "tools/scc-gateway/test-supabase-refresh-adapter.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "1125f2323f29cb21f7adb62c4ce0990e60157a68",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-supabase-refresh-adapter.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/scc-gateway/oauth-supabase.cjs",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-capacity-255",
+      "area": "crm",
+      "priority": 90,
+      "path": "tools/tests/phase4-capacity-255-regression.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": "resolved_observation",
+      "originalBlob": "18367bf15e74a986e535a4dac8e12a0d359cf2c2",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/tests/phase4-capacity-255-regression.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/scc-data.js",
+          "status": "missing"
+        },
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/scc-capacity-estimates.js",
+          "status": "missing"
+        },
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/scc-plant-reconciliation.js",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-dashboard-ai-role",
+      "area": "dashboard",
+      "priority": 90,
+      "path": "tools/scc-gateway/test-ai-api-role.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "bf51b2d853546b56afe7e70eff99e8186df2d2fb",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-ai-api-role.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/ai.js",
+          "status": "different"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-factory-map",
+      "area": "dashboard",
+      "priority": 90,
+      "path": "tools/tests/scc-85-plant-dashboard.test.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": "resolved_observation",
+      "originalBlob": "a953febed8106c18d14303ecb0c4c0045c2c266e",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/tests/scc-85-plant-dashboard.test.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/scc-data.js",
+          "status": "missing"
+        },
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/scc-capacity-estimates.js",
+          "status": "missing"
+        },
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/scc-plant-reconciliation.js",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-worker-groq",
+      "area": "workers",
+      "priority": 90,
+      "path": "tools/scc-gateway/groq-worker-policy.test.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "3ecc8a39fd39f88714a58d83f0f8472f30720bff",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/groq-worker-policy.test.cjs.txt",
+      "dependencies": [],
+      "status": "adapted_test_candidate",
+      "reason": "Historical direct-provider metadata contract conflicts with central-only policy"
+    },
+    {
+      "id": "wide-worker-router",
+      "area": "workers",
+      "priority": 90,
+      "path": "tools/scc-gateway/router/test.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "fd3769d980c519890277ae6aea856a39e48decba",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/router/test.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/scc-gateway/router/index.cjs",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Legacy router expects direct provider routing; no restoration of old runtime"
+    },
+    {
+      "id": "wide-dashboard-panel",
+      "area": "dashboard",
+      "priority": 85,
+      "path": "tools/scc-gateway/test-ai-panel.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "43ef30d3c3de4dce17f8a66778fc468fc308aa5e",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-ai-panel.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/workspace.html",
+          "status": "missing"
+        },
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/ai-panel.js",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-map-pins",
+      "area": "dashboard",
+      "priority": 85,
+      "path": "tools/tests/scc-map-safe-11-pins.test.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": "resolved_observation",
+      "originalBlob": "7cc3266a469faf8617698cc2d12a37a7feb474b8",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/tests/scc-map-safe-11-pins.test.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/workspace.html",
+          "status": "missing"
+        },
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/scc-data.js",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-worker-gateway",
+      "area": "workers",
+      "priority": 85,
+      "path": "tools/scc-gateway/test-worker-gateway.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "2f4c7fba8d880657e9f5de3f26e1d2cf7747c7aa",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-worker-gateway.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/scc-gateway/worker-gateway.cjs",
+          "status": "missing"
+        },
+        {
+          "path": "tools/scc-gateway/worker-identity.json",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    }
+  ],
+  "exactOriginals": 17,
+  "adaptedCandidates": 2,
+  "blockedDependencies": 15,
+  "productionChanged": false,
+  "modelCalls": 0,
+  "testsRerun": 0,
+  "notes": "All exact historical test blobs retained as inert .txt files. Two active candidates only; other 15 held until source and dependency reconciliation. Not claiming test success.",
+  "mr3Inventory": {
+    "date": "2026-11-29",
+    "sourceRevisions": {
+      "worker": "a9012fd50e041ec475c051041fb29d16c2a30829",
+      "cs": "3a6aba0bdb21efe8f3720703655ffd278f09a8cc",
+      "capacity": "2b718efe607eb50dcd3eb7fd08fb9b06a7537bcb",
+      "ledger": "241bb088f7888e527d490de35f801e4d130e77ba"
+    },
+    "records": [
+      {
+        "id": "wide-dashboard-auth",
+        "path": "tools/scc-gateway/test-dashboard-auth.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "7982e2c1ff16b93e58f1c3a1672a8a34841c4a42",
+        "capacityBlob": "7982e2c1ff16b93e58f1c3a1672a8a34841c4a42",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-mcp-policy",
+        "path": "tools/scc-gateway/test-mcp-policy.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "e35992c9c1f9c0afefebf5f479fd325de40c9896",
+        "capacityBlob": "e35992c9c1f9c0afefebf5f479fd325de40c9896",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-oauth-pkce",
+        "path": "tools/scc-gateway/test-oauth-pkce.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "51ba70ee4814af26bb4b1a361c3cc8cb4af9b6c0",
+        "capacityBlob": "51ba70ee4814af26bb4b1a361c3cc8cb4af9b6c0",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-oauth-vault",
+        "path": "tools/scc-gateway/test-oauth-vault.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "26a6b50a49a6727ffd9d11c1409baaf1d9623cdb",
+        "capacityBlob": "26a6b50a49a6727ffd9d11c1409baaf1d9623cdb",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-current-dashboard-browser",
+        "path": "tools/scc-gateway/test-dashboard-browser.mjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "eca2fc40c724b1509d2508fded6e48a6b53032bc",
+        "capacityBlob": "eca2fc40c724b1509d2508fded6e48a6b53032bc",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-dynamic-engine",
+        "path": "tools/scc-worker/dynamic-engine.test.cjs",
+        "originalPreserved": true,
+        "workerBlob": "4f21a37cc30cba3f3a127bf2ac25bb446218e131",
+        "csBlob": "df00f99b7b84dc4642a2bafcddfbd400693f411a",
+        "capacityBlob": "df00f99b7b84dc4642a2bafcddfbd400693f411a",
+        "disposition": "adapted_worker_candidate_preferred"
+      },
+      {
+        "id": "wide-notion-role",
+        "path": "tools/scc-gateway/test-notion-role-runtime.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "b1eb5f040c0090319f26f7ab12c8da2f9ea3f133",
+        "capacityBlob": "b1eb5f040c0090319f26f7ab12c8da2f9ea3f133",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-refresh",
+        "path": "tools/scc-gateway/test-refresh-coordinator.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "f31dab0e0282f9063b9a10bdcea410383dd4392a",
+        "capacityBlob": "f31dab0e0282f9063b9a10bdcea410383dd4392a",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-supabase-refresh",
+        "path": "tools/scc-gateway/test-supabase-refresh-adapter.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "1125f2323f29cb21f7adb62c4ce0990e60157a68",
+        "capacityBlob": "1125f2323f29cb21f7adb62c4ce0990e60157a68",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-capacity-255",
+        "path": "tools/tests/phase4-capacity-255-regression.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "18367bf15e74a986e535a4dac8e12a0d359cf2c2",
+        "capacityBlob": "18367bf15e74a986e535a4dac8e12a0d359cf2c2",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-dashboard-ai-role",
+        "path": "tools/scc-gateway/test-ai-api-role.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "bf51b2d853546b56afe7e70eff99e8186df2d2fb",
+        "capacityBlob": "bf51b2d853546b56afe7e70eff99e8186df2d2fb",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-factory-map",
+        "path": "tools/tests/scc-85-plant-dashboard.test.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "a953febed8106c18d14303ecb0c4c0045c2c266e",
+        "capacityBlob": "a953febed8106c18d14303ecb0c4c0045c2c266e",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-worker-groq",
+        "path": "tools/scc-gateway/groq-worker-policy.test.cjs",
+        "originalPreserved": true,
+        "workerBlob": "e6c7522658b0e5ed3f9cfeacb9122f352280d092",
+        "csBlob": "3ecc8a39fd39f88714a58d83f0f8472f30720bff",
+        "capacityBlob": "3ecc8a39fd39f88714a58d83f0f8472f30720bff",
+        "disposition": "adapted_worker_candidate_preferred"
+      },
+      {
+        "id": "wide-worker-router",
+        "path": "tools/scc-gateway/router/test.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "fd3769d980c519890277ae6aea856a39e48decba",
+        "capacityBlob": "fd3769d980c519890277ae6aea856a39e48decba",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-dashboard-panel",
+        "path": "tools/scc-gateway/test-ai-panel.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "43ef30d3c3de4dce17f8a66778fc468fc308aa5e",
+        "capacityBlob": "43ef30d3c3de4dce17f8a66778fc468fc308aa5e",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-map-pins",
+        "path": "tools/tests/scc-map-safe-11-pins.test.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "7cc3266a469faf8617698cc2d12a37a7feb474b8",
+        "capacityBlob": "7cc3266a469faf8617698cc2d12a37a7feb474b8",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      },
+      {
+        "id": "wide-worker-gateway",
+        "path": "tools/scc-gateway/test-worker-gateway.cjs",
+        "originalPreserved": true,
+        "workerBlob": null,
+        "csBlob": "2f4c7fba8d880657e9f5de3f26e1d2cf7747c7aa",
+        "capacityBlob": "2f4c7fba8d880657e9f5de3f26e1d2cf7747c7aa",
+        "disposition": "preserve_cs_contract_no_blind_transplant"
+      }
+    ],
+    "originalsPreserved": 17,
+    "csPresent": 17,
+    "capacityPresent": 17,
+    "workerPresent": 2,
+    "workerAbsent": 15,
+    "isolatedAcceptance": 15,
+    "scope": "tracked inventory complete; canonical merged behavior acceptance remains open; two adapted tests not automatically executed",
+    "leaseTests": {
+      "passed": 15,
+      "scope": "V8 actual pure function execution; new lease logic only; not node/CI integration"
+    },
+    "modelCalls": 0,
+    "productionWrites": 0
+  },
+  "mr3CandidateAcceptance": {
+    "sourceRevision": "c909e2fbdc7e9b6e300d9caa051cb737805620be",
+    "ledgerRevision": "7b83dfcf2624668d5cfb321480497a243b111547",
+    "canonicalPathsPresent": 17,
+    "canonicalBehaviorAccepted": false,
+    "bundlePanelExact": true,
+    "bundleAdvisorExact": true,
+    "bundleDirectProviderUrlAbsent": true,
+    "localNodeVersion": "22.16.0",
+    "newNodeScenarios": 54,
+    "testFiles": [
+      {
+        "path": "tools/scc-gateway/router/test.cjs",
+        "blob": "33376053c3ea4d433e1645d1237a195a8c3c460e"
+      },
+      {
+        "path": "tools/scc-gateway/router/free-pool.test.cjs",
+        "blob": "e46e9e6e42cf776a7a25eb006e97948e2e27977f"
+      },
+      {
+        "path": "tools/scc-gateway/test-ai-api-role.cjs",
+        "blob": "f9401cd52ae0288ec3cec06d4e22611ce9e9a4c8"
+      },
+      {
+        "path": "tools/scc-roadmap-preview/role-advisor.test.cjs",
+        "blob": "03b5437b8354170fabb4da8da9f57b6ad0300fd4"
+      }
+    ],
+    "historicalTestsPreservedInParent": true,
+    "legacyWorkflowHold": [
+      "scc-aider-groq-worker.yml",
+      "scc-dynamic-queue.yml",
+      "scc-roadmap06-dispatch.yml",
+      "scc-roadmap-four-worker-proof.yml"
+    ],
+    "alternativeBundles": "standby, not approved for deployment; main-source-bundle uses obsolete /api/ai; deploy-bundle lacks embedded API",
+    "schedulerReadOnlyPin": "c909e2fbdc7e9b6e300d9caa051cb737805620be",
+    "schedulerActivation": false,
+    "releaseApproved": false,
+    "modelCalls": 0
+  },
+  "mr3Execution05": {
+    "base": "797eef9724a3999636d29ec7439ab63ec8652cd1",
+    "ledger": "ad82b050fb0f0e71ccd4282f71e3d5ff3c337832",
+    "physicalHttp": {
+      "node": "22.16.0",
+      "cases": 17,
+      "sourceBlob": "69166bfb81f628b3d42d3320965479affd1d3dc7",
+      "testBlob": "1c6bee12d523d687fe84ccf00587701c43acb379",
+      "scope": "real loopback HTTP, exact modified physical handler and existing advisor, injected synthetic Notion reader, no Vercel authentication or bundle execution",
+      "outboundCalls": 0,
+      "testPath": "tools/scc-roadmap-preview/mr3-http.test.cjs"
+    },
+    "workflowCandidateDisabledJobs": {
+      "scc-aider-groq-worker.yml": 3,
+      "scc-dynamic-queue.yml": 6,
+      "scc-roadmap06-dispatch.yml": 1,
+      "scc-roadmap-four-worker-proof.yml": 3
+    },
+    "alternativeBundleMetadataOnly": true,
+    "schedulerPin": "797eef9724a3999636d29ec7439ab63ec8652cd1",
+    "schedulerNodeAcceptance": false,
+    "releaseApproved": false,
+    "schedulerSyntheticGit": {
+      "state": "no_ready_task",
+      "taskCount": 23,
+      "knownResolved": 1,
+      "canonicalPaths": 17,
+      "coreBlob": "0ff05b4d5b47ea06f13a708e2d51b0e16b3a7dcc",
+      "scope": "exact core, extracted offline engine, synthetic Git with actual 17 paths and relevant ledger projection plus 20 held fixtures; not actual repo checkout",
+      "remoteWrites": false,
+      "modelCalls": 0
+    },
+    "legacyContextTestFixtureUpdatedNotExecuted": true
+  },
+  "mr3Execution06": {
+    "base": "68ca8c2f829a53af9b69ddbb977a4d80573611aa",
+    "localNode": "22.16.0",
+    "nativeCases": 16,
+    "nativePreflightBlob": "7f0dd8eb68409506bee0f2f3a1b4a3c35a2eae95",
+    "providerHealthBlob": "a6a361b1c7fbd1ea56fa8ac891cfb824011176ff",
+    "scope": "actual Node child process and module; synthetic env and deny network preload; not live provider",
+    "newCandidateHeldJobs": {
+      "scc-aider-gateway-worker.yml": [
+        "generate",
+        "publish"
+      ],
+      "scc-codex-development-worker.yml": [
+        "generate",
+        "publish"
+      ],
+      "scc-pullfrog-pilot.yml": [
+        "pilot"
+      ],
+      "pullfrog.yml": [
+        "pullfrog"
+      ],
+      "scc-roadmap-scoped-worker.yml": [
+        "bounded"
+      ],
+      "scc-central-native-pilot.yml": [
+        "preflight",
+        "aider",
+        "codex",
+        "pullfrog",
+        "auditor"
+      ],
+      "scc-alternate-live-oidc.yml": [
+        "live"
+      ],
+      "scc-ovh-scoped-test.yml": [
+        "test"
+      ]
+    },
+    "jobCount": 14,
+    "workflowAcceptance": "static candidate edit; no hosted dispatch",
+    "schedulerPin": {
+      "sourceCommit": "68ca8c2f829a53af9b69ddbb977a4d80573611aa",
+      "ledgerCommit": "85fa84cbaceb570cef905221d387d9328d2c0c49",
+      "mode": "read_only_candidate",
+      "modelDispatch": false,
+      "capacityDispatch": false,
+      "remoteWrites": false,
+      "requiresReviewForNewFindings": true
+    },
+    "schedulerFullCheckout": false,
+    "alternativeBundleEnforcement": false,
+    "bundleRuntimeAccepted": false,
+    "releaseApproved": false,
+    "modelCalls": 0,
+    "productionWrites": 0
+  },
+  "mr3Execution07": {
+    "base": "d64592f8910275722566b9e0dfcbbc303e4424a8",
+    "releaseGuard": {
+      "path": "tools/scc-roadmap-preview/context-contract.cjs",
+      "scope": "new guard function exercised separately in actual Node, not wired into external deployment tool",
+      "localNodeCases": 12
+    },
+    "ovhCli": {
+      "path": "tools/scc-gateway/cloudflare/ovh-real-task.mjs",
+      "blob": "ec72cce3282fb67d20696411a216b446c84d5ee3",
+      "localNodeCases": 5
+    },
+    "nodeVersion": "22.16.0",
+    "testBlob": "b9fa3f138c52a288e73ccd36e6210337fb388fd4",
+    "newNodeCases": 17,
+    "standby": [
+      {
+        "file": "main-source-bundle.json",
+        "oldBlob": "f8fc91779153b78347fe76d3b5c6c7259b323f63",
+        "retainedFiles": 11,
+        "deployableFiles": 0
+      },
+      {
+        "file": "deploy-bundle.json",
+        "oldBlob": "14e0e8d229435f9588c4d75f5267d0a1cb2f121e",
+        "retainedFiles": 4,
+        "deployableFiles": 0
+      }
+    ],
+    "bundle": {
+      "blob": "784d26b69df63fd4b558562b76e86691d97c2e86",
+      "v8Cases": 21,
+      "scope": "exact embedded API module, mocked crypto/Buffer and synthetic request/response, deny-only transport, not Node HTTP, authenticated read or Vercel protection",
+      "nodeRuntimeAccepted": false
+    },
+    "schedulerPin": {
+      "sourceCommit": "d64592f8910275722566b9e0dfcbbc303e4424a8",
+      "ledgerCommit": "85fa84cbaceb570cef905221d387d9328d2c0c49",
+      "mode": "read_only_candidate",
+      "modelDispatch": false,
+      "capacityDispatch": false,
+      "remoteWrites": false,
+      "requiresReviewForNewFindings": true
+    },
+    "schedulerFullCheckout": false,
+    "schedulerBlocker": "GitHub DNS failure in local runtime",
+    "externalReleaseConsumerVerified": false,
+    "releaseApproved": false,
+    "modelCalls": 0,
+    "productionWrites": 0
+  },
+  "mr3Execution08": {
+    "base": "93ca4470bb7da7fe602fec3f7ad2275a44027a5f",
+    "bundleRuntime": {
+      "bundleBlob": "784d26b69df63fd4b558562b76e86691d97c2e86",
+      "embeddedApiBlob": "37494cba65c00025a825a0798083b1f70f2339e1",
+      "embeddedBytes": 42376,
+      "version": "v22.16.0",
+      "cases": 17,
+      "testPath": "tools/scc-roadmap-preview/mr3-bundle-runtime.test.cjs",
+      "testBlob": "840236ce0b06b0c2d808b723b15fbb892a251332",
+      "scope": "exact embedded API extracted unchanged and required by real Node over 127.0.0.1, real AES-GCM/randomBytes/timingSafeEqual and synthetic vault/Notion fetch fixtures",
+      "fixtureVaultReads": 3,
+      "fixtureNotionRpc": 11,
+      "fixtureNotionQueries": 8,
+      "modelCalls": 0,
+      "externalNetwork": 0,
+      "writes": 0,
+      "reproduction": "In a clean temporary directory create api/context.js from the exact main-roadmap06-bundle.json files entry; copy this test file to that directory, run env -i PATH=$PATH HOME=/tmp node mr3-bundle-runtime.test.cjs. Do not use live credentials."
+    },
+    "scheduler": {
+      "sourceCommit": "93ca4470bb7da7fe602fec3f7ad2275a44027a5f",
+      "rollbackCommit": "d64592f8910275722566b9e0dfcbbc303e4424a8",
+      "ledgerCommit": "85fa84cbaceb570cef905221d387d9328d2c0c49",
+      "ledgerBlob": "caeb325b9bf222dff15ab938d5d737139ab72cec",
+      "coreBlob": "0ff05b4d5b47ea06f13a708e2d51b0e16b3a7dcc",
+      "engineBlob": "84ef8491996d22d95c08ca9dd16fd0257fe6df81",
+      "cases": 14,
+      "gitReads": 18,
+      "taskCount": 23,
+      "knownResolved": 1,
+      "currentState": "no_ready_task",
+      "rollbackState": "no_ready_task",
+      "fullRemoteLedger": true,
+      "sourceAndRollbackTreeEntries": 820,
+      "scope": "V8 exact full core and engine, full actual ledger and actual recursive GitHub tree read adapter; no local full checkout or CLI",
+      "remoteWrites": false,
+      "modelCalls": 0
+    },
+    "gitObjectProof": {
+      "cases": 3,
+      "scope": "actual local git mktree --missing and reconstructed unsigned commit objects hash exactly to GitHub source, rollback and ledger SHA; full subtrees and blob checkout not reconstructed",
+      "roots": [
+        "8995a165edad6efa375cfac775c6f7a8f5068e7c",
+        "77129e01bc58ce175f8e583fea04051637c51e87",
+        "29af4d3f6248363bedebdb7f0f3782aa8e96e655"
+      ]
+    },
+    "vercel": {
+      "project": "prj_GzuV4gUW2DfIP6qiDNPGiOEvKGAD",
+      "ssoProtection": "all",
+      "latestPreview": "dpl_3TeAAb5eRwNJW49eaqKf8D8LJnKF",
+      "candidateDeployments": 0,
+      "externalConsumerVerified": false,
+      "shareLinkCreated": false
+    },
+    "schedulerFullCheckout": false,
+    "releaseApproved": false,
+    "productionWrites": 0,
+    "modelCalls": 0
+  }
+}

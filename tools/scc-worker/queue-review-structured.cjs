@@ -1,4 +1,7 @@
 'use strict';
+// #59: explicit offline mode, no fall-through into legacy model paths.
+if(process.argv[2]==='--memory-preflight') { require('../ecosystem/mcp/worker-memory-preflight.cjs').main('ai-auditor',process.argv.slice(3)).catch(()=>{console.error('MEMORY_PREFLIGHT_DENIED');process.exitCode=1}); return; }
+throw Error('MODEL_AND_LEGACY_DISPATCH_DISABLED_ON_INTEGRATION_BRANCH');
 const fs=require('node:fs'),assert=require('node:assert/strict');
 (async()=>{
  assert.equal(process.env.SCC_DEV_GROQ_FREE_CONFIRMED,'true');

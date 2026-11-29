@@ -13,6 +13,19 @@ const save=(p,x)=>fs.writeFileSync(p,JSON.stringify(x,null,2)+'\n');
 function checkPolicy(l){assert.equal(l.version,1);assert.equal(l.policy.production,false);assert.equal(l.policy.paidFallback,false);assert.equal(l.policy.maxTasksPerRun,1);assert.equal(l.policy.maxAttempts,2);assert(l.tasks&&Array.isArray(l.history));}
 async function probe(file,id){
  const r=get(id),abs=path.resolve(file);
+ // New central-only policy is evaluated without network credentials or a usable model dispatch list.
+ // Legacy regression rules below remain available for the historical known-source fixtures.
+ const source=fs.readFileSync(abs,'utf8');
+ if(source.includes('const CENTRAL_ONLY=true;')){
+  delete require.cache[abs];
+  try{const p=require(abs);if(p.CENTRAL_ONLY!==true)return false;
+   const rows=id==='groq-null-model-record'?[null,{id:'openai/gpt-oss-20b'}]:[{id:'openai/gpt-oss-20b'}];
+   const v=await p.preflight({},async()=>({scope:'offline_fixture',modelCalls:0,data:rows}));
+   if(JSON.stringify(v.models)!=='["groq/openai/gpt-oss-20b"]'||v.dispatchAllowed!==false||v.modelCalls!==0)return false;
+   const child=spawnSync(process.execPath,[abs,'--models'],{env:{},encoding:'utf8',timeout:5000});
+   return child.status!==0&&!child.stdout.trim()&&child.stderr.includes('central_gateway_required');
+  }catch{return false}
+ }
  if(id==='groq-dispatch-available-models'){
   const d=fs.mkdtempSync(path.join(os.tmpdir(),'scc-scan-'));
   try{
@@ -45,11 +58,13 @@ function reconcile(l,found){
 }
 function eligible(l,found){checkPolicy(l);return found.filter(t=>l.tasks[t.id]?.state==='ready'&&l.tasks[t.id].attempts<l.policy.maxAttempts).sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id));}
 function select(l,found,preferred){
+ checkPolicy(l);if(Object.values(l.tasks).some(t=>t.state==='claimed'))return null;
  reconcile(l,found);const a=eligible(l,found);
  if(!a.length)return null;
  const top=a[0].priority;return a.find(x=>x.id===preferred&&x.priority===top)||a[0];
 }
 function claim(l,t,run){
+ checkPolicy(l);assert(!Object.values(l.tasks).some(t=>t.state==='claimed'),'active_claim_exists');
  assert(/^\d+$/.test(run));const old=l.tasks[t.id];assert.equal(old.state,'ready');assert(old.attempts<l.policy.maxAttempts);
  old.state='claimed';old.attempts++;old.run=run;l.history.push({id:t.id,event:'claimed',run,attempt:old.attempts});return l;
 }
@@ -71,6 +86,7 @@ async function validate(id,original,out){
 }
 async function main(){
  const [cmd,...a]=process.argv.slice(2);
+ if(cmd==='methodology'){assert.equal(a.length,3,'methodology requires trusted ledger, request, output');const policy=require('../ecosystem/mcp/superpowers-policy.cjs');save(a[2],policy.selectMethod(read(a[0]),read(a[1])));return}
  if(cmd==='discover'){const found=await discover();save(a[0],found);console.log('SCC_DYNAMIC_DISCOVERED='+JSON.stringify(found.map(t=>t.id)));return}
  if(cmd==='plan'){const l=read(a[0]),found=await discover();reconcile(l,found);save(a[1],eligible(l,found).map(({id,priority,worker,description})=>({id,priority,worker,description})));return}
  if(cmd==='claim'){
@@ -86,5 +102,18 @@ async function main(){
  if(cmd==='dedup'){const l=read(a[0]),found=await discover();reconcile(l,found);const list=eligible(l,found);assert(!list.some(t=>t.id===a[1]));console.log('SCC_DYNAMIC_DUPLICATE_SUPPRESSED='+a[1]);console.log('SCC_DYNAMIC_NEXT_READY='+JSON.stringify(list.map(t=>t.id)));return}
  throw Error('unknown_command')
 }
-module.exports={RULES,discover,reconcile,eligible,select,claim,finish,probe};
+function offlinePolicy(l){if(l?.version!==1||l.policy?.production!==false||l.policy?.paidFallback!==false||l.policy?.maxTasksPerRun!==1||l.policy?.maxAttempts!==2||!l.tasks||!Array.isArray(l.history))throw Error("POLICY_DENIED")}
+function offlineLeaseValid(t){const v=t?.offlineLease;return t?.state==="claimed"&&t.dispatchMode==="deterministic_offline_audit"&&t.modelDispatch===false&&typeof t.id==="string"&&t.id.startsWith("general-offline-")&&/^[a-f0-9]{64}$/.test(t.fingerprint)&&v?.fingerprint===t.fingerprint&&/^[a-f0-9]{32}$/.test(v.owner)&&Number.isSafeInteger(v.attempt)&&v.attempt===t.attempts&&v.attempt>=1&&v.attempt<=2&&Number.isSafeInteger(v.until)&&Number.isSafeInteger(Number(t.run))&&String(Number(t.run))===t.run&&v.until===Number(t.run)+60000}
+function recoverOffline(l,now){offlinePolicy(l);if(!Number.isSafeInteger(now)||now<0||now>Number.MAX_SAFE_INTEGER-60000)throw Error("CLOCK_DENIED");const n=JSON.parse(JSON.stringify(l));if(Object.values(n.tasks).filter(t=>t.state==='claimed').length>1)throw Error('MULTIPLE_ACTIVE_CLAIMS');for(const t of Object.values(n.tasks)){if(!offlineLeaseValid(t)||now<=t.offlineLease.until)continue;const run=t.run;t.state=t.attempts<n.policy.maxAttempts?"ready":"coverage_blocked";delete t.offlineLease;n.history.push({id:t.id,event:"offline_lease_expired",run,attempt:t.attempts,state:t.state,modelCalls:0})}return n}
+function selectOffline(l,findings,now){
+ const n=recoverOffline(l,now),seen=new Set();if(!Array.isArray(findings))throw Error('FINDINGS_DENIED');
+ for(const f of findings){const t=f&&n.tasks[f.id];if(!t||seen.has(f.id)||t.id!==f.id||t.fingerprint!==f.fingerprint||t.rule!==f.rule||t.priority!==f.priority||t.worker!==f.worker||t.sourceRevision!==f.sourceRevision||JSON.stringify(t.detail)!==JSON.stringify(f.detail)||!Number.isSafeInteger(t.priority)||t.dispatchMode!=='deterministic_offline_audit'||t.modelDispatch!==false||f.modelDispatch!==false)throw Error('FINDING_SCOPE_DENIED');seen.add(f.id);}
+ const active=Object.values(n.tasks).some(t=>t.state==='claimed');
+ const next=active?null:[...seen].map(id=>n.tasks[id]).filter(t=>t.state==='ready'&&Number.isSafeInteger(t.attempts)&&t.attempts>=0&&t.attempts<n.policy.maxAttempts).sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id))[0]||null;
+ const task=next?{id:next.id,rule:next.rule,priority:next.priority,worker:next.worker,fingerprint:next.fingerprint,detail:next.detail,sourceRevision:next.sourceRevision,modelDispatch:false}:null;
+ return {ledger:n,next:task,active,modelDispatch:false,capacityDispatch:false};
+}
+function claimOffline(l,findings,now,owner){const p=selectOffline(l,findings,now);if(!p.next||typeof owner!=='string'||!/^[a-f0-9]{32}$/.test(owner))throw Error("CLAIM_DENIED");const t=p.ledger.tasks[p.next.id];t.state="claimed";t.attempts++;t.run=String(now);t.offlineLease={owner,attempt:t.attempts,until:now+60000,fingerprint:t.fingerprint};p.ledger.history.push({id:t.id,event:"claimed",run:t.run,attempt:t.attempts,modelCalls:0});return {ledger:p.ledger,task:p.next,lease:{...t.offlineLease,id:t.id,run:t.run}}}
+function assertOfflineLease(l,lease,now){offlinePolicy(l);const t=l.tasks[lease?.id],v=t?.offlineLease;if(!Number.isSafeInteger(now)||!offlineLeaseValid(t)||v.owner!==lease.owner||v.attempt!==lease.attempt||v.fingerprint!==lease.fingerprint||t.run!==lease.run||now>v.until||now<Number(t.run))throw Error("STALE_LEASE");return t}
+module.exports={RULES,discover,reconcile,eligible,select,claim,finish,probe,recoverOffline,selectOffline,claimOffline,assertOfflineLease};
 if(require.main===module)main().catch(e=>{console.error(String(e.message).slice(0,150));process.exitCode=1});

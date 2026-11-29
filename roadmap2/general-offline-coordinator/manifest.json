@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "sourceCommit": "00d65457dec15e9e81e8847083a2b0a0fcedd49e",
+  "ledgerCommit": "db346520adf262fdedb6f23abee01e6a0a89e399",
+  "registry": [
+    {
+      "id": "legacy-direct-model-path",
+      "area": "security",
+      "priority": 100,
+      "worker": "AI Auditor",
+      "kind": "source_scan",
+      "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/ai.js",
+      "needle": "https://openrouter.ai/api/v1/chat/completions"
+    },
+    {
+      "id": "coverage-status-reconciliation",
+      "area": "workers",
+      "priority": 95,
+      "worker": "AI Auditor",
+      "kind": "ledger_reconciliation"
+    },
+    {
+      "id": "canonical-control-inventory",
+      "area": "dashboard",
+      "priority": 85,
+      "worker": "AI Auditor",
+      "kind": "tracked_inventory",
+      "path": "roadmap2/pr52-reconciliation-20261129.json"
+    }
+  ],
+  "scope": "bounded offline audit only, no provider, arbitrary command, production, archive key or remote push",
+  "priorBrowserRun": 46282418259,
+  "schedulerCandidate": {
+    "sourceCommit": "93ca4470bb7da7fe602fec3f7ad2275a44027a5f",
+    "ledgerCommit": "85fa84cbaceb570cef905221d387d9328d2c0c49",
+    "mode": "read_only_candidate",
+    "modelDispatch": false,
+    "capacityDispatch": false,
+    "remoteWrites": false,
+    "requiresReviewForNewFindings": true
+  }
+}
