@@ -1,0 +1,28 @@
+name: Issue 59 current source dependency contracts
+on:
+  push:
+    branches: [development/issue59-worker-integration-20261129]
+    paths: ['.github/workflows/issue59-current-contracts.yml','roadmap2/pr52-current-contracts/**']
+permissions:
+  contents: read
+jobs:
+  isolated:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ee1f068db262b2e5647c4e7fd93384d1caf69583
+          path: isolated-ledger
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 3a6aba0bdb21efe8f3720703655ffd278f09a8cc
+          path: isolated-cs
+          persist-credentials: false
+      - name: Signed worker selects only unresolved controls and reads pinned current source
+        run: node --experimental-sqlite roadmap2/pr52-current-contracts/signed-stage.test.cjs isolated-ledger isolated-cs

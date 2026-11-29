@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "sourceCommit": "3a6aba0bdb21efe8f3720703655ffd278f09a8cc",
+  "ledgerCommit": "ee1f068db262b2e5647c4e7fd93384d1caf69583",
+  "taskId": "wide-coordinator-pr52-integration",
+  "previousControls": [
+    "wide-mcp-policy",
+    "wide-oauth-pkce",
+    "wide-oauth-vault",
+    "wide-refresh",
+    "wide-supabase-refresh"
+  ],
+  "newControls": [
+    "wide-dashboard-auth",
+    "wide-notion-role",
+    "wide-capacity-255",
+    "wide-dashboard-ai-role",
+    "wide-factory-map",
+    "wide-worker-router",
+    "wide-dashboard-panel",
+    "wide-map-pins",
+    "wide-worker-gateway"
+  ],
+  "held": [
+    {
+      "id": "wide-current-dashboard-browser",
+      "reason": "approved pinned Playwright/Chromium runtime unavailable; no dependency download or prior browser rerun"
+    }
+  ],
+  "sourceBlobs": {
+    "tools/scc-roadmap-preview/main-roadmap06-bundle.json": "fb8f2c3f9973ea0b9e3098f04f424a4db220ae95",
+    "tools/scc-roadmap-preview/central-role-client.cjs": "fb779dd4e74c8817349c90564168198bbd3de87f",
+    "tools/scc-worker/central-gateway-client.cjs": "aabcfeb089aa2a8ab0ecc12c610de44631bdef0e",
+    "tools/scc-gateway/notion-role-runtime.cjs": "912a3763669b0d5b503bf3d07b5b4463d9a43226",
+    "tools/scc-gateway/cloudflare/gateway.mjs": "a28d50e1d4e9ba62f80c54572a79b155a1140cb0",
+    "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/workspace.html": "e1fafd94d862b15b2c2463b058ae32ee2f045973",
+    "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/scc-data.js": "235ba3b69a9d276a4fbc7d68c77b96fa887305b8",
+    "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/scc-capacity-estimates.js": "3d67e39ec640fc59b8a33997e52c3d2678c91a6b",
+    "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/scc-plant-reconciliation.js": "9225bd6c85ae87a0b5d7f5f6235a9e6a4d18666d"
+  },
+  "scope": "current Cement Sales branch and protected preview bundle, read-only pinned checkout; no production deployment or direct model call"
+}
