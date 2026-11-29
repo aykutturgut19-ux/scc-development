@@ -484,6 +484,41 @@
         "remainingDependencyContracts": 1,
         "liveAutoWrite": false,
         "notes": "Current source checks use pinned CS branch and preview bundle; canonical Issue59 controls not transplanted. Browser hold. Existing signed preflight with ephemeral memory context; current actual Git ledger receipt imported via connector CAS. No autonomous remote push."
+      },
+      "browserStageAcceptance": {
+        "stage": "wide-current-dashboard-browser",
+        "sourceCommit": "3a6aba0bdb21efe8f3720703655ffd278f09a8cc",
+        "run": "1795968592154",
+        "nonce": "7e362340c053b62e42ec898cdb03846b",
+        "passed": true,
+        "widths": [
+          1440,
+          390
+        ],
+        "mapFrames": 2,
+        "roleClicks": 4,
+        "externalRequests": 0,
+        "modelCalls": 0,
+        "productionWrites": 0,
+        "digest": "e450b29e262be69bbb80b910962daf435e8c42202dff4581d1a49d50c05b848d",
+        "runId": 46282418259,
+        "jobId": 141407377645,
+        "sourceRevision": "00d65457dec15e9e81e8847083a2b0a0fcedd49e",
+        "sourceLedgerRevision": "065914cb1323da0e9a7c070f1a1dee66d61621da",
+        "atomicLocalLedger": true,
+        "duplicateSuppressed": true,
+        "priorControlsPreserved": 14,
+        "isolatedCoverage": 15,
+        "remainingDependencyContracts": 0,
+        "liveAutoWrite": false,
+        "scope": "Actual locked Chromium, network namespace, pinned index/workspace and preview bundle, synthetic local API; signed worker result verified and imported by connector CAS. Canonical controls and live integration remain separate."
+      },
+      "reconciliationCoverage": {
+        "isolatedPassed": 15,
+        "isolatedPending": 0,
+        "canonicalTransplant": false,
+        "productionApproved": false,
+        "scope": "dependency coverage, not deployment acceptance"
       }
     }
   },
@@ -688,6 +723,15 @@
       "modelCalls": 0,
       "passed": 9,
       "remaining": 1
+    },
+    {
+      "id": "wide-coordinator-pr52-integration",
+      "event": "browser_stage_acceptance",
+      "run": "46282418259",
+      "revision": "00d65457dec15e9e81e8847083a2b0a0fcedd49e",
+      "modelCalls": 0,
+      "passed": 1,
+      "remaining": 0
     }
   ],
   "policy": {
