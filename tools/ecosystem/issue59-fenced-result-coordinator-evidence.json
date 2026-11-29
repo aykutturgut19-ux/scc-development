@@ -1,0 +1,44 @@
+{
+  "issue": 59,
+  "date": "2026-11-29",
+  "preserved": {
+    "overlapRun": 46262417245,
+    "hallmark": "17/17",
+    "queue": "5/5",
+    "capacity": "44/44",
+    "archiveKey": "unchanged; blocked"
+  },
+  "resultCoordinator": {
+    "sourceCommit": "ae155c42605f93011989cb8388d8f3d53ab4ac56",
+    "run": 46262979309,
+    "job": 141346588241,
+    "roles": [
+      "aider",
+      "codex",
+      "pullfrog",
+      "ai-auditor"
+    ],
+    "passed": 4,
+    "actualDatabase": "disposable local PostgreSQL",
+    "actualCoordinator": "existing offline signed context permits",
+    "resultScope": "synthetic context-derived JSON, not actual model/worker execution",
+    "checks": [
+      "role-bound claim",
+      "bounded output",
+      "digest computed from actual bytes in SQL",
+      "atomic payload and receipt",
+      "duplicate commit and permit replay denied",
+      "private schema privileges"
+    ],
+    "liveIntegration": false,
+    "externalSink": false,
+    "modelCalls": 0
+  },
+  "next": [
+    "Bind existing worker result protocol to this sink with server-owned identity, lease and independent result validation; no direct admin grants to clients.",
+    "Prevent legacy digest-only completion bypass before live integration; inspect every external side-effect sink.",
+    "No live execution before verified free hard-stop and independent key requirement where relevant."
+  ],
+  "productionChanged": false,
+  "cloudDatabaseChanged": false
+}
