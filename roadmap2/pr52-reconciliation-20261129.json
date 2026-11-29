@@ -1,0 +1,364 @@
+{
+  "date": "2026-11-29",
+  "base": "9290d609cc38ad88cfc478338d35ac7290c0d49f",
+  "pr": 52,
+  "prHead": "a94a7407f4e73f6ac1a376389f11842a861edd50",
+  "records": [
+    {
+      "id": "wide-dashboard-auth",
+      "area": "security",
+      "priority": 100,
+      "path": "tools/scc-gateway/test-dashboard-auth.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "7982e2c1ff16b93e58f1c3a1672a8a34841c4a42",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-dashboard-auth.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/scc-gateway/preview/dashboard-auth.cjs",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-mcp-policy",
+      "area": "security",
+      "priority": 100,
+      "path": "tools/scc-gateway/test-mcp-policy.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "e35992c9c1f9c0afefebf5f479fd325de40c9896",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-mcp-policy.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/scc-gateway/mcp-registry.json",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-oauth-pkce",
+      "area": "security",
+      "priority": 100,
+      "path": "tools/scc-gateway/test-oauth-pkce.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "51ba70ee4814af26bb4b1a361c3cc8cb4af9b6c0",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-oauth-pkce.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/scc-gateway/oauth-pkce.cjs",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-oauth-vault",
+      "area": "security",
+      "priority": 100,
+      "path": "tools/scc-gateway/test-oauth-vault.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "26a6b50a49a6727ffd9d11c1409baaf1d9623cdb",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-oauth-vault.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/scc-gateway/oauth-vault.cjs",
+          "status": "missing"
+        },
+        {
+          "path": "tools/scc-gateway/oauth-redis.cjs",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-current-dashboard-browser",
+      "area": "dashboard",
+      "priority": 95,
+      "path": "tools/scc-gateway/test-dashboard-browser.mjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": "coverage_blocked",
+      "originalBlob": "1bf0eec5bdb59f108c4d97b7b4f0834f13b02657",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-dashboard-browser.mjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/browser/node_modules/playwright/index.mjs",
+          "status": "missing"
+        },
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/workspace.html",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-dynamic-engine",
+      "area": "workers",
+      "priority": 95,
+      "path": "tools/scc-worker/dynamic-engine.test.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "df00f99b7b84dc4642a2bafcddfbd400693f411a",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-worker/dynamic-engine.test.cjs.txt",
+      "dependencies": [],
+      "status": "adapted_test_candidate",
+      "reason": "Historical assertion requires known regression to exist; repaired policy must not recreate defects"
+    },
+    {
+      "id": "wide-notion-role",
+      "area": "crm",
+      "priority": 95,
+      "path": "tools/scc-gateway/test-notion-role-runtime.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "b1eb5f040c0090319f26f7ab12c8da2f9ea3f133",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-notion-role-runtime.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/scc-gateway/notion-role-runtime.cjs",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-refresh",
+      "area": "security",
+      "priority": 95,
+      "path": "tools/scc-gateway/test-refresh-coordinator.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "f31dab0e0282f9063b9a10bdcea410383dd4392a",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-refresh-coordinator.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/scc-gateway/notion-refresh-coordinator.cjs",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-supabase-refresh",
+      "area": "crm",
+      "priority": 95,
+      "path": "tools/scc-gateway/test-supabase-refresh-adapter.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "1125f2323f29cb21f7adb62c4ce0990e60157a68",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-supabase-refresh-adapter.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/scc-gateway/oauth-supabase.cjs",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-capacity-255",
+      "area": "crm",
+      "priority": 90,
+      "path": "tools/tests/phase4-capacity-255-regression.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": "resolved_observation",
+      "originalBlob": "18367bf15e74a986e535a4dac8e12a0d359cf2c2",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/tests/phase4-capacity-255-regression.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/scc-data.js",
+          "status": "missing"
+        },
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/scc-capacity-estimates.js",
+          "status": "missing"
+        },
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/scc-plant-reconciliation.js",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-dashboard-ai-role",
+      "area": "dashboard",
+      "priority": 90,
+      "path": "tools/scc-gateway/test-ai-api-role.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "bf51b2d853546b56afe7e70eff99e8186df2d2fb",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-ai-api-role.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/ai.js",
+          "status": "different"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-factory-map",
+      "area": "dashboard",
+      "priority": 90,
+      "path": "tools/tests/scc-85-plant-dashboard.test.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": "resolved_observation",
+      "originalBlob": "a953febed8106c18d14303ecb0c4c0045c2c266e",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/tests/scc-85-plant-dashboard.test.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/scc-data.js",
+          "status": "missing"
+        },
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/scc-capacity-estimates.js",
+          "status": "missing"
+        },
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/scc-plant-reconciliation.js",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-worker-groq",
+      "area": "workers",
+      "priority": 90,
+      "path": "tools/scc-gateway/groq-worker-policy.test.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "3ecc8a39fd39f88714a58d83f0f8472f30720bff",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/groq-worker-policy.test.cjs.txt",
+      "dependencies": [],
+      "status": "adapted_test_candidate",
+      "reason": "Historical direct-provider metadata contract conflicts with central-only policy"
+    },
+    {
+      "id": "wide-worker-router",
+      "area": "workers",
+      "priority": 90,
+      "path": "tools/scc-gateway/router/test.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "fd3769d980c519890277ae6aea856a39e48decba",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/router/test.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/scc-gateway/router/index.cjs",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Legacy router expects direct provider routing; no restoration of old runtime"
+    },
+    {
+      "id": "wide-dashboard-panel",
+      "area": "dashboard",
+      "priority": 85,
+      "path": "tools/scc-gateway/test-ai-panel.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "43ef30d3c3de4dce17f8a66778fc468fc308aa5e",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-ai-panel.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/workspace.html",
+          "status": "missing"
+        },
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/ai-panel.js",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-map-pins",
+      "area": "dashboard",
+      "priority": 85,
+      "path": "tools/tests/scc-map-safe-11-pins.test.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": "resolved_observation",
+      "originalBlob": "7cc3266a469faf8617698cc2d12a37a7feb474b8",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/tests/scc-map-safe-11-pins.test.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/workspace.html",
+          "status": "missing"
+        },
+        {
+          "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/scc-data.js",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    },
+    {
+      "id": "wide-worker-gateway",
+      "area": "workers",
+      "priority": 85,
+      "path": "tools/scc-gateway/test-worker-gateway.cjs",
+      "presence": "missing",
+      "blob": null,
+      "priorState": null,
+      "originalBlob": "2f4c7fba8d880657e9f5de3f26e1d2cf7747c7aa",
+      "snapshot": "roadmap2/pr52-control-baseline/tools/scc-gateway/test-worker-gateway.cjs.txt",
+      "dependencies": [
+        {
+          "path": "tools/scc-gateway/worker-gateway.cjs",
+          "status": "missing"
+        },
+        {
+          "path": "tools/scc-gateway/worker-identity.json",
+          "status": "missing"
+        }
+      ],
+      "status": "dependency_or_contract_hold",
+      "reason": "Preserve exact historical test; dependencies or current contract not reconciled"
+    }
+  ],
+  "exactOriginals": 17,
+  "adaptedCandidates": 2,
+  "blockedDependencies": 15,
+  "productionChanged": false,
+  "modelCalls": 0,
+  "testsRerun": 0,
+  "notes": "All exact historical test blobs retained as inert .txt files. Two active candidates only; other 15 held until source and dependency reconciliation. Not claiming test success."
+}
