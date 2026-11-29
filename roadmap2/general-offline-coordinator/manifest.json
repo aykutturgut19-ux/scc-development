@@ -31,7 +31,7 @@
   "scope": "bounded offline audit only, no provider, arbitrary command, production, archive key or remote push",
   "priorBrowserRun": 46282418259,
   "schedulerCandidate": {
-    "sourceCommit": "68ca8c2f829a53af9b69ddbb977a4d80573611aa",
+    "sourceCommit": "d64592f8910275722566b9e0dfcbbc303e4424a8",
     "ledgerCommit": "85fa84cbaceb570cef905221d387d9328d2c0c49",
     "mode": "read_only_candidate",
     "modelDispatch": false,

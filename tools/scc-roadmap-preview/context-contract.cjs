@@ -14,3 +14,11 @@ function selftest(){
 }
 if(require.main===module)selftest();
 module.exports={handler};
+// MR3-01: candidate-only release boundary. No bundle is approved for publication.
+function assertReleaseBundle(name,bundle){
+ if(name!=='main-roadmap06-bundle.json')throw Error('release_bundle_not_allowlisted');
+ if(!bundle||typeof bundle!=='object'||!Array.isArray(bundle.files)||bundle.mr3ReleasePolicy?.status!=='candidate_only'||bundle.mr3ReleasePolicy?.requiresVercelProtection!==true)throw Error('release_contract_invalid');
+ // A bundle's own metadata cannot grant release permission. Approval remains outside this candidate.
+ throw Error('release_approval_required');
+}
+module.exports.assertReleaseBundle=assertReleaseBundle;

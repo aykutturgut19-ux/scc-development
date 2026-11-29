@@ -669,5 +669,56 @@
     "releaseApproved": false,
     "modelCalls": 0,
     "productionWrites": 0
+  },
+  "mr3Execution07": {
+    "base": "d64592f8910275722566b9e0dfcbbc303e4424a8",
+    "releaseGuard": {
+      "path": "tools/scc-roadmap-preview/context-contract.cjs",
+      "scope": "new guard function exercised separately in actual Node, not wired into external deployment tool",
+      "localNodeCases": 12
+    },
+    "ovhCli": {
+      "path": "tools/scc-gateway/cloudflare/ovh-real-task.mjs",
+      "blob": "ec72cce3282fb67d20696411a216b446c84d5ee3",
+      "localNodeCases": 5
+    },
+    "nodeVersion": "22.16.0",
+    "testBlob": "b9fa3f138c52a288e73ccd36e6210337fb388fd4",
+    "newNodeCases": 17,
+    "standby": [
+      {
+        "file": "main-source-bundle.json",
+        "oldBlob": "f8fc91779153b78347fe76d3b5c6c7259b323f63",
+        "retainedFiles": 11,
+        "deployableFiles": 0
+      },
+      {
+        "file": "deploy-bundle.json",
+        "oldBlob": "14e0e8d229435f9588c4d75f5267d0a1cb2f121e",
+        "retainedFiles": 4,
+        "deployableFiles": 0
+      }
+    ],
+    "bundle": {
+      "blob": "784d26b69df63fd4b558562b76e86691d97c2e86",
+      "v8Cases": 21,
+      "scope": "exact embedded API module, mocked crypto/Buffer and synthetic request/response, deny-only transport, not Node HTTP, authenticated read or Vercel protection",
+      "nodeRuntimeAccepted": false
+    },
+    "schedulerPin": {
+      "sourceCommit": "d64592f8910275722566b9e0dfcbbc303e4424a8",
+      "ledgerCommit": "85fa84cbaceb570cef905221d387d9328d2c0c49",
+      "mode": "read_only_candidate",
+      "modelDispatch": false,
+      "capacityDispatch": false,
+      "remoteWrites": false,
+      "requiresReviewForNewFindings": true
+    },
+    "schedulerFullCheckout": false,
+    "schedulerBlocker": "GitHub DNS failure in local runtime",
+    "externalReleaseConsumerVerified": false,
+    "releaseApproved": false,
+    "modelCalls": 0,
+    "productionWrites": 0
   }
 }
