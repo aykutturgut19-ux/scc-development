@@ -1,0 +1,776 @@
+{
+  "date": "2026-11-29",
+  "status": "pending_independent_source_verification",
+  "scope": "package06 closure; 128 findings from 24 sources; original database untouched",
+  "policy": "Do not treat these records as validated decision evidence until source text, unit, conditions and location match. This private audit manifest is not a live filter; other P04/P05/P06 records still require review.",
+  "records": [
+    {
+      "id": "027b0291-1749-4515-afa0-bdbf2e2d981f",
+      "source_id": "5483e760-b89b-4e8e-a543-60d55a33ed62",
+      "topic": "package06_closure_evidence_4",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "03eba10b-6a32-448d-9500-355f376e6ef5",
+      "source_id": "14981a99-3a90-4679-a0bd-1981f0f714f3",
+      "topic": "package06_close_2",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "06ad569e-61da-4420-b66b-666b442bb98a",
+      "source_id": "c3d24d9f-4d13-4f55-b8ee-0016d6f59d46",
+      "topic": "package06_closure_evidence_5",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "091e6b1e-a241-473c-b3cc-8020a5cd7954",
+      "source_id": "a5403e5e-4feb-40c2-84fc-6f01fb3e71a4",
+      "topic": "package06_closure_evidence_1",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "0bfbe8d8-31fb-4c03-838b-da91b9283891",
+      "source_id": "cda7ab3e-bbb1-4fef-9a99-859da9904d3b",
+      "topic": "package06_close_5",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "0dd64a7b-a0fa-4066-8596-d1587d97190b",
+      "source_id": "741f3226-4f72-4f35-a472-28ef3c694c05",
+      "topic": "package06_closure_evidence_4",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "10cbb913-3e80-4a62-9cf5-bc36ed898dfc",
+      "source_id": "0ee74b9b-2d4e-40de-8f4b-b9420fd7530b",
+      "topic": "package06_closure_evidence_3",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "111d0b8c-bffb-42de-aeca-0bb2eb7cee8c",
+      "source_id": "bcc45f04-b0fe-4966-885c-46071bef48e6",
+      "topic": "package06_closure_evidence_3",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "11f6edfb-4022-4e9a-a490-755cc1fcd946",
+      "source_id": "cda7ab3e-bbb1-4fef-9a99-859da9904d3b",
+      "topic": "package06_close_2",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "1a0a727c-f8f3-4068-9e94-2d0938ede7d3",
+      "source_id": "0dedc8f2-ef98-4bc9-96de-0a30f0a47cc4",
+      "topic": "package06_close_3",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "1a4a433d-1156-47f8-bd13-6e4f2a4361c0",
+      "source_id": "9706abef-9987-4fe6-8a44-4205afcfdfa7",
+      "topic": "package06_closure_paper_3",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "1ed8a0c5-3c05-4097-92cd-60b0cc8eede3",
+      "source_id": "d4bc1b3e-efed-4e68-a124-8ab7e949c978",
+      "topic": "package06_closure_paper_5",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "223e880a-4122-4daf-b1a8-482dc8cde299",
+      "source_id": "b64f1770-08a1-4e78-a040-1ac3ca71c239",
+      "topic": "package06_closure_evidence_1",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "23694b81-681e-4f55-92d1-baca64548705",
+      "source_id": "9ed819bd-4fa6-450e-858b-5673048811de",
+      "topic": "package06_close_4",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "23dc2d9c-0a25-46d1-bf7e-9d30bc459154",
+      "source_id": "36d5a905-9223-48b3-89fe-87edb09e819a",
+      "topic": "package06_closure_evidence_1",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "24d41828-bede-4976-819d-b2cf065516ae",
+      "source_id": "36d5a905-9223-48b3-89fe-87edb09e819a",
+      "topic": "package06_closure_evidence_4",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "2705a002-cf39-49d0-b0bc-701ed3d8c006",
+      "source_id": "a5403e5e-4feb-40c2-84fc-6f01fb3e71a4",
+      "topic": "package06_closure_evidence_5",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "2bb56dae-2673-4414-95ed-0bfaf687607e",
+      "source_id": "0ee74b9b-2d4e-40de-8f4b-b9420fd7530b",
+      "topic": "package06_closure_evidence_2",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "2f4c2233-c785-4cff-9ba2-9ac79687bc48",
+      "source_id": "944189a2-a98d-48f8-8448-7bec8df4658d",
+      "topic": "package06_closure_evidence_4",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "337d4b55-1565-4784-ba02-593f5dffeb35",
+      "source_id": "9ed819bd-4fa6-450e-858b-5673048811de",
+      "topic": "package06_close_6",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "338239a3-fd77-4362-bcd8-5504634998ba",
+      "source_id": "676d7944-11cc-46cd-a2ba-eca4492ce32f",
+      "topic": "package06_closure_paper_5",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "36c86b47-7823-4683-b06a-5d746e2ccc06",
+      "source_id": "c3d24d9f-4d13-4f55-b8ee-0016d6f59d46",
+      "topic": "package06_closure_evidence_2",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "3e043049-0abb-42e6-a610-6ceb8e702fd2",
+      "source_id": "cda7ab3e-bbb1-4fef-9a99-859da9904d3b",
+      "topic": "package06_close_6",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "40c6b19d-a6a6-4090-8067-fab33cfcc90f",
+      "source_id": "bcc45f04-b0fe-4966-885c-46071bef48e6",
+      "topic": "package06_closure_evidence_6",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "4173d0dd-5003-4601-a9ec-e5d8d1e2764d",
+      "source_id": "cda7ab3e-bbb1-4fef-9a99-859da9904d3b",
+      "topic": "package06_close_4",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "420d5989-6cd6-48e7-a71c-c834be0b69d3",
+      "source_id": "40b316c1-6c30-4229-8592-c4afd1f92ac7",
+      "topic": "package06_closure_paper_4",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "4253a8d9-9479-4afb-9a5e-7e3ccc9956ea",
+      "source_id": "676d7944-11cc-46cd-a2ba-eca4492ce32f",
+      "topic": "package06_closure_paper_2",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "42e415b2-15cb-4f6e-bf35-fc8aa55e3137",
+      "source_id": "36d5a905-9223-48b3-89fe-87edb09e819a",
+      "topic": "package06_closure_evidence_3",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "43659b5f-8078-473a-afd8-e249d6d8071e",
+      "source_id": "9706abef-9987-4fe6-8a44-4205afcfdfa7",
+      "topic": "package06_closure_paper_5",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "43e6053e-3cf5-4091-962e-f9fd802ab2ea",
+      "source_id": "5483e760-b89b-4e8e-a543-60d55a33ed62",
+      "topic": "package06_closure_evidence_2",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "4400bb31-0f65-49b2-82fd-fae44d2ff30a",
+      "source_id": "40b316c1-6c30-4229-8592-c4afd1f92ac7",
+      "topic": "package06_closure_paper_6",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "448b9d4d-0468-44e0-b7ec-1f36f63b2925",
+      "source_id": "a5403e5e-4feb-40c2-84fc-6f01fb3e71a4",
+      "topic": "package06_closure_evidence_2",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "46bda332-aa0e-49e0-9781-0379e03f7770",
+      "source_id": "14981a99-3a90-4679-a0bd-1981f0f714f3",
+      "topic": "package06_close_1",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "46c0eb4f-621a-4fbf-81b9-3317d99a64d0",
+      "source_id": "a5403e5e-4feb-40c2-84fc-6f01fb3e71a4",
+      "topic": "package06_closure_evidence_3",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "47b3a342-aaaf-424c-88a8-6a3cda54f700",
+      "source_id": "944189a2-a98d-48f8-8448-7bec8df4658d",
+      "topic": "package06_closure_evidence_2",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "48904b84-b6dd-4920-aa3e-b437f56eca8a",
+      "source_id": "644543fe-57a1-4753-91e0-2887b4b9a2c2",
+      "topic": "package06_closure_paper_5",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "4ab5c800-8ccd-4e43-bbb6-4b9fe58fab50",
+      "source_id": "c7c69009-9b91-4f56-9963-af50e48c61c0",
+      "topic": "package06_closure_paper_6",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "4ae3cdc0-6619-493a-ae88-e81055048490",
+      "source_id": "0dedc8f2-ef98-4bc9-96de-0a30f0a47cc4",
+      "topic": "package06_close_1",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "4dd76e35-9c74-4dda-8d67-c90625fc02b8",
+      "source_id": "944189a2-a98d-48f8-8448-7bec8df4658d",
+      "topic": "package06_closure_evidence_3",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "53e38546-9d5b-4e21-8055-fa456d474f21",
+      "source_id": "d4bc1b3e-efed-4e68-a124-8ab7e949c978",
+      "topic": "package06_closure_paper_6",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "53eac29b-e5b5-4932-aa78-d541ba73d7ed",
+      "source_id": "9706abef-9987-4fe6-8a44-4205afcfdfa7",
+      "topic": "package06_closure_paper_7",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "58dada4d-3d8f-4e3a-a8fa-2c967c550be3",
+      "source_id": "0dedc8f2-ef98-4bc9-96de-0a30f0a47cc4",
+      "topic": "package06_close_2",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "5b00c54a-e492-4528-9117-82c1aa009198",
+      "source_id": "ed452ccf-cab8-481e-b643-d28849a7c694",
+      "topic": "package06_close_2",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "5e114397-405b-40e9-a517-7fa69f5faff8",
+      "source_id": "9706abef-9987-4fe6-8a44-4205afcfdfa7",
+      "topic": "package06_closure_paper_8",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "5f47ee5d-ccd3-440e-a787-2121766756ff",
+      "source_id": "ed452ccf-cab8-481e-b643-d28849a7c694",
+      "topic": "package06_close_1",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "5fc0ac0e-5e1d-40a4-8156-c7f0625c4c0a",
+      "source_id": "c7c69009-9b91-4f56-9963-af50e48c61c0",
+      "topic": "package06_closure_paper_2",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "60748cfb-ddce-416a-b012-6aec3ffc469b",
+      "source_id": "9706abef-9987-4fe6-8a44-4205afcfdfa7",
+      "topic": "package06_closure_paper_4",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "622e572c-fec2-443a-831d-4d70caf54424",
+      "source_id": "c7c69009-9b91-4f56-9963-af50e48c61c0",
+      "topic": "package06_closure_paper_3",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "6707bdd5-b103-4671-b456-ad779b02118e",
+      "source_id": "d4bc1b3e-efed-4e68-a124-8ab7e949c978",
+      "topic": "package06_closure_paper_3",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "6750f46b-b32d-45b2-8b75-d5ed623808ee",
+      "source_id": "9706abef-9987-4fe6-8a44-4205afcfdfa7",
+      "topic": "package06_closure_paper_2",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "677a4a68-3197-4023-b827-e1f443414f32",
+      "source_id": "944189a2-a98d-48f8-8448-7bec8df4658d",
+      "topic": "package06_closure_evidence_5",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "67ee4175-2c16-4e7a-9035-e8fcd5475727",
+      "source_id": "9706abef-9987-4fe6-8a44-4205afcfdfa7",
+      "topic": "package06_closure_paper_1",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "6a9ddbfd-6b39-4080-a98f-e88119dc06ec",
+      "source_id": "cda7ab3e-bbb1-4fef-9a99-859da9904d3b",
+      "topic": "package06_close_3",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "6d43290b-48a4-4d05-88a0-29c61863fcb0",
+      "source_id": "d4bc1b3e-efed-4e68-a124-8ab7e949c978",
+      "topic": "package06_closure_paper_2",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "6daae7f5-d1a0-4150-a621-6c50d8136d9b",
+      "source_id": "644543fe-57a1-4753-91e0-2887b4b9a2c2",
+      "topic": "package06_closure_paper_4",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "6ea5fe58-ad39-4125-ae12-b163f232c59e",
+      "source_id": "b64f1770-08a1-4e78-a040-1ac3ca71c239",
+      "topic": "package06_closure_evidence_4",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "71759230-764a-4c17-9071-276dc4c12623",
+      "source_id": "8027f370-8816-40ca-8a7d-d9e15c4eac61",
+      "topic": "package06_closure_evidence_5",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "728965d9-fcdb-4102-84bf-463ac4336a60",
+      "source_id": "8027f370-8816-40ca-8a7d-d9e15c4eac61",
+      "topic": "package06_closure_evidence_2",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "72fcddf1-1768-44e2-8322-e82b36486602",
+      "source_id": "8027f370-8816-40ca-8a7d-d9e15c4eac61",
+      "topic": "package06_closure_evidence_3",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "770a4cb2-509b-467c-8303-12de231b302a",
+      "source_id": "14981a99-3a90-4679-a0bd-1981f0f714f3",
+      "topic": "package06_close_4",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "80a60d11-d1f0-4a0c-bb9c-eac9e30f6573",
+      "source_id": "bf62763b-8dee-4e41-a81e-c91194cf5a5f",
+      "topic": "package06_closure_evidence_3",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "81d32369-aadb-4c3d-8f22-89477e77010e",
+      "source_id": "9ed819bd-4fa6-450e-858b-5673048811de",
+      "topic": "package06_close_1",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "856ec545-4a4e-4b7c-9857-4778512fbfe9",
+      "source_id": "5e643cd8-b495-42f1-8d5d-5b5785b4899f",
+      "topic": "package06_close_3",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "8616e65f-b107-4ded-a4f5-678df5977c0b",
+      "source_id": "ed452ccf-cab8-481e-b643-d28849a7c694",
+      "topic": "package06_close_4",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "86238333-a7fa-4288-a968-f5c8977fccf0",
+      "source_id": "40b316c1-6c30-4229-8592-c4afd1f92ac7",
+      "topic": "package06_closure_paper_8",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "8aec4459-fa5b-4cb0-b949-0e5b0e2a28cf",
+      "source_id": "cda7ab3e-bbb1-4fef-9a99-859da9904d3b",
+      "topic": "package06_close_1",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "8c880dc7-e33b-456b-804f-268d48f2d527",
+      "source_id": "14981a99-3a90-4679-a0bd-1981f0f714f3",
+      "topic": "package06_close_3",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "8e36cfc9-399f-43c8-8bef-b446c62f3025",
+      "source_id": "676d7944-11cc-46cd-a2ba-eca4492ce32f",
+      "topic": "package06_closure_paper_1",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "917e8cbd-d56e-428c-bd83-c53b05891a20",
+      "source_id": "40b316c1-6c30-4229-8592-c4afd1f92ac7",
+      "topic": "package06_closure_paper_3",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "981b02d5-9fd3-4b99-816d-05570d85601f",
+      "source_id": "36d5a905-9223-48b3-89fe-87edb09e819a",
+      "topic": "package06_closure_evidence_5",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "98c5012c-a638-4b07-9bde-6a93d87fb796",
+      "source_id": "594e0cb1-85ae-4f46-9a28-2e2cf13ae430",
+      "topic": "package06_closure_evidence_1",
+      "evidence_level": "review_reported"
+    },
+    {
+      "id": "9b1dbca6-bdbb-402d-996f-9db1a4aa50cd",
+      "source_id": "bcc45f04-b0fe-4966-885c-46071bef48e6",
+      "topic": "package06_closure_evidence_1",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "9c601d47-4cba-44d2-9883-fb0a241f92b9",
+      "source_id": "594e0cb1-85ae-4f46-9a28-2e2cf13ae430",
+      "topic": "package06_closure_evidence_3",
+      "evidence_level": "review_reported"
+    },
+    {
+      "id": "9c99347e-928f-4ce4-9bd9-975590350b8b",
+      "source_id": "5e643cd8-b495-42f1-8d5d-5b5785b4899f",
+      "topic": "package06_close_4",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "9dfc08f5-b301-4b50-80dd-b6d28750402c",
+      "source_id": "bcc45f04-b0fe-4966-885c-46071bef48e6",
+      "topic": "package06_closure_evidence_2",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "9e07cabc-165a-4e94-b806-e2dd0b5e63ee",
+      "source_id": "b64f1770-08a1-4e78-a040-1ac3ca71c239",
+      "topic": "package06_closure_evidence_3",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "9e890dbf-b6a6-4427-ad56-eeed226e226f",
+      "source_id": "40b316c1-6c30-4229-8592-c4afd1f92ac7",
+      "topic": "package06_closure_paper_1",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "a067ba87-b5f5-4431-b5f0-d7526329705e",
+      "source_id": "a5403e5e-4feb-40c2-84fc-6f01fb3e71a4",
+      "topic": "package06_closure_evidence_4",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "a133613b-5311-491a-a370-67c67dcb39db",
+      "source_id": "741f3226-4f72-4f35-a472-28ef3c694c05",
+      "topic": "package06_closure_evidence_1",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "a1740aed-d4c3-4991-8778-6c64df0075a1",
+      "source_id": "9ed819bd-4fa6-450e-858b-5673048811de",
+      "topic": "package06_close_2",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "a86e2af3-f286-4944-a1ab-44972f31a310",
+      "source_id": "36d5a905-9223-48b3-89fe-87edb09e819a",
+      "topic": "package06_closure_evidence_6",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "aa2e9341-4dbb-409b-a76c-18901ad7eafa",
+      "source_id": "741f3226-4f72-4f35-a472-28ef3c694c05",
+      "topic": "package06_closure_evidence_2",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "aca81ab5-b157-485b-a8b9-86870d4796a7",
+      "source_id": "644543fe-57a1-4753-91e0-2887b4b9a2c2",
+      "topic": "package06_closure_paper_3",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "ad20c28c-efbb-4abd-a9c1-d497e58b8d5c",
+      "source_id": "9ed819bd-4fa6-450e-858b-5673048811de",
+      "topic": "package06_close_3",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "b0260536-c6b7-4441-b3d3-fbc4cd0837fd",
+      "source_id": "644543fe-57a1-4753-91e0-2887b4b9a2c2",
+      "topic": "package06_closure_paper_1",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "b159f8ce-ecc4-4e68-80f5-197e3fb0b840",
+      "source_id": "8027f370-8816-40ca-8a7d-d9e15c4eac61",
+      "topic": "package06_closure_evidence_1",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "b6545e47-8e7a-4d2f-81b2-8a765ef72e29",
+      "source_id": "c3d24d9f-4d13-4f55-b8ee-0016d6f59d46",
+      "topic": "package06_closure_evidence_3",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "b76fe21a-fea7-4ad3-9110-b77d1ea09741",
+      "source_id": "c7c69009-9b91-4f56-9963-af50e48c61c0",
+      "topic": "package06_closure_paper_1",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "b7f84ce6-839a-4a17-89a1-f02575850e1b",
+      "source_id": "644543fe-57a1-4753-91e0-2887b4b9a2c2",
+      "topic": "package06_closure_paper_2",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "b9921e72-4a53-41bd-8c50-ee11a0c0053a",
+      "source_id": "40b316c1-6c30-4229-8592-c4afd1f92ac7",
+      "topic": "package06_closure_paper_7",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "ba0d8e30-fd97-4622-8917-303e83f347dd",
+      "source_id": "c7c69009-9b91-4f56-9963-af50e48c61c0",
+      "topic": "package06_closure_paper_4",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "bafe5600-31ed-4f03-a4ca-dd0115152d9e",
+      "source_id": "40b316c1-6c30-4229-8592-c4afd1f92ac7",
+      "topic": "package06_closure_paper_2",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "bc63959e-fda0-42f2-b2ff-f10c84df8dc4",
+      "source_id": "0dedc8f2-ef98-4bc9-96de-0a30f0a47cc4",
+      "topic": "package06_close_4",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "bfe001ef-3454-4932-acd1-a568af96c953",
+      "source_id": "36d5a905-9223-48b3-89fe-87edb09e819a",
+      "topic": "package06_closure_evidence_2",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "c3892f5d-60f7-46b9-ae9c-153d9792407d",
+      "source_id": "9ed819bd-4fa6-450e-858b-5673048811de",
+      "topic": "package06_close_5",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "c83dcc29-3ef6-43a3-8b15-5e482a8ca1f6",
+      "source_id": "d4bc1b3e-efed-4e68-a124-8ab7e949c978",
+      "topic": "package06_closure_paper_1",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "c8d8eb5c-ee4d-4b08-9acf-4db882cf25b1",
+      "source_id": "14981a99-3a90-4679-a0bd-1981f0f714f3",
+      "topic": "package06_close_5",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "cc155c73-d5f3-4fd3-b28b-838e9cb199dd",
+      "source_id": "bcc45f04-b0fe-4966-885c-46071bef48e6",
+      "topic": "package06_closure_evidence_5",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "d13ae7b8-7d0b-4255-9444-7adc1f4e74ce",
+      "source_id": "0dedc8f2-ef98-4bc9-96de-0a30f0a47cc4",
+      "topic": "package06_close_5",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "d1d3ac0e-2d10-4de7-bf58-13a554d64bc5",
+      "source_id": "676d7944-11cc-46cd-a2ba-eca4492ce32f",
+      "topic": "package06_closure_paper_3",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "d2e41980-e530-47a4-84b5-be39dd27801e",
+      "source_id": "644543fe-57a1-4753-91e0-2887b4b9a2c2",
+      "topic": "package06_closure_paper_6",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "d6a49164-7e97-45ec-ac7e-b1c5f6c384b1",
+      "source_id": "8027f370-8816-40ca-8a7d-d9e15c4eac61",
+      "topic": "package06_closure_evidence_4",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "d6dfbc44-5270-4b27-b5b9-b28408945084",
+      "source_id": "594e0cb1-85ae-4f46-9a28-2e2cf13ae430",
+      "topic": "package06_closure_evidence_4",
+      "evidence_level": "review_reported"
+    },
+    {
+      "id": "d7af369f-e189-470b-9463-1bcc1806d498",
+      "source_id": "bf62763b-8dee-4e41-a81e-c91194cf5a5f",
+      "topic": "package06_closure_evidence_1",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "d96a7d2a-c73e-49f8-8e15-359404ff8726",
+      "source_id": "ed452ccf-cab8-481e-b643-d28849a7c694",
+      "topic": "package06_close_3",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "dd641bca-654c-423b-a2b5-ed1f1a3de2ec",
+      "source_id": "594e0cb1-85ae-4f46-9a28-2e2cf13ae430",
+      "topic": "package06_closure_evidence_2",
+      "evidence_level": "review_reported"
+    },
+    {
+      "id": "de793121-f934-48a1-8146-b8847eb91b69",
+      "source_id": "5483e760-b89b-4e8e-a543-60d55a33ed62",
+      "topic": "package06_closure_evidence_1",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "e0387d34-7374-4afb-91c3-95887fdfcdd1",
+      "source_id": "0dedc8f2-ef98-4bc9-96de-0a30f0a47cc4",
+      "topic": "package06_close_6",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "e2170be6-3e38-475b-8d26-375583bcdf75",
+      "source_id": "644543fe-57a1-4753-91e0-2887b4b9a2c2",
+      "topic": "package06_closure_paper_8",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "e2352544-3a61-455d-b3d9-7a8ea05be62b",
+      "source_id": "d4bc1b3e-efed-4e68-a124-8ab7e949c978",
+      "topic": "package06_closure_paper_4",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "e298d4c7-735b-4634-b649-2094b0620fc5",
+      "source_id": "0ee74b9b-2d4e-40de-8f4b-b9420fd7530b",
+      "topic": "package06_closure_evidence_1",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "e4439978-d0a6-4621-ac4d-934739671711",
+      "source_id": "944189a2-a98d-48f8-8448-7bec8df4658d",
+      "topic": "package06_closure_evidence_1",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "e9c4f396-1623-4e1f-a324-5e5177855dab",
+      "source_id": "bf62763b-8dee-4e41-a81e-c91194cf5a5f",
+      "topic": "package06_closure_evidence_2",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "ed7d2bf4-2f71-49ca-b396-165b9d87d536",
+      "source_id": "bcc45f04-b0fe-4966-885c-46071bef48e6",
+      "topic": "package06_closure_evidence_4",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "f0aacc41-3894-409a-b075-ab863fc15a80",
+      "source_id": "594e0cb1-85ae-4f46-9a28-2e2cf13ae430",
+      "topic": "package06_closure_evidence_5",
+      "evidence_level": "review_reported"
+    },
+    {
+      "id": "f104c957-e053-4235-aa57-2610f322fbd5",
+      "source_id": "c3d24d9f-4d13-4f55-b8ee-0016d6f59d46",
+      "topic": "package06_closure_evidence_1",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "f2b14ee9-d051-40cd-8eb1-b3e5c374f933",
+      "source_id": "741f3226-4f72-4f35-a472-28ef3c694c05",
+      "topic": "package06_closure_evidence_3",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "f2f9c317-df03-423a-a86d-9590813cd50f",
+      "source_id": "676d7944-11cc-46cd-a2ba-eca4492ce32f",
+      "topic": "package06_closure_paper_4",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "f30e9248-ecf9-4695-9978-40432c2cabd3",
+      "source_id": "b64f1770-08a1-4e78-a040-1ac3ca71c239",
+      "topic": "package06_closure_evidence_2",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "f3bd0b0d-0706-4077-9351-937b8031b215",
+      "source_id": "5483e760-b89b-4e8e-a543-60d55a33ed62",
+      "topic": "package06_closure_evidence_3",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "f45c7f3c-7249-426f-82f9-ad9a4a41fd4d",
+      "source_id": "0ee74b9b-2d4e-40de-8f4b-b9420fd7530b",
+      "topic": "package06_closure_evidence_4",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "f82f469d-e928-4122-b2e5-e5cf5213a282",
+      "source_id": "644543fe-57a1-4753-91e0-2887b4b9a2c2",
+      "topic": "package06_closure_paper_7",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "f9aacd44-9d01-4483-b88a-b7f82222b408",
+      "source_id": "c3d24d9f-4d13-4f55-b8ee-0016d6f59d46",
+      "topic": "package06_closure_evidence_4",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "fb11e8da-447c-4eb1-9ea9-56301b982504",
+      "source_id": "9706abef-9987-4fe6-8a44-4205afcfdfa7",
+      "topic": "package06_closure_paper_6",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "fb3394eb-003a-4f89-a2f4-ffd1547b4226",
+      "source_id": "c7c69009-9b91-4f56-9963-af50e48c61c0",
+      "topic": "package06_closure_paper_5",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "fbbc14bb-1deb-4cb6-b3c8-05df759c6018",
+      "source_id": "5e643cd8-b495-42f1-8d5d-5b5785b4899f",
+      "topic": "package06_close_2",
+      "evidence_level": "patent_reported"
+    },
+    {
+      "id": "fd9871d9-726b-4f91-a4a5-36a6a06d010d",
+      "source_id": "40b316c1-6c30-4229-8592-c4afd1f92ac7",
+      "topic": "package06_closure_paper_5",
+      "evidence_level": "peer_reviewed_reported"
+    },
+    {
+      "id": "fe6072bc-4a43-4b87-9929-ff0b9b344c5a",
+      "source_id": "5e643cd8-b495-42f1-8d5d-5b5785b4899f",
+      "topic": "package06_close_1",
+      "evidence_level": "patent_reported"
+    }
+  ]
+}
