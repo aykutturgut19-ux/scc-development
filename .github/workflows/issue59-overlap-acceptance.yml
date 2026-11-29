@@ -1,0 +1,18 @@
+name: Issue 59 overlapping PostgreSQL lease acceptance
+on:
+  push:
+    branches: [development/issue59-worker-integration-20261129]
+    paths: ['.github/workflows/issue59-overlap-acceptance.yml','tools/ecosystem/mcp/issue59-overlap-acceptance.sh']
+permissions:
+  contents: read
+jobs:
+  overlap:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Disposable local database, existing SQL only
+        run: bash tools/ecosystem/mcp/issue59-overlap-acceptance.sh
