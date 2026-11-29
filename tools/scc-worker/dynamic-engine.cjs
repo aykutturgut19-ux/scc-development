@@ -13,6 +13,19 @@ const save=(p,x)=>fs.writeFileSync(p,JSON.stringify(x,null,2)+'\n');
 function checkPolicy(l){assert.equal(l.version,1);assert.equal(l.policy.production,false);assert.equal(l.policy.paidFallback,false);assert.equal(l.policy.maxTasksPerRun,1);assert.equal(l.policy.maxAttempts,2);assert(l.tasks&&Array.isArray(l.history));}
 async function probe(file,id){
  const r=get(id),abs=path.resolve(file);
+ // New central-only policy is evaluated without network credentials or a usable model dispatch list.
+ // Legacy regression rules below remain available for the historical known-source fixtures.
+ const source=fs.readFileSync(abs,'utf8');
+ if(source.includes('const CENTRAL_ONLY=true;')){
+  delete require.cache[abs];
+  try{const p=require(abs);if(p.CENTRAL_ONLY!==true)return false;
+   const rows=id==='groq-null-model-record'?[null,{id:'openai/gpt-oss-20b'}]:[{id:'openai/gpt-oss-20b'}];
+   const v=await p.preflight({},async()=>({scope:'offline_fixture',modelCalls:0,data:rows}));
+   if(JSON.stringify(v.models)!=='["groq/openai/gpt-oss-20b"]'||v.dispatchAllowed!==false||v.modelCalls!==0)return false;
+   const child=spawnSync(process.execPath,[abs,'--models'],{env:{},encoding:'utf8',timeout:5000});
+   return child.status!==0&&!child.stdout.trim()&&child.stderr.includes('central_gateway_required');
+  }catch{return false}
+ }
  if(id==='groq-dispatch-available-models'){
   const d=fs.mkdtempSync(path.join(os.tmpdir(),'scc-scan-'));
   try{
