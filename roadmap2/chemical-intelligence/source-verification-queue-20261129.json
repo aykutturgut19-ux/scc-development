@@ -99,10 +99,18 @@
       "source_id": "bcc45f04-b0fe-4966-885c-46071bef48e6",
       "topic": "package06_closure_evidence_3",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352710225000944"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352710225000944",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://snu.elsevierpure.com/en/publications/impact-of-triethanolamine-on-grinding-and-hydration-performance-o/",
+      "audit_note": "University abstract supports both strength ages and lower porosity."
     },
     {
       "id": "11f6edfb-4022-4e9a-a490-755cc1fcd946",
@@ -160,10 +168,18 @@
       "source_id": "b64f1770-08a1-4e78-a040-1ac3ca71c239",
       "topic": "package06_closure_evidence_1",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061825034294"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061825034294",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://avesis.uludag.edu.tr/yayin/8dbf423c-2ccb-43f7-bf84-eeaa8f97e25d/synthesis-characterization-and-efficiency-evaluation-of-next-generation-grinding-aids-modified-with-organic-acids",
+      "audit_note": "University abstract confirms nine derivatives and three acid chain lengths."
     },
     {
       "id": "23694b81-681e-4f55-92d1-baca64548705",
@@ -182,10 +198,18 @@
       "source_id": "36d5a905-9223-48b3-89fe-87edb09e819a",
       "topic": "package06_closure_evidence_1",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061820327124"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061820327124",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0950061820327124",
+      "audit_note": "Indexed text confirms three reported dosages and no-aid control."
     },
     {
       "id": "24d41828-bede-4976-819d-b2cf065516ae",
@@ -232,30 +256,54 @@
       "source_id": "944189a2-a98d-48f8-8448-7bec8df4658d",
       "topic": "package06_closure_evidence_4",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.tandfonline.com/doi/full/10.1080/21650373.2026.2721608"
+      "source_url": "https://www.tandfonline.com/doi/full/10.1080/21650373.2026.2721608",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.tandfonline.com/doi/full/10.1080/21650373.2026.2721608",
+      "audit_note": "Indexed abstract supports 0.1 wt% and 28-day strength."
     },
     {
       "id": "337d4b55-1565-4784-ba02-593f5dffeb35",
       "source_id": "9ed819bd-4fa6-450e-858b-5673048811de",
       "topic": "package06_close_6",
       "evidence_level": "patent_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/US20260146002A1/en"
+      "source_url": "https://patents.google.com/patent/US20260146002A1/en",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://patents.google.com/patent/US20260146002A1/en",
+      "audit_note": "Indexed patent description supports post-grinding limestone and preference against carbonation; patent teaching only."
     },
     {
       "id": "338239a3-fd77-4362-bcd8-5504634998ba",
       "source_id": "676d7944-11cc-46cd-a2ba-eca4492ce32f",
       "topic": "package06_closure_paper_5",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352710224007824"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352710224007824",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.sciencedirect.com/science/article/abs/pii/S2352710224007824",
+      "audit_note": "Indexed abstract supports lower C-S-H/AFm and strength with chemical admixture route."
     },
     {
       "id": "36c86b47-7823-4683-b06a-5d746e2ccc06",
@@ -290,10 +338,18 @@
       "source_id": "bcc45f04-b0fe-4966-885c-46071bef48e6",
       "topic": "package06_closure_evidence_6",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352710225000944"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352710225000944",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://snu.elsevierpure.com/en/publications/impact-of-triethanolamine-on-grinding-and-hydration-performance-o/",
+      "audit_note": "Later clinker phase reactions and C-S-H/AFm increase."
     },
     {
       "id": "4173d0dd-5003-4601-a9ec-e5d8d1e2764d",
@@ -316,20 +372,36 @@
       "source_id": "40b316c1-6c30-4229-8592-c4afd1f92ac7",
       "topic": "package06_closure_paper_4",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352492821003780"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352492821003780",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S2352492821003780",
+      "audit_note": "Indexed text supports increased monosulfoaluminate/ettringite ratio."
     },
     {
       "id": "4253a8d9-9479-4afb-9a5e-7e3ccc9956ea",
       "source_id": "676d7944-11cc-46cd-a2ba-eca4492ce32f",
       "topic": "package06_closure_paper_2",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352710224007824"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352710224007824",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.sciencedirect.com/science/article/abs/pii/S2352710224007824",
+      "audit_note": "Indexed abstract supports delayed C3S reaction."
     },
     {
       "id": "42e415b2-15cb-4f6e-bf35-fc8aa55e3137",
@@ -403,7 +475,13 @@
       "verification_status": "pending_source_verification",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/US20220127193A1/en"
+      "source_url": "https://patents.google.com/patent/US20220127193A1/en",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "audit_note": "Exact range, claim number or measurement context not established; direct patent pages unavailable or excerpt insufficient. Keep pending."
     },
     {
       "id": "46c0eb4f-621a-4fbf-81b9-3317d99a64d0",
@@ -426,10 +504,18 @@
       "source_id": "944189a2-a98d-48f8-8448-7bec8df4658d",
       "topic": "package06_closure_evidence_2",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.tandfonline.com/doi/full/10.1080/21650373.2026.2721608"
+      "source_url": "https://www.tandfonline.com/doi/full/10.1080/21650373.2026.2721608",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.tandfonline.com/doi/full/10.1080/21650373.2026.2721608",
+      "audit_note": "DEIPA higher grinding efficiency at equal dosage."
     },
     {
       "id": "48904b84-b6dd-4920-aa3e-b437f56eca8a",
@@ -472,10 +558,18 @@
       "source_id": "944189a2-a98d-48f8-8448-7bec8df4658d",
       "topic": "package06_closure_evidence_3",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.tandfonline.com/doi/full/10.1080/21650373.2026.2721608"
+      "source_url": "https://www.tandfonline.com/doi/full/10.1080/21650373.2026.2721608",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.tandfonline.com/doi/full/10.1080/21650373.2026.2721608",
+      "audit_note": "Silicate retardation and aluminate enhancement; type/dose dependent."
     },
     {
       "id": "53e38546-9d5b-4e21-8055-fa456d474f21",
@@ -618,10 +712,18 @@
       "source_id": "944189a2-a98d-48f8-8448-7bec8df4658d",
       "topic": "package06_closure_evidence_5",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.tandfonline.com/doi/full/10.1080/21650373.2026.2721608"
+      "source_url": "https://www.tandfonline.com/doi/full/10.1080/21650373.2026.2721608",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.tandfonline.com/doi/full/10.1080/21650373.2026.2721608",
+      "audit_note": "TEA chemical activation vs DEIPA physical effect supported."
     },
     {
       "id": "67ee4175-2c16-4e7a-9035-e8fcd5475727",
@@ -655,20 +757,36 @@
       "source_id": "d4bc1b3e-efed-4e68-a124-8ab7e949c978",
       "topic": "package06_closure_paper_2",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0927775726009386"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0927775726009386",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0927775726009386",
+      "audit_note": "Indexed abstract supports C2S uniformity with little mean size change."
     },
     {
       "id": "6daae7f5-d1a0-4150-a621-6c50d8136d9b",
       "source_id": "644543fe-57a1-4753-91e0-2887b4b9a2c2",
       "topic": "package06_closure_paper_4",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061816316117"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061816316117",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0950061816316117",
+      "audit_note": "Indexed text supports shorter grinding for PCE-type aid; exact blank comparison not checked."
     },
     {
       "id": "6ea5fe58-ad39-4125-ae12-b163f232c59e",
@@ -686,10 +804,18 @@
       "source_id": "8027f370-8816-40ca-8a7d-d9e15c4eac61",
       "topic": "package06_closure_evidence_5",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0008884614000957"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0008884614000957",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0008884614000957",
+      "audit_note": "Indexed text supports agglomerate dispersion and ASTM C465 discussion; fixed-Blaine detail not inspected."
     },
     {
       "id": "728965d9-fcdb-4102-84bf-463ac4336a60",
@@ -720,10 +846,18 @@
       "source_id": "14981a99-3a90-4679-a0bd-1981f0f714f3",
       "topic": "package06_close_4",
       "evidence_level": "patent_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/US20220127193A1/en"
+      "source_url": "https://patents.google.com/patent/US20220127193A1/en",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://zkg.de/en/artikel/zkg_Moisture_management_in_vertical_roller_mills-3827828.html",
+      "audit_note": "Patent digest confirms airflow, temperature and material feed adjustments; no independent field validation."
     },
     {
       "id": "80a60d11-d1f0-4a0c-bb9c-eac9e30f6573",
@@ -744,7 +878,13 @@
       "verification_status": "pending_source_verification",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/US20260146002A1/en"
+      "source_url": "https://patents.google.com/patent/US20260146002A1/en",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "audit_note": "Exact range, claim number or measurement context not established; direct patent pages unavailable or excerpt insufficient. Keep pending."
     },
     {
       "id": "856ec545-4a4e-4b7c-9857-4778512fbfe9",
@@ -754,7 +894,13 @@
       "verification_status": "pending_source_verification",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/CN114230217A/en"
+      "source_url": "https://patents.google.com/patent/CN114230217A/en",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "audit_note": "Exact range, claim number or measurement context not established; direct patent pages unavailable or excerpt insufficient. Keep pending."
     },
     {
       "id": "8616e65f-b107-4ded-a4f5-678df5977c0b",
@@ -776,10 +922,18 @@
       "source_id": "40b316c1-6c30-4229-8592-c4afd1f92ac7",
       "topic": "package06_closure_paper_8",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352492821003780"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352492821003780",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S2352492821003780",
+      "audit_note": "TEA extends early induction period; dose-specific curves not inspected."
     },
     {
       "id": "8aec4459-fa5b-4cb0-b949-0e5b0e2a28cf",
@@ -861,20 +1015,36 @@
       "source_id": "bcc45f04-b0fe-4966-885c-46071bef48e6",
       "topic": "package06_closure_evidence_1",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352710225000944"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352710225000944",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://snu.elsevierpure.com/en/publications/impact-of-triethanolamine-on-grinding-and-hydration-performance-o/",
+      "audit_note": "Smaller treated slag particles, modest aggregation."
     },
     {
       "id": "9c601d47-4cba-44d2-9883-fb0a241f92b9",
       "source_id": "594e0cb1-85ae-4f46-9a28-2e2cf13ae430",
       "topic": "package06_closure_evidence_3",
       "evidence_level": "review_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://onlinelibrary.wiley.com/doi/10.1155/2023/6697842"
+      "source_url": "https://onlinelibrary.wiley.com/doi/10.1155/2023/6697842",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://ir-library.ku.ac.ke/server/api/core/bitstreams/0e88c44e-794c-44e8-aa99-895457e80786/content",
+      "audit_note": "Indexed review identifies alite/belite crystal size as a factor; direction not inspected."
     },
     {
       "id": "9c99347e-928f-4ce4-9bd9-975590350b8b",
@@ -893,30 +1063,54 @@
       "source_id": "bcc45f04-b0fe-4966-885c-46071bef48e6",
       "topic": "package06_closure_evidence_2",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352710225000944"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352710225000944",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://snu.elsevierpure.com/en/publications/impact-of-triethanolamine-on-grinding-and-hydration-performance-o/",
+      "audit_note": "Finer treated slag enriched in portlandite, lower ferrite/calcite."
     },
     {
       "id": "9e07cabc-165a-4e94-b806-e2dd0b5e63ee",
       "source_id": "b64f1770-08a1-4e78-a040-1ac3ca71c239",
       "topic": "package06_closure_evidence_3",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061825034294"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061825034294",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://avesis.uludag.edu.tr/yayin/8dbf423c-2ccb-43f7-bf84-eeaa8f97e25d/synthesis-characterization-and-efficiency-evaluation-of-next-generation-grinding-aids-modified-with-organic-acids",
+      "audit_note": "Theoretical Ca adsorption and experimental zeta comparison supported; higher electronegativity not checked."
     },
     {
       "id": "9e890dbf-b6a6-4427-ad56-eeed226e226f",
       "source_id": "40b316c1-6c30-4229-8592-c4afd1f92ac7",
       "topic": "package06_closure_paper_1",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352492821003780"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352492821003780",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S2352492821003780",
+      "audit_note": "Indexed highlights report 0.02%; 200 g/t conditional on unverified cement mass basis."
     },
     {
       "id": "a067ba87-b5f5-4431-b5f0-d7526329705e",
@@ -939,10 +1133,18 @@
       "source_id": "741f3226-4f72-4f35-a472-28ef3c694c05",
       "topic": "package06_closure_evidence_1",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://dspace.lib.ntua.gr/xmlui/handle/123456789/19424?show=full"
+      "source_url": "https://dspace.lib.ntua.gr/xmlui/handle/123456789/19424?show=full",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://dspace.lib.ntua.gr/xmlui/handle/123456789/19424?show=full",
+      "audit_note": "Repository indexed abstract supports FTIR and GC/MS characterization."
     },
     {
       "id": "a1740aed-d4c3-4991-8778-6c64df0075a1",
@@ -998,7 +1200,13 @@
       "verification_status": "pending_source_verification",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/US20260146002A1/en"
+      "source_url": "https://patents.google.com/patent/US20260146002A1/en",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "audit_note": "Exact range, claim number or measurement context not established; direct patent pages unavailable or excerpt insufficient. Keep pending."
     },
     {
       "id": "b0260536-c6b7-4441-b3d3-fbc4cd0837fd",
@@ -1052,10 +1260,18 @@
       "source_id": "644543fe-57a1-4753-91e0-2887b4b9a2c2",
       "topic": "package06_closure_paper_2",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061816316117"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061816316117",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0950061816316117",
+      "audit_note": "GPC characterization supported."
     },
     {
       "id": "b9921e72-4a53-41bd-8c50-ee11a0c0053a",
@@ -1101,57 +1317,103 @@
       "verification_status": "pending_source_verification",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/CA3226592A1/en"
+      "source_url": "https://patents.google.com/patent/CA3226592A1/en",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "audit_note": "Exact range, claim number or measurement context not established; direct patent pages unavailable or excerpt insufficient. Keep pending."
     },
     {
       "id": "bfe001ef-3454-4932-acd1-a568af96c953",
       "source_id": "36d5a905-9223-48b3-89fe-87edb09e819a",
       "topic": "package06_closure_evidence_2",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061820327124"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061820327124",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0950061820327124",
+      "audit_note": "Indexed methods confirm TEA major active and both recorded physical values; composition not established."
     },
     {
       "id": "c3892f5d-60f7-46b9-ae9c-153d9792407d",
       "source_id": "9ed819bd-4fa6-450e-858b-5673048811de",
       "topic": "package06_close_5",
       "evidence_level": "patent_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/US20260146002A1/en"
+      "source_url": "https://patents.google.com/patent/US20260146002A1/en",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://patents.google.com/patent/US20260146002A1/en",
+      "audit_note": "Indexed patent supports Blaine interval; exact standard edition not confirmed."
     },
     {
       "id": "c83dcc29-3ef6-43a3-8b15-5e482a8ca1f6",
       "source_id": "d4bc1b3e-efed-4e68-a124-8ab7e949c978",
       "topic": "package06_closure_paper_1",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0927775726009386"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0927775726009386",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0927775726009386",
+      "audit_note": "C3S refinement and shorter grinding supported."
     },
     {
       "id": "c8d8eb5c-ee4d-4b08-9acf-4db882cf25b1",
       "source_id": "14981a99-3a90-4679-a0bd-1981f0f714f3",
       "topic": "package06_close_5",
       "evidence_level": "patent_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/US20220127193A1/en"
+      "source_url": "https://patents.google.com/patent/US20220127193A1/en",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.patentsencyclopedia.com/app/20220127193",
+      "audit_note": "Indexed patent paragraph 0045 supports sulfate forms; full passage unavailable."
     },
     {
       "id": "cc155c73-d5f3-4fd3-b28b-838e9cb199dd",
       "source_id": "bcc45f04-b0fe-4966-885c-46071bef48e6",
       "topic": "package06_closure_evidence_5",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352710225000944"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352710225000944",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://snu.elsevierpure.com/en/publications/impact-of-triethanolamine-on-grinding-and-hydration-performance-o/",
+      "audit_note": "Delayed initial C3S hydration and portlandite precipitation."
     },
     {
       "id": "d13ae7b8-7d0b-4255-9444-7adc1f4e74ce",
@@ -1161,7 +1423,13 @@
       "verification_status": "pending_source_verification",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/CA3226592A1/en"
+      "source_url": "https://patents.google.com/patent/CA3226592A1/en",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "audit_note": "Exact range, claim number or measurement context not established; direct patent pages unavailable or excerpt insufficient. Keep pending."
     },
     {
       "id": "d1d3ac0e-2d10-4de7-bf58-13a554d64bc5",
@@ -1268,7 +1536,13 @@
       "verification_status": "pending_source_verification",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/CA3226592A1/en"
+      "source_url": "https://patents.google.com/patent/CA3226592A1/en",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "audit_note": "Exact range, claim number or measurement context not established; direct patent pages unavailable or excerpt insufficient. Keep pending."
     },
     {
       "id": "e2170be6-3e38-475b-8d26-375583bcdf75",
@@ -1287,10 +1561,18 @@
       "source_id": "d4bc1b3e-efed-4e68-a124-8ab7e949c978",
       "topic": "package06_closure_paper_4",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0927775726009386"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0927775726009386",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0927775726009386",
+      "audit_note": "Publisher abstract supports UV/simulation evidence for Ca-O coordination."
     },
     {
       "id": "e298d4c7-735b-4634-b649-2094b0620fc5",
@@ -1309,20 +1591,36 @@
       "source_id": "944189a2-a98d-48f8-8448-7bec8df4658d",
       "topic": "package06_closure_evidence_1",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.tandfonline.com/doi/full/10.1080/21650373.2026.2721608"
+      "source_url": "https://www.tandfonline.com/doi/full/10.1080/21650373.2026.2721608",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.tandfonline.com/doi/full/10.1080/21650373.2026.2721608",
+      "audit_note": "0.1 wt% more effective than 0.5 wt%; exact fineness data not inspected."
     },
     {
       "id": "e9c4f396-1623-4e1f-a324-5e5177855dab",
       "source_id": "bf62763b-8dee-4e41-a81e-c91194cf5a5f",
       "topic": "package06_closure_evidence_2",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/abs/pii/S0032591018310714"
+      "source_url": "https://www.sciencedirect.com/science/article/abs/pii/S0032591018310714",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0032591018310714",
+      "audit_note": "Indexed text supports bypass and fishhook effects; breakage probability unconfirmed."
     },
     {
       "id": "ed7d2bf4-2f71-49ca-b396-165b9d87d536",
@@ -1341,10 +1639,18 @@
       "source_id": "594e0cb1-85ae-4f46-9a28-2e2cf13ae430",
       "topic": "package06_closure_evidence_5",
       "evidence_level": "review_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://onlinelibrary.wiley.com/doi/10.1155/2023/6697842"
+      "source_url": "https://onlinelibrary.wiley.com/doi/10.1155/2023/6697842",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://onlinelibrary.wiley.com/doi/10.1155/2023/6697842",
+      "audit_note": "Indexed review supports superplasticizer water-demand reduction in pozzolanic blends; fineness clause not fully established."
     },
     {
       "id": "f104c957-e053-4235-aa57-2610f322fbd5",
@@ -1373,20 +1679,36 @@
       "source_id": "676d7944-11cc-46cd-a2ba-eca4492ce32f",
       "topic": "package06_closure_paper_4",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352710224007824"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S2352710224007824",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://www.sciencedirect.com/science/article/abs/pii/S2352710224007824",
+      "audit_note": "Enhanced ferrite hydration and AFt conversion to hemi-/monocarboaluminate supported; full conditions unchecked."
     },
     {
       "id": "f30e9248-ecf9-4695-9978-40432c2cabd3",
       "source_id": "b64f1770-08a1-4e78-a040-1ac3ca71c239",
       "topic": "package06_closure_evidence_2",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061825034294"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061825034294",
+      "lastReview": {
+        "date": "2026-11-29",
+        "method": "Read-only CCI record compared to public source abstract or indexed passage",
+        "decisionRelease": false
+      },
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://avesis.uludag.edu.tr/yayin/8dbf423c-2ccb-43f7-bf84-eeaa8f97e25d/synthesis-characterization-and-efficiency-evaluation-of-next-generation-grinding-aids-modified-with-organic-acids",
+      "audit_note": "FTIR, 13C NMR and GC-MS methods supported; ester spectra not inspected."
     },
     {
       "id": "f3bd0b0d-0706-4077-9351-937b8031b215",
@@ -1500,11 +1822,37 @@
   "audit": {
     "date": "2026-11-29",
     "method": "Source identity matched 24/24. Individual evidence status in records. No live database write or release.",
-    "partialMatches": 71,
+    "partialMatches": 106,
     "fullVerified": 15,
-    "pendingWithoutMatch": 42,
+    "pendingWithoutMatch": 7,
     "sourcesIdentityMatched": 24,
     "latestPass": {
+      "date": "2026-11-29",
+      "reviewed": 42,
+      "newPartialMatches": 35,
+      "newFulltext": 0,
+      "remainingPending": 7,
+      "method": "Read-only actual record comparison, no archive or full-text upgrade or decision release.",
+      "sources": [
+        "https://snu.elsevierpure.com/en/publications/impact-of-triethanolamine-on-grinding-and-hydration-performance-o/",
+        "https://avesis.uludag.edu.tr/yayin/8dbf423c-2ccb-43f7-bf84-eeaa8f97e25d/synthesis-characterization-and-efficiency-evaluation-of-next-generation-grinding-aids-modified-with-organic-acids",
+        "https://www.sciencedirect.com/science/article/pii/S0950061820327124",
+        "https://www.tandfonline.com/doi/full/10.1080/21650373.2026.2721608",
+        "https://www.sciencedirect.com/science/article/abs/pii/S2352710224007824",
+        "https://www.sciencedirect.com/science/article/pii/S0927775726009386",
+        "https://www.sciencedirect.com/science/article/pii/S2352492821003780",
+        "https://www.sciencedirect.com/science/article/pii/S0950061816316117",
+        "https://www.sciencedirect.com/science/article/pii/S0008884614000957",
+        "https://dspace.lib.ntua.gr/xmlui/handle/123456789/19424?show=full",
+        "https://ir-library.ku.ac.ke/server/api/core/bitstreams/0e88c44e-794c-44e8-aa99-895457e80786/content",
+        "https://onlinelibrary.wiley.com/doi/10.1155/2023/6697842",
+        "https://www.sciencedirect.com/science/article/pii/S0032591018310714",
+        "https://patents.google.com/patent/US20260146002A1/en",
+        "https://zkg.de/en/artikel/zkg_Moisture_management_in_vertical_roller_mills-3827828.html",
+        "https://www.patentsencyclopedia.com/app/20220127193"
+      ]
+    },
+    "priorPass": {
       "date": "2026-11-29",
       "newPartialMatches": 12,
       "newFulltext": 0,
