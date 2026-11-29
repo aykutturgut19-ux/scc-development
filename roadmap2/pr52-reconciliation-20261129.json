@@ -586,9 +586,10 @@
       "node": "22.16.0",
       "cases": 17,
       "sourceBlob": "69166bfb81f628b3d42d3320965479affd1d3dc7",
-      "testBlob": "d43d3eb2e9b113f45023157c32370f493ce22da4",
+      "testBlob": "1c6bee12d523d687fe84ccf00587701c43acb379",
       "scope": "real loopback HTTP, exact modified physical handler and existing advisor, injected synthetic Notion reader, no Vercel authentication or bundle execution",
-      "outboundCalls": 0
+      "outboundCalls": 0,
+      "testPath": "tools/scc-roadmap-preview/mr3-http.test.cjs"
     },
     "workflowCandidateDisabledJobs": {
       "scc-aider-groq-worker.yml": 3,
@@ -599,6 +600,17 @@
     "alternativeBundleMetadataOnly": true,
     "schedulerPin": "797eef9724a3999636d29ec7439ab63ec8652cd1",
     "schedulerNodeAcceptance": false,
-    "releaseApproved": false
+    "releaseApproved": false,
+    "schedulerSyntheticGit": {
+      "state": "no_ready_task",
+      "taskCount": 23,
+      "knownResolved": 1,
+      "canonicalPaths": 17,
+      "coreBlob": "0ff05b4d5b47ea06f13a708e2d51b0e16b3a7dcc",
+      "scope": "exact core, extracted offline engine, synthetic Git with actual 17 paths and relevant ledger projection plus 20 held fixtures; not actual repo checkout",
+      "remoteWrites": false,
+      "modelCalls": 0
+    },
+    "legacyContextTestFixtureUpdatedNotExecuted": true
   }
 }
