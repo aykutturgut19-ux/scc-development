@@ -425,7 +425,31 @@
         "approved": false,
         "workerRuntime": "connector deterministic audit, not native agent process or signed SQL protocol"
       },
-      "claimCompleted": true
+      "claimCompleted": true,
+      "signedOfflineAcceptance": {
+        "runId": 46279909817,
+        "jobId": 141399496538,
+        "sourceRevision": "8f2d68bd5160fc6f4a1ed5ea13ff650090b20eb8",
+        "sourceLedgerRevision": "84b785f28fcd401f86f8b9568548df2713bd812e",
+        "passed": [
+          "wide-mcp-policy",
+          "wide-oauth-pkce",
+          "wide-oauth-vault",
+          "wide-refresh",
+          "wide-supabase-refresh"
+        ],
+        "remainingDependencyContracts": 10,
+        "canonicalMissingChecks": 15,
+        "ledgerCAS": true,
+        "replayDenied": true,
+        "workerDigest": "a13b9c1912397e0da6d7287290a9b2c113647c4caa1bcd9f8f2b37fd5385c47b",
+        "preflightDigest": "44f0e94a78f9a5836b7dbef984a15ee0c9d4aedacb2500e13d8a3ff094504b5b",
+        "scope": "pinned ledger isolated checkout; synthetic memory context; independent signed deterministic child",
+        "modelCalls": 0,
+        "productionWrites": 0,
+        "liveAutoWrite": false,
+        "notes": "Independent signed child ran five new isolated dependency controls on a pinned ledger checkout. Current persistent ledger receives verified evidence through connector CAS, not remote autonomous worker. Attempts remain unchanged; 15 canonical controls still absent, 5 have isolated candidate coverage."
+      }
     }
   },
   "history": [
@@ -611,6 +635,15 @@
       "modelCalls": 0,
       "reason": "offline_inventory_verified_15_dependency_or_contract_holds",
       "revision": "cbc1507310bdc20f09684454ef9a8b7d9f941e12"
+    },
+    {
+      "id": "wide-coordinator-pr52-integration",
+      "event": "signed_offline_acceptance",
+      "run": "46279909817",
+      "modelCalls": 0,
+      "revision": "8f2d68bd5160fc6f4a1ed5ea13ff650090b20eb8",
+      "passed": 5,
+      "remaining": 10
     }
   ],
   "policy": {
