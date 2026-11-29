@@ -1,0 +1,104 @@
+{
+  "issue": 59,
+  "date": "2026-11-29",
+  "stage": "verified free cloud account and encrypted persistent storage pilot",
+  "preserved_runs": [
+    46194988591,
+    46195748096,
+    46196294982,
+    46196762159,
+    46197217621
+  ],
+  "preserved_base": "c8cdee358d949b71658c12e776cc13ab9423f895",
+  "cloud": {
+    "provider": "Supabase",
+    "organization": "CCI",
+    "plan": "free",
+    "projects": [
+      {
+        "name": "CCI-Database",
+        "status": "ACTIVE_HEALTHY",
+        "database_bytes": 12531379,
+        "storage_objects": 0
+      },
+      {
+        "name": "CCI-AI-Gateway",
+        "status": "ACTIVE_HEALTHY",
+        "database_bytes": 11572915,
+        "storage_objects": 0
+      }
+    ],
+    "storage_quota_documented": "1 GB included, shared organization quota; current account-level egress not independently measured",
+    "chosen_project": "CCI-AI-Gateway",
+    "native_compute": "bounded GitHub Linux jobs on demand; not always-on"
+  },
+  "pilot": {
+    "migration": "issue59_encrypted_archive_pilot",
+    "schema": "issue59_archive_pilot",
+    "table": "encrypted_probe",
+    "row": "synthetic-archive-v1",
+    "size_bytes": 210,
+    "format": "CBM1, AES-256-GCM + compressed synthetic SQLite; test key generated locally, never stored in Supabase or GitHub",
+    "ciphertext_sha256": "f9a959b1f2575ab05dae8bc0853eb6035177ed54d77df9a7ccfb43745d0549fa",
+    "sqlite_sha256": "57e99ed79973cca4a38a6017e0eddf313da3cee73ccd353a6b4106e8101c4226",
+    "independent_readback": true,
+    "original_deleted": true,
+    "sqlite_quick_check": "ok",
+    "exact_symbol": "cbmFixtureReserve",
+    "negative_checks": [
+      "altered ciphertext denied",
+      "wrong key denied",
+      "wrong associated data denied"
+    ],
+    "rls_enabled": true,
+    "rls_forced": true,
+    "role_permissions": {
+      "anon": false,
+      "authenticated": false,
+      "service_role": false
+    },
+    "scope": "new isolated admin-only schema, no modification to existing application tables; PostgreSQL persistence pilot, not Supabase Storage bucket or real native graph",
+    "test_key_disposition": "temporary key only; destroy after verification; retained encrypted row is evidence, not recoverable production backup"
+  },
+  "codec": {
+    "path": "tools/ecosystem/mcp/encrypted-index.cjs",
+    "blob": "889ab437f5b7be357a1dcafcc6531ec3e2fceb83",
+    "format": "CBM2",
+    "node": "22.16.0",
+    "local_checks": 9,
+    "verified_exact_remote_blob": true,
+    "scope": "synthetic SQLite only",
+    "maximum_bytes": 8388608,
+    "features": [
+      "AES-256-GCM",
+      "random 96-bit IV",
+      "associated data binds revision, index key, engine, scope and key ID",
+      "tamper, key, revision, scope and size refusal"
+    ],
+    "not_tested": "real native graph encryption or remote object transport with CBM2"
+  },
+  "architecture": {
+    "storage": "private bucket dedicated to encrypted archive, opaque object IDs, bounded per-object and aggregate bytes, no public access",
+    "authorization": "trusted short-lived object-specific access grant from a separately authenticated broker; no service-role credential on workers",
+    "key": "separate archive key outside bucket, secure runner secret provisioning and rotation; no key in Git or chat",
+    "compute": "one bounded Linux job, load archive by revision, decrypt locally, validate native graph, query, clean up; no model inference",
+    "status": "design only: bucket and live transport not provisioned; connector has no Storage object API or secure secret write action"
+  },
+  "safety": {
+    "new_github_jobs": 0,
+    "model_calls": 0,
+    "private_files_indexed": 0,
+    "existing_application_tables_changed": 0,
+    "new_supabase_schema": 1,
+    "new_synthetic_rows": 1,
+    "production_deployment": false,
+    "capacity_changed": false,
+    "team_inventory_preserved": 20,
+    "superpowers_activated": false,
+    "excluded": [
+      "Everything Claude Code",
+      "Ruflo"
+    ]
+  },
+  "next": "Provision isolated private Storage bucket through authorized Storage API/UI and separate key management. Confirm scoped access, quota and access-denial before any actual private graph upload. Verify a real native graph encrypted and restored across distinct bounded jobs, then worker coordinator acceptance and selective Superpowers."
+}
