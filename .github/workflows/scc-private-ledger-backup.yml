@@ -68,5 +68,11 @@ jobs:
           const day=Math.floor(Date.parse(x.capturedAt)/86400000);
           const active=p.requests.filter(x=>x.expires>Date.parse(x.capturedAt)).length;
           console.log('SCC_CAP22_REAL_SOURCE_ACCEPTANCE '+JSON.stringify({sourceAuthenticated:true,oldLedgerUnique:true,activeRequestIds:active,day,cloudflareDaily:p.quota.find(x=>x.provider==='cloudflare/ai'&&x.day===day)?.daily??null,sourceFrozen:false,cutoverReady:false,modelCalls:0}));
+          const stamp=Date.parse(x.capturedAt);
+          a(Math.abs(Date.now()-stamp)<120000);
+          const cf=p.quota.find(q=>q.provider==='cloudflare/ai');
+          a(cf&&Number.isInteger(cf.day)&&cf.day<=day&&cf.daily>=0&&cf.daily<=20);
+          const effective=cf.day===day?cf.daily:0;
+          console.log('SCC_CURRENT_UTC_WINDOW '+JSON.stringify({utcDay:day,storedDay:cf.day,logicalDaily:effective,remainingLocalRequests:20-effective,blockedUntil:cf.blockedUntil,eligibleAfter:Math.max(stamp,cf.blockedUntil,cf.day===day&&cf.minute===Math.floor(stamp/60000)?(cf.minute+1)*60000:stamp),readOnly:true,modelCalls:0}));
           console.log('SCC_SQLITE_BACKUP_READ_ONLY_PASS');
           NODE
