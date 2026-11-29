@@ -1,0 +1,20 @@
+name: Capacity 2.2 legacy admission fence acceptance
+on:
+  push:
+    branches: [development/capacity22-20261128]
+    paths: ['tools/scc-gateway/cloudflare/legacy-admission-fence.mjs','tools/scc-gateway/cloudflare/legacy-admission-fence.test.mjs','.github/workflows/capacity22-admission-fence.yml']
+permissions:
+  contents: read
+jobs:
+  fence:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: New fence contracts only
+        run: |
+          set -euo pipefail
+          sudo unshare --net -- bash -c 'set -e; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp CI=true bash -c "node --check tools/scc-gateway/cloudflare/worker.mjs && node --experimental-sqlite tools/scc-gateway/cloudflare/legacy-admission-fence.test.mjs"' _ "$(id -un)" "$PATH"

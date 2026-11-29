@@ -1,0 +1,20 @@
+name: Capacity 2.2 same storage reconciliation acceptance
+on:
+  push:
+    branches: [development/capacity22-20261128]
+    paths: ['tools/scc-gateway/capacity22/same-storage-cutover.mjs','tools/scc-gateway/capacity22/same-storage-cutover.test.mjs','.github/workflows/capacity22-reconciliation.yml']
+permissions:
+  contents: read
+jobs:
+  reconciliation:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: New same storage contracts only
+        run: |
+          set -euo pipefail
+          sudo unshare --net -- bash -c 'set -e; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp CI=true node --experimental-sqlite tools/scc-gateway/capacity22/same-storage-cutover.test.mjs' _ "$(id -un)" "$PATH"

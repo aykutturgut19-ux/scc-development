@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {createCapacity22Runtime} from './runtime.mjs';
+const db=new DatabaseSync(':memory:');const sql={exec(q,...args){const s=db.prepare(q);return /^\s*(SELECT|PRAGMA)\b/i.test(q)?s.all(...args):(s.run(...args),[])}};const transactionSync=f=>{db.exec('BEGIN IMMEDIATE');try{const r=f();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}};
+let now=Date.parse('2026-11-29T00:01:00Z'),day=now-60000,alarm=null,authorized=true,calls=0;
+db.exec('CREATE TABLE quota(provider TEXT PRIMARY KEY,day INTEGER,daily INTEGER,blockedUntil INTEGER)');db.prepare('INSERT INTO quota VALUES(?,?,?,?)').run('cloudflare/ai',Math.floor(day/86400000),20,0);
+const raw=JSON.stringify({capturedAt:new Date(now-1000).toISOString(),payload:{quota:[{provider:'cloudflare/ai',daily:20}],requests:[],native_receipts:[]}}),digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))),b=>b.toString(16).padStart(2,'0')).join('');
+const end=day+86400000;const evidence={provider:'cloudflare/ai',model:'@cf/ibm-granite/granite-4.0-h-micro',limits:{requests:100,neurons:9000},used:{requests:20,neurons:60},minute:{requests:10},start:day,end,verifiedAt:now-1000,expiresAt:end,quietUntil:now,minuteQuietVerified:true,freePlanVerified:true,zeroChargeHardStop:true,accountUsageComplete:true,privacyReviewed:true,noParallelUnmeteredUse:true,evidenceHash:'a'.repeat(64)};
+const host={freePlanVerified:true,hardStopVerified:true,noPaidSubscriptions:true,billingUsageComplete:true,exclusiveAuthority:true,sourceCountersRetained:true,snapshotHash:digest,expiresAt:end,remainingAlarmBudget:1000,remainingSqlWriteBudget:20000,workersFree:true,zeroChargeHardStop:true,accountUsageComplete:true,verifiedAt:now-2000};
+const storage={sql,transactionSync,setAlarm:async t=>{alarm=t},deleteAlarm:async()=>{alarm=null}};
+const readSource=async()=>({frozen:authorized,drained:true,legacyCallsDenied:true,inflight:0,snapshotHash:digest,raw,frozenAt:day}),readTarget=async()=>({countersReconciled:true,exclusiveAuthority:true,parallelUnmeteredUse:false,snapshotHash:digest,raw});
+const env={SCC_CAP22_ENABLED:'true',AI:{run:async(model,body)=>{calls++;assert.equal(model,evidence.model);assert.equal(body.max_tokens,128);const p=body.messages[0].content;let response;if(p.includes('Aider'))response='SCC_NATIVE_AIDER_OK';else if(p.includes('Codex'))response='SCC_NATIVE_CODEX_OK';else if(p.includes('Pullfrog'))response='{"finding":"text_parts"}';else if(p.includes('auditor'))response='{"checkStatus":"pass","setRun":true}';else throw Error('unknown fixture');return {response,usage:{prompt_tokens:45,completion_tokens:10}};}}};
+const opts={ctx:{storage},env,readSource,readTarget,readHost:async()=>host,verifyStage:async()=>authorized,clock:()=>now,fetcher:()=>{throw Error('network forbidden')}};
+let rt=createCapacity22Runtime(opts);const id=i=>i.toString(16).padStart(32,'0');
+await assert.rejects(rt.enqueueNative(id(1),'aider'));assert.equal(calls,0);
+await rt.promote(100,evidence,host);await rt.arm({snapshotHash:digest,expires:end});
+for(const [i,w] of ['aider','codex','pullfrog','auditor'].entries())await rt.enqueueNative(id(i+1),w);
+for(let i=0;i<4;i++){assert(alarm>now);now=alarm;rt=createCapacity22Runtime(opts);assert.equal((await rt.alarm()).state,'done');}
+assert.equal(calls,4);assert.equal(alarm,null);assert.equal(db.prepare("SELECT count(*) n FROM cap2_jobs WHERE state='done'").get().n,4);assert.equal(db.prepare("SELECT count(*) n FROM cap21_receipts").get().n,4);assert.equal(db.prepare('SELECT daily FROM quota').get().daily,20);console.log('CAP22_RUNTIME_PASS four native identities via same-storage scheduler (mock AI binding)');
+assert.equal(await rt.enqueueNative(id(1),'aider'),false);assert.equal(calls,4);
+await rt.enqueueNative(id(9),'aider');authorized=false;now=alarm;assert.equal((await rt.alarm()).state,'paused');assert.equal(calls,4);assert.equal(db.prepare("SELECT state FROM cap2_jobs WHERE id=?").get(id(9)).state,'queued');assert.equal(alarm,null);console.log('CAP22_RUNTIME_PASS revoked fence preserves queued job and legacy counter');
+db.close();console.log('CAP22_RUNTIME_ALL_PASS 2 isolated contracts');

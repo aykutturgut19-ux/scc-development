@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {LegacyAdmissionFence} from './legacy-admission-fence.mjs';
+const db=new DatabaseSync(':memory:');const sql={exec(q,...a){const s=db.prepare(q);return /^\s*(SELECT|PRAGMA)\b/i.test(q)?s.all(...a):(s.run(...a),[])}};const tx=f=>{db.exec('BEGIN IMMEDIATE');try{const x=f();db.exec('COMMIT');return x}catch(e){db.exec('ROLLBACK');throw e}};
+db.exec("CREATE TABLE quota(provider TEXT PRIMARY KEY,daily INTEGER);INSERT INTO quota VALUES('cloudflare/ai',20);CREATE TABLE requests(id TEXT PRIMARY KEY);INSERT INTO requests VALUES('old');");
+let a=new LegacyAdmissionFence(sql,tx);const id='a'.repeat(32);assert(a.begin(id,100));assert.equal(a.begin(id,101),false);assert.equal(a.freeze(102).inflight,1);assert.equal(a.legacyAllowed(),false);assert.equal(a.begin('b'.repeat(32),103),false);assert.throws(()=>a.sealAfterVerifiedDrain());console.log('CAP22_FENCE_PASS freeze_blocks_new_and_waits_for_inflight');
+a=new LegacyAdmissionFence(sql,tx);assert.equal(a.status().inflight,1);assert.equal(a.status().drained,false);assert.equal(a.status().frozenAt,102);a.end(id);assert.equal(a.status().drained,true);assert.equal(a.sealAfterVerifiedDrain().mode,'capacity');assert.throws(()=>a.freeze(104));assert.equal(a.begin('b'.repeat(32),105),false);assert.equal(db.prepare('SELECT daily FROM quota').get().daily,20);assert.equal(db.prepare('SELECT count(*) n FROM requests').get().n,1);console.log('CAP22_FENCE_PASS persisted_drain_and_no_legacy_reopen');
+let calls=0;assert.equal(await a.run(async()=>{calls++;return 'bad'},()=>503),503);assert.equal(calls,0);console.log('CAP22_FENCE_PASS no_transport_after_switch');
+const src=readFileSync(new URL('./worker.mjs',import.meta.url),'utf8');const ledger=src.split('export class GatewayEntrypoint')[0];assert.equal((ledger.match(/this\.admission\.run\(/g)||[]).length,5);assert(ledger.includes('if(!this.admission.legacyAllowed())'));assert(ledger.includes('async backup(proof)'));assert(!ledger.includes('sealAfterVerifiedDrain('));console.log('CAP22_FENCE_PASS five_existing_entrypoints_and_reserve_guard_no_activation_route');
+db.close();console.log('CAP22_FENCE_ALL_PASS 4 new isolated contracts; no provider calls');
