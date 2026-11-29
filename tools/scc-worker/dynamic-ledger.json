@@ -402,7 +402,7 @@
       "fingerprint": "4657d04e6e39e1de76f5be12fa8d77907c496db53f1286f187a4aa24ba5f5941",
       "relatedPR": 52,
       "relatedIssue": 1,
-      "state": "claimed",
+      "state": "coverage_blocked",
       "attempts": 1,
       "run": "20261129001",
       "dispatchMode": "offline_reconciliation_only",
@@ -410,7 +410,22 @@
       "revision": "cbc1507310bdc20f09684454ef9a8b7d9f941e12",
       "description": "Deterministic Git tree evidence verification; 17 historical controls, adapted source candidates, preserve central-only model policy. No external model.",
       "claimScope": "connector_readonly_git_inventory",
-      "claimLeaseUntil": "2026-11-29T15:30:00Z"
+      "offlineResult": {
+        "type": "deterministic_pinned_git_inventory",
+        "revision": "cbc1507310bdc20f09684454ef9a8b7d9f941e12",
+        "prHead": "a94a7407f4e73f6ac1a376389f11842a861edd50",
+        "assertionsPassed": 25,
+        "originalBlobsVerified": 17,
+        "adaptedCandidatesPresent": 2,
+        "dependencyHolds": 15,
+        "centralPolicyBlob": "2e03d1851d7b97ec02a3cf88ebd9ff9ecf2854c1",
+        "dynamicEngineBlob": "b020d78744a33a7fcf325a846681b1fe14f2a1ec",
+        "modelCalls": 0,
+        "productionWrites": 0,
+        "approved": false,
+        "workerRuntime": "connector deterministic audit, not native agent process or signed SQL protocol"
+      },
+      "claimCompleted": true
     }
   },
   "history": [
@@ -587,6 +602,15 @@
       "attempt": 1,
       "modelCalls": 0,
       "sourceRevision": "cbc1507310bdc20f09684454ef9a8b7d9f941e12"
+    },
+    {
+      "id": "wide-coordinator-pr52-integration",
+      "event": "coverage_blocked",
+      "run": "20261129001",
+      "attempt": 1,
+      "modelCalls": 0,
+      "reason": "offline_inventory_verified_15_dependency_or_contract_holds",
+      "revision": "cbc1507310bdc20f09684454ef9a8b7d9f941e12"
     }
   ],
   "policy": {
