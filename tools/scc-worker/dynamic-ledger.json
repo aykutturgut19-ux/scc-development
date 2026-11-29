@@ -520,6 +520,99 @@
         "productionApproved": false,
         "scope": "dependency coverage, not deployment acceptance"
       }
+    },
+    "general-offline-legacy-direct-model-path-a64c0c5dd76ac87d": {
+      "id": "general-offline-legacy-direct-model-path-a64c0c5dd76ac87d",
+      "rule": "legacy-direct-model-path",
+      "priority": 100,
+      "worker": "AI Auditor",
+      "fingerprint": "a64c0c5dd76ac87d1adeb944a2373762ddc463ad945c6197def62dc5947a91ce",
+      "detail": {
+        "path": "tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/ai.js",
+        "blob": "4fc3e7851359d71cee8c2817b94b8968b22f3592",
+        "markerPresent": true,
+        "scope": "static marker, not proof of deployed bypass"
+      },
+      "sourceRevision": "00d65457dec15e9e81e8847083a2b0a0fcedd49e",
+      "modelDispatch": false,
+      "state": "review_pending",
+      "attempts": 1,
+      "dispatchMode": "deterministic_offline_audit",
+      "run": "1795972729360",
+      "offlineReceipt": {
+        "id": "general-offline-legacy-direct-model-path-a64c0c5dd76ac87d",
+        "fingerprint": "a64c0c5dd76ac87d1adeb944a2373762ddc463ad945c6197def62dc5947a91ce",
+        "sourceRevision": "00d65457dec15e9e81e8847083a2b0a0fcedd49e",
+        "run": "1795972729360",
+        "nonce": "afdfa08682be6d9b94449ce01cb9caa3",
+        "status": "finding_confirmed",
+        "detailDigest": "40d5a9897d8a19662fab0e426047a117030e092b20be98078a839ba447beaef9",
+        "modelCalls": 0,
+        "productionWrites": 0,
+        "approved": false,
+        "digest": "f744af65d9d42cb2876b7de88146efa1ede59afacca4c390268d4bf97c936b02"
+      },
+      "verifiedRun": {
+        "runId": 46288879918,
+        "jobId": 141427686688,
+        "revision": "4aca53a3167c04a975de6fc9a347914b014dd5e6",
+        "sourceLedgerRevision": "db346520adf262fdedb6f23abee01e6a0a89e399",
+        "signatureVerified": true,
+        "atomicLocalLedger": true,
+        "duplicateSuppressed": true,
+        "liveAutoWrite": false
+      }
+    },
+    "general-offline-coverage-status-reconciliation-7da9bcbab040ce78": {
+      "id": "general-offline-coverage-status-reconciliation-7da9bcbab040ce78",
+      "rule": "coverage-status-reconciliation",
+      "priority": 95,
+      "worker": "AI Auditor",
+      "fingerprint": "7da9bcbab040ce78ab8b99957e5794686594680ee57dd2e821898b383c9138d3",
+      "detail": {
+        "historicalTask": "wide-current-dashboard-browser",
+        "historicalState": "coverage_blocked",
+        "isolatedCoverage": 15,
+        "browserRun": 46282418259,
+        "scope": "historical status needs review, not automatic closure"
+      },
+      "sourceRevision": "00d65457dec15e9e81e8847083a2b0a0fcedd49e",
+      "modelDispatch": false,
+      "state": "ready",
+      "attempts": 0,
+      "dispatchMode": "deterministic_offline_audit"
+    },
+    "general-offline-canonical-control-inventory-f4e4cd4a37bed0a2": {
+      "id": "general-offline-canonical-control-inventory-f4e4cd4a37bed0a2",
+      "rule": "canonical-control-inventory",
+      "priority": 85,
+      "worker": "AI Auditor",
+      "fingerprint": "f4e4cd4a37bed0a247462c3ffaffefb8f88d927f0576e150091bc916c4e3f47c",
+      "detail": {
+        "canonicalAbsent": [
+          "wide-capacity-255",
+          "wide-current-dashboard-browser",
+          "wide-dashboard-ai-role",
+          "wide-dashboard-auth",
+          "wide-dashboard-panel",
+          "wide-factory-map",
+          "wide-map-pins",
+          "wide-mcp-policy",
+          "wide-notion-role",
+          "wide-oauth-pkce",
+          "wide-oauth-vault",
+          "wide-refresh",
+          "wide-supabase-refresh",
+          "wide-worker-gateway",
+          "wide-worker-router"
+        ],
+        "scope": "isolated coverage does not mean canonical files restored"
+      },
+      "sourceRevision": "00d65457dec15e9e81e8847083a2b0a0fcedd49e",
+      "modelDispatch": false,
+      "state": "ready",
+      "attempts": 0,
+      "dispatchMode": "deterministic_offline_audit"
     }
   },
   "history": [
@@ -732,6 +825,32 @@
       "modelCalls": 0,
       "passed": 1,
       "remaining": 0
+    },
+    {
+      "id": "general-offline-legacy-direct-model-path-a64c0c5dd76ac87d",
+      "event": "discovered",
+      "revision": "00d65457dec15e9e81e8847083a2b0a0fcedd49e",
+      "modelCalls": 0
+    },
+    {
+      "id": "general-offline-coverage-status-reconciliation-7da9bcbab040ce78",
+      "event": "discovered",
+      "revision": "00d65457dec15e9e81e8847083a2b0a0fcedd49e",
+      "modelCalls": 0
+    },
+    {
+      "id": "general-offline-canonical-control-inventory-f4e4cd4a37bed0a2",
+      "event": "discovered",
+      "revision": "00d65457dec15e9e81e8847083a2b0a0fcedd49e",
+      "modelCalls": 0
+    },
+    {
+      "id": "general-offline-legacy-direct-model-path-a64c0c5dd76ac87d",
+      "event": "review_pending",
+      "run": "46288879918",
+      "revision": "4aca53a3167c04a975de6fc9a347914b014dd5e6",
+      "modelCalls": 0,
+      "scope": "signed isolated worker receipt imported by connector CAS"
     }
   ],
   "policy": {
