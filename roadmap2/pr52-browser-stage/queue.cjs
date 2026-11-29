@@ -1,0 +1,14 @@
+'use strict';
+const crypto=require('node:crypto'),m=require('./manifest.json');
+const digest=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+function discover(l,now){
+ if(l?.version!==1||l.policy?.production!==false||l.policy?.paidFallback!==false||l.policy?.maxTasksPerRun!==1||l.policy?.maxAttempts!==2||!Number.isSafeInteger(now))throw Error('POLICY_DENIED');
+ const t=l.tasks?.[m.taskId],r=t?.currentContractAcceptance;if(t?.state!=='coverage_blocked'||t.modelDispatch!==false||r?.runId!==m.priorRun||r.workerDigest!==m.priorDigest||r.modelCalls!==0||r.productionWrites!==0||r.passed?.length!==9||r.held?.length!==1||r.held[0]!==m.stage||t.signedOfflineAcceptance?.passed?.length!==5)throw Error('BASELINE_DENIED');
+ if(t.browserStageAcceptance){if(t.browserStageAcceptance.sourceCommit!==m.sourceCommit||t.browserStageAcceptance.stage!==m.stage||t.browserStageAcceptance.modelCalls!==0||t.browserStageAcceptance.productionWrites!==0||t.browserStageAcceptance.passed!==true)throw Error('RESULT_CONFLICT');return {state:'already_recorded',modelDispatch:false}}
+ if(Object.values(l.tasks).some(x=>x.state==='claimed'))return {state:'active_claim',modelDispatch:false};
+ if(t.attempts>=l.policy.maxAttempts)return {state:'attempts_exhausted',modelDispatch:false};
+ return {state:'ready',taskId:m.taskId,stage:m.stage,sourceCommit:m.sourceCommit,fingerprint:digest([m.taskId,m.stage,m.sourceCommit,m.priorDigest]),modelDispatch:false,productionWrites:0};
+}
+function claim(l,now,owner){const p=discover(l,now);if(p.state!=='ready'||!/^[a-f0-9]{32}$/.test(owner))throw Error('CLAIM_DENIED');const n=structuredClone(l),t=n.tasks[m.taskId];t.state='claimed';t.attempts++;t.run=String(now);t.browserLease={owner,fingerprint:p.fingerprint,until:now+180000,attempt:t.attempts};n.history.push({id:m.taskId,event:'browser_stage_claimed',run:t.run,attempt:t.attempts,modelCalls:0});return {ledger:n,lease:{...t.browserLease,run:t.run},plan:p}}
+function finish(l,lease,result,now){const t=l.tasks[m.taskId],v=t.browserLease;if(t.state!=='claimed'||!v||t.run!==lease.run||v.owner!==lease.owner||v.fingerprint!==lease.fingerprint||v.attempt!==lease.attempt||now>v.until||now<v.until-180000)throw Error('STALE_LEASE');if(result.stage!==m.stage||result.sourceCommit!==m.sourceCommit||result.run!==lease.run||result.passed!==true||result.modelCalls!==0||result.productionWrites!==0||result.externalRequests!==0||JSON.stringify(result.widths)!=='[1440,390]'||result.mapFrames!==2||result.roleClicks!==4)throw Error('RESULT_DENIED');const n=structuredClone(l),x=n.tasks[m.taskId];x.state='coverage_blocked';x.claimCompleted=true;delete x.browserLease;x.browserStageAcceptance={...result,digest:digest(result)};n.history.push({id:m.taskId,event:'browser_stage_acceptance',run:lease.run,modelCalls:0});return n}
+module.exports={discover,claim,finish,digest};

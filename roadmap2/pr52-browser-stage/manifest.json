@@ -1,0 +1,10 @@
+{
+  "sourceCommit": "3a6aba0bdb21efe8f3720703655ffd278f09a8cc",
+  "ledgerCommit": "065914cb1323da0e9a7c070f1a1dee66d61621da",
+  "taskId": "wide-coordinator-pr52-integration",
+  "stage": "wide-current-dashboard-browser",
+  "priorRun": 46281205356,
+  "priorDigest": "95e43607fddc6f32e4a03afa294620c7fbc2e33657aff3ca5bd61bae3bb4e39f",
+  "browserLock": "tools/browser/browser.lock.json",
+  "scope": "pinned full dashboard, synthetic local API, locked Chromium, network namespace; no deployment"
+}

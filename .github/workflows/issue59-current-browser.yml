@@ -1,0 +1,36 @@
+name: Issue 59 locked current dashboard browser
+on:
+  push:
+    branches: [development/issue59-worker-integration-20261129]
+    paths: ['.github/workflows/issue59-current-browser.yml','roadmap2/pr52-browser-stage/**']
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 3a6aba0bdb21efe8f3720703655ffd278f09a8cc
+          path: isolated-cs
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 065914cb1323da0e9a7c070f1a1dee66d61621da
+          path: isolated-ledger
+          persist-credentials: false
+      - name: Install previously locked browser and verify integrity
+        working-directory: isolated-cs
+        run: |
+          set -euo pipefail
+          npm ci --prefix tools/browser --no-audit --no-fund
+          PLAYWRIGHT_BROWSERS_PATH="$PWD/tools/cache/playwright" node tools/browser/node_modules/playwright/cli.js install chromium --no-shell
+          node -e 'const a=require("node:assert/strict"),fs=require("node:fs"),c=require("node:crypto"),l=require("./tools/browser/browser.lock.json");a.equal(c.createHash("sha256").update(fs.readFileSync(l.executable_relative)).digest("hex"),l.executable_sha256)'
+      - name: Full dashboard desktop and mobile signed browser stage (network isolated)
+        run: |
+          sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp CI=true SCC_CHROME_HOST_LIBS=1 node roadmap2/pr52-browser-stage/run.cjs isolated-ledger isolated-cs' _ "$(id -un)" "$PATH"
