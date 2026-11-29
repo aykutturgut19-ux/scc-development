@@ -1,0 +1,118 @@
+{
+  "issue": 59,
+  "date": "2026-11-29",
+  "stage": "successful actual two independent Linux VM encrypted native graph transfer to Supabase private Storage",
+  "preserved_runs": [
+    46194988591,
+    46195748096,
+    46196294982,
+    46196762159,
+    46197217621
+  ],
+  "prior_evidence_commit": "553545421361d2983104ab231f3fd9d7b11501d6",
+  "accepted_run": {
+    "id": 46231310354,
+    "sha": "6a0c66cd47d7538abd9faba6cdd17eb1bb2ae025",
+    "conclusion": "success",
+    "url": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46231310354",
+    "pinned_reusable_workflow_sha": "44a90f2b02fa499254cf69d7b79bd0fbe752802f",
+    "pinned_script_checkout": "fcfc93135c5ae6150d031d4fcb821f95ea07cc9e",
+    "export_job": {
+      "id": 141247513041,
+      "conclusion": "success",
+      "native_db_bytes": 2883584,
+      "encrypted_upload_bytes": 2883616,
+      "sha256": "7111a75ca90124e1a1abf12ac893b128cd8134168c2b706c41e5fce05b7eda06",
+      "cleanup": true
+    },
+    "restore_job": {
+      "id": 141247575620,
+      "conclusion": "success",
+      "encrypted_download_bytes": 2883616,
+      "sha256": "7111a75ca90124e1a1abf12ac893b128cd8134168c2b706c41e5fce05b7eda06",
+      "new_vm_cache_initially_empty": true,
+      "exact_native_query": true,
+      "reindex": 0,
+      "model_calls": 0,
+      "private_files": 0,
+      "cleanup": true
+    }
+  },
+  "storage": {
+    "provider": "Supabase",
+    "project": "CCI-AI-Gateway",
+    "org_plan": "free",
+    "bucket": "issue59-native-archive-private",
+    "public": false,
+    "max_object_bytes": 8388640,
+    "mime": "application/octet-stream",
+    "object": "synthetic-transfer-v1.cbm",
+    "metadata_bytes": 2883616,
+    "restrictive_bucket_policy": "issue59_archive_deny_client_roles",
+    "actual_sql_role_visibility": {
+      "anon": 0,
+      "authenticated": 0
+    },
+    "scope": "actual Storage object, not PostgreSQL bytea; synthetic fixture only"
+  },
+  "key_management": {
+    "format": "CBM2 AES-256-GCM revision/index-key/key-id authenticated associated data",
+    "vault": "issue59_archive_transfer_pilot_v1",
+    "key_count": 1,
+    "generated_server_side": true,
+    "stored_separately_from_bucket": true,
+    "secret_value_in_git_or_chat": false,
+    "bound_run": "46231310354",
+    "broker": "issue59-archive-transfer-pilot",
+    "broker_version_during_test": 1,
+    "oidc_checks": [
+      "RS256 signature with GitHub JWKS",
+      "issuer/audience",
+      "immutable repo and owner IDs",
+      "private repo/ref",
+      "exact pinned reusable workflow sha/ref",
+      "caller workflow ref and sha",
+      "push/hosted runner/attempt 1",
+      "short token validity",
+      "atomic first-run binding"
+    ],
+    "worker_received_supabase_service_role": false,
+    "grant_expired_after_test": true,
+    "rpc_execute_revoked_for_service_role": true,
+    "broker_version_after_close": 2,
+    "broker_after_close": "410, verify_jwt true; no network, storage or key access",
+    "limitations": [
+      "Same Supabase project administrative trust domain for Vault and Storage; independent production key custody not proven",
+      "Ephemeral test key retained in Vault, encrypted object retained; authorized administrator may recover but no active worker grant",
+      "No actual HTTP unauthenticated request test; storage role visibility directly verified via SQL",
+      "No general-purpose broker or live worker credential provisioning"
+    ]
+  },
+  "safety": {
+    "hosted_jobs": 2,
+    "max_minutes_each": 5,
+    "current_github_billing_not_rechecked": true,
+    "prior_no_payment_method_declaration": true,
+    "model_calls": 0,
+    "private_code_indexed": false,
+    "existing_app_tables_changed": false,
+    "existing_model_edge_function_changed": false,
+    "production_deployment": false,
+    "capacity_changed": false,
+    "original_worker_branch_changed": false,
+    "live_queue_mutation": false,
+    "new_isolated_resources": [
+      "private bucket",
+      "bucket-specific restrictive policy",
+      "one Vault test key",
+      "new private control schema",
+      "service-role-only RPC revoked after acceptance",
+      "new isolated pilot edge function closed after acceptance"
+    ],
+    "superpowers_activated": false,
+    "ecc_excluded": true,
+    "ruflo_excluded": true,
+    "inventory_preserved": 20
+  },
+  "next": "Do not repeat archive/codec/native setup. Finalize one authenticated on-demand coordinator path from a reviewed revision-specific native graph to four isolated worker entrypoints, with scoped renewable grants and independent production key custody. Prove actual native search output used by workers and private source scope approval, then enable selective Superpowers methodology. No model calls until provider hard-stop verified."
+}
