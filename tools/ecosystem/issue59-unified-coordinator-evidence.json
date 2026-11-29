@@ -1,0 +1,83 @@
+{
+  "issue": 59,
+  "date": "2026-11-29",
+  "stage": "unified actual cloud-restored native search to four isolated model-free worker entrypoints",
+  "prior_head": "299608aa8b8e2cb7c87d7f2fb87ca77b69ad8ac8",
+  "preserved_runs": [
+    46194988591,
+    46195748096,
+    46196294982,
+    46196762159,
+    46197217621,
+    46231310354
+  ],
+  "run": {
+    "id": 46232807772,
+    "job": 141252161875,
+    "sha": "80d6f08aa5a5c4a3dd097e7d0e7c7c7def87fc87",
+    "conclusion": "success",
+    "url": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46232807772",
+    "reusable_sha": "c5ea671c5254c6a897d5b055717b0477325e0272",
+    "old_archive_sha256": "7111a75ca90124e1a1abf12ac893b128cd8134168c2b706c41e5fce05b7eda06",
+    "archive_revision": "6a0c66cd47d7538abd9faba6cdd17eb1bb2ae025",
+    "native_queries": 1,
+    "roles_passed": [
+      "aider",
+      "pullfrog",
+      "ai-auditor",
+      "codex"
+    ],
+    "shared_reference_digest": "4d9de80e80ef323f73d0bbd48a91bbabc36158491699b43dbf5f6690287c29ce",
+    "reindex": 0,
+    "model_calls": 0,
+    "cleanup": true,
+    "scope": "real restored native synthetic fixture search, real role adapters and pinned queue functions; one in-memory test ledger, sequential claims; no private graph, full model agents or live queue mutation"
+  },
+  "grant": {
+    "prior_upload_grant_preserved_closed": true,
+    "new_read_only_rpc": "public.issue59_coordinator_read(text,text)",
+    "max_key_reads": 1,
+    "max_object_reads": 1,
+    "key_reads_observed": 1,
+    "object_reads_observed": 1,
+    "anonymous_http_denied": true,
+    "replays_denied": 2,
+    "oidc_pinned_reusable_workflow": true,
+    "expiry_minutes": 20,
+    "run_bound": "46232807772",
+    "closed_after_test": true,
+    "rpc_execute_revoked_all_three_roles": true,
+    "broker": "issue59-coordinator-read",
+    "broker_version_after_close": 2,
+    "permanent_scope": "persisted bounded grant schema/code; no active durable service grants, requires explicit reauthorization and reviewed production key custody",
+    "independent_key_custody_complete": false
+  },
+  "superpowers": {
+    "phase": "started following successful integrated offline acceptance",
+    "source": "tools/ecosystem/issue59-superpowers-methodology.json",
+    "local_checks": 20,
+    "actual_queue_cli_pass": true,
+    "wrong_worker_cli_denied": true,
+    "no_global_install": true,
+    "no_model_dispatch": true,
+    "live_enabled": false
+  },
+  "safety": {
+    "hosted_jobs_this_turn": 1,
+    "max_job_minutes": 5,
+    "current_github_billing_not_rechecked": true,
+    "model_calls": 0,
+    "production_changes": false,
+    "capacity_changes": false,
+    "private_code_indexed": false,
+    "existing_application_tables_changed": false,
+    "new_isolated_pilot_control_table": true,
+    "new_pilot_edge_function_closed": true,
+    "original_worker_branch_changed": false,
+    "live_queue_mutation": false,
+    "original_20_inventory_preserved": true,
+    "ecc_excluded": true,
+    "ruflo_excluded": true
+  },
+  "next": "Do not repeat successful native, archive or integrated synthetic acceptance. Finish independently provisioned secret/key custody and read-only renewable object-specific production access policy. Review private snapshot allowlist and migrate only authorized code to an independently keyed index. Integrate explicit Superpowers policy with trusted runner evidence and actual workers on a real model-free development task, then Hallmark selective profile. No inference before verified provider hard-stop."
+}
