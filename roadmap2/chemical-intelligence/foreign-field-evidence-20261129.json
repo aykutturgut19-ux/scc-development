@@ -1,0 +1,421 @@
+{
+  "date": "2026-11-29",
+  "baseline": {
+    "verified": 18,
+    "partial": 110,
+    "observations": 113,
+    "hypotheses": 7,
+    "checks": 11
+  },
+  "studies": [
+    {
+      "id": "DE-LENGERICH-2012",
+      "source": "https://www.researchgate.net/publication/289804872_Operating_experience_with_a_vertical_roller_mill_for_grinding_granulated_blastfurnace_slag_and_composite_cements",
+      "sourceType": "operator_and_equipment_supplier_conference_article",
+      "site": "Dyckerhoff Lengerich, Germany",
+      "binder": "CEM II/B-S 32.5",
+      "mill": "VRM LM35.2+2",
+      "scope": "industrial",
+      "observations": [
+        [
+          "target Blaine",
+          3000,
+          "cm2/g",
+          "Section 4"
+        ],
+        [
+          "SIKA 184 dosage",
+          2000,
+          "g/t fresh feed",
+          "Section 4"
+        ],
+        [
+          "GRACE 1306 Konz.11 dosage",
+          200,
+          "g/t fresh feed",
+          "Section 4"
+        ],
+        [
+          "moist throughput baseline",
+          62,
+          "t/h",
+          "Table 5"
+        ],
+        [
+          "moist throughput treated",
+          90,
+          "t/h",
+          "Table 5"
+        ],
+        [
+          "specific power baseline",
+          19.7,
+          "kWh/t",
+          "Table 5; pneumatic transport excluded"
+        ],
+        [
+          "specific power treated",
+          18.5,
+          "kWh/t",
+          "Table 5"
+        ],
+        [
+          "feed moisture",
+          10,
+          "%",
+          "Table 5 both"
+        ],
+        [
+          "classifier efficiency",
+          0.93,
+          "ratio",
+          "Table 5 both"
+        ],
+        [
+          "main drive baseline",
+          930,
+          "kW",
+          "Table 5"
+        ],
+        [
+          "main drive treated",
+          1350,
+          "kW",
+          "Table 5"
+        ],
+        [
+          "fan power baseline",
+          295,
+          "kW",
+          "Table 5"
+        ],
+        [
+          "fan power treated",
+          336,
+          "kW",
+          "Table 5"
+        ]
+      ],
+      "conflicts": [
+        {
+          "metric": "baseline throughput",
+          "values": [
+            62,
+            70
+          ],
+          "unit": "t/h",
+          "locations": [
+            "English section and Table 5",
+            "German narrative"
+          ],
+          "resolution": "Use Table 5 for paired descriptive comparison; retain textual discrepancy; do not infer product-specific effect."
+        }
+      ],
+      "limitations": [
+        "Exact composition and active fraction unreported",
+        "Table 5 treatment not assigned to individual product",
+        "No matched strength table for this trial",
+        "operator/supplier report, no independent replication"
+      ]
+    },
+    {
+      "id": "CN-JINGYANG-2010",
+      "source": "https://cg.sinoma-cdi.com/bjbwz.nsf/0/BF210120DFCB679D48257C670022E2D6?opendocument=&wz=%EF%BF%BD%EF%BF%BD%EF%BF%BD%EF%BF%BD%EF%BF%BD%EF%BF%BD%EF%BF%BD%EF%BF%BD%CC%B3&yijilm=%EF%BF%BD%EF%BF%BD%EF%BF%BD%EF%BF%BD%EF%BF%BD%EF%BF%BD%EF%BF%BD%EF%BF%BD%CC%B3",
+      "sourceType": "industry_author_report_indexed_body",
+      "site": "Jingyang Shengwei, Shaanxi, China",
+      "binder": "P.O 52.5R (GB classification, not inferred as CEM II/B)",
+      "mill": "HPGR RPV120-80 + ball mill + O-Sepa",
+      "scope": "industrial",
+      "observations": [
+        [
+          "clinker strength range",
+          [
+            54,
+            55
+          ],
+          "MPa",
+          "Introduction"
+        ],
+        [
+          "target fineness",
+          3800,
+          "cm2/g",
+          "1.1.1"
+        ],
+        [
+          "baseline low throughput",
+          62,
+          "t/h",
+          "1.1.1"
+        ],
+        [
+          "commercial product dose",
+          180,
+          "g/t reported",
+          "1.2"
+        ],
+        [
+          "treated throughput range",
+          [
+            80,
+            85
+          ],
+          "t/h",
+          "1.2"
+        ],
+        [
+          "3d treated strength lower bound",
+          30,
+          "MPa",
+          "1.2"
+        ],
+        [
+          "28d treated strength lower bound",
+          59,
+          "MPa",
+          "1.2"
+        ],
+        [
+          "limestone in actual production",
+          3,
+          "%",
+          "1.3"
+        ],
+        [
+          "fly ash in actual production",
+          3,
+          "%",
+          "1.3"
+        ],
+        [
+          "3–32 µm fraction",
+          77.1,
+          "%",
+          "1.4.2"
+        ],
+        [
+          "below 3 µm fraction",
+          13.5,
+          "%",
+          "1.4.2"
+        ],
+        [
+          "above 63 µm fraction",
+          0,
+          "%",
+          "1.4.2"
+        ]
+      ],
+      "conflicts": [
+        {
+          "metric": "reported throughput gain",
+          "values": [
+            [
+              12,
+              15
+            ],
+            29
+          ],
+          "unit": "%",
+          "locations": [
+            "1.2",
+            "1.4.2"
+          ],
+          "resolution": "Different or ambiguous reference conditions; keep both; no pooled estimate."
+        }
+      ],
+      "limitations": [
+        "Full direct page access failed; indexed body available, tables not inspected",
+        "Unknown active content and mineral phases",
+        "GB P.O not an EN CEM II/B equivalent",
+        "baseline operating issues and changes confound causal attribution",
+        "Energy unit in text ambiguous; no kWh/t inference"
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "DE-table",
+      "source": "DE-LENGERICH-2012",
+      "location": "Table 5",
+      "experiment": "DE-2012-B-S",
+      "metric": "throughput_baseline",
+      "unit": "t/h",
+      "basis": "moist_feed",
+      "value": 62,
+      "kind": "reported"
+    },
+    {
+      "id": "DE-text",
+      "source": "DE-LENGERICH-2012",
+      "location": "German section 4",
+      "experiment": "DE-2012-B-S",
+      "metric": "throughput_baseline",
+      "unit": "t/h",
+      "basis": "moist_feed",
+      "value": 70,
+      "kind": "reported"
+    },
+    {
+      "id": "CN-gain-a",
+      "source": "CN-JINGYANG-2010",
+      "location": "1.2",
+      "experiment": "CN-2010-PO",
+      "metric": "throughput_gain",
+      "unit": "%",
+      "basis": "baseline_unspecified",
+      "value": [
+        12,
+        15
+      ],
+      "kind": "reported"
+    },
+    {
+      "id": "CN-gain-b",
+      "source": "CN-JINGYANG-2010",
+      "location": "1.4.2",
+      "experiment": "CN-2010-PO",
+      "metric": "throughput_gain",
+      "unit": "%",
+      "basis": "low_baseline",
+      "value": 29,
+      "kind": "reported"
+    },
+    {
+      "id": "AM-ratio-method",
+      "source": "10.1038/s41598-026-35585-4",
+      "location": "Methods",
+      "experiment": "modified-amine-synthesis",
+      "metric": "molar_ratio",
+      "unit": "ratio",
+      "basis": "reported_reagent_ratio",
+      "value": 1,
+      "kind": "reported"
+    },
+    {
+      "id": "AM-ratio-results",
+      "source": "10.1038/s41598-026-35585-4",
+      "location": "Results",
+      "experiment": "modified-amine-synthesis",
+      "metric": "molar_ratio",
+      "unit": "ratio",
+      "basis": "reported_reagent_ratio",
+      "value": 1.2,
+      "kind": "reported"
+    },
+    {
+      "id": "LC3-ferrite",
+      "source": "10.1016/j.conbuildmat.2020.121293",
+      "location": "Fig 7",
+      "experiment": "LC3-50",
+      "metric": "ferrite_hydration",
+      "unit": "%",
+      "basis": "phase_hydration",
+      "value": 90,
+      "kind": "reported"
+    },
+    {
+      "id": "PC-strength",
+      "source": "10.3390/polym14183905",
+      "location": "Fig 5",
+      "experiment": "PC-lab",
+      "metric": "strength_change",
+      "unit": "MPa",
+      "basis": "mortar_or_paste_reported",
+      "value": 7.7,
+      "kind": "reported"
+    }
+  ],
+  "links": [
+    {
+      "from": "DE-table",
+      "to": "DE-text",
+      "classification": "possible_conflict",
+      "sources": [
+        "DE-LENGERICH-2012",
+        "DE-LENGERICH-2012"
+      ],
+      "locations": [
+        "Table 5",
+        "German section 4"
+      ],
+      "status": "research_only",
+      "releaseAllowed": false
+    },
+    {
+      "from": "CN-gain-a",
+      "to": "CN-gain-b",
+      "classification": "basis_unresolved",
+      "sources": [
+        "CN-JINGYANG-2010",
+        "CN-JINGYANG-2010"
+      ],
+      "locations": [
+        "1.2",
+        "1.4.2"
+      ],
+      "status": "research_only",
+      "releaseAllowed": false
+    },
+    {
+      "from": "AM-ratio-method",
+      "to": "AM-ratio-results",
+      "classification": "possible_conflict",
+      "sources": [
+        "10.1038/s41598-026-35585-4",
+        "10.1038/s41598-026-35585-4"
+      ],
+      "locations": [
+        "Methods",
+        "Results"
+      ],
+      "status": "research_only",
+      "releaseAllowed": false
+    },
+    {
+      "from": "LC3-ferrite",
+      "to": "PC-strength",
+      "classification": "different_endpoint",
+      "sources": [
+        "10.1016/j.conbuildmat.2020.121293",
+        "10.3390/polym14183905"
+      ],
+      "locations": [
+        "Fig 7",
+        "Fig 5"
+      ],
+      "status": "research_only",
+      "releaseAllowed": false
+    }
+  ],
+  "newObservations": 25,
+  "newHypotheses": [
+    {
+      "id": "I-08",
+      "claim": "VRM slag cement and HPGR hybrid additive performance must be stratified by feed moisture, temperature, classification and mill-specific baseline.",
+      "support": [
+        "DE-LENGERICH-2012",
+        "CN-JINGYANG-2010"
+      ],
+      "status": "conditional",
+      "required": "matched controls with stable PSD, composition, dose basis, mineral phases"
+    }
+  ],
+  "mechanismLinks": [
+    {
+      "from": "amine–PCE adsorption",
+      "to": "PSD/flow",
+      "source": "10.3390/polym14183905",
+      "status": "reported association, not independent causation"
+    },
+    {
+      "from": "ferrite/aluminate hydration",
+      "to": "sulfate demand and AFm/AFt",
+      "source": "10.1016/j.conbuildmat.2020.121293",
+      "status": "context-specific lab mechanism"
+    }
+  ],
+  "newChecks": 12,
+  "scope": "V8 identical pure functions, not native test or full-text parser",
+  "releaseAllowed": false
+}
