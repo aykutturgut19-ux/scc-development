@@ -392,6 +392,25 @@
       "pr": 53,
       "verifiedJob": "140945976395",
       "actualWorker": "Groq bounded JSON candidate"
+    },
+    "wide-coordinator-pr52-integration": {
+      "id": "wide-coordinator-pr52-integration",
+      "priority": 100,
+      "worker": "AI Auditor",
+      "repairWorker": "Native Codex",
+      "reviewer": "AI Auditor",
+      "fingerprint": "4657d04e6e39e1de76f5be12fa8d77907c496db53f1286f187a4aa24ba5f5941",
+      "relatedPR": 52,
+      "relatedIssue": 1,
+      "state": "claimed",
+      "attempts": 1,
+      "run": "20261129001",
+      "dispatchMode": "offline_reconciliation_only",
+      "modelDispatch": false,
+      "revision": "cbc1507310bdc20f09684454ef9a8b7d9f941e12",
+      "description": "Deterministic Git tree evidence verification; 17 historical controls, adapted source candidates, preserve central-only model policy. No external model.",
+      "claimScope": "connector_readonly_git_inventory",
+      "claimLeaseUntil": "2026-11-29T15:30:00Z"
     }
   },
   "history": [
@@ -560,6 +579,14 @@
       "id": "wide-legacy-phase4-browser",
       "event": "coverage_blocked",
       "run": "46223782541"
+    },
+    {
+      "id": "wide-coordinator-pr52-integration",
+      "event": "claimed",
+      "run": "20261129001",
+      "attempt": 1,
+      "modelCalls": 0,
+      "sourceRevision": "cbc1507310bdc20f09684454ef9a8b7d9f941e12"
     }
   ],
   "policy": {
