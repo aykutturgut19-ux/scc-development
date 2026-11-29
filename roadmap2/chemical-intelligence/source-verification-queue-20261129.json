@@ -52,10 +52,16 @@
       "source_id": "cda7ab3e-bbb1-4fef-9a99-859da9904d3b",
       "topic": "package06_close_5",
       "evidence_level": "patent_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "fulltext_passage_verified",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/CN114835426B/en"
+      "source_url": "https://patents.google.com/patent/CN114835426B/en",
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://patents.google.com/patent/CN114835426B/en",
+      "fulltext_location": "Claim 3",
+      "audit_note": "Claim 3: molasses/PCE weight ratio 1:(0.5–0.7).",
+      "evidence_kind": "patent_claim_text_not_independent_experiment",
+      "decision_hold": "Patent claim verification only; independent performance, legal freedom to operate, safety and full formulation not verified."
     },
     {
       "id": "0dd64a7b-a0fa-4066-8596-d1587d97190b",
@@ -95,12 +101,16 @@
       "source_id": "cda7ab3e-bbb1-4fef-9a99-859da9904d3b",
       "topic": "package06_close_2",
       "evidence_level": "patent_reported",
-      "verification_status": "partial_public_excerpt_match",
+      "verification_status": "fulltext_passage_verified",
       "decision_eligible": false,
       "public_source": "https://patents.google.com/patent/CN114835426B/en",
-      "audit_note": "Published excerpt confirms EG 35–60 and glycerol 115–136 parts.",
+      "audit_note": "Claim 1: EG 35–60 and glycerol 115–136 parts by weight.",
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/CN114835426B/en"
+      "source_url": "https://patents.google.com/patent/CN114835426B/en",
+      "previous_verification_status": "partial_public_excerpt_match",
+      "fulltext_location": "Claim 1",
+      "evidence_kind": "patent_claim_text_not_independent_experiment",
+      "decision_hold": "Patent claim verification only; independent performance, legal freedom to operate, safety and full formulation not verified."
     },
     {
       "id": "1a0a727c-f8f3-4068-9e94-2d0938ede7d3",
@@ -248,10 +258,16 @@
       "source_id": "cda7ab3e-bbb1-4fef-9a99-859da9904d3b",
       "topic": "package06_close_6",
       "evidence_level": "patent_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "fulltext_passage_verified",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/CN114835426B/en"
+      "source_url": "https://patents.google.com/patent/CN114835426B/en",
+      "previous_verification_status": "pending_source_verification",
+      "public_source": "https://patents.google.com/patent/CN114835426B/en",
+      "fulltext_location": "Claim 6",
+      "audit_note": "Claim 6: 0.2–0.5 wt% relative to clinker; not finished cement.",
+      "evidence_kind": "patent_claim_text_not_independent_experiment",
+      "decision_hold": "Patent claim verification only; independent performance, legal freedom to operate, safety and full formulation not verified."
     },
     {
       "id": "40c6b19d-a6a6-4090-8067-fab33cfcc90f",
@@ -268,12 +284,16 @@
       "source_id": "cda7ab3e-bbb1-4fef-9a99-859da9904d3b",
       "topic": "package06_close_4",
       "evidence_level": "patent_reported",
-      "verification_status": "partial_public_excerpt_match",
+      "verification_status": "fulltext_passage_verified",
       "decision_eligible": false,
       "public_source": "https://patents.google.com/patent/CN114835426B/en",
-      "audit_note": "Excerpt confirms water reducer 15–25 parts; specific claim 2 alternatives unconfirmed.",
+      "audit_note": "Claims 1 and 2: 15–25 parts water reducer, molasses/PCE/lignosulfonate singly or mixed.",
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/CN114835426B/en"
+      "source_url": "https://patents.google.com/patent/CN114835426B/en",
+      "previous_verification_status": "partial_public_excerpt_match",
+      "fulltext_location": "Claims 1 and 2",
+      "evidence_kind": "patent_claim_text_not_independent_experiment",
+      "decision_hold": "Patent claim verification only; independent performance, legal freedom to operate, safety and full formulation not verified."
     },
     {
       "id": "420d5989-6cd6-48e7-a71c-c834be0b69d3",
@@ -406,10 +426,12 @@
       "source_id": "0dedc8f2-ef98-4bc9-96de-0a30f0a47cc4",
       "topic": "package06_close_1",
       "evidence_level": "patent_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/CA3226592A1/en"
+      "source_url": "https://patents.google.com/patent/CA3226592A1/en",
+      "public_source": "https://patents.google.com/patent/CA3226592A1/en",
+      "audit_note": "Exact CA publication description excludes cements, slags and clay minerals; claim numbering not verified."
     },
     {
       "id": "4dd76e35-9c74-4dda-8d67-c90625fc02b8",
@@ -448,10 +470,12 @@
       "source_id": "0dedc8f2-ef98-4bc9-96de-0a30f0a47cc4",
       "topic": "package06_close_2",
       "evidence_level": "patent_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/CA3226592A1/en"
+      "source_url": "https://patents.google.com/patent/CA3226592A1/en",
+      "public_source": "https://patents.google.com/patent/CA3226592A1/en",
+      "audit_note": "Exact CA description states below 10%, preferred below 1%, more preferred below 0.1%, most preferred 0.06% or less. Claim 5 and dry basis wording still require claim comparison."
     },
     {
       "id": "5b00c54a-e492-4528-9117-82c1aa009198",
@@ -577,12 +601,16 @@
       "source_id": "cda7ab3e-bbb1-4fef-9a99-859da9904d3b",
       "topic": "package06_close_3",
       "evidence_level": "patent_reported",
-      "verification_status": "partial_public_excerpt_match",
+      "verification_status": "fulltext_passage_verified",
       "decision_eligible": false,
       "public_source": "https://patents.google.com/patent/CN114835426B/en",
-      "audit_note": "Published excerpt confirms sodium acetate 55–68 parts.",
+      "audit_note": "Claim 1: sodium acetate 55–68 parts by weight.",
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/CN114835426B/en"
+      "source_url": "https://patents.google.com/patent/CN114835426B/en",
+      "previous_verification_status": "partial_public_excerpt_match",
+      "fulltext_location": "Claim 1",
+      "evidence_kind": "patent_claim_text_not_independent_experiment",
+      "decision_hold": "Patent claim verification only; independent performance, legal freedom to operate, safety and full formulation not verified."
     },
     {
       "id": "6d43290b-48a4-4d05-88a0-29c61863fcb0",
@@ -720,12 +748,16 @@
       "source_id": "cda7ab3e-bbb1-4fef-9a99-859da9904d3b",
       "topic": "package06_close_1",
       "evidence_level": "patent_reported",
-      "verification_status": "partial_public_excerpt_match",
+      "verification_status": "fulltext_passage_verified",
       "decision_eligible": false,
       "public_source": "https://patents.google.com/patent/CN114835426B/en",
-      "audit_note": "Published excerpt confirms 255–295 parts TEA; exact claim text not retrieved.",
+      "audit_note": "Claim 1: TEA 255–295 parts by weight. Claim 1 also specifies narrower component ratios; not a complete standalone formulation.",
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://patents.google.com/patent/CN114835426B/en"
+      "source_url": "https://patents.google.com/patent/CN114835426B/en",
+      "previous_verification_status": "partial_public_excerpt_match",
+      "fulltext_location": "Claim 1",
+      "evidence_kind": "patent_claim_text_not_independent_experiment",
+      "decision_hold": "Patent claim verification only; independent performance, legal freedom to operate, safety and full formulation not verified."
     },
     {
       "id": "8c880dc7-e33b-456b-804f-268d48f2d527",
@@ -1400,21 +1432,17 @@
   "audit": {
     "date": "2026-11-29",
     "method": "24/24 exact title and patent/DOI/PII identity matches in public search results. Partial findings compared only to visible publisher/university/index excerpts. No fulltext proof or decision eligibility. No DB writes.",
-    "partialMatches": 54,
-    "fullVerified": 4,
-    "pendingWithoutMatch": 70,
+    "partialMatches": 52,
+    "fullVerified": 10,
+    "pendingWithoutMatch": 66,
     "sourcesIdentityMatched": 24,
     "latestPass": {
-      "date": "2026-11-29",
-      "newPartialMatches": 19,
-      "newFulltext": 0,
-      "method": "Directly returned publisher and university abstract/highlight text; attempts to open Ghent accepted manuscript landing page, Wiley full text and 2026 ScienceDirect article failed (cache miss/403). No elevation to full text, no data writes, no decision release.",
-      "sources": [
-        "https://dspace.library.iitb.ac.in/jspui/handle/10054/7770",
-        "https://www.sciencedirect.com/science/article/pii/S0951719716000510",
-        "https://www.sciencedirect.com/science/article/pii/S0950061816316117",
-        "https://biblio.ugent.be/publication/01KK1MDJW2BMZAJQDX856TM9QX",
-        "https://www.sciencedirect.com/science/article/pii/S0927775726009386"
+      "method": "Exact CN114835426B claims 1, 2, 3, 6 returned in public index; exact CA description returned, direct claim fetch failed. No experiment or legal status validation. No full text copies stored. US A1 direct access failed; B2 successor not substituted.",
+      "newFulltext": 6,
+      "newPartialMatches": 2,
+      "sourceUrls": [
+        "https://patents.google.com/patent/CN114835426B/en",
+        "https://patents.google.com/patent/CA3226592A1/en"
       ]
     }
   },
