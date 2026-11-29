@@ -1,0 +1,15 @@
+name: Issue 59 one-time cloud graph restore
+on:
+  push:
+    branches: [development/issue59-worker-integration-20261129]
+    paths: ['.github/workflows/issue59-cloud-archive-call.yml']
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: issue59-native-mcp-offline
+  cancel-in-progress: false
+jobs:
+  acceptance:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    uses: aykutturgut19-ux/scc-development/.github/workflows/issue59-cloud-archive-reusable.yml@44a90f2b02fa499254cf69d7b79bd0fbe752802f
