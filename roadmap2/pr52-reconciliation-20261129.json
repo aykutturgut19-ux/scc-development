@@ -537,5 +537,46 @@
     },
     "modelCalls": 0,
     "productionWrites": 0
+  },
+  "mr3CandidateAcceptance": {
+    "sourceRevision": "c909e2fbdc7e9b6e300d9caa051cb737805620be",
+    "ledgerRevision": "7b83dfcf2624668d5cfb321480497a243b111547",
+    "canonicalPathsPresent": 17,
+    "canonicalBehaviorAccepted": false,
+    "bundlePanelExact": true,
+    "bundleAdvisorExact": true,
+    "bundleDirectProviderUrlAbsent": true,
+    "localNodeVersion": "22.16.0",
+    "newNodeScenarios": 54,
+    "testFiles": [
+      {
+        "path": "tools/scc-gateway/router/test.cjs",
+        "blob": "33376053c3ea4d433e1645d1237a195a8c3c460e"
+      },
+      {
+        "path": "tools/scc-gateway/router/free-pool.test.cjs",
+        "blob": "e46e9e6e42cf776a7a25eb006e97948e2e27977f"
+      },
+      {
+        "path": "tools/scc-gateway/test-ai-api-role.cjs",
+        "blob": "f9401cd52ae0288ec3cec06d4e22611ce9e9a4c8"
+      },
+      {
+        "path": "tools/scc-roadmap-preview/role-advisor.test.cjs",
+        "blob": "03b5437b8354170fabb4da8da9f57b6ad0300fd4"
+      }
+    ],
+    "historicalTestsPreservedInParent": true,
+    "legacyWorkflowHold": [
+      "scc-aider-groq-worker.yml",
+      "scc-dynamic-queue.yml",
+      "scc-roadmap06-dispatch.yml",
+      "scc-roadmap-four-worker-proof.yml"
+    ],
+    "alternativeBundles": "standby, not approved for deployment; main-source-bundle uses obsolete /api/ai; deploy-bundle lacks embedded API",
+    "schedulerReadOnlyPin": "c909e2fbdc7e9b6e300d9caa051cb737805620be",
+    "schedulerActivation": false,
+    "releaseApproved": false,
+    "modelCalls": 0
   }
 }
