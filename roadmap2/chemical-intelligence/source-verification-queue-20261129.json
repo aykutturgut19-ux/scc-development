@@ -30,10 +30,12 @@
       "source_id": "c3d24d9f-4d13-4f55-b8ee-0016d6f59d46",
       "topic": "package06_closure_evidence_5",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/003259109180109V"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/003259109180109V",
+      "public_source": "https://dspace.library.iitb.ac.in/jspui/handle/10054/7770",
+      "audit_note": "Abstract supports TEA best of seven tested aids; reduced agglomeration and mill coating proposed mechanism."
     },
     {
       "id": "091e6b1e-a241-473c-b3cc-8020a5cd7954",
@@ -71,10 +73,12 @@
       "source_id": "0ee74b9b-2d4e-40de-8f4b-b9420fd7530b",
       "topic": "package06_closure_evidence_3",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://doi.org/10.1680/jadcr.16.00001"
+      "source_url": "https://doi.org/10.1680/jadcr.16.00001",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0951719716000510",
+      "audit_note": "Abstract confirms TEA/PG accelerate heat release, CLS/STPP delay."
     },
     {
       "id": "111d0b8c-bffb-42de-aeca-0bb2eb7cee8c",
@@ -126,10 +130,12 @@
       "source_id": "d4bc1b3e-efed-4e68-a124-8ab7e949c978",
       "topic": "package06_closure_paper_5",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0927775726009386"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0927775726009386",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0927775726009386",
+      "audit_note": "Publisher highlights confirm hydrogen-bonded surface film; concentration dependence not independently shown."
     },
     {
       "id": "223e880a-4122-4daf-b1a8-482dc8cde299",
@@ -188,10 +194,12 @@
       "source_id": "0ee74b9b-2d4e-40de-8f4b-b9420fd7530b",
       "topic": "package06_closure_evidence_2",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://doi.org/10.1680/jadcr.16.00001"
+      "source_url": "https://doi.org/10.1680/jadcr.16.00001",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0951719716000510",
+      "audit_note": "Abstract confirms TEA, CLS, STPP positive grindability; PG some negative effect."
     },
     {
       "id": "2f4c2233-c785-4cff-9ba2-9ac79687bc48",
@@ -228,10 +236,12 @@
       "source_id": "c3d24d9f-4d13-4f55-b8ee-0016d6f59d46",
       "topic": "package06_closure_evidence_2",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/003259109180109V"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/003259109180109V",
+      "public_source": "https://dspace.library.iitb.ac.in/jspui/handle/10054/7770",
+      "audit_note": "Abstract explicitly ties initial untreated grinding to Mohs hardness."
     },
     {
       "id": "3e043049-0abb-42e6-a610-6ceb8e702fd2",
@@ -310,10 +320,12 @@
       "source_id": "5483e760-b89b-4e8e-a543-60d55a33ed62",
       "topic": "package06_closure_evidence_2",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061825007238"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061825007238",
+      "public_source": "https://biblio.ugent.be/publication/01KK1MDJW2BMZAJQDX856TM9QX",
+      "audit_note": "University abstract supports stronger dissolution with tertiary amines; publisher highlights separately confirm iron kept in solution."
     },
     {
       "id": "4400bb31-0f65-49b2-82fd-fae44d2ff30a",
@@ -370,10 +382,12 @@
       "source_id": "644543fe-57a1-4753-91e0-2887b4b9a2c2",
       "topic": "package06_closure_paper_5",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061816316117"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061816316117",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0950061816316117",
+      "audit_note": "Abstract supports narrower/more uniform particle size distribution."
     },
     {
       "id": "4ab5c800-8ccd-4e43-bbb6-4b9fe58fab50",
@@ -412,10 +426,12 @@
       "source_id": "d4bc1b3e-efed-4e68-a124-8ab7e949c978",
       "topic": "package06_closure_paper_6",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0927775726009386"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0927775726009386",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0927775726009386",
+      "audit_note": "Publisher highlights support penetration of fissure layers and anti-reagglomeration; exact tensile method pending."
     },
     {
       "id": "53eac29b-e5b5-4932-aa78-d541ba73d7ed",
@@ -517,10 +533,12 @@
       "source_id": "d4bc1b3e-efed-4e68-a124-8ab7e949c978",
       "topic": "package06_closure_paper_3",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0927775726009386"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0927775726009386",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0927775726009386",
+      "audit_note": "Publisher highlights explicitly support greater TEA adsorption on C3S than C2S."
     },
     {
       "id": "6750f46b-b32d-45b2-8b75-d5ed623808ee",
@@ -881,10 +899,12 @@
       "source_id": "644543fe-57a1-4753-91e0-2887b4b9a2c2",
       "topic": "package06_closure_paper_3",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061816316117"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061816316117",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0950061816316117",
+      "audit_note": "Abstract reports nearly equivalent grinding efficiency to TEA in laboratory."
     },
     {
       "id": "ad20c28c-efbb-4abd-a9c1-d497e58b8d5c",
@@ -901,10 +921,12 @@
       "source_id": "644543fe-57a1-4753-91e0-2887b4b9a2c2",
       "topic": "package06_closure_paper_1",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061816316117"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061816316117",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0950061816316117",
+      "audit_note": "Abstract confirms free-radical polymerization."
     },
     {
       "id": "b159f8ce-ecc4-4e68-80f5-197e3fb0b840",
@@ -922,10 +944,12 @@
       "source_id": "c3d24d9f-4d13-4f55-b8ee-0016d6f59d46",
       "topic": "package06_closure_evidence_3",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/003259109180109V"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/003259109180109V",
+      "public_source": "https://dspace.library.iitb.ac.in/jspui/handle/10054/7770",
+      "audit_note": "Abstract reports clinker and limestone fine grinding nearly stopped by shell/ball coatings."
     },
     {
       "id": "b76fe21a-fea7-4ad3-9110-b77d1ea09741",
@@ -1067,10 +1091,12 @@
       "source_id": "644543fe-57a1-4753-91e0-2887b4b9a2c2",
       "topic": "package06_closure_paper_6",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061816316117"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061816316117",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0950061816316117",
+      "audit_note": "Abstract attributes effect to less fine-particle adherence on cement by SEM."
     },
     {
       "id": "d6a49164-7e97-45ec-ac7e-b1c5f6c384b1",
@@ -1155,10 +1181,12 @@
       "source_id": "644543fe-57a1-4753-91e0-2887b4b9a2c2",
       "topic": "package06_closure_paper_8",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061816316117"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061816316117",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0950061816316117",
+      "audit_note": "Abstract supports no obvious adverse effect on other properties; complete measurement list not independently confirmed."
     },
     {
       "id": "e2352544-3a61-455d-b3d9-7a8ea05be62b",
@@ -1175,10 +1203,12 @@
       "source_id": "0ee74b9b-2d4e-40de-8f4b-b9420fd7530b",
       "topic": "package06_closure_evidence_1",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://doi.org/10.1680/jadcr.16.00001"
+      "source_url": "https://doi.org/10.1680/jadcr.16.00001",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0951719716000510",
+      "audit_note": "Abstract confirms exponential dose relation to specific surface increment at 30 min and 30 µm residue decrement."
     },
     {
       "id": "e4439978-d0a6-4621-ac4d-934739671711",
@@ -1269,40 +1299,48 @@
       "source_id": "5483e760-b89b-4e8e-a543-60d55a33ed62",
       "topic": "package06_closure_evidence_3",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061825007238"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061825007238",
+      "public_source": "https://biblio.ugent.be/publication/01KK1MDJW2BMZAJQDX856TM9QX",
+      "audit_note": "University abstract supports minimal impact of secondary and reduced strength with tertiary amines when added in mixing water."
     },
     {
       "id": "f45c7f3c-7249-426f-82f9-ad9a4a41fd4d",
       "source_id": "0ee74b9b-2d4e-40de-8f4b-b9420fd7530b",
       "topic": "package06_closure_evidence_4",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://doi.org/10.1680/jadcr.16.00001"
+      "source_url": "https://doi.org/10.1680/jadcr.16.00001",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0951719716000510",
+      "audit_note": "Abstract confirms TEA early strength, CLS early/late, STPP no marked impact, PG reduction."
     },
     {
       "id": "f82f469d-e928-4122-b2e5-e5cf5213a282",
       "source_id": "644543fe-57a1-4753-91e0-2887b4b9a2c2",
       "topic": "package06_closure_paper_7",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061816316117"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0950061816316117",
+      "public_source": "https://www.sciencedirect.com/science/article/pii/S0950061816316117",
+      "audit_note": "Abstract explicitly supports higher paste fluidity when introduced during grinding."
     },
     {
       "id": "f9aacd44-9d01-4483-b88a-b7f82222b408",
       "source_id": "c3d24d9f-4d13-4f55-b8ee-0016d6f59d46",
       "topic": "package06_closure_evidence_4",
       "evidence_level": "peer_reviewed_reported",
-      "verification_status": "pending_source_verification",
+      "verification_status": "partial_public_excerpt_match",
       "decision_eligible": false,
       "source_identity": "public_index_identity_matched",
-      "source_url": "https://www.sciencedirect.com/science/article/pii/003259109180109V"
+      "source_url": "https://www.sciencedirect.com/science/article/pii/003259109180109V",
+      "public_source": "https://dspace.library.iitb.ac.in/jspui/handle/10054/7770",
+      "audit_note": "Abstract reports quartz lacked coating, continued grinding, and gained only marginal benefit from aids."
     },
     {
       "id": "fb11e8da-447c-4eb1-9ea9-56301b982504",
@@ -1362,14 +1400,22 @@
   "audit": {
     "date": "2026-11-29",
     "method": "24/24 exact title and patent/DOI/PII identity matches in public search results. Partial findings compared only to visible publisher/university/index excerpts. No fulltext proof or decision eligibility. No DB writes.",
-    "partialMatches": 35,
+    "partialMatches": 54,
     "fullVerified": 4,
-    "pendingWithoutMatch": 89,
+    "pendingWithoutMatch": 70,
     "sourcesIdentityMatched": 24,
     "latestPass": {
-      "method": "Read publicly available article text and compare four records against methods/results, not just abstract; no fulltext copy archived; all decision eligibility remains false",
-      "fulltextNew": 4,
-      "source": "10.1016/j.conbuildmat.2020.121293"
+      "date": "2026-11-29",
+      "newPartialMatches": 19,
+      "newFulltext": 0,
+      "method": "Directly returned publisher and university abstract/highlight text; attempts to open Ghent accepted manuscript landing page, Wiley full text and 2026 ScienceDirect article failed (cache miss/403). No elevation to full text, no data writes, no decision release.",
+      "sources": [
+        "https://dspace.library.iitb.ac.in/jspui/handle/10054/7770",
+        "https://www.sciencedirect.com/science/article/pii/S0951719716000510",
+        "https://www.sciencedirect.com/science/article/pii/S0950061816316117",
+        "https://biblio.ugent.be/publication/01KK1MDJW2BMZAJQDX856TM9QX",
+        "https://www.sciencedirect.com/science/article/pii/S0927775726009386"
+      ]
     }
   },
   "sources": [
