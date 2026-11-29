@@ -45,11 +45,13 @@ function reconcile(l,found){
 }
 function eligible(l,found){checkPolicy(l);return found.filter(t=>l.tasks[t.id]?.state==='ready'&&l.tasks[t.id].attempts<l.policy.maxAttempts).sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id));}
 function select(l,found,preferred){
+ checkPolicy(l);if(Object.values(l.tasks).some(t=>t.state==='claimed'))return null;
  reconcile(l,found);const a=eligible(l,found);
  if(!a.length)return null;
  const top=a[0].priority;return a.find(x=>x.id===preferred&&x.priority===top)||a[0];
 }
 function claim(l,t,run){
+ checkPolicy(l);assert(!Object.values(l.tasks).some(t=>t.state==='claimed'),'active_claim_exists');
  assert(/^\d+$/.test(run));const old=l.tasks[t.id];assert.equal(old.state,'ready');assert(old.attempts<l.policy.maxAttempts);
  old.state='claimed';old.attempts++;old.run=run;l.history.push({id:t.id,event:'claimed',run,attempt:old.attempts});return l;
 }
