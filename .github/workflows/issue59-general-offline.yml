@@ -7,7 +7,8 @@ permissions:
   contents: read
 jobs:
   audit:
-    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline'
+    if: >-
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline'
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     steps:
@@ -29,7 +30,8 @@ jobs:
           sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp CI=true node roadmap2/general-offline-coordinator/run.cjs isolated-ledger isolated-source' _ "$(id -un)" "$PATH"
 
   review-existing-task:
-    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message == 'scc: review existing legacy model-path repair offline'
+    if: >-
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message == 'scc: review existing legacy model-path repair offline'
     runs-on: ubuntu-22.04
     timeout-minutes: 4
     steps:
