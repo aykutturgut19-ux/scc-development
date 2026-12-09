@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   audit:
-    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline'
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     steps:
@@ -27,3 +27,63 @@ jobs:
       - name: New generalized discovery and signed offline task (network isolated)
         run: |
           sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp CI=true node roadmap2/general-offline-coordinator/run.cjs isolated-ledger isolated-source' _ "$(id -un)" "$PATH"
+
+  review-existing-task:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message == 'scc: review existing legacy model-path repair offline'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6547e9a0d708e436455c67b35587317b29919577
+          path: review-ledger
+          persist-credentials: false
+      - name: Review the existing pending repair, no model, no ledger writes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C review-ledger rev-parse HEAD)" = 6547e9a0d708e436455c67b35587317b29919577
+          test "$(git -C review-ledger rev-parse HEAD:tools/scc-worker/dynamic-ledger.json)" = 2e3cacc597bc6c4fabad1d0f98f8eee4fb9772ca
+          target=tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/ai.js
+          test "$(git rev-parse HEAD:$target)" = 4a5680d7b9ebf3c0c09839399d0266912f9f0d2f
+          before="$(git -C review-ledger hash-object tools/scc-worker/dynamic-ledger.json)"
+          sudo unshare --net -- runuser -u "$(id -un)" -- env -i PATH="$PATH" HOME=/nonexistent LANG=C node - "$target" "$GITHUB_SHA" "$GITHUB_RUN_ID" <<'JS'
+          'use strict';
+          const a=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path');
+          const [target,revision,run]=process.argv.slice(2);
+          const ledger=JSON.parse(fs.readFileSync('review-ledger/tools/scc-worker/dynamic-ledger.json','utf8'));
+          const id='general-offline-legacy-direct-model-path-a64c0c5dd76ac87d';
+          const task=ledger.tasks[id];
+          a.equal(ledger.policy.production,false); a.equal(ledger.policy.paidFallback,false);
+          a.equal(task.id,id); a.equal(task.state,'review_pending'); a.equal(task.worker,'AI Auditor');
+          a.equal(task.fingerprint,'a64c0c5dd76ac87d1adeb944a2373762ddc463ad945c6197def62dc5947a91ce');
+          a.equal(task.repairEvidence.path,target); a.equal(task.repairEvidence.newBlob,'4a5680d7b9ebf3c0c09839399d0266912f9f0d2f');
+          a.equal(task.repairEvidence.reviewRequired,true);
+          let calls=0;global.fetch=async()=>{calls++;throw Error('OUTBOUND_FORBIDDEN')};
+          const handler=require(path.resolve(target));
+          const verbs=['GET','POST','PUT','PATCH','DELETE','HEAD','OPTIONS','TRACE'];
+          (async()=>{
+            let cases=0;
+            for(const method of verbs){
+              for(const configured of [false,true]){
+                if(configured){process.env.OPENROUTER_API_KEY='synthetic-not-a-real-key';process.env.AI_AGENT_ACCESS_TOKEN='synthetic';}
+                else {delete process.env.OPENROUTER_API_KEY;delete process.env.AI_AGENT_ACCESS_TOKEN;}
+                const out={headers:{},code:0,body:null};
+                const res={setHeader(k,v){out.headers[k]=v;},status(n){out.code=n;return this;},json(v){out.body=v;return this;}};
+                await handler({method,headers:{authorization:'Bearer synthetic'},body:{question:'synthetic'},query:{}},res);
+                a.equal(out.code,410);a.equal(out.headers['Cache-Control'],'private, no-store');
+                a.deepEqual(out.body,{ok:false,error:'use_protected_context_role'});cases++;
+              }
+            }
+            a.equal(calls,0);
+            const evidence={id,fingerprint:task.fingerprint,revision,run,ledgerRevision:'6547e9a0d708e436455c67b35587317b29919577',sourceBlob:task.repairEvidence.newBlob,cases,outboundCalls:calls,modelCalls:0,productionWrites:0,ledgerWrites:0,decision:'review_evidence_only',approved:false};
+            const digest=crypto.createHash('sha256').update(JSON.stringify(evidence)).digest('hex');
+            console.log('SCC_EXISTING_TASK_REVIEW '+JSON.stringify({...evidence,digest}));
+          })().catch(e=>{console.error(e.message);process.exitCode=1;});
+          JS
+          test "$before" = "$(git -C review-ledger hash-object tools/scc-worker/dynamic-ledger.json)"
+          test -z "$(git -C review-ledger status --porcelain)"
+          echo SCC_REVIEW_LEDGER_UNCHANGED
