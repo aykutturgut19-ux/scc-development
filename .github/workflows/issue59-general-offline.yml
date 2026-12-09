@@ -180,7 +180,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/scc-review-proof"
           gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/48376751335" > "$RUNNER_TEMP/scc-review-proof/run.json"
           gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/48376751335/jobs?per_page=100" > "$RUNNER_TEMP/scc-review-proof/jobs.json"
-          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/jobs/148563447172/logs" > "$RUNNER_TEMP/scc-review-proof/job.log"
+          # Raw log is redirected to a private file, never rendered in the terminal.
+          gh api --allow-escape-sequences --method GET "repos/$GITHUB_REPOSITORY/actions/jobs/148563447172/logs" > "$RUNNER_TEMP/scc-review-proof/job.log"
       - name: Bind previous review proof to the existing task (no rerun)
         shell: bash
         run: |
