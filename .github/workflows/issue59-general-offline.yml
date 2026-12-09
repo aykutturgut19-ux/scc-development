@@ -8,7 +8,7 @@ permissions:
 jobs:
   audit:
     if: >-
-      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt'
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope'
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     steps:
@@ -153,7 +153,7 @@ jobs:
 
   accept-existing-review:
     if: >-
-      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message == 'scc: bind verified existing review receipt'
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && (github.event.head_commit.message == 'scc: bind verified existing review receipt' || github.event.head_commit.message == 'scc: enforce existing worker result scope')
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     permissions:
@@ -170,6 +170,8 @@ jobs:
           path: review-ledger
           persist-credentials: false
       - name: Read prior successful run and job evidence from GitHub
+        if: >-
+          github.event.head_commit.message == 'scc: bind verified existing review receipt'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -183,6 +185,8 @@ jobs:
           # Raw log is redirected to a private file, never rendered in the terminal.
           gh api --allow-escape-sequences --method GET "repos/$GITHUB_REPOSITORY/actions/jobs/148563447172/logs" > "$RUNNER_TEMP/scc-review-proof/job.log"
       - name: Bind previous review proof to the existing task (no rerun)
+        if: >-
+          github.event.head_commit.message == 'scc: bind verified existing review receipt'
         shell: bash
         run: |
           set -euo pipefail
@@ -193,3 +197,32 @@ jobs:
           test "$before" = "$(git -C review-ledger hash-object tools/scc-worker/dynamic-ledger.json)"
           test -z "$(git -C review-ledger status --porcelain)"
           echo SCC_REVIEW_RECEIPT_NO_AUTHORITY_WRITE
+
+      - name: Enforce result scope using the existing stored finding receipt
+        if: >-
+          github.event.head_commit.message == 'scc: enforce existing worker result scope'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C review-ledger rev-parse HEAD)" = 6547e9a0d708e436455c67b35587317b29919577
+          test "$(git -C review-ledger rev-parse HEAD:tools/scc-worker/dynamic-ledger.json)" = 2e3cacc597bc6c4fabad1d0f98f8eee4fb9772ca
+          node --check roadmap2/general-offline-coordinator/core.cjs
+          sudo unshare --net -- runuser -u "$(id -un)" -- env -i PATH="$PATH" HOME=/nonexistent LANG=C node <<'JS'
+          'use strict';
+          const a=require('node:assert/strict'),fs=require('node:fs');
+          const {validateFindingResultScope,digest}=require('./roadmap2/general-offline-coordinator/core.cjs');
+          const l=JSON.parse(fs.readFileSync('review-ledger/tools/scc-worker/dynamic-ledger.json','utf8'));
+          const t=l.tasks['general-offline-legacy-direct-model-path-a64c0c5dd76ac87d'];
+          a.equal(t.state,'review_pending');
+          const {digest:originalDigest,...body}=t.offlineReceipt;
+          a.equal(digest(body),originalDigest);
+          // Only validate the stored receipt shape. Never consume it as a fresh execution or claim.
+          a.equal(validateFindingResultScope(t,body),true);
+          for(const extra of [{taskClosed:true},{releaseApproved:true},{state:'resolved'},{scope:'production'},{authorityWrites:1}]){
+            a.throws(()=>validateFindingResultScope(t,{...body,...extra}),/^Error: RESULT_DENIED$/);
+          }
+          a.throws(()=>validateFindingResultScope(t,{...body,nonce:'invalid'}),/^Error: RESULT_DENIED$/);
+          a.equal(t.state,'review_pending');
+          console.log('SCC_WORKER_RESULT_SCOPE_ENFORCED '+JSON.stringify({taskId:t.id,storedReceiptDigest:originalDigest,unexpectedClosureFieldsDenied:5,invalidNonceDenied:true,storedShapeAccepted:true,taskClosed:false,authorityWrites:0,modelCalls:0,productionWrites:0}));
+          JS
+          test -z "$(git -C review-ledger status --porcelain)"

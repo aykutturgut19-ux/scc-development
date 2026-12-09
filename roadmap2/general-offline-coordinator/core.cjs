@@ -16,7 +16,13 @@ function discover(l,findings,now){policy(l);if(!Number.isSafeInteger(now)||now<0
  for(const f of findings){const r=m.registry.find(x=>x.id===f.rule);if(!r||f.priority!==r.priority||f.worker!==r.worker||f.modelDispatch!==false||f.sourceRevision!==m.sourceCommit||!(/^[a-f0-9]{64}$/.test(f.fingerprint))||f.id!=='general-offline-'+r.id+'-'+f.fingerprint.slice(0,16)||seen.has(f.id))throw Error('FINDING_DENIED');seen.add(f.id);const t=n.tasks[f.id];if(t){if(t.fingerprint!==f.fingerprint||t.rule!==f.rule||t.modelDispatch!==false)throw Error('IDENTITY_CONFLICT');continue;}n.tasks[f.id]={...f,state:'ready',attempts:0,dispatchMode:'deterministic_offline_audit'};n.history.push({id:f.id,event:'discovered',revision:f.sourceRevision,modelCalls:0});created++;}
  const p=engine.selectOffline(n,findings,now);return {...p,created,modelDispatch:false,capacityDispatch:false};}
 function claim(l,findings,now,owner){const p=discover(l,findings,now);if(!p.next)throw Error('CLAIM_DENIED');return engine.claimOffline(p.ledger,findings,now,owner)}
-function finish(l,lease,result,now){policy(l);const t=engine.assertOfflineLease(l,lease,now);if(result?.id!==t.id||result.fingerprint!==t.fingerprint||result.run!==t.run||result.sourceRevision!==t.sourceRevision||result.modelCalls!==0||result.productionWrites!==0||result.approved!==false||result.status!=='finding_confirmed'||result.detailDigest!==digest(t.detail))throw Error('RESULT_DENIED');const n=structuredClone(l),x=n.tasks[t.id];x.state='review_pending';delete x.offlineLease;x.offlineReceipt={...result,digest:digest(result)};n.history.push({id:t.id,event:'review_pending',run:t.run,modelCalls:0});return n}
+// The existing signed worker produces a finding receipt, never a task closure.
+function validateFindingResultScope(t,result){
+ const fields=['approved','detailDigest','fingerprint','id','modelCalls','nonce','productionWrites','run','sourceRevision','status'];
+ if(!result||typeof result!=='object'||Array.isArray(result)||Object.keys(result).sort().join('|')!==fields.join('|')||!(/^[a-f0-9]{32}$/.test(result.nonce||''))||result.id!==t.id||result.fingerprint!==t.fingerprint||result.run!==t.run||result.sourceRevision!==t.sourceRevision||result.modelCalls!==0||result.productionWrites!==0||result.approved!==false||result.status!=='finding_confirmed'||result.detailDigest!==digest(t.detail))throw Error('RESULT_DENIED');
+ return true;
+}
+function finish(l,lease,result,now){policy(l);const t=engine.assertOfflineLease(l,lease,now);validateFindingResultScope(t,result);const n=structuredClone(l),x=n.tasks[t.id];x.state='review_pending';delete x.offlineLease;x.offlineReceipt={...result,digest:digest(result)};n.history.push({id:t.id,event:'review_pending',run:t.run,modelCalls:0});return n}
 function scheduleDecision(l,findings,now){
  policy(l);if(!Array.isArray(findings)||findings.length>m.registry.length)throw Error('FINDINGS_DENIED');
  const seen=new Set(),eligible=[],known=[],review=[];
@@ -71,4 +77,4 @@ function acceptExistingReview({ledgerRoot,sourceRoot,runRecord,jobsRecord,log}){
  const receipt={taskId:t.id,fingerprint:t.fingerprint,ledgerRevision:p.ledgerCommit,reviewRevision:p.reviewRevision,sourceRevision,sourceBlob:p.sourceBlob,reviewRun:p.runId,reviewJob:p.jobId,priorProofDigest:proofDigest,reviewStage:'verified',state:t.state,taskClosed:false,authorityWrites:0,modelCalls:0,productionWrites:0,releaseApproved:false};
  return {...receipt,digest:digest(receipt)};
 }
-module.exports={scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview};
+module.exports={scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope};
