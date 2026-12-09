@@ -39,4 +39,36 @@ function schedulePlan(root,ledgerRoot,now){
  const l=JSON.parse(git(ledgerRoot,['show',s.ledgerCommit+':tools/scc-worker/dynamic-ledger.json']));
  return scheduleDecision(l,scan(root,l,s.sourceCommit),now);
 }
-module.exports={scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan};
+
+/* Read-only integration of a prior successful Actions review, using exact private
+ * repository metadata fetched by the trusted workflow. No model dispatch, live
+ * authority mutation, self-approval or production acceptance. */
+function acceptExistingReview({ledgerRoot,sourceRoot,runRecord,jobsRecord,log}){
+ const p=m.reviewReceiptCandidate,file='tools/scc-worker/dynamic-ledger.json';
+ const deny=(ok)=>{if(!ok)throw Error('REVIEW_RECEIPT_DENIED')};
+ deny(p?.mode==='candidate_review_only');
+ deny(git(ledgerRoot,['rev-parse','HEAD'])===p.ledgerCommit&&git(ledgerRoot,['rev-parse','HEAD:'+file])===p.ledgerBlob);
+ const l=JSON.parse(git(ledgerRoot,['show','HEAD:'+file]));policy(l);
+ const t=l.tasks[p.taskId],repair=t?.repairEvidence;
+ deny(t?.state==='review_pending'&&t.id===p.taskId&&t.fingerprint===p.fingerprint&&t.worker==='AI Auditor'&&t.modelDispatch===false&&repair?.reviewRequired===true&&repair.newBlob===p.sourceBlob&&repair.modelCalls===0&&repair.productionWrites===0);
+ const sourceRevision=git(sourceRoot,['rev-parse','HEAD']);
+ deny(git(sourceRoot,['rev-parse',p.reviewRevision+':'+p.workflowPath])===p.workflowBlob);
+ deny(git(sourceRoot,['rev-parse',p.reviewRevision+':'+repair.path])===p.sourceBlob&&git(sourceRoot,['rev-parse','HEAD:'+repair.path])===p.sourceBlob);
+ const r=runRecord;
+ deny(r?.id===p.runId&&r.repository?.full_name===p.repository&&r.head_repository?.full_name===p.repository&&r.head_branch===p.branch&&r.head_sha===p.reviewRevision&&r.path===p.workflowPath&&r.workflow_id===p.workflowId&&r.event==='push'&&r.run_attempt===1&&r.status==='completed'&&r.conclusion==='success');
+ const jobs=jobsRecord?.jobs;
+ deny(Array.isArray(jobs)&&jobs.filter(j=>j.id===p.jobId).length===1);
+ const job=jobs.find(j=>j.id===p.jobId);
+ deny(job.run_id===p.runId&&job.name==='review-existing-task'&&job.status==='completed'&&job.conclusion==='success'&&job.steps?.some(s=>s.name==='Review the existing pending repair, no model, no ledger writes'&&s.status==='completed'&&s.conclusion==='success'));
+ deny(typeof log==='string'&&log.length<=524288);
+ const lines=log.split(/\r?\n/),matches=lines.filter(s=>/^\d{4}-\d\d-\d\dT\S+ SCC_EXISTING_TASK_REVIEW \{/.test(s));
+ deny(matches.length===1&&lines.filter(s=>/^\d{4}-\d\d-\d\dT\S+ SCC_REVIEW_LEDGER_UNCHANGED$/.test(s)).length===1);
+ const record=JSON.parse(matches[0].slice(matches[0].indexOf('SCC_EXISTING_TASK_REVIEW ')+'SCC_EXISTING_TASK_REVIEW '.length));
+ const {digest:proofDigest,...body}=record;
+ const expected={id:p.taskId,fingerprint:p.fingerprint,revision:p.reviewRevision,run:String(p.runId),ledgerRevision:p.ledgerCommit,sourceBlob:p.sourceBlob,cases:p.cases,outboundCalls:0,modelCalls:0,productionWrites:0,ledgerWrites:0,decision:'review_evidence_only',approved:false};
+ deny(Object.keys(body).length===Object.keys(expected).length&&Object.entries(expected).every(([k,v])=>body[k]===v)&&digest(body)===proofDigest&&proofDigest===p.digest);
+ // The review substage is complete. This is not a native worker grant or final task closure.
+ const receipt={taskId:t.id,fingerprint:t.fingerprint,ledgerRevision:p.ledgerCommit,reviewRevision:p.reviewRevision,sourceRevision,sourceBlob:p.sourceBlob,reviewRun:p.runId,reviewJob:p.jobId,priorProofDigest:proofDigest,reviewStage:'verified',state:t.state,taskClosed:false,authorityWrites:0,modelCalls:0,productionWrites:0,releaseApproved:false};
+ return {...receipt,digest:digest(receipt)};
+}
+module.exports={scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview};

@@ -8,7 +8,7 @@ permissions:
 jobs:
   audit:
     if: >-
-      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline'
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt'
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     steps:
@@ -150,3 +150,45 @@ jobs:
               raise SystemExit('PATCH_IDENTITY_DENIED')
           print('SCC_P14_ARCHIVE_RECOVERED '+json.dumps({'gitBlob':'80afd93c513b0fda1eb63d356a72b3020aca557f','archiveSha256':hashlib.sha256(open(p,'rb').read()).hexdigest(),'files':files,'patchVerified':bool(patch),'executedArchiveSource':False,'modelCalls':0,'productionWrites':0,'ledgerWrites':0},separators=(',',':')))
           PY
+
+  accept-existing-review:
+    if: >-
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message == 'scc: bind verified existing review receipt'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6547e9a0d708e436455c67b35587317b29919577
+          path: review-ledger
+          persist-credentials: false
+      - name: Read prior successful run and job evidence from GitHub
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = aykutturgut19-ux/scc-development
+          umask 077
+          mkdir -p "$RUNNER_TEMP/scc-review-proof"
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/48376751335" > "$RUNNER_TEMP/scc-review-proof/run.json"
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/48376751335/jobs?per_page=100" > "$RUNNER_TEMP/scc-review-proof/jobs.json"
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/jobs/148563447172/logs" > "$RUNNER_TEMP/scc-review-proof/job.log"
+      - name: Bind previous review proof to the existing task (no rerun)
+        shell: bash
+        run: |
+          set -euo pipefail
+          before="$(git -C review-ledger hash-object tools/scc-worker/dynamic-ledger.json)"
+          node --check roadmap2/general-offline-coordinator/core.cjs
+          node --check roadmap2/general-offline-coordinator/run.cjs
+          sudo unshare --net -- runuser -u "$(id -un)" -- env -i PATH="$PATH" HOME=/nonexistent LANG=C node roadmap2/general-offline-coordinator/run.cjs --accept-existing-review review-ledger . "$RUNNER_TEMP/scc-review-proof/run.json" "$RUNNER_TEMP/scc-review-proof/jobs.json" "$RUNNER_TEMP/scc-review-proof/job.log"
+          test "$before" = "$(git -C review-ledger hash-object tools/scc-worker/dynamic-ledger.json)"
+          test -z "$(git -C review-ledger status --porcelain)"
+          echo SCC_REVIEW_RECEIPT_NO_AUTHORITY_WRITE

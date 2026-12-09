@@ -38,5 +38,23 @@
     "capacityDispatch": false,
     "remoteWrites": false,
     "requiresReviewForNewFindings": true
+  },
+  "reviewReceiptCandidate": {
+    "repository": "aykutturgut19-ux/scc-development",
+    "branch": "development/issue59-worker-integration-20261129",
+    "workflowPath": ".github/workflows/issue59-general-offline.yml",
+    "workflowId": 434811228,
+    "workflowBlob": "7bbfa4923ab19a7cd2e154ff09294f8de6538f1c",
+    "taskId": "general-offline-legacy-direct-model-path-a64c0c5dd76ac87d",
+    "fingerprint": "a64c0c5dd76ac87d1adeb944a2373762ddc463ad945c6197def62dc5947a91ce",
+    "ledgerCommit": "6547e9a0d708e436455c67b35587317b29919577",
+    "ledgerBlob": "2e3cacc597bc6c4fabad1d0f98f8eee4fb9772ca",
+    "runId": 48376751335,
+    "jobId": 148563447172,
+    "reviewRevision": "78d8c015a5a39d879ca11515543e4738cfaf40e0",
+    "sourceBlob": "4a5680d7b9ebf3c0c09839399d0266912f9f0d2f",
+    "digest": "7dc6975f72de6bf96d77472700b640c13e013eebf44d6a2bdb878b116806f3b3",
+    "cases": 16,
+    "mode": "candidate_review_only"
   }
 }
