@@ -8,7 +8,7 @@ permissions:
 jobs:
   audit:
     if: >-
-      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline'
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline'
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     steps:
@@ -89,3 +89,64 @@ jobs:
           test "$before" = "$(git -C review-ledger hash-object tools/scc-worker/dynamic-ledger.json)"
           test -z "$(git -C review-ledger status --porcelain)"
           echo SCC_REVIEW_LEDGER_UNCHANGED
+
+  recover-existing-build-inputs:
+    if: >-
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message == 'scc: recover canonical P14 build inputs offline'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Recover exact existing private Git blob, read-only
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = aykutturgut19-ux/scc-development
+          umask 077
+          root="$RUNNER_TEMP/scc-p14-recovered"
+          mkdir -p "$root"
+          blob=80afd93c513b0fda1eb63d356a72b3020aca557f
+          gh api --method GET "repos/$GITHUB_REPOSITORY/git/blobs/$blob" --jq '.content' | base64 -d > "$root/build-inputs.tgz"
+          test "$(git hash-object "$root/build-inputs.tgz")" = "$blob"
+          test "$(stat -c %s "$root/build-inputs.tgz")" -le 2097152
+      - name: Validate archive identity and inventory without executing source
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo unshare --net -- runuser -u "$(id -un)" -- env -i PATH=/usr/bin:/bin HOME=/nonexistent LANG=C python3 - "$RUNNER_TEMP/scc-p14-recovered/build-inputs.tgz" <<'PY'
+          import hashlib,json,os,sys,tarfile,pathlib
+          p=sys.argv[1]
+          files=[]
+          seen=set()
+          total=0
+          with tarfile.open(p,'r:gz') as t:
+              for m in t:
+                  name=pathlib.PurePosixPath(m.name)
+                  if name.is_absolute() or '..' in name.parts or any(ord(c)<32 for c in m.name) or m.name in seen:
+                      raise SystemExit('ARCHIVE_PATH_DENIED')
+                  seen.add(m.name)
+                  if len(seen)>100 or len(m.name)>512:
+                      raise SystemExit('ARCHIVE_LIMIT')
+                  if m.isdir():
+                      continue
+                  if not m.isfile() or m.size>2097152:
+                      raise SystemExit('ARCHIVE_MEMBER_DENIED')
+                  total+=m.size
+                  if total>8388608:
+                      raise SystemExit('ARCHIVE_TOTAL_LIMIT')
+                  b=t.extractfile(m).read()
+                  if len(b)!=m.size:
+                      raise SystemExit('ARCHIVE_MEMBER_SIZE')
+                  files.append({'name':m.name,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()})
+          if not files:
+              raise SystemExit('ARCHIVE_EMPTY')
+          expected='f9afa33281b8660456ef881f36239ec3e47371e8394a7a9232cf33d2166d0e37'
+          patch=[x for x in files if pathlib.PurePosixPath(x['name']).name=='scheduler-integration.patch']
+          if patch and (len(patch)!=1 or patch[0]['bytes']!=96718 or patch[0]['sha256']!=expected):
+              raise SystemExit('PATCH_IDENTITY_DENIED')
+          print('SCC_P14_ARCHIVE_RECOVERED '+json.dumps({'gitBlob':'80afd93c513b0fda1eb63d356a72b3020aca557f','archiveSha256':hashlib.sha256(open(p,'rb').read()).hexdigest(),'files':files,'patchVerified':bool(patch),'executedArchiveSource':False,'modelCalls':0,'productionWrites':0,'ledgerWrites':0},separators=(',',':')))
+          PY
