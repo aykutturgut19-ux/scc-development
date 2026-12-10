@@ -8,7 +8,7 @@ permissions:
 jobs:
   audit:
     if: >-
-      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline'
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline'
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     steps:
@@ -363,3 +363,84 @@ jobs:
           PY
           SH
           test -z "$(git -C isolated-ui status --porcelain)"
+
+
+  ui-design-candidate-acceptance:
+    if: >-
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message == 'scc: accept scoped ui design candidate offline'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 9cf01f6fe0315795eed54430e8ff0767ccd8b522
+          path: isolated-ui
+          persist-credentials: false
+      - name: Verify candidate identity and existing locked browser and detector
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd isolated-ui
+          test "$(git rev-parse HEAD)" = 9cf01f6fe0315795eed54430e8ff0767ccd8b522
+          base=tools/examples/agency-agents/scc-master-dashboard-integration/phase4
+          test "$(git hash-object "$base/index.html")" = 0d1cda77960a0f421888ff65b2059057222f0f6a
+          test "$(git hash-object "$base/workspace.html")" = b28d6b76e247d6fafe58b0bbe9982196ccaa4114
+          test "$(git hash-object "$base/research.html")" = 586e7b3f12820521a73ed43abe8c83fa5ff2dc8e
+          test "$(git hash-object "$base/presentation-executive.html")" = 87bd5a8fe7490a729258b632be1744224897f9a0
+          npm ci --prefix tools/browser --ignore-scripts --no-audit --no-fund
+          PLAYWRIGHT_BROWSERS_PATH="$PWD/tools/cache/playwright" node tools/browser/node_modules/playwright/cli.js install chromium --no-shell
+          node -e 'const a=require("node:assert/strict"),fs=require("node:fs"),c=require("node:crypto"),l=require("./tools/browser/browser.lock.json");a.equal(c.createHash("sha256").update(fs.readFileSync(l.executable_relative)).digest("hex"),l.executable_sha256)'
+          work="/tmp/scc-ui-accept-$GITHUB_RUN_ID"
+          mkdir -m 755 "$work"
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --max-time 60 --output "$work/impeccable" https://github.com/pbakaus/impeccable/releases/download/engine-v0.1.25/impeccable-linux-x64
+          echo "f48aca43294a9ba1ea3eb7b1d0a0b2d595c480e8c65003e410247b9884820ddd  $work/impeccable" | sha256sum -c -
+          chmod 555 "$work/impeccable"
+          mkdir -m 755 "$work/static"
+          for name in index.html workspace.html research.html presentation-executive.html roadmap.css; do
+            cp "$base/$name" "$work/static/$name"
+          done
+      - name: Changed-only static and real Chromium desktop mobile candidate acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="/tmp/scc-ui-accept-$GITHUB_RUN_ID"
+          cat > "$work/accept.mjs" <<'JS'
+          import a from 'node:assert/strict';
+          import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import {pathToFileURL} from 'node:url';import {spawnSync} from 'node:child_process';
+          const root=path.resolve(process.argv[2]),engine=process.argv[3];
+          const {chromium}=await import(pathToFileURL(path.join(root,'tools/browser/node_modules/playwright/index.mjs')).href);
+          const phase=path.join(root,'tools/examples/agency-agents/scc-master-dashboard-integration/phase4');
+          const bundle=JSON.parse(fs.readFileSync(path.join(root,'tools/scc-roadmap-preview/main-roadmap06-bundle.json'),'utf8'));
+          const bundled=new Map(bundle.files.map(f=>[f.file,f.data]));
+          const names=['index.html','workspace.html','research.html','presentation-executive.html'];
+          const staticDir=path.join(path.dirname(engine),'static');
+          const scan=spawnSync(engine,['detect','--no-config','--json',...names.map(n=>path.join(staticDir,n))],{encoding:'utf8',timeout:25000,maxBuffer:8*1024*1024});
+          a([0,2].includes(scan.status),'static scan failed');
+          const findings=JSON.parse(scan.stdout),rules={};for(const f of findings)rules[f.antipattern]=(rules[f.antipattern]||0)+1;
+          console.log('SCC_UI_FINAL_STATIC '+JSON.stringify({count:findings.length,baseline:109,rules,exit:scan.status}));
+          let browser,external=0;const checks=[],metrics={ok:true,counts:{visits:3,samples:2,trials:1},completed:2,periodVisits:3,monthly:[1,1,1,0,0,0,0],asOf:'2026-11-29T00:00:00Z'};
+          const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://127.0.0.1'),n=u.pathname.slice(1)||'index.html';const json=(v,status=200)=>res.writeHead(status,{'content-type':'application/json'}).end(JSON.stringify(v));
+          if(req.method!=='GET')return json({error:'read_only_fixture'},403);
+          if(u.pathname==='/api/context')return json({aiConfigured:false,research:{},researchAsOf:'2026-11-29'});
+          if(u.pathname==='/api/metrics')return json(metrics);if(u.pathname==='/api/crm')return json({ok:true,items:[]});if(u.pathname.startsWith('/api/'))return json({ok:false},404);
+          const p=path.resolve(phase,n);if(!p.startsWith(phase+path.sep))return res.writeHead(403).end();
+          let data;if(names.includes(n))data=fs.readFileSync(p);else if(bundled.has(n)&&!n.startsWith('api/'))data=bundled.get(n);else if(fs.existsSync(p)&&fs.statSync(p).isFile())data=fs.readFileSync(p);else return res.writeHead(404).end();
+          const e=path.extname(n);res.writeHead(200,{'content-type':e==='.html'?'text/html; charset=utf-8':e==='.js'?'application/javascript; charset=utf-8':e==='.css'?'text/css; charset=utf-8':e==='.svg'?'image/svg+xml':'application/octet-stream'}).end(data)});
+          await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
+          try{
+            browser=await chromium.launch({executablePath:path.join(root,'tools/browser/chrome-safe'),headless:true,chromiumSandbox:true,ignoreDefaultArgs:['--enable-unsafe-swiftshader','--unsafely-disable-devtools-self-xss-warnings']});
+            const ctx=await browser.newContext({reducedMotion:'reduce'});await ctx.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin===origin)return r.continue();external++;return r.abort()});
+            for(const width of [1440,390])for(const name of names){
+              const page=await ctx.newPage();await page.setViewportSize({width,height:900});await page.goto(origin+'/'+name,{waitUntil:'domcontentloaded'});await page.waitForSelector('body');
+              if(name==='index.html'){await page.waitForSelector('#mapEmbed',{state:'attached'});await page.frameLocator('#mapEmbed').locator('body').waitFor()}
+              const v=await page.evaluate(()=>{const r=document.documentElement,s=getComputedStyle(r);return{overflow:Math.max(0,r.scrollWidth-innerWidth),product:r.getAttribute('data-scc-design'),accent:s.getPropertyValue('--scc-ui-accent').trim(),gap:s.getPropertyValue('--scc-ui-gap').trim(),reduced:s.getPropertyValue('--scc-ui-fast').trim(),css:!!document.getElementById('scc-common-design-system')}});
+              a(v.css&&v.gap==='16px'&&v.reduced==='0ms','token acceptance '+name);
+              a(v.accent===(name==='research.html'?'#c4a7ff':'#43d9ae'),'accent '+name);a(v.overflow<=1,'horizontal overflow '+name+' '+width+' '+v.overflow);
+              checks.push({name,width,...v});await page.close();
+            }
+            a.equal(external,0);console.log('SCC_UI_FINAL_BROWSER '+JSON.stringify({checks,externalRequests:external,modelCalls:0,productionWrites:0,hostWrites:0,fixtureOnly:true}));
+          }finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
+          JS
+          sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp CI=true SCC_CHROME_HOST_LIBS=1 node "$3" "$4" "$5"' _ "$(id -un)" "$PATH" "$work/accept.mjs" "$PWD/isolated-ui" "$work/impeccable"
