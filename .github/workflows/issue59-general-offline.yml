@@ -8,7 +8,7 @@ permissions:
 jobs:
   audit:
     if: >-
-      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline' && github.event.head_commit.message != 'scc: generate native promax design previews offline' && github.event.head_commit.message != 'scc: accept native promax light ui candidate offline'
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline' && github.event.head_commit.message != 'scc: generate native promax design previews offline' && github.event.head_commit.message != 'scc: accept native promax light ui candidate offline' && github.event.head_commit.message != 'scc: accept promax contrast repair offline'
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     steps:
@@ -589,6 +589,91 @@ jobs:
               checks.push({name,width,...v});await page.close();
             }
             a.equal(external,0);console.log('SCC_PROMAX_LIGHT_BROWSER '+JSON.stringify({checks,externalRequests:external,modelCalls:0,productionWrites:0,hostWrites:0,fixtureOnly:true}));
+          }finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
+          JS
+          sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp CI=true SCC_CHROME_HOST_LIBS=1 node "$3" "$4" "$5"' _ "$(id -un)" "$PATH" "$work/accept.mjs" "$PWD/isolated-ui" "$work/impeccable"
+
+
+
+  ui-promax-contrast-acceptance:
+    if: >-
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message == 'scc: accept promax contrast repair offline'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 0b854093aee8a7f956cf44af84ff27ce38b7a59b
+          path: isolated-ui
+          persist-credentials: false
+      - name: Verify candidate identity and existing locked browser and detector
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd isolated-ui
+          test "$(git rev-parse HEAD)" = 0b854093aee8a7f956cf44af84ff27ce38b7a59b
+          base=tools/examples/agency-agents/scc-master-dashboard-integration/phase4
+          test "$(git hash-object "$base/index.html")" = 6e7ba6978fc0723ff40d494a948a5e7b5506efa6
+          test "$(git hash-object "$base/workspace.html")" = f9007469b4aacc921057193cc5875a77f252109f
+          test "$(git hash-object "$base/research.html")" = f974bf92118472463d29a260cefd5ffaa1a098b3
+          test "$(git hash-object "$base/presentation-executive.html")" = 60a5d9184b7a65958b49cc0f4fa0340d4e4d67fa
+          npm ci --prefix tools/browser --ignore-scripts --no-audit --no-fund
+          PLAYWRIGHT_BROWSERS_PATH="$PWD/tools/cache/playwright" node tools/browser/node_modules/playwright/cli.js install chromium --no-shell
+          node -e 'const a=require("node:assert/strict"),fs=require("node:fs"),c=require("node:crypto"),l=require("./tools/browser/browser.lock.json");a.equal(c.createHash("sha256").update(fs.readFileSync(l.executable_relative)).digest("hex"),l.executable_sha256)'
+          work="/tmp/scc-promax-light-accept-$GITHUB_RUN_ID"
+          mkdir -m 755 "$work"
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --max-time 60 --output "$work/impeccable" https://github.com/pbakaus/impeccable/releases/download/engine-v0.1.25/impeccable-linux-x64
+          echo "f48aca43294a9ba1ea3eb7b1d0a0b2d595c480e8c65003e410247b9884820ddd  $work/impeccable" | sha256sum -c -
+          chmod 555 "$work/impeccable"
+          mkdir -m 755 "$work/static"
+          for name in index.html workspace.html research.html presentation-executive.html; do
+            cp "$base/$name" "$work/static/$name"
+          done
+          cp tools/scc-roadmap-preview/roadmap.css "$work/static/roadmap.css"
+      - name: Changed-only static and real Chromium desktop mobile candidate acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="/tmp/scc-promax-light-accept-$GITHUB_RUN_ID"
+          cat > "$work/accept.mjs" <<'JS'
+          import a from 'node:assert/strict';
+          import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import {pathToFileURL} from 'node:url';import {spawnSync} from 'node:child_process';
+          const root=path.resolve(process.argv[2]),engine=process.argv[3];
+          const {chromium}=await import(pathToFileURL(path.join(root,'tools/browser/node_modules/playwright/index.mjs')).href);
+          const phase=path.join(root,'tools/examples/agency-agents/scc-master-dashboard-integration/phase4');
+          const bundle=JSON.parse(fs.readFileSync(path.join(root,'tools/scc-roadmap-preview/main-roadmap06-bundle.json'),'utf8'));
+          const bundled=new Map(bundle.files.map(f=>[f.file,f.data]));
+          const names=['index.html','workspace.html','research.html','presentation-executive.html'];
+          const staticDir=path.join(path.dirname(engine),'static');
+          const scan=spawnSync(engine,['detect','--no-config','--json',...names.map(n=>path.join(staticDir,n))],{encoding:'utf8',timeout:25000,maxBuffer:8*1024*1024});
+          a([0,2].includes(scan.status),'static scan failed');
+          const findings=JSON.parse(scan.stdout),rules={};for(const f of findings)rules[f.antipattern]=(rules[f.antipattern]||0)+1;
+          console.log('SCC_PROMAX_CONTRAST_STATIC '+JSON.stringify({count:findings.length,baseline:88,priorLowContrast:47,rules,exit:scan.status}));
+          console.log('SCC_PROMAX_CONTRAST_DETAILS '+JSON.stringify(findings.filter(f=>f.antipattern==='low-contrast').slice(0,60)));
+          let browser,external=0;const checks=[],metrics={ok:true,counts:{visits:3,samples:2,trials:1},completed:2,periodVisits:3,monthly:[1,1,1,0,0,0,0],asOf:'2026-11-29T00:00:00Z'};
+          const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://127.0.0.1'),n=u.pathname.slice(1)||'index.html';const json=(v,status=200)=>res.writeHead(status,{'content-type':'application/json'}).end(JSON.stringify(v));
+          if(req.method!=='GET')return json({error:'read_only_fixture'},403);
+          if(u.pathname==='/api/context')return json({aiConfigured:false,research:{},researchAsOf:'2026-11-29'});
+          if(u.pathname==='/api/metrics')return json(metrics);if(u.pathname==='/api/crm')return json({ok:true,items:[]});if(u.pathname.startsWith('/api/'))return json({ok:false},404);
+          const p=path.resolve(phase,n);if(!p.startsWith(phase+path.sep))return res.writeHead(403).end();
+          let data;if(names.includes(n))data=fs.readFileSync(p);else if(bundled.has(n)&&!n.startsWith('api/'))data=bundled.get(n);else if(fs.existsSync(p)&&fs.statSync(p).isFile())data=fs.readFileSync(p);else return res.writeHead(404).end();
+          const e=path.extname(n);res.writeHead(200,{'content-type':e==='.html'?'text/html; charset=utf-8':e==='.js'?'application/javascript; charset=utf-8':e==='.css'?'text/css; charset=utf-8':e==='.svg'?'image/svg+xml':'application/octet-stream'}).end(data)});
+          await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
+          try{
+            browser=await chromium.launch({executablePath:path.join(root,'tools/browser/chrome-safe'),headless:true,chromiumSandbox:true,ignoreDefaultArgs:['--enable-unsafe-swiftshader','--unsafely-disable-devtools-self-xss-warnings']});
+            const ctx=await browser.newContext({reducedMotion:'reduce'});await ctx.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin===origin)return r.continue();external++;return r.abort()});
+            for(const width of [1440,390])for(const name of names){
+              if(width===1440&&name!=="index.html")continue;
+              const page=await ctx.newPage();await page.setViewportSize({width,height:900});await page.goto(origin+'/'+name,{waitUntil:'domcontentloaded'});await page.waitForSelector('body');
+              if(name==='index.html'){await page.waitForSelector('#mapEmbed',{state:'attached'});await page.frameLocator('#mapEmbed').locator('body').waitFor()}
+              const v=await page.evaluate(()=>{const r=document.documentElement,s=getComputedStyle(r);return{overflow:Math.max(0,r.scrollWidth-innerWidth),product:r.getAttribute('data-scc-design'),accent:s.getPropertyValue('--color-accent').trim(),background:getComputedStyle(document.body).backgroundColor,foreground:getComputedStyle(document.body).color,primary:s.getPropertyValue('--color-primary').trim(),font:getComputedStyle(document.body).fontFamily,gap:s.getPropertyValue('--scc-ui-gap').trim(),reduced:s.getPropertyValue('--scc-ui-fast').trim(),css:!!document.getElementById('scc-common-design-system')}});
+              a(v.css&&v.gap==='1rem'&&v.reduced==='0ms','token acceptance '+name);
+              a(v.accent===(name==='research.html'?'#A16207':'#D97706'),'accent '+name);a(v.background==='rgb(248, 250, 252)','native background '+name+' '+v.background);a(v.primary===(name==='research.html'?'#1E3A5F':'#1E40AF'),'native primary '+name);a(v.overflow<=1,'horizontal overflow '+name+' '+width+' '+v.overflow);
+              const contrast=await page.evaluate(()=>{const rgb=s=>{const m=s.match(/^rgba?\(([^)]+)\)/);return m?m[1].split(/[,\s/]+/).filter(Boolean).map(Number):null};const lum=c=>c.slice(0,3).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);const result=[];for(const el of document.querySelectorAll('body *')){if(el.closest('svg,.maparea,.mapvisual,.mapframe,iframe,[aria-hidden="true"]'))continue;const direct=[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).join(' ').trim();if(!direct||!el.getClientRects().length)continue;const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.opacity==='0')continue;const fg=rgb(cs.color);let bg=null,uncertain=false;for(let p=el;p;p=p.parentElement){const st=getComputedStyle(p);if(st.backgroundImage!=='none'){uncertain=true;break}const c=rgb(st.backgroundColor);if(c&&c.length===3||c&&c[3]===1){bg=c;break}if(c&&c[3]>0){uncertain=true;break}}if(!fg||!bg||uncertain)continue;const a=lum(fg),b=lum(bg),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const large=parseFloat(cs.fontSize)>=24||(parseFloat(cs.fontSize)>=18.66&&Number(cs.fontWeight)>=700);if(ratio<(large?3:4.5))result.push({tag:el.tagName,id:el.id||'',cls:typeof el.className==='string'?el.className.slice(0,100):'',ratio:Math.round(ratio*100)/100,fg:cs.color,bg:bg.slice(0,3)})}return{count:result.length,samples:result.slice(0,25)}});checks.push({name,width,...v,contrast});await page.close();
+            }
+            a.equal(external,0);console.log('SCC_PROMAX_CONTRAST_BROWSER '+JSON.stringify({checks,externalRequests:external,modelCalls:0,productionWrites:0,hostWrites:0,fixtureOnly:true}));
           }finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
           JS
           sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp CI=true SCC_CHROME_HOST_LIBS=1 node "$3" "$4" "$5"' _ "$(id -un)" "$PATH" "$work/accept.mjs" "$PWD/isolated-ui" "$work/impeccable"
