@@ -8,7 +8,7 @@ permissions:
 jobs:
   audit:
     if: >-
-      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline'
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline' && github.event.head_commit.message != 'scc: generate native promax design previews offline'
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     steps:
@@ -446,3 +446,57 @@ jobs:
           }finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
           JS
           sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH="$2" HOME=/tmp CI=true SCC_CHROME_HOST_LIBS=1 node "$3" "$4" "$5"' _ "$(id -un)" "$PATH" "$work/accept.mjs" "$PWD/isolated-ui" "$work/impeccable"
+
+
+  ui-promax-native-preview:
+    if: >-
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message == 'scc: generate native promax design previews offline'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 4
+    permissions:
+      contents: read
+    steps:
+      - name: Fetch exact verified UI UX Pro Max source without installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="/tmp/scc-promax-preview-$GITHUB_RUN_ID"
+          mkdir -p "$work/input" "$work/out"
+          chmod 755 "$work" "$work/input"
+          git -c credential.helper= init -q "$work/input/promax"
+          git -C "$work/input/promax" -c credential.helper= fetch --depth=1 https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git 95b29e8302d486bb41278b3e0d3602637d7e059a
+          git -C "$work/input/promax" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$work/input/promax" rev-parse HEAD)" = 95b29e8302d486bb41278b3e0d3602637d7e059a
+          test "$(git -C "$work/input/promax" hash-object .claude/skills/ui-ux-pro-max/scripts/preview.py)" = c36aabdea4ea0589b031baa8480c1eb575af1f97
+          rm -rf "$work/input/promax/.git"
+          chmod -R a-w "$work/input"
+          chmod 700 "$work/out"
+          sudo chown nobody:nogroup "$work/out"
+      - name: Generate untouched native component previews and design recommendations
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="/tmp/scc-promax-preview-$GITHUB_RUN_ID"
+          sudo unshare --net -- runuser -u nobody -- env -i PATH=/usr/bin:/bin HOME="$work/out" LANG=C.UTF-8 WORK="$work" PYTHONDONTWRITEBYTECODE=1 bash -s <<'SH'
+          set -euo pipefail
+          cd "$WORK/out"
+          engine="$WORK/input/promax/.claude/skills/ui-ux-pro-max/scripts/search.py"
+          mkdir sales science
+          python3 "$engine" "B2B enterprise CRM sales management dashboard industrial cement factories customer visits samples trials market analytics KPI plant map" --design-system --project-name "SCC Cement Sales" --tokens dtcg --preview --output-dir "$PWD/sales" --json > sales/result.json
+          python3 "$engine" "scientific research laboratory evidence database chemistry formulation experiment analytics data visualization research dashboard" --design-system --project-name "SCC Chemical Intelligence" --tokens dtcg --preview --output-dir "$PWD/science" --json > science/result.json
+          python3 - <<'PY'
+          import pathlib,json,hashlib,base64
+          for name in ('sales','science'):
+              p=pathlib.Path(name)
+              b=(p/'preview.html').read_bytes()
+              r=json.loads((p/'result.json').read_text())
+              d=r['design_system']
+              assert 1000<len(b)<100000
+              assert r['preview']['status']=='success'
+              assert d.get('colors') and d.get('style') and r.get('tokens')
+              print('SCC_NATIVE_SUMMARY '+json.dumps({'product':name,'sha256':hashlib.sha256(b).hexdigest(),'bytes':len(b),'category':d.get('category'),'style':d.get('style'),'colors':d.get('colors'),'typography':{k:d.get('typography',{}).get(k) for k in ('heading','body')},'effects':d.get('key_effects'),'dials':d.get('dials'),'motion':d.get('motion_snippet'),'pattern':d.get('pattern'),'antiPatterns':d.get('anti_patterns')},ensure_ascii=True,separators=(',',':')))
+              encoded=base64.b64encode(b).decode('ascii')
+              for i in range(0,len(encoded),2500):
+                  print('SCC_NATIVE_HTML '+name+' '+str(i//2500)+' '+encoded[i:i+2500])
+          PY
+          SH
