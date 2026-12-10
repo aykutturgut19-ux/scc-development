@@ -8,7 +8,7 @@ permissions:
 jobs:
   audit:
     if: >-
-      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope'
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline'
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     steps:
@@ -226,3 +226,140 @@ jobs:
           console.log('SCC_WORKER_RESULT_SCOPE_ENFORCED '+JSON.stringify({taskId:t.id,storedReceiptDigest:originalDigest,unexpectedClosureFieldsDenied:5,invalidNonceDenied:true,storedShapeAccepted:true,taskClosed:false,authorityWrites:0,modelCalls:0,productionWrites:0}));
           JS
           test -z "$(git -C review-ledger status --porcelain)"
+
+
+  ui-design-tools-offline:
+    if: >-
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message == 'scc: run pinned ui design tools offline'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 3a6aba0bdb21efe8f3720703655ffd278f09a8cc
+          path: isolated-ui
+          persist-credentials: false
+      - name: Fetch and verify three pinned free tool sources without executing installers
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/scc-ui-design"
+          mkdir -p "$work/input" "$work/out"
+          chmod 755 "$work" "$work/input"
+          git -c credential.helper= init -q "$work/input/promax"
+          git -C "$work/input/promax" -c credential.helper= fetch --depth=1 https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git 95b29e8302d486bb41278b3e0d3602637d7e059a
+          git -C "$work/input/promax" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$work/input/promax" rev-parse HEAD)" = 95b29e8302d486bb41278b3e0d3602637d7e059a
+          git -c credential.helper= init -q "$work/input/taste"
+          git -C "$work/input/taste" -c credential.helper= fetch --depth=1 https://github.com/Leonxlnx/taste-skill.git f6b76575f949707b4e3c37cd86cb44b0b98643e8
+          git -C "$work/input/taste" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$work/input/taste" rev-parse HEAD)" = f6b76575f949707b4e3c37cd86cb44b0b98643e8
+          test "$(git -C "$work/input/taste" hash-object skills/taste-skill/scripts/copy-lint.mjs)" = dfa8980d9353635f2fc22186856e624d51f2b2d1
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --max-time 60 --output "$work/input/impeccable" https://github.com/pbakaus/impeccable/releases/download/engine-v0.1.25/impeccable-linux-x64
+          echo "f48aca43294a9ba1ea3eb7b1d0a0b2d595c480e8c65003e410247b9884820ddd  $work/input/impeccable" | sha256sum -c -
+          chmod 555 "$work/input/impeccable"
+          test "$(git -C isolated-ui rev-parse HEAD)" = 3a6aba0bdb21efe8f3720703655ffd278f09a8cc
+          base=tools/examples/agency-agents/scc-master-dashboard-integration/phase4
+          mkdir "$work/input/pages"
+          for file in index.html workspace.html research.html presentation-executive.html; do
+            cp "isolated-ui/$base/$file" "$work/input/pages/$file"
+          done
+          cp isolated-ui/tools/scc-roadmap-preview/roadmap.css "$work/input/pages/"
+          test "$(git hash-object "$work/input/pages/index.html")" = e54a9b20d0d8e70037990a6c71cc8671a0628f50
+          test "$(git hash-object "$work/input/pages/workspace.html")" = e1fafd94d862b15b2c2463b058ae32ee2f045973
+          test "$(git hash-object "$work/input/pages/research.html")" = 94c3b9fa641c97c518c707a09d776e894fc43cf5
+          test "$(git hash-object "$work/input/pages/presentation-executive.html")" = b5ddbe0139558c9ea896cfcd7602e2e13a8ebf97
+          # Discard Git metadata; only the verified, read-only tool source trees remain.
+          rm -rf "$work/input/promax/.git" "$work/input/taste/.git"
+          chmod -R a-w "$work/input"
+          sudo chown nobody:nogroup "$work/out"
+          chmod 700 "$work/out"
+          echo SCC_UI_INPUTS_PINNED
+      - name: Run full design engine and two independent static detectors in network-isolated unprivileged environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/scc-ui-design"
+          # The existing runner environment contains no provider keys in this child.
+          # Preserve network isolation and run as nobody, not as the repository owner.
+          sudo unshare --net -- runuser -u nobody -- env -i PATH="$PATH" HOME="$work/out" LANG=C.UTF-8 WORK="$work" bash -s <<'SH'
+          set -euo pipefail
+          cd "$WORK/out"
+          export PYTHONDONTWRITEBYTECODE=1
+          engine="$WORK/input/promax/.claude/skills/ui-ux-pro-max/scripts/search.py"
+          python3 "$engine" "industrial cement manufacturing CRM sales analytics dashboard dark accessible enterprise" --design-system --project-name "SCC Cement Sales" --tokens dtcg --json --variance 3 --motion 3 --density 7 > sales-design.json
+          python3 "$engine" "scientific chemical laboratory research evidence analytics dashboard dark accessible enterprise" --design-system --project-name "SCC Chemical Intelligence" --tokens dtcg --json --variance 3 --motion 3 --density 7 > science-design.json
+          taste="$WORK/input/taste/skills/taste-skill/scripts/copy-lint.mjs"
+          set +e
+          node "$taste" "$WORK/input/pages/index.html" "$WORK/input/pages/workspace.html" "$WORK/input/pages/research.html" "$WORK/input/pages/presentation-executive.html" --kind software --json > taste-before.json
+          taste_code=$?
+          "$WORK/input/impeccable" detect --no-config --json "$WORK/input/pages/index.html" "$WORK/input/pages/workspace.html" "$WORK/input/pages/research.html" "$WORK/input/pages/presentation-executive.html" > impeccable-before.json
+          impeccable_code=$?
+          set -e
+          test "$taste_code" -le 1
+          test "$impeccable_code" = 0 || test "$impeccable_code" = 2
+          python3 - "$taste_code" "$impeccable_code" <<'PY'
+          import json, pathlib, collections, sys, hashlib, re
+          root=pathlib.Path.cwd()
+          summaries={}
+          for kind in ('sales','science'):
+              payload=json.loads((root/(kind+'-design.json')).read_text())
+              d=payload['design_system']; t=payload['tokens']
+              assert d.get('style') and t.get('color') and t.get('font') and t.get('space')
+              assert d.get('motion_snippet') and d.get('spacing_scale')
+              summaries[kind]={'category':d.get('category'),'style':d.get('style',{}).get('name'),'colors':d.get('colors'),'typography':{k:d['typography'].get(k) for k in ('heading','body')},'spacing':d.get('spacing_scale'),'motion':{k:d['motion_snippet'].get(k) for k in ('Category','Intensity Tier','Duration','Easing')},'tokenGroups':list(t)}
+          taste=json.loads((root/'taste-before.json').read_text())
+          assert len(taste['files'])==4
+          summaries['taste']={'exit':int(sys.argv[1]),'files':[{'file':pathlib.Path(x['file']).name,'words':x.get('words'),'findings':collections.Counter(f.get('id') for f in x.get('findings',[])),'fail':sum(f.get('sev')=='FAIL' for f in x.get('findings',[]))} for x in taste['files']]}
+          imp=json.loads((root/'impeccable-before.json').read_text())
+          assert isinstance(imp,list)
+          summaries['impeccable']={'exit':int(sys.argv[2]),'count':len(imp),'rules':collections.Counter(f.get('antipattern') for f in imp),'fileRules':{n:collections.Counter(f.get('antipattern') for f in imp if pathlib.Path(f.get('file','')).name==n) for n in ('index.html','workspace.html','research.html','presentation-executive.html')}}
+          print('SCC_UI_FULL_ENGINE_OUTPUT '+json.dumps(summaries,ensure_ascii=True,separators=(',',':')))
+          # Apply engine spacing and a targeted hierarchy correction to copies of
+          # the genuine source files, preserving all scripts, IDs, map geometry and data.
+          def px(v):
+              if isinstance(v,int): v=str(v)+'px'
+              if isinstance(v,str) and re.fullmatch(r'[0-9]{1,2}px',v) and 4<=int(v[:-2])<=48:return v
+              return None
+          scale=summaries['sales']['spacing']
+          spaces=[px(v) for v in scale.values()]
+          spaces=sorted(set(v for v in spaces if v),key=lambda x:int(x[:-2]))
+          assert len(spaces)>=2
+          gap=min(spaces,key=lambda x:abs(int(x[:-2])-16))
+          pad=min(spaces,key=lambda x:abs(int(x[:-2])-24))
+          # Keep the approved SCC product accents and existing categorical colors.
+          css=':root[data-scc-design-audit]{--scc-design-gap:'+gap+';--scc-design-pad:'+pad+';--scc-design-fast:180ms;--scc-design-panel:240ms;}'
+          css+=':root[data-scc-design-audit] :is(.cards,.grid,.accept-grid){gap:var(--scc-design-gap)}'
+          css+=':root[data-scc-design-audit] :is(.card,.panel){padding:var(--scc-design-pad);min-width:0}'
+          if 'flat-type-hierarchy' in summaries['impeccable']['rules']:
+              css+=':root[data-scc-design-audit] h1{font-size:clamp(24px,2.4vw,34px);line-height:1.22}:root[data-scc-design-audit] h2{font-size:23px;line-height:1.3}:root[data-scc-design-audit] h3{font-size:18px;line-height:1.35}'
+          css+=':root[data-scc-design-audit] :is(button,a,input,select):focus-visible{outline:3px solid #83f2d4;outline-offset:3px}@media(prefers-reduced-motion:reduce){:root[data-scc-design-audit] *, :root[data-scc-design-audit] *::before, :root[data-scc-design-audit] *::after{animation-duration:0.001ms!important;transition-duration:0ms!important;scroll-behavior:auto!important}}'
+          p=root/'candidate';p.mkdir()
+          src=pathlib.Path(__import__('os').environ['WORK'])/'input/pages'
+          (p/'roadmap.css').write_bytes((src/'roadmap.css').read_bytes())
+          changes=[]
+          for name in ('index.html','workspace.html','research.html','presentation-executive.html'):
+              b=(src/name).read_bytes();s=b.decode('utf-8')
+              assert s.count('<html lang="tr">')==1 and s.count('</html>')==1
+              out=s.replace('<html lang="tr">','<html lang="tr" data-scc-design-audit>',1).replace('</html>','<style id="scc-design-audit">'+css+'</style></html>',1)
+              assert out.replace(' data-scc-design-audit','',1).replace('<style id="scc-design-audit">'+css+'</style>','',1)==s
+              (p/name).write_text(out)
+              changes.append({'path':name,'before':hashlib.sha256(b).hexdigest(),'after':hashlib.sha256(out.encode()).hexdigest(),'originalMarkupAndScriptsPreserved':True})
+          (root/'generated.css').write_text(css)
+          print('SCC_UI_CANDIDATE '+json.dumps({'gap':gap,'padding':pad,'css':css,'changes':changes,'scope':'pinned dashboard reference only; no host deployment'},separators=(',',':')))
+          PY
+          set +e
+          "$WORK/input/impeccable" detect --no-config --json "$WORK/out/candidate/index.html" "$WORK/out/candidate/workspace.html" "$WORK/out/candidate/research.html" "$WORK/out/candidate/presentation-executive.html" > impeccable-after.json
+          code=$?
+          set -e
+          test "$code" = 0 || test "$code" = 2
+          python3 - "$code" <<'PY'
+          import json,collections,sys,pathlib
+          b=json.loads(pathlib.Path('impeccable-before.json').read_text())
+          a=json.loads(pathlib.Path('impeccable-after.json').read_text())
+          print('SCC_UI_STATIC_DELTA '+json.dumps({'exit':int(sys.argv[1]),'before':len(b),'after':len(a),'beforeRules':collections.Counter(x.get('antipattern') for x in b),'afterRules':collections.Counter(x.get('antipattern') for x in a),'modelCalls':0,'productionWrites':0,'hostWrites':0},separators=(',',':')))
+          PY
+          SH
+          test -z "$(git -C isolated-ui status --porcelain)"
