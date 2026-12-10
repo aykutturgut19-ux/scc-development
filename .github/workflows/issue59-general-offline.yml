@@ -8,7 +8,7 @@ permissions:
 jobs:
   audit:
     if: >-
-      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline' && github.event.head_commit.message != 'scc: generate native promax design previews offline' && github.event.head_commit.message != 'scc: accept native promax light ui candidate offline' && github.event.head_commit.message != 'scc: accept promax contrast repair offline'
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline' && github.event.head_commit.message != 'scc: generate native promax design previews offline' && github.event.head_commit.message != 'scc: accept native promax light ui candidate offline' && github.event.head_commit.message != 'scc: accept promax contrast repair offline' && github.event.head_commit.message != 'scc: verify measured promax contrast fixes offline'
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     steps:
@@ -597,7 +597,7 @@ jobs:
 
   ui-promax-contrast-acceptance:
     if: >-
-      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message == 'scc: accept promax contrast repair offline'
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message == 'scc: verify measured promax contrast fixes offline'
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     permissions:
@@ -605,7 +605,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 0b854093aee8a7f956cf44af84ff27ce38b7a59b
+          ref: 1cc8ebe1d48d9e35a0f9d52474cde351e2cb65b0
           path: isolated-ui
           persist-credentials: false
       - name: Verify candidate identity and existing locked browser and detector
@@ -613,12 +613,12 @@ jobs:
         run: |
           set -euo pipefail
           cd isolated-ui
-          test "$(git rev-parse HEAD)" = 0b854093aee8a7f956cf44af84ff27ce38b7a59b
+          test "$(git rev-parse HEAD)" = 1cc8ebe1d48d9e35a0f9d52474cde351e2cb65b0
           base=tools/examples/agency-agents/scc-master-dashboard-integration/phase4
-          test "$(git hash-object "$base/index.html")" = 6e7ba6978fc0723ff40d494a948a5e7b5506efa6
-          test "$(git hash-object "$base/workspace.html")" = f9007469b4aacc921057193cc5875a77f252109f
-          test "$(git hash-object "$base/research.html")" = f974bf92118472463d29a260cefd5ffaa1a098b3
-          test "$(git hash-object "$base/presentation-executive.html")" = 60a5d9184b7a65958b49cc0f4fa0340d4e4d67fa
+          test "$(git hash-object "$base/index.html")" = 1146efc6ab7bce2fbab9459a406ef49603502462
+          test "$(git hash-object "$base/workspace.html")" = 0fd260b1a6f75d254d4a5382fc9bbfc62f55cad0
+          test "$(git hash-object "$base/research.html")" = bf6e8efc8310ecbe92ea28d987a9b54dc8f1f6e2
+          test "$(git hash-object "$base/presentation-executive.html")" = cc70af939de4845bd4dc960a1ead1935cf0a5df2
           npm ci --prefix tools/browser --ignore-scripts --no-audit --no-fund
           PLAYWRIGHT_BROWSERS_PATH="$PWD/tools/cache/playwright" node tools/browser/node_modules/playwright/cli.js install chromium --no-shell
           node -e 'const a=require("node:assert/strict"),fs=require("node:fs"),c=require("node:crypto"),l=require("./tools/browser/browser.lock.json");a.equal(c.createHash("sha256").update(fs.readFileSync(l.executable_relative)).digest("hex"),l.executable_sha256)'
@@ -650,7 +650,7 @@ jobs:
           const scan=spawnSync(engine,['detect','--no-config','--json',...names.map(n=>path.join(staticDir,n))],{encoding:'utf8',timeout:25000,maxBuffer:8*1024*1024});
           a([0,2].includes(scan.status),'static scan failed');
           const findings=JSON.parse(scan.stdout),rules={};for(const f of findings)rules[f.antipattern]=(rules[f.antipattern]||0)+1;
-          console.log('SCC_PROMAX_CONTRAST_STATIC '+JSON.stringify({count:findings.length,baseline:88,priorLowContrast:47,rules,exit:scan.status}));
+          console.log('SCC_PROMAX_CONTRAST_STATIC '+JSON.stringify({count:findings.length,baseline:64,priorLowContrast:23,rules,exit:scan.status}));
           console.log('SCC_PROMAX_CONTRAST_DETAILS '+JSON.stringify(findings.filter(f=>f.antipattern==='low-contrast').slice(0,60)));
           let browser,external=0;const checks=[],metrics={ok:true,counts:{visits:3,samples:2,trials:1},completed:2,periodVisits:3,monthly:[1,1,1,0,0,0,0],asOf:'2026-11-29T00:00:00Z'};
           const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://127.0.0.1'),n=u.pathname.slice(1)||'index.html';const json=(v,status=200)=>res.writeHead(status,{'content-type':'application/json'}).end(JSON.stringify(v));
@@ -671,7 +671,7 @@ jobs:
               const v=await page.evaluate(()=>{const r=document.documentElement,s=getComputedStyle(r);return{overflow:Math.max(0,r.scrollWidth-innerWidth),product:r.getAttribute('data-scc-design'),accent:s.getPropertyValue('--color-accent').trim(),background:getComputedStyle(document.body).backgroundColor,foreground:getComputedStyle(document.body).color,primary:s.getPropertyValue('--color-primary').trim(),font:getComputedStyle(document.body).fontFamily,gap:s.getPropertyValue('--scc-ui-gap').trim(),reduced:s.getPropertyValue('--scc-ui-fast').trim(),css:!!document.getElementById('scc-common-design-system')}});
               a(v.css&&v.gap==='1rem'&&v.reduced==='0ms','token acceptance '+name);
               a(v.accent===(name==='research.html'?'#A16207':'#D97706'),'accent '+name);a(v.background==='rgb(248, 250, 252)','native background '+name+' '+v.background);a(v.primary===(name==='research.html'?'#1E3A5F':'#1E40AF'),'native primary '+name);a(v.overflow<=1,'horizontal overflow '+name+' '+width+' '+v.overflow);
-              const contrast=await page.evaluate(()=>{const rgb=s=>{const m=s.match(/^rgba?\(([^)]+)\)/);return m?m[1].split(/[,\s/]+/).filter(Boolean).map(Number):null};const lum=c=>c.slice(0,3).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);const result=[];for(const el of document.querySelectorAll('body *')){if(el.closest('svg,.maparea,.mapvisual,.mapframe,iframe,[aria-hidden="true"]'))continue;const direct=[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).join(' ').trim();if(!direct||!el.getClientRects().length)continue;const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.opacity==='0')continue;const fg=rgb(cs.color);let bg=null,uncertain=false;for(let p=el;p;p=p.parentElement){const st=getComputedStyle(p);if(st.backgroundImage!=='none'){uncertain=true;break}const c=rgb(st.backgroundColor);if(c&&c.length===3||c&&c[3]===1){bg=c;break}if(c&&c[3]>0){uncertain=true;break}}if(!fg||!bg||uncertain)continue;const a=lum(fg),b=lum(bg),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const large=parseFloat(cs.fontSize)>=24||(parseFloat(cs.fontSize)>=18.66&&Number(cs.fontWeight)>=700);if(ratio<(large?3:4.5))result.push({tag:el.tagName,id:el.id||'',cls:typeof el.className==='string'?el.className.slice(0,100):'',ratio:Math.round(ratio*100)/100,fg:cs.color,bg:bg.slice(0,3)})}return{count:result.length,samples:result.slice(0,25)}});checks.push({name,width,...v,contrast});await page.close();
+              const contrast=await page.evaluate(()=>{const rgb=s=>{const m=s.match(/^rgba?\(([^)]+)\)/);return m?m[1].split(/[,\s/]+/).filter(Boolean).map(Number):null};const lum=c=>c.slice(0,3).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);const result=[];for(const el of document.querySelectorAll('body *')){if(el.closest('svg,.maparea,.mapvisual,.mapframe,iframe,[aria-hidden="true"]'))continue;const direct=[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).join(' ').trim();if(!direct||!el.getClientRects().length)continue;const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.opacity==='0')continue;const fg=rgb(cs.color);let bg=null,uncertain=false;for(let p=el;p;p=p.parentElement){const st=getComputedStyle(p);if(st.backgroundImage!=='none'){uncertain=true;break}const c=rgb(st.backgroundColor);if(c&&c.length===3||c&&c[3]===1){bg=c;break}if(c&&c[3]>0){uncertain=true;break}}if(!fg||!bg||uncertain)continue;const a=lum(fg),b=lum(bg),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const large=parseFloat(cs.fontSize)>=24||(parseFloat(cs.fontSize)>=18.66&&Number(cs.fontWeight)>=700);if(ratio<(large?3:4.5))result.push({tag:el.tagName,id:el.id||'',cls:typeof el.className==='string'?el.className.slice(0,100):'',ratio:Math.round(ratio*100)/100,fg:cs.color,bg:bg.slice(0,3)})}return{count:result.length,samples:result.slice(0,30)}});checks.push({name,width,...v,contrast});await page.close();
             }
             a.equal(external,0);console.log('SCC_PROMAX_CONTRAST_BROWSER '+JSON.stringify({checks,externalRequests:external,modelCalls:0,productionWrites:0,hostWrites:0,fixtureOnly:true}));
           }finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
