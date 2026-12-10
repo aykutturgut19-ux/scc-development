@@ -245,7 +245,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          work="$RUNNER_TEMP/scc-ui-design"
+          work="/tmp/scc-ui-design-$GITHUB_RUN_ID"
           mkdir -p "$work/input" "$work/out"
           chmod 755 "$work" "$work/input"
           git -c credential.helper= init -q "$work/input/promax"
@@ -274,14 +274,14 @@ jobs:
           # Discard Git metadata; only the verified, read-only tool source trees remain.
           rm -rf "$work/input/promax/.git" "$work/input/taste/.git"
           chmod -R a-w "$work/input"
-          sudo chown nobody:nogroup "$work/out"
           chmod 700 "$work/out"
+          sudo chown nobody:nogroup "$work/out"
           echo SCC_UI_INPUTS_PINNED
       - name: Run full design engine and two independent static detectors in network-isolated unprivileged environment
         shell: bash
         run: |
           set -euo pipefail
-          work="$RUNNER_TEMP/scc-ui-design"
+          work="/tmp/scc-ui-design-$GITHUB_RUN_ID"
           # The existing runner environment contains no provider keys in this child.
           # Preserve network isolation and run as nobody, not as the repository owner.
           sudo unshare --net -- runuser -u nobody -- env -i PATH="$PATH" HOME="$work/out" LANG=C.UTF-8 WORK="$work" bash -s <<'SH'
