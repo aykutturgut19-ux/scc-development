@@ -398,9 +398,10 @@ jobs:
           echo "f48aca43294a9ba1ea3eb7b1d0a0b2d595c480e8c65003e410247b9884820ddd  $work/impeccable" | sha256sum -c -
           chmod 555 "$work/impeccable"
           mkdir -m 755 "$work/static"
-          for name in index.html workspace.html research.html presentation-executive.html roadmap.css; do
+          for name in index.html workspace.html research.html presentation-executive.html; do
             cp "$base/$name" "$work/static/$name"
           done
+          cp tools/scc-roadmap-preview/roadmap.css "$work/static/roadmap.css"
       - name: Changed-only static and real Chromium desktop mobile candidate acceptance
         shell: bash
         run: |
