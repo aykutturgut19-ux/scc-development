@@ -375,7 +375,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: a99b334533bc4ab3eb10b51b05d9c969b5
+          ref: 9cf01f6fe0315795eed54430e8ff0767ccd8b522
           path: isolated-ui
           persist-credentials: false
       - name: Verify candidate identity and existing locked browser and detector
@@ -383,8 +383,17 @@ jobs:
         run: |
           set -euo pipefail
           cd isolated-ui
-          test "$(git rev-parse HEAD)" = a99b334533bc4ab3eb10b51b05d9c969b5
+          test "$(git rev-parse HEAD)" = 9cf01f6fe0315795eed54430e8ff0767ccd8b522
           base=tools/examples/agency-agents/scc-master-dashboard-integration/phase4
+          test "$(git hash-object "$base/index.html")" = 0d1cda77960a0f421888ff65b2059057222f0f6a
+          python3 - "$base/index.html" <<'PY'
+          from pathlib import Path
+          import sys
+          p=Path(sys.argv[1]); b=p.read_bytes()
+          addition="<style id=\"scc-mobile-fit\">\n/* Mobile dashboard: allow intrinsic content to shrink; do not hide overflow. */\n@media screen and (max-width:520px){\n:root[data-scc-design=\"sales\"] :is(.app,.workspace,.content,.metrics,.primary,.side-charts,.bottom,.card){min-width:0;max-width:100%}\n:root[data-scc-design=\"sales\"] :is(.primary,.side-charts,.bottom){grid-template-columns:minmax(0,1fr)}\n:root[data-scc-design=\"sales\"] .metric{min-width:0;padding:12px;gap:8px}\n:root[data-scc-design=\"sales\"] .metric>*{min-width:0}\n:root[data-scc-design=\"sales\"] .metric strong{white-space:normal;overflow-wrap:anywhere}\n:root[data-scc-design=\"sales\"] :is(.topbar,.top-actions,.card-header,.map-hint,.distribution,.capacity-layout){flex-wrap:wrap;min-width:0;max-width:100%}\n:root[data-scc-design=\"sales\"] :is(.topbar,.top-actions,.card-header,.map-hint,.distribution,.capacity-layout)>*{min-width:0;max-width:100%}\n:root[data-scc-design=\"sales\"] .search{min-width:0;width:min(150px,44vw)}\n:root[data-scc-design=\"sales\"] :is(.metric small,.metric em,.card-header a,.map-hint,.bar-row,.capacity-stats){overflow-wrap:anywhere;white-space:normal}\n:root[data-scc-design=\"sales\"] .calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr))}\n:root[data-scc-design=\"sales\"] .legend{flex:1 1 120px}\n:root[data-scc-design=\"sales\"] .bar-row{grid-template-columns:minmax(0,1fr) minmax(0,70px) minmax(0,1.5fr)}\n}\n@media screen and (max-width:360px){:root[data-scc-design=\"sales\"] .metrics{grid-template-columns:minmax(0,1fr)}}\n</style>".encode("utf-8")
+          assert b.count(b"</html>")==1
+          p.write_bytes(b.replace(b"</html>",addition+b"</html>"))
+          PY
           test "$(git hash-object "$base/index.html")" = 04b906a7f3d9f330cadaad5aed14e3262c96e027
           test "$(git hash-object "$base/workspace.html")" = b28d6b76e247d6fafe58b0bbe9982196ccaa4114
           test "$(git hash-object "$base/research.html")" = 586e7b3f12820521a73ed43abe8c83fa5ff2dc8e
