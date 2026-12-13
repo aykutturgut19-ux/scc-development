@@ -51,6 +51,41 @@ function finishReviewed(l,lease,execution,review,challenge,now){
  return n;
 }
 
+// OIDC admission for the existing offline coordinator. A GitHub-signed job
+// identity is NOT a native model grant or independent reviewer approval.
+const taskOidcIssuer='https://token.actions.githubusercontent.com';
+const taskOidcRepo='aykutturgut19-ux/scc-development';
+const taskOidcRef='refs/heads/development/issue59-worker-integration-20261129';
+const taskOidcWorkflow=taskOidcRepo+'/.github/workflows/issue59-general-offline.yml@'+taskOidcRef;
+function taskReviewScope(l,id,ledgerRevision,workflowRevision,runId){
+ policy(l);
+ const t=l.tasks[id], deny=ok=>{if(!ok)throw Error('TASK_OIDC_SCOPE_DENIED')};
+ deny(t?.id===id&&t.state==='review_pending'&&t.modelDispatch===false&&t.worker==='AI Auditor');
+ deny(/^[a-f0-9]{64}$/.test(t.fingerprint)&&/^[a-f0-9]{40}$/.test(t.sourceRevision)&&/^[a-f0-9]{40}$/.test(ledgerRevision)&&/^[a-f0-9]{40}$/.test(workflowRevision)&&/^[1-9]\d{0,20}$/.test(runId));
+ return {version:1,action:'review_evidence_only',taskId:id,fingerprint:t.fingerprint,sourceRevision:t.sourceRevision,taskRun:String(t.run),taskDigest:digest(t),ledgerRevision,workflowRevision,runId,modelDispatch:false,authorityWrites:false};
+}
+function taskReviewAudience(scope){return 'scc-offline-task-review-v1-'+digest(scope)}
+async function verifyTaskReviewIdentity(token,{ledger,taskId,ledgerRevision,workflowRevision,runId}){
+ const scope=taskReviewScope(ledger,taskId,ledgerRevision,workflowRevision,runId);
+ const deny=ok=>{if(!ok)throw Error('TASK_OIDC_IDENTITY_DENIED')};
+ deny(typeof token==='string'&&token.length<=16384);
+ const parts=token.split('.');deny(parts.length===3&&parts.every(x=>/^[A-Za-z0-9_-]+$/.test(x)));
+ const parse=x=>JSON.parse(Buffer.from(x,'base64url').toString('utf8'));
+ const h=parse(parts[0]),p=parse(parts[1]),now=Math.floor(Date.now()/1000);
+ deny(h.alg==='RS256'&&typeof h.kid==='string'&&h.kid.length<=128&&!h.jku&&!h.x5u&&!h.crit);
+ deny(p.iss===taskOidcIssuer&&p.aud===taskReviewAudience(scope)&&p.repository===taskOidcRepo&&p.repository_id==='1461712800'&&p.repository_owner_id==='357939051'&&p.repository_visibility==='private');
+ deny(p.ref===taskOidcRef&&p.sub==='repo:'+taskOidcRepo+':ref:'+taskOidcRef&&p.event_name==='push'&&p.workflow_ref===taskOidcWorkflow&&p.workflow_sha===workflowRevision&&p.sha===workflowRevision);
+ deny(p.run_id===runId&&p.run_attempt==='1'&&p.runner_environment==='github-hosted');
+ deny([p.exp,p.nbf,p.iat].every(Number.isSafeInteger)&&p.exp>now&&p.nbf<=now+15&&p.iat<=now+15&&p.exp>p.iat&&p.exp-p.iat<=600&&now-p.iat<=600);
+ const resp=await fetch(taskOidcIssuer+'/.well-known/jwks',{redirect:'error',signal:AbortSignal.timeout(5000)});
+ deny(resp.ok);const raw=await resp.text();deny(raw.length<=65536);
+ const matches=JSON.parse(raw).keys?.filter(k=>k.kid===h.kid&&k.kty==='RSA'&&(!k.alg||k.alg==='RS256')&&(!k.use||k.use==='sig'));
+ deny(matches?.length===1);
+ const key=crypto.createPublicKey({key:matches[0],format:'jwk'});
+ deny(crypto.verify('RSA-SHA256',Buffer.from(parts[0]+'.'+parts[1]),key,Buffer.from(parts[2],'base64url')));
+ return {scope,principal:{kind:'github_actions_workload',workflow:taskOidcWorkflow,runId,expiresAt:p.exp*1000},scopeDigest:digest(scope),nativePrincipalAccepted:false,taskClaimed:false,taskClosed:false,modelCalls:0,authorityWrites:0};
+}
+
 function scheduleDecision(l,findings,now){
  policy(l);if(!Array.isArray(findings)||findings.length>m.registry.length)throw Error('FINDINGS_DENIED');
  const seen=new Set(),eligible=[],known=[],review=[];
@@ -105,4 +140,4 @@ function acceptExistingReview({ledgerRoot,sourceRoot,runRecord,jobsRecord,log}){
  const receipt={taskId:t.id,fingerprint:t.fingerprint,ledgerRevision:p.ledgerCommit,reviewRevision:p.reviewRevision,sourceRevision,sourceBlob:p.sourceBlob,reviewRun:p.runId,reviewJob:p.jobId,priorProofDigest:proofDigest,reviewStage:'verified',state:t.state,taskClosed:false,authorityWrites:0,modelCalls:0,productionWrites:0,releaseApproved:false};
  return {...receipt,digest:digest(receipt)};
 }
-module.exports={scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed};
+module.exports={scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,taskReviewAudience,verifyTaskReviewIdentity};

@@ -2,6 +2,35 @@
 const a=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),{execFileSync,execFile}=require('node:child_process'),{promisify}=require('node:util'),m=require('./manifest.json'),{scan,discover,claim,finish,finishReviewed,digest}=require('./core.cjs');
 if(process.argv[2]==='--accept-existing-review'){try{if(process.argv.length!==8)throw Error('REVIEW_ARGUMENTS');const [ledgerRoot,sourceRoot,runFile,jobsFile,logFile]=process.argv.slice(3);const readBounded=(p,max)=>{const st=fs.statSync(p);if(!st.isFile()||st.size>max)throw Error('REVIEW_INPUT_DENIED');return fs.readFileSync(p,'utf8')};const receipt=require('./core.cjs').acceptExistingReview({ledgerRoot,sourceRoot,runRecord:JSON.parse(readBounded(runFile,65536)),jobsRecord:JSON.parse(readBounded(jobsFile,131072)),log:readBounded(logFile,524288)});console.log('SCC_REVIEW_RECEIPT_ACCEPTED '+JSON.stringify(receipt));}catch(e){console.error('REVIEW_RECEIPT_HELD '+e.message);process.exitCode=1}return;}
 if(process.argv[2]==='--schedule-plan'){try{if(process.argv.length!==5)throw Error('SCHEDULE_ARGUMENTS');const result=require('./core.cjs').schedulePlan(path.resolve(process.argv[3]),path.resolve(process.argv[4]),Date.now());console.log('MR3_SCHEDULE_PLAN '+JSON.stringify(result));}catch(e){console.error(e.message);process.exitCode=1}return;}
+
+if(process.argv[2]==='--oidc-review-admission'){
+ (async()=>{
+  const [ledgerRoot,ledgerRevision,workflowRevision,runId]=process.argv.slice(3);
+  const c=require('./core.cjs'),id='general-offline-legacy-direct-model-path-a64c0c5dd76ac87d',file='tools/scc-worker/dynamic-ledger.json';
+  a.equal(c.git(ledgerRoot,['rev-parse','HEAD']),ledgerRevision);
+  a.equal(c.git(ledgerRoot,['rev-parse','HEAD:'+file]),'34ad753580b4edc9047ce0e2ec0cd4ea4d3eb394');
+  a.equal(c.git(process.cwd(),['rev-parse','HEAD']),workflowRevision);
+  const l=JSON.parse(c.git(ledgerRoot,['show','HEAD:'+file])),before=c.digest(l);
+  const scope=c.taskReviewScope(l,id,ledgerRevision,workflowRevision,runId),aud=c.taskReviewAudience(scope);
+  const url=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+  a.equal(url.protocol,'https:');url.searchParams.set('audience',aud);
+  const resp=await fetch(url,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error',signal:AbortSignal.timeout(8000)});
+  a(resp.ok,'OIDC_ISSUE_FAILED');const token=(await resp.json()).value;
+  const opts={ledger:l,taskId:id,ledgerRevision,workflowRevision,runId};
+  const accepted=await c.verifyTaskReviewIdentity(token,opts);
+  const bad=structuredClone(l);bad.tasks[id].fingerprint='0'.repeat(64);
+  await a.rejects(()=>c.verifyTaskReviewIdentity(token,{...opts,ledger:bad}),/TASK_OIDC_IDENTITY_DENIED/);
+  await a.rejects(()=>c.verifyTaskReviewIdentity(token,{...opts,ledgerRevision:'0'.repeat(40)}),/TASK_OIDC_IDENTITY_DENIED/);
+  await a.rejects(()=>c.verifyTaskReviewIdentity(token,{...opts,runId:'1'}),/TASK_OIDC_IDENTITY_DENIED/);
+  const p=token.split('.');p[2]=(p[2][0]==='A'?'B':'A')+p[2].slice(1);
+  await a.rejects(()=>c.verifyTaskReviewIdentity(p.join('.'),opts),/TASK_OIDC_IDENTITY_DENIED/);
+  const wrong=structuredClone(l);wrong.tasks[id].state='ready';
+  await a.rejects(()=>c.verifyTaskReviewIdentity(token,{...opts,ledger:wrong}),/TASK_OIDC_SCOPE_DENIED/);
+  a.equal(c.digest(l),before);a.equal(c.git(ledgerRoot,['rev-parse','HEAD']),ledgerRevision);
+  console.log('SCC_TASK_OIDC_REVIEW_ADMISSION '+JSON.stringify({...accepted,negativeCases:5,ledgerUnchanged:true,taskState:l.tasks[id].state,independentReviewerApproved:false}));
+ })().catch(e=>{console.error('TASK_OIDC_HELD '+e.message);process.exitCode=1});return;
+}
+
 const focused=process.argv[4]==='--review-handoff';
 const repo=path.resolve(process.argv[2]),source=path.resolve(process.argv[3]),ref='refs/heads/issue59-general-isolated',file='tools/scc-worker/dynamic-ledger.json';
 const git=(args,input)=>execFileSync('git',args,{cwd:repo,encoding:'utf8',input,timeout:10000,maxBuffer:2097152,env:{PATH:'/usr/bin:/bin',HOME:'/nonexistent',LANG:'C',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_AUTHOR_NAME:'offline-audit',GIT_AUTHOR_EMAIL:'offline@example.invalid',GIT_COMMITTER_NAME:'offline-audit',GIT_COMMITTER_EMAIL:'offline@example.invalid'}}).trim();
