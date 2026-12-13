@@ -52,5 +52,35 @@ function plan(m,profile){
 }
 function load(file){return JSON.parse(require('node:fs').readFileSync(file,'utf8'))}
 function status(m){const s=summary(m);return {total:s.manifestEntries,legacyTotal:s.legacyEntries,scopeComplete:s.scopeComplete,operationalAccepted:s.operationalAccepted,tools:s.tools.map(t=>({name:t.name,status:t.status,auditLevel:t.issue59Audit?.level||'scope-recorded',mode:t.lifecycle.mode,owner:t.lifecycle.owner,products:t.lifecycle.products,blocker:t.blocker,operational:t.operational})),codeMemoryPilot:{mode:m.issue59.pilot.mode,nativeExecuted:false,liveConnected:false,modelDispatch:false}}}
-module.exports={validate,summary,plan,load,status,LEGACY};
+
+// Exact historical admission from the existing coordinator. Never an operational
+// receipt or a general trust root: untrusted caller files cannot authorize execution.
+const REVIEW_PIN={"repository":"aykutturgut19-ux/scc-development","branch":"development/issue59-worker-integration-20261129","workflowPath":".github/workflows/issue59-general-offline.yml","workflowId":434811228,"runId":49167724409,"jobId":151251049401,"jobName":"task-oidc-review-admission","step":"Verify GitHub workload identity scoped to existing pending task","workflowBlob":"ba5f7fe11c50dd947d14a41598260f687a1bc967","ledgerBlob":"34ad753580b4edc9047ce0e2ec0cd4ea4d3eb394","marker":{"scope":{"version":1,"action":"review_evidence_only","taskId":"general-offline-legacy-direct-model-path-a64c0c5dd76ac87d","fingerprint":"a64c0c5dd76ac87d1adeb944a2373762ddc463ad945c6197def62dc5947a91ce","sourceRevision":"00d65457dec15e9e81e8847083a2b0a0fcedd49e","taskRun":"1795972729360","taskDigest":"6bb8e2356e696aa7d09d7273e84f143a8b725f4172ed6ad9c2428e5c8f701d39","ledgerRevision":"41eba61902cf0824197499561e369d9f0fb14a25","workflowRevision":"7960d05c89b6b6df797d03481e443fa7a545b696","runId":"49167724409","modelDispatch":false,"authorityWrites":false},"principal":{"kind":"github_actions_workload","workflow":"aykutturgut19-ux/scc-development/.github/workflows/issue59-general-offline.yml@refs/heads/development/issue59-worker-integration-20261129","runId":"49167724409","expiresAt":1797198451000},"scopeDigest":"05c545edea01e72329fde33c77617f34d77061b73fec2b56706f5e0cbb40846a","nativePrincipalAccepted":false,"taskClaimed":false,"taskClosed":false,"modelCalls":0,"authorityWrites":0,"negativeCases":5,"ledgerUnchanged":true,"taskState":"review_pending","independentReviewerApproved":false}};
+function verifyHistoricalReviewRecord(run,jobs,log){
+ const p=REVIEW_PIN, s=p.marker.scope, deny=ok=>invariant(ok,'HISTORICAL_REVIEW_DENIED');
+ deny(run?.id===p.runId&&run.repository?.full_name===p.repository&&run.head_repository?.full_name===p.repository&&run.head_branch===p.branch&&run.head_sha===s.workflowRevision&&run.path===p.workflowPath&&run.workflow_id===p.workflowId&&run.event==='push'&&run.run_attempt===1&&run.status==='completed'&&run.conclusion==='success');
+ deny(Array.isArray(jobs)&&jobs.filter(j=>j.id===p.jobId).length===1);
+ const j=jobs.find(j=>j.id===p.jobId);
+ deny(j.run_id===p.runId&&j.name===p.jobName&&j.status==='completed'&&j.conclusion==='success'&&j.steps?.some(x=>x.name===p.step&&x.status==='completed'&&x.conclusion==='success'));
+ deny(typeof log==='string'&&log.length<=524288);
+ const lines=log.split(/\r?\n/).filter(x=>/^\d{4}-\d\d-\d\dT\S+ SCC_TASK_OIDC_REVIEW_ADMISSION \{/.test(x));
+ deny(lines.length===1);
+ const a=JSON.parse(lines[0].slice(lines[0].indexOf('SCC_TASK_OIDC_REVIEW_ADMISSION ')+'SCC_TASK_OIDC_REVIEW_ADMISSION '.length));
+ deny(JSON.stringify(a)===JSON.stringify(p.marker));
+ return {kind:'historical_review_evidence_only',runId:p.runId,jobId:p.jobId,taskId:s.taskId,scopeDigest:a.scopeDigest,taskDigest:s.taskDigest,taskState:a.taskState,independentReviewerApproved:false,operational:false,dispatchAllowed:false,taskClosed:false,authorityWrites:0,modelCalls:0};
+}
+function verifyHistoricalReview({ledgerRoot,sourceRoot,runRecord,jobsRecord,log}){
+ const out=verifyHistoricalReviewRecord(runRecord,jobsRecord?.jobs,log),p=REVIEW_PIN,s=p.marker.scope;
+ const c=require('../../roadmap2/general-offline-coordinator/core.cjs'),file='tools/scc-worker/dynamic-ledger.json';
+ const deny=ok=>invariant(ok,'HISTORICAL_REVIEW_SOURCE_DENIED');
+ // Read historical Git objects, not working-tree content or an untrusted manifest.
+ deny(c.git(ledgerRoot,['rev-parse',s.ledgerRevision+':'+file])===p.ledgerBlob);
+ deny(c.git(sourceRoot,['rev-parse',s.workflowRevision+':'+p.workflowPath])===p.workflowBlob);
+ const l=JSON.parse(c.git(ledgerRoot,['show',s.ledgerRevision+':'+file]));
+ const scope=c.taskReviewScope(l,s.taskId,s.ledgerRevision,s.workflowRevision,s.runId);
+ deny(JSON.stringify(scope)===JSON.stringify(s)&&c.digest(scope)===p.marker.scopeDigest);
+ return {...out,ledgerBlob:p.ledgerBlob,workflowBlob:p.workflowBlob,sourcePinsVerified:true,verificationScope:'historical record and exact source; not current identity or independent approval'};
+}
+
+module.exports={validate,summary,plan,load,status,LEGACY,verifyHistoricalReviewRecord,verifyHistoricalReview};
 if(require.main===module){const fs=require('node:fs');const m=load('tools/ecosystem/manifest.json');const s=summary(m);const file=process.env.SCC_ECOSYSTEM_REPORT||'/tmp/scc-ecosystem-evidence.json';fs.writeFileSync(file,JSON.stringify({...s,generatedAt:new Date().toISOString()},null,2)+'\n');console.log(JSON.stringify({manifestEntries:s.manifestEntries,legacyEntries:20,counts:s.counts,operationalAccepted:0,scopeComplete:false,report:file}))}

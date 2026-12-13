@@ -947,6 +947,11 @@
             "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46177088514",
             "scope": "Historical successful acceptance workflow; present runner quota not verified",
             "as_of": "2026-11-29"
+          },
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/49167724409",
+            "scope": "Exact existing task-bound OIDC admission; historical review evidence only, no current grant, no independent reviewer approval or real tool operational acceptance",
+            "as_of": "2026-12-13"
           }
         ],
         "aliases": [],
