@@ -24,6 +24,40 @@
         "real_task_proven": "unverified",
         "current_cost": "unverified",
         "current_privacy": "unverified"
+      },
+      "lifecycle": {
+        "owner": "coordination",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "standby",
+        "trigger": "Visualize existing queue; no second scheduler",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/scc-ecosystem-integration-20261120/tools/ecosystem/manifest.json",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/scc-ecosystem-integration-20261120/tools/ecosystem/manifest.json",
+            "scope": "No installed runtime/connected session found in inspected evidence",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "No installed runtime/connected session found in inspected evidence",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
       }
     },
     {
@@ -43,6 +77,40 @@
         "real_task_proven": "unverified",
         "current_cost": "unverified",
         "current_privacy": "unverified"
+      },
+      "lifecycle": {
+        "owner": "development",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "standby",
+        "trigger": "Alternative worker only after comparative evidence",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44738392527",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44738392527",
+            "scope": "SDK metadata/import passed; no inference or persistence",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "SDK metadata/import passed; no inference or persistence",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
       }
     },
     {
@@ -62,6 +130,40 @@
         "real_task_proven": "unverified",
         "current_cost": "unverified",
         "current_privacy": "unverified"
+      },
+      "lifecycle": {
+        "owner": "orchestration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "standby",
+        "trigger": "CLI backup only; central queue remains sole dispatcher",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44790428869",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44790428869",
+            "scope": "CLI version/help; no permanent host or queue connection",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "CLI version/help; no permanent host or queue connection",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
       }
     },
     {
@@ -81,6 +183,40 @@
         "real_task_proven": "unverified",
         "current_cost": "unverified",
         "current_privacy": "unverified"
+      },
+      "lifecycle": {
+        "owner": "orchestration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "blocked",
+        "trigger": "No second dispatcher; review dependency advisories before any use",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44790428869",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44790428869",
+            "scope": "Elixir compile passed; log contains dependency advisories; live runtime not proved",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Elixir compile passed; log contains dependency advisories; live runtime not proved",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
       }
     },
     {
@@ -100,6 +236,40 @@
         "real_task_proven": "unverified",
         "current_cost": "unverified",
         "current_privacy": "unverified"
+      },
+      "lifecycle": {
+        "owner": "development",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "standby",
+        "trigger": "Reference implementation only; no automatic job launch",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44738459832",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44738459832",
+            "scope": "Source retrieved; no working agent verified",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Source retrieved; no working agent verified",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
       }
     },
     {
@@ -119,6 +289,40 @@
         "real_task_proven": "unverified",
         "current_cost": "unverified",
         "current_privacy": "unverified"
+      },
+      "lifecycle": {
+        "owner": "development",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "SDK only through existing quota gateway after hard-stop",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44738534134",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44738534134",
+            "scope": "Package export validated; no actual inference",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Package export validated; no actual inference",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
       }
     },
     {
@@ -138,6 +342,40 @@
         "real_task_proven": "unverified",
         "current_cost": "unverified",
         "current_privacy": "unverified"
+      },
+      "lifecycle": {
+        "owner": "development",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "blocked",
+        "trigger": "Remote development only if existing authorized free runtime verified",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/scc-ecosystem-integration-20261120/tools/ecosystem/manifest.json",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/scc-ecosystem-integration-20261120/tools/ecosystem/manifest.json",
+            "scope": "No current remote session evidence in inspected records",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "No current remote session evidence in inspected records",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
       }
     },
     {
@@ -157,6 +395,40 @@
         "real_task_proven": "unverified",
         "current_cost": "unverified",
         "current_privacy": "unverified"
+      },
+      "lifecycle": {
+        "owner": "development",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "App-server protocol discovery; no turns until gate",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44791549239",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44791549239",
+            "scope": "CLI version/help confirmed; persistent/native calls unverified",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "CLI version/help confirmed; persistent/native calls unverified",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
       }
     },
     {
@@ -176,6 +448,40 @@
         "real_task_proven": "unverified",
         "current_cost": "unverified",
         "current_privacy": "unverified"
+      },
+      "lifecycle": {
+        "owner": "integration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Existing read-only MCP; common tool access",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44788843965",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44788843965",
+            "scope": "Historical stdio smoke plus runner import; live worker connection not proved by these tests",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Historical stdio smoke plus runner import; live worker connection not proved by these tests",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
       }
     },
     {
@@ -195,6 +501,40 @@
         "real_task_proven": "unverified",
         "current_cost": "unverified",
         "current_privacy": "unverified"
+      },
+      "lifecycle": {
+        "owner": "roles",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Role reference; no fan-out or additional agents",
+        "source": {
+          "reference": "https://github.com/msitarzewski/agency-agents.git",
+          "revision": "8ae6164602c95ca78828b148b9052460ee426885"
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/main/tools/PHASE2_REPORT_TR.md",
+            "scope": "Six roles discovered; historical hosted role calls do not prove native free worker dispatch",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Six roles discovered; historical hosted role calls do not prove native free worker dispatch",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
       }
     },
     {
@@ -214,6 +554,42 @@
         "real_task_proven": "unverified",
         "current_cost": "unverified",
         "current_privacy": "unverified"
+      },
+      "lifecycle": {
+        "owner": "design",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Copy/layout guidance only; exclusive design profile",
+        "source": {
+          "reference": "https://github.com/Leonxlnx/taste-skill.git",
+          "revision": "f6b76575f949707b4e3c37cd86cb44b0b98643e8"
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/main/tools/PHASE2_REPORT_TR.md",
+            "scope": "Browser and layout tests; findings not design approval",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [
+          "Design Taste"
+        ],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Browser and layout tests; findings not design approval",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
       }
     },
     {
@@ -233,6 +609,40 @@
         "real_task_proven": "unverified",
         "current_cost": "unverified",
         "current_privacy": "unverified"
+      },
+      "lifecycle": {
+        "owner": "design",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Static audit; no login/Pro/telemetry",
+        "source": {
+          "reference": "https://github.com/pbakaus/impeccable.git",
+          "revision": "d41d9860b0094dcb68030657da63461212835aaa"
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/main/tools/PHASE2_REPORT_TR.md",
+            "scope": "Local motor and browser tests; no live dashboard quality guarantee",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Local motor and browser tests; no live dashboard quality guarantee",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
       }
     },
     {
@@ -252,6 +662,40 @@
         "real_task_proven": "unverified",
         "current_cost": "unverified",
         "current_privacy": "unverified"
+      },
+      "lifecycle": {
+        "owner": "design",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "3D only when explicitly needed; not general dashboard default",
+        "source": {
+          "reference": "https://github.com/img2threejs/img2threejs.git",
+          "revision": "0c0c49bc168e648dbaf9c8c080474de0b3a941b6"
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/main/tools/PHASE2_REPORT_TR.md",
+            "scope": "Blockout render and animation passed; product reconstruction unverified",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Blockout render and animation passed; product reconstruction unverified",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
       }
     },
     {
@@ -271,6 +715,40 @@
         "real_task_proven": "unverified",
         "current_cost": "unverified",
         "current_privacy": "unverified"
+      },
+      "lifecycle": {
+        "owner": "design",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Reference design contract; preserve accepted layout",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44737692302",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44737692302",
+            "scope": "Design contract tests passed; upstream installation not proved",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Design contract tests passed; upstream installation not proved",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
       }
     },
     {
@@ -290,6 +768,40 @@
         "real_task_proven": "unverified",
         "current_cost": "unverified",
         "current_privacy": "unverified"
+      },
+      "lifecycle": {
+        "owner": "observability",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "standby",
+        "trigger": "Alternative to OpenLIT; no duplicate exporter",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44788843965",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44788843965",
+            "scope": "Import passed; no private free live service proof",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Import passed; no private free live service proof",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
       }
     },
     {
@@ -309,6 +821,40 @@
         "real_task_proven": "unverified",
         "current_cost": "unverified",
         "current_privacy": "unverified"
+      },
+      "lifecycle": {
+        "owner": "observability",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "standby",
+        "trigger": "Candidate local telemetry after privacy/cost proof; no exporter now",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44736744042",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44736744042",
+            "scope": "SDK exercise without exporter; no central usage reconciliation",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "SDK exercise without exporter; no central usage reconciliation",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
       }
     },
     {
@@ -328,6 +874,40 @@
         "real_task_proven": "unverified",
         "current_cost": "unverified",
         "current_privacy": "unverified"
+      },
+      "lifecycle": {
+        "owner": "qa",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Browser regression; local sandbox, no credentials",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46175533252",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46175533252",
+            "scope": "Recent isolated desktop/mobile fixture plus historical local browser tests; not complete live product E2E",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Recent isolated desktop/mobile fixture plus historical local browser tests; not complete live product E2E",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
       }
     },
     {
@@ -347,6 +927,40 @@
         "real_task_proven": "unverified",
         "current_cost": "unverified",
         "current_privacy": "unverified"
+      },
+      "lifecycle": {
+        "owner": "execution",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Existing CI; require verified free runner budget before new dispatch",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46177088514",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/46177088514",
+            "scope": "Historical successful acceptance workflow; present runner quota not verified",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Historical successful acceptance workflow; present runner quota not verified",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
       }
     },
     {
@@ -366,6 +980,40 @@
         "real_task_proven": "unverified",
         "current_cost": "unverified",
         "current_privacy": "unverified"
+      },
+      "lifecycle": {
+        "owner": "execution",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "blocked",
+        "trigger": "Use only with verified free entitlement; no startup now",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/scc-ecosystem-integration-20261120/tools/ecosystem/manifest.json",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/scc-ecosystem-integration-20261120/tools/ecosystem/manifest.json",
+            "scope": "No current workspace or free quota evidence in inspected records",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "No current workspace or free quota evidence in inspected records",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
       }
     },
     {
@@ -385,6 +1033,2028 @@
         "real_task_proven": "unverified",
         "current_cost": "unverified",
         "current_privacy": "unverified"
+      },
+      "lifecycle": {
+        "owner": "storage",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "standby",
+        "trigger": "SDK fallback only; existing SQLite remains sole quota ledger",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44791549239",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/44791549239",
+            "scope": "Redis/QStash import passed; no authenticated service or free quota verified",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Redis/QStash import passed; no authenticated service or free quota verified",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "OmniRoute",
+      "status": "blocked",
+      "evidence": "User-reported installation; exact source/runtime/endpoint unverified",
+      "next_step": "Identify existing artifact, no fresh install",
+      "lifecycle": {
+        "owner": "integration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "blocked",
+        "trigger": "Reconcile existing routing tool; no second gateway",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/issues/59",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/issues/59",
+            "scope": "User-reported installation; exact source/runtime/endpoint unverified",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Identify existing artifact, no fresh install",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "OpenRouter",
+      "status": "blocked",
+      "evidence": "Historical successful API probe; Later exact free/ZDR filter zero eligible endpoints; no inference on that run",
+      "next_step": "Current free endpoint, privacy, budget, scoped task grant pending",
+      "lifecycle": {
+        "owner": "integration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "blocked",
+        "trigger": "Only via existing centrally metered gateway",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/d739850891fb097e00f7473e0d3ce61b5e784794/tools/scc-gateway/router/index.cjs",
+          "revision": "93262ca0772f64939b1d38c58652ebc90ec3e885"
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/actions/runs/45412709707",
+            "scope": "Historical successful API probe",
+            "as_of": "2026-12-14"
+          },
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/d739850891fb097e00f7473e0d3ce61b5e784794/tools/reports/2026-11-28-central-free-provider-evidence.md",
+            "scope": "Later exact free/ZDR filter zero eligible endpoints; no inference on that run",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Current free endpoint, privacy, budget, scoped task grant pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "FreeLLMAPI",
+      "status": "blocked",
+      "evidence": "Historical gateway source contains direct OpenRouter fallback; not authorized for activation; Gated pool source; no live runtime proof",
+      "next_step": "Exact deployed adapter and central quota/grant missing",
+      "lifecycle": {
+        "owner": "integration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "blocked",
+        "trigger": "Existing free pool adapter, no direct fallback",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/d739850891fb097e00f7473e0d3ce61b5e784794/tools/scc-gateway/router/free-pool.cjs",
+          "revision": "60fb4629e2464f823f123e43056750bf0614824f"
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/8db1333c7ecbdcffce83fe6c2c2f295a01554542/tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/ai.js",
+            "scope": "Historical gateway source contains direct OpenRouter fallback; not authorized for activation",
+            "as_of": "2026-12-14"
+          },
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/d739850891fb097e00f7473e0d3ce61b5e784794/tools/scc-gateway/router/free-pool.cjs",
+            "scope": "Gated pool source; no live runtime proof",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Exact deployed adapter and central quota/grant missing",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Groq",
+      "status": "blocked",
+      "evidence": "Historical gateway pilot; current authorization unconfirmed",
+      "next_step": "Current free confirmation and grant missing",
+      "lifecycle": {
+        "owner": "integration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "blocked",
+        "trigger": "Existing quota gateway only",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/d739850891fb097e00f7473e0d3ce61b5e784794/tools/scc-gateway/cloudflare/budget-policy.mjs",
+          "revision": "63f68d67dd09f22dc1e88092c53a4dfa5cfaabfc"
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/d739850891fb097e00f7473e0d3ce61b5e784794/tools/reports/2026-11-28-central-free-provider-evidence.md",
+            "scope": "Historical gateway pilot; current authorization unconfirmed",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Current free confirmation and grant missing",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Cloudflare AI",
+      "status": "blocked",
+      "evidence": "Historical anonymous gateway fixture, not current product acceptance",
+      "next_step": "Native scoped grant and exact host acceptance pending",
+      "lifecycle": {
+        "owner": "integration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "blocked",
+        "trigger": "Existing central Durable Object quota gateway only",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/d739850891fb097e00f7473e0d3ce61b5e784794/tools/scc-gateway/cloudflare/worker.mjs",
+          "revision": "fb9c42b7870537fd8c6db4daf600cae1b59dfd1f"
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/d739850891fb097e00f7473e0d3ce61b5e784794/tools/reports/2026-11-28-central-free-provider-evidence.md",
+            "scope": "Historical anonymous gateway fixture, not current product acceptance",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Native scoped grant and exact host acceptance pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Gemini",
+      "status": "planned",
+      "evidence": "November 18–24 scope; newer route lock and zero-cost gate govern",
+      "next_step": "No second router/account or unverified inference; current benefit, terms and free eligibility missing",
+      "lifecycle": {
+        "owner": "integration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "standby",
+        "trigger": "Historical provider/routing candidate; existing gateway only if needed",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "November 18–24 scope; newer route lock and zero-cost gate govern",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "No second router/account or unverified inference; current benefit, terms and free eligibility missing",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Claude",
+      "status": "planned",
+      "evidence": "November 18–24 scope; newer route lock and zero-cost gate govern",
+      "next_step": "No second router/account or unverified inference; current benefit, terms and free eligibility missing",
+      "lifecycle": {
+        "owner": "integration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "standby",
+        "trigger": "Historical provider/routing candidate; existing gateway only if needed",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "November 18–24 scope; newer route lock and zero-cost gate govern",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "No second router/account or unverified inference; current benefit, terms and free eligibility missing",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Cerebras",
+      "status": "planned",
+      "evidence": "November 18–24 scope; newer route lock and zero-cost gate govern",
+      "next_step": "No second router/account or unverified inference; current benefit, terms and free eligibility missing",
+      "lifecycle": {
+        "owner": "integration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "standby",
+        "trigger": "Historical provider/routing candidate; existing gateway only if needed",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "November 18–24 scope; newer route lock and zero-cost gate govern",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "No second router/account or unverified inference; current benefit, terms and free eligibility missing",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Mistral",
+      "status": "planned",
+      "evidence": "November 18–24 scope; newer route lock and zero-cost gate govern",
+      "next_step": "No second router/account or unverified inference; current benefit, terms and free eligibility missing",
+      "lifecycle": {
+        "owner": "integration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "standby",
+        "trigger": "Historical provider/routing candidate; existing gateway only if needed",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "November 18–24 scope; newer route lock and zero-cost gate govern",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "No second router/account or unverified inference; current benefit, terms and free eligibility missing",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "NVIDIA",
+      "status": "planned",
+      "evidence": "November 18–24 scope; newer route lock and zero-cost gate govern",
+      "next_step": "No second router/account or unverified inference; current benefit, terms and free eligibility missing",
+      "lifecycle": {
+        "owner": "integration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "standby",
+        "trigger": "Historical provider/routing candidate; existing gateway only if needed",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "November 18–24 scope; newer route lock and zero-cost gate govern",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "No second router/account or unverified inference; current benefit, terms and free eligibility missing",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "HuggingFace",
+      "status": "planned",
+      "evidence": "November 18–24 scope; newer route lock and zero-cost gate govern",
+      "next_step": "No second router/account or unverified inference; current benefit, terms and free eligibility missing",
+      "lifecycle": {
+        "owner": "integration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "standby",
+        "trigger": "Historical provider/routing candidate; existing gateway only if needed",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "November 18–24 scope; newer route lock and zero-cost gate govern",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "No second router/account or unverified inference; current benefit, terms and free eligibility missing",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Agent Router",
+      "status": "planned",
+      "evidence": "November 18–24 scope; newer route lock and zero-cost gate govern",
+      "next_step": "No second router/account or unverified inference; current benefit, terms and free eligibility missing",
+      "lifecycle": {
+        "owner": "integration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "standby",
+        "trigger": "Historical provider/routing candidate; existing gateway only if needed",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "November 18–24 scope; newer route lock and zero-cost gate govern",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "No second router/account or unverified inference; current benefit, terms and free eligibility missing",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "LiteLLM",
+      "status": "planned",
+      "evidence": "November 18–24 scope; newer route lock and zero-cost gate govern",
+      "next_step": "No second router/account or unverified inference; current benefit, terms and free eligibility missing",
+      "lifecycle": {
+        "owner": "integration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "standby",
+        "trigger": "Historical provider/routing candidate; existing gateway only if needed",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "November 18–24 scope; newer route lock and zero-cost gate govern",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "No second router/account or unverified inference; current benefit, terms and free eligibility missing",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "ChatGPT",
+      "status": "planned",
+      "evidence": "November 18–24 scope; newer route lock and zero-cost gate govern",
+      "next_step": "No second router/account or unverified inference; current benefit, terms and free eligibility missing",
+      "lifecycle": {
+        "owner": "integration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "standby",
+        "trigger": "Historical provider/routing candidate; existing gateway only if needed",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "November 18–24 scope; newer route lock and zero-cost gate govern",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "No second router/account or unverified inference; current benefit, terms and free eligibility missing",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Aider",
+      "status": "blocked",
+      "evidence": "{\"version\":\"aider-chat==0.86.2\",\"source\":\".github/workflows/scc-dynamic-queue.yml\",\"mode\":\"bounded reviewed context supplied as local read-only file; no claimed native MCP transport\",\"native_connection_verified\":false}",
+      "next_step": "Current independent principal, scoped lease and authorized task pending",
+      "lifecycle": {
+        "owner": "development",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence"
+        ],
+        "mode": "blocked",
+        "trigger": "Existing task-bound worker/reviewer",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/7960d05c89b6b6df797d03481e443fa7a545b696/tools/ecosystem/issue59-worker-native-inventory.json",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/7960d05c89b6b6df797d03481e443fa7a545b696/tools/ecosystem/issue59-worker-native-inventory.json",
+            "scope": "{\"version\":\"aider-chat==0.86.2\",\"source\":\".github/workflows/scc-dynamic-queue.yml\",\"mode\":\"bounded reviewed context supplied as local read-only file; no claimed native MCP transport\",\"native_connection_verified\":false}",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Current independent principal, scoped lease and authorized task pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Native Codex",
+      "status": "blocked",
+      "evidence": "{\"version\":\"@openai/codex@0.172.0\",\"source\":\".github/workflows/scc-dynamic-queue.yml\",\"mode\":\"native stdio MCP client; restrict to approved search adapter; verify handshake without codex exec/inference\",\"native_connection_verified\":false}",
+      "next_step": "Current independent principal, scoped lease and authorized task pending",
+      "lifecycle": {
+        "owner": "development",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence"
+        ],
+        "mode": "blocked",
+        "trigger": "Existing task-bound worker/reviewer",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/7960d05c89b6b6df797d03481e443fa7a545b696/tools/ecosystem/issue59-worker-native-inventory.json",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/7960d05c89b6b6df797d03481e443fa7a545b696/tools/ecosystem/issue59-worker-native-inventory.json",
+            "scope": "{\"version\":\"@openai/codex@0.172.0\",\"source\":\".github/workflows/scc-dynamic-queue.yml\",\"mode\":\"native stdio MCP client; restrict to approved search adapter; verify handshake without codex exec/inference\",\"native_connection_verified\":false}",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [
+          "Codex"
+        ],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Current independent principal, scoped lease and authorized task pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Pullfrog",
+      "status": "blocked",
+      "evidence": "{\"version\":\"19ed08a1c60d607423b3096ae625ddb70bc161ca\",\"source\":\".github/workflows/scc-pullfrog-queue-verification.yml\",\"mode\":\"queue supervisor consumes bounded evidence; inspect pinned MCP configuration and do not invoke action/model\",\"native_connection_verified\":false}",
+      "next_step": "Current independent principal, scoped lease and authorized task pending",
+      "lifecycle": {
+        "owner": "development",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence"
+        ],
+        "mode": "blocked",
+        "trigger": "Existing task-bound worker/reviewer",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/7960d05c89b6b6df797d03481e443fa7a545b696/tools/ecosystem/issue59-worker-native-inventory.json",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/7960d05c89b6b6df797d03481e443fa7a545b696/tools/ecosystem/issue59-worker-native-inventory.json",
+            "scope": "{\"version\":\"19ed08a1c60d607423b3096ae625ddb70bc161ca\",\"source\":\".github/workflows/scc-pullfrog-queue-verification.yml\",\"mode\":\"queue supervisor consumes bounded evidence; inspect pinned MCP configuration and do not invoke action/model\",\"native_connection_verified\":false}",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Current independent principal, scoped lease and authorized task pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "AI Auditor",
+      "status": "blocked",
+      "evidence": "{\"version\":null,\"source\":\".github/workflows/scc-dynamic-queue.yml\",\"mode\":\"read-only independent evidence validation, no model review dispatch\",\"native_connection_verified\":false}",
+      "next_step": "Current independent principal, scoped lease and authorized task pending",
+      "lifecycle": {
+        "owner": "security-reviewer",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence"
+        ],
+        "mode": "blocked",
+        "trigger": "Existing task-bound worker/reviewer",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/7960d05c89b6b6df797d03481e443fa7a545b696/tools/ecosystem/issue59-worker-native-inventory.json",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/7960d05c89b6b6df797d03481e443fa7a545b696/tools/ecosystem/issue59-worker-native-inventory.json",
+            "scope": "{\"version\":null,\"source\":\".github/workflows/scc-dynamic-queue.yml\",\"mode\":\"read-only independent evidence validation, no model review dispatch\",\"native_connection_verified\":false}",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [
+          "AI Denetçi"
+        ],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Current independent principal, scoped lease and authorized task pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Codebase Memory MCP",
+      "status": "planned",
+      "evidence": "Native synthetic fixture; private source and actual worker connection unproved",
+      "next_step": "Exact authorized context and worker connection pending",
+      "lifecycle": {
+        "owner": "development",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence"
+        ],
+        "mode": "on-demand",
+        "trigger": "Bounded code retrieval; private indexing only when authorized",
+        "source": {
+          "reference": "https://github.com/DeusData/codebase-memory-mcp",
+          "revision": "a7158ac2f48ca646b4527341b76f930f2aeff87e"
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/7960d05c89b6b6df797d03481e443fa7a545b696/tools/ecosystem/issue59-native-acceptance-success.json",
+            "scope": "Native synthetic fixture; private source and actual worker connection unproved",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Exact authorized context and worker connection pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Superpowers",
+      "status": "planned",
+      "evidence": "Actual isolated queue CLI; no live worker",
+      "next_step": "Bind existing policy to authorized task, no second scheduler",
+      "lifecycle": {
+        "owner": "development",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence"
+        ],
+        "mode": "on-demand",
+        "trigger": "Existing queue methodology for debugging and TDD",
+        "source": {
+          "reference": "https://github.com/obra/superpowers",
+          "revision": "22f0b463e7a5e579904dd6211a520321035526f7"
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/7960d05c89b6b6df797d03481e443fa7a545b696/tools/ecosystem/issue59-superpowers-methodology.json",
+            "scope": "Actual isolated queue CLI; no live worker",
+            "as_of": "2026-11-29"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Bind existing policy to authorized task, no second scheduler",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Hallmark",
+      "status": "planned",
+      "evidence": "Historical 17/17 routing; not live product",
+      "next_step": "Current task and visual result pending",
+      "lifecycle": {
+        "owner": "ui-reviewer",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence"
+        ],
+        "mode": "on-demand",
+        "trigger": "Exclusive visual critique profile",
+        "source": {
+          "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/7960d05c89b6b6df797d03481e443fa7a545b696/tools/ecosystem/mcp/hallmark-routing.cjs",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Historical 17/17 routing; not live product",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Current task and visual result pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "UI/UX Pro Max",
+      "status": "planned",
+      "evidence": "Historical native Python engine; not live product acceptance",
+      "next_step": "Exact current product host and task receipt pending",
+      "lifecycle": {
+        "owner": "ui-reviewer",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence"
+        ],
+        "mode": "on-demand",
+        "trigger": "Approved design authority",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": "95b29e8302d486bb41278b3e0d3602637d7e059a"
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Historical native Python engine; not live product acceptance",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Exact current product host and task receipt pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "RDKit",
+      "status": "planned",
+      "evidence": "Six local reference molecule calculations; not target host",
+      "next_step": "Resolve existing adapter, exact source, rights, quota and task receipt",
+      "lifecycle": {
+        "owner": "trial-analyst",
+        "products": [
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Source-grounded chemistry/research",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Six local reference molecule calculations; not target host",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Resolve existing adapter, exact source, rights, quota and task receipt",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "PubChem",
+      "status": "planned",
+      "evidence": "Recorded method/transport or approved plan; not current runtime acceptance",
+      "next_step": "Resolve existing adapter, exact source, rights, quota and task receipt",
+      "lifecycle": {
+        "owner": "trial-analyst",
+        "products": [
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Source-grounded chemistry/research",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Recorded method/transport or approved plan; not current runtime acceptance",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Resolve existing adapter, exact source, rights, quota and task receipt",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "OpenAlex",
+      "status": "planned",
+      "evidence": "Recorded method/transport or approved plan; not current runtime acceptance",
+      "next_step": "Resolve existing adapter, exact source, rights, quota and task receipt",
+      "lifecycle": {
+        "owner": "trial-analyst",
+        "products": [
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Source-grounded chemistry/research",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Recorded method/transport or approved plan; not current runtime acceptance",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Resolve existing adapter, exact source, rights, quota and task receipt",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Europe PMC",
+      "status": "planned",
+      "evidence": "Recorded method/transport or approved plan; not current runtime acceptance",
+      "next_step": "Resolve existing adapter, exact source, rights, quota and task receipt",
+      "lifecycle": {
+        "owner": "trial-analyst",
+        "products": [
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Source-grounded chemistry/research",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Recorded method/transport or approved plan; not current runtime acceptance",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Resolve existing adapter, exact source, rights, quota and task receipt",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Google Science Skills",
+      "status": "planned",
+      "evidence": "Recorded method/transport or approved plan; not current runtime acceptance",
+      "next_step": "Resolve existing adapter, exact source, rights, quota and task receipt",
+      "lifecycle": {
+        "owner": "trial-analyst",
+        "products": [
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Source-grounded chemistry/research",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Recorded method/transport or approved plan; not current runtime acceptance",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Resolve existing adapter, exact source, rights, quota and task receipt",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Maria",
+      "status": "planned",
+      "evidence": "Recorded method/transport or approved plan; not current runtime acceptance",
+      "next_step": "Resolve existing adapter, exact source, rights, quota and task receipt",
+      "lifecycle": {
+        "owner": "trial-analyst",
+        "products": [
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Source-grounded chemistry/research",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Recorded method/transport or approved plan; not current runtime acceptance",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Resolve existing adapter, exact source, rights, quota and task receipt",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "ETG",
+      "status": "planned",
+      "evidence": "Recorded method/transport or approved plan; not current runtime acceptance",
+      "next_step": "Resolve existing adapter, exact source, rights, quota and task receipt",
+      "lifecycle": {
+        "owner": "trial-analyst",
+        "products": [
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Source-grounded chemistry/research",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Recorded method/transport or approved plan; not current runtime acceptance",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Resolve existing adapter, exact source, rights, quota and task receipt",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Google Patents",
+      "status": "planned",
+      "evidence": "Recorded method/transport or approved plan; not current runtime acceptance",
+      "next_step": "Resolve existing adapter, exact source, rights, quota and task receipt",
+      "lifecycle": {
+        "owner": "trial-analyst",
+        "products": [
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Source-grounded chemistry/research",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Recorded method/transport or approved plan; not current runtime acceptance",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Resolve existing adapter, exact source, rights, quota and task receipt",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Espacenet",
+      "status": "planned",
+      "evidence": "Recorded method/transport or approved plan; not current runtime acceptance",
+      "next_step": "Resolve existing adapter, exact source, rights, quota and task receipt",
+      "lifecycle": {
+        "owner": "trial-analyst",
+        "products": [
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Source-grounded chemistry/research",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Recorded method/transport or approved plan; not current runtime acceptance",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Resolve existing adapter, exact source, rights, quota and task receipt",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Semantic Scholar",
+      "status": "planned",
+      "evidence": "Recorded method/transport or approved plan; not current runtime acceptance",
+      "next_step": "Resolve existing adapter, exact source, rights, quota and task receipt",
+      "lifecycle": {
+        "owner": "trial-analyst",
+        "products": [
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Source-grounded chemistry/research",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Recorded method/transport or approved plan; not current runtime acceptance",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Resolve existing adapter, exact source, rights, quota and task receipt",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Crossref",
+      "status": "planned",
+      "evidence": "Recorded method/transport or approved plan; not current runtime acceptance",
+      "next_step": "Resolve existing adapter, exact source, rights, quota and task receipt",
+      "lifecycle": {
+        "owner": "trial-analyst",
+        "products": [
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Source-grounded chemistry/research",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Recorded method/transport or approved plan; not current runtime acceptance",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Resolve existing adapter, exact source, rights, quota and task receipt",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "NumPy",
+      "status": "planned",
+      "evidence": "Isolated environment import confirmed; not SCC host installation",
+      "next_step": "Exact target runtime and verified training/evaluation data pending",
+      "lifecycle": {
+        "owner": "data-science",
+        "products": [
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "CPU numerical pipeline; suitable approved dataset only",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Isolated environment import confirmed; not SCC host installation",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Exact target runtime and verified training/evaluation data pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Pandas",
+      "status": "planned",
+      "evidence": "Isolated environment import confirmed; not SCC host installation",
+      "next_step": "Exact target runtime and verified training/evaluation data pending",
+      "lifecycle": {
+        "owner": "data-science",
+        "products": [
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "CPU numerical pipeline; suitable approved dataset only",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Isolated environment import confirmed; not SCC host installation",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Exact target runtime and verified training/evaluation data pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "scikit-learn",
+      "status": "planned",
+      "evidence": "Isolated environment import confirmed; not SCC host installation",
+      "next_step": "Exact target runtime and verified training/evaluation data pending",
+      "lifecycle": {
+        "owner": "data-science",
+        "products": [
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "CPU numerical pipeline; suitable approved dataset only",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Isolated environment import confirmed; not SCC host installation",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Exact target runtime and verified training/evaluation data pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "XGBoost",
+      "status": "planned",
+      "evidence": "Isolated environment import confirmed; not SCC host installation",
+      "next_step": "Exact target runtime and verified training/evaluation data pending",
+      "lifecycle": {
+        "owner": "data-science",
+        "products": [
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "CPU numerical pipeline; suitable approved dataset only",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Isolated environment import confirmed; not SCC host installation",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Exact target runtime and verified training/evaluation data pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "CatBoost",
+      "status": "planned",
+      "evidence": "Isolated environment import confirmed; not SCC host installation",
+      "next_step": "Exact target runtime and verified training/evaluation data pending",
+      "lifecycle": {
+        "owner": "data-science",
+        "products": [
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "CPU numerical pipeline; suitable approved dataset only",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Isolated environment import confirmed; not SCC host installation",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Exact target runtime and verified training/evaluation data pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "LightGBM",
+      "status": "planned",
+      "evidence": "Isolated environment import confirmed; not SCC host installation",
+      "next_step": "Exact target runtime and verified training/evaluation data pending",
+      "lifecycle": {
+        "owner": "data-science",
+        "products": [
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "conditional",
+        "trigger": "Comparative independent benefit only",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Isolated environment import confirmed; not SCC host installation",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Exact target runtime and verified training/evaluation data pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "SHAP",
+      "status": "planned",
+      "evidence": "Isolated environment import confirmed; not SCC host installation",
+      "next_step": "Exact target runtime and verified training/evaluation data pending",
+      "lifecycle": {
+        "owner": "data-science",
+        "products": [
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "CPU numerical pipeline; suitable approved dataset only",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Isolated environment import confirmed; not SCC host installation",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Exact target runtime and verified training/evaluation data pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Optuna",
+      "status": "planned",
+      "evidence": "Isolated environment import confirmed; not SCC host installation",
+      "next_step": "Exact target runtime and verified training/evaluation data pending",
+      "lifecycle": {
+        "owner": "data-science",
+        "products": [
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "CPU numerical pipeline; suitable approved dataset only",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Isolated environment import confirmed; not SCC host installation",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Exact target runtime and verified training/evaluation data pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "JAX",
+      "status": "blocked",
+      "evidence": "Existing Academy plan/preflight; actual TPU and training unconfirmed",
+      "next_step": "Free device/runtime, locked versions, data rights, expert and blind split pending",
+      "lifecycle": {
+        "owner": "academy",
+        "products": [
+          "academy"
+        ],
+        "mode": "blocked",
+        "trigger": "Existing specialist training; quota and corpus rights",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Existing Academy plan/preflight; actual TPU and training unconfirmed",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Free device/runtime, locked versions, data rights, expert and blind split pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Tunix",
+      "status": "blocked",
+      "evidence": "Existing Academy plan/preflight; actual TPU and training unconfirmed",
+      "next_step": "Free device/runtime, locked versions, data rights, expert and blind split pending",
+      "lifecycle": {
+        "owner": "academy",
+        "products": [
+          "academy"
+        ],
+        "mode": "blocked",
+        "trigger": "Existing specialist training; quota and corpus rights",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Existing Academy plan/preflight; actual TPU and training unconfirmed",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Free device/runtime, locked versions, data rights, expert and blind split pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Qwix",
+      "status": "blocked",
+      "evidence": "Existing Academy plan/preflight; actual TPU and training unconfirmed",
+      "next_step": "Free device/runtime, locked versions, data rights, expert and blind split pending",
+      "lifecycle": {
+        "owner": "academy",
+        "products": [
+          "academy"
+        ],
+        "mode": "blocked",
+        "trigger": "Existing specialist training; quota and corpus rights",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Existing Academy plan/preflight; actual TPU and training unconfirmed",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Free device/runtime, locked versions, data rights, expert and blind split pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Kaggle",
+      "status": "blocked",
+      "evidence": "Existing Academy plan/preflight; actual TPU and training unconfirmed",
+      "next_step": "Free device/runtime, locked versions, data rights, expert and blind split pending",
+      "lifecycle": {
+        "owner": "academy",
+        "products": [
+          "academy"
+        ],
+        "mode": "blocked",
+        "trigger": "Existing specialist training; quota and corpus rights",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Existing Academy plan/preflight; actual TPU and training unconfirmed",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Free device/runtime, locked versions, data rights, expert and blind split pending",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Supabase",
+      "status": "planned",
+      "evidence": "Existing SCC service/historical connection; current task-specific target acceptance separate",
+      "next_step": "Bind exact service and scope to task receipt",
+      "lifecycle": {
+        "owner": "integration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Existing authorized service, no duplicate infrastructure",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Existing SCC service/historical connection; current task-specific target acceptance separate",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Bind exact service and scope to task receipt",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Notion",
+      "status": "planned",
+      "evidence": "Existing SCC service/historical connection; current task-specific target acceptance separate",
+      "next_step": "Bind exact service and scope to task receipt",
+      "lifecycle": {
+        "owner": "integration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Existing authorized service, no duplicate infrastructure",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Existing SCC service/historical connection; current task-specific target acceptance separate",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Bind exact service and scope to task receipt",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Cloudflare",
+      "status": "planned",
+      "evidence": "Existing SCC service/historical connection; current task-specific target acceptance separate",
+      "next_step": "Bind exact service and scope to task receipt",
+      "lifecycle": {
+        "owner": "integration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Existing authorized service, no duplicate infrastructure",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Existing SCC service/historical connection; current task-specific target acceptance separate",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Bind exact service and scope to task receipt",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "GitHub",
+      "status": "planned",
+      "evidence": "Existing SCC service/historical connection; current task-specific target acceptance separate",
+      "next_step": "Bind exact service and scope to task receipt",
+      "lifecycle": {
+        "owner": "integration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Existing authorized service, no duplicate infrastructure",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Existing SCC service/historical connection; current task-specific target acceptance separate",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Bind exact service and scope to task receipt",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "Vercel",
+      "status": "planned",
+      "evidence": "Existing SCC service/historical connection; current task-specific target acceptance separate",
+      "next_step": "Bind exact service and scope to task receipt",
+      "lifecycle": {
+        "owner": "integration",
+        "products": [
+          "shared",
+          "cement-sales",
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "on-demand",
+        "trigger": "Existing authorized service, no duplicate infrastructure",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "Existing SCC service/historical connection; current task-specific target acceptance separate",
+            "as_of": "2026-12-14"
+          }
+        ],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "Bind exact service and scope to task receipt",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+      }
+    },
+    {
+      "name": "CEMHYD3D",
+      "status": "planned",
+      "evidence": "Recorded candidate; current runtime unverified",
+      "next_step": "No install unless evidence supports benefit",
+      "lifecycle": {
+        "owner": "trial-analyst",
+        "products": [
+          "chemical-intelligence",
+          "academy"
+        ],
+        "mode": "conditional",
+        "trigger": "Physical simulation only after adequate input and validation",
+        "source": {
+          "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+          "revision": null
+        },
+        "historical_evidence": [],
+        "aliases": [],
+        "target_runtime": "existing authorized SCC runtime; exact host pending",
+        "current": {
+          "installation": null,
+          "adapter": null,
+          "task_receipt": null,
+          "independent_acceptance": null,
+          "cost_privacy": null,
+          "last_success": null
+        },
+        "blocker": "No install unless evidence supports benefit",
+        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
       }
     }
   ],
@@ -423,5 +3093,142 @@
       "Hallmark exclusive design profile"
     ],
     "capacity": "unchanged; no live free hard-stop proof"
+  },
+  "lifecycle_policy": {
+    "version": 1,
+    "legacy_count": 20,
+    "legacy_blob": "9ec3ecdf5a72eb2aafd06ed4d6b5655c5c4a3f5b",
+    "scope_complete": false,
+    "scope_source": "https://github.com/aykutturgut19-ux/scc-development/issues/59",
+    "route_lock": "2026-12-14 Mistral-SCC",
+    "authority": "read-only evidence/planning; existing coordinator remains sole authority",
+    "model_dispatch": false,
+    "production": false,
+    "paid_services": false,
+    "excluded": [
+      "Everything Claude Code",
+      "Ruflo"
+    ],
+    "profiles": {
+      "sales-opportunity": {
+        "owner": "sales-analyst",
+        "product": "cement-sales",
+        "required": [
+          "Notion",
+          "MCP",
+          "Agency Agents"
+        ],
+        "optional": [
+          "OpenRouter",
+          "FreeLLMAPI"
+        ]
+      },
+      "chemistry-research": {
+        "owner": "trial-analyst",
+        "product": "chemical-intelligence",
+        "required": [
+          "Supabase",
+          "PubChem",
+          "RDKit"
+        ],
+        "optional": [
+          "OpenAlex",
+          "Europe PMC",
+          "Google Patents",
+          "Espacenet",
+          "Semantic Scholar",
+          "Crossref",
+          "Google Science Skills",
+          "Maria",
+          "ETG"
+        ]
+      },
+      "numeric-training": {
+        "owner": "data-science",
+        "product": "academy",
+        "required": [
+          "Supabase",
+          "NumPy",
+          "Pandas",
+          "scikit-learn",
+          "XGBoost",
+          "CatBoost"
+        ],
+        "optional": [
+          "LightGBM",
+          "SHAP"
+        ]
+      },
+      "formulation-optimization": {
+        "owner": "data-science",
+        "product": "chemical-intelligence",
+        "required": [
+          "Supabase",
+          "scikit-learn",
+          "Optuna",
+          "RDKit"
+        ],
+        "optional": [
+          "SHAP",
+          "PubChem",
+          "CEMHYD3D"
+        ]
+      },
+      "specialist-training": {
+        "owner": "academy",
+        "product": "academy",
+        "required": [
+          "Kaggle",
+          "JAX",
+          "Tunix",
+          "Qwix"
+        ],
+        "optional": []
+      },
+      "code-change": {
+        "owner": "development",
+        "product": "shared",
+        "required": [
+          "GitHub",
+          "Superpowers"
+        ],
+        "optional": [
+          "Codebase Memory MCP",
+          "Native Codex",
+          "Aider",
+          "OpenHands",
+          "Open SWE"
+        ]
+      },
+      "ui-acceptance": {
+        "owner": "ui-reviewer",
+        "product": "shared",
+        "required": [
+          "UI/UX Pro Max",
+          "Playwright"
+        ],
+        "optional": [
+          "Hallmark",
+          "Taste Skill",
+          "Impeccable"
+        ]
+      },
+      "provider-reconciliation": {
+        "owner": "integration",
+        "product": "shared",
+        "required": [
+          "Cloudflare",
+          "OmniRoute",
+          "OpenRouter",
+          "FreeLLMAPI"
+        ],
+        "optional": [
+          "Groq",
+          "Cloudflare AI",
+          "Agent Router",
+          "LiteLLM"
+        ]
+      }
+    }
   }
 }

@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,'../..');
 const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'manifest.json'),'utf8'));
 const four=['Agency Agents','Taste Skill','Impeccable','img2threejs'];
 const all=manifest.tools;
-assert.equal(all.length,20,'20 tools must be accounted for');
+require('./evidence-gate.cjs').validate(manifest);
 for(const name of four)assert(all.some(x=>x.name===name),'missing '+name);
 const result={schema_version:1,scope:'SCC isolated integration',tools:[],integrated:0,blocked:0};
 for(const t of all){
@@ -27,4 +27,4 @@ for(const t of all){
   result.tools.push(entry);
 }
 console.log(JSON.stringify(result,null,2));
-console.error('SCC_ECOSYSTEM_GATE_PASS 20 inventoried; '+result.integrated+' source-verified integrations');
+console.error('SCC_ECOSYSTEM_GATE_PASS '+all.length+' inventoried; '+result.integrated+' source-verified integrations');

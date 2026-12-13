@@ -1,8 +1,9 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
-const allowed=new Set(['inventory','syntax','tests','memory-contract']);
+const allowed=new Set(['inventory','syntax','tests','memory-contract','tool-plan']);
 function run(task,root){
  if(!allowed.has(task))throw Error('TASK_NOT_ALLOWED');
+ if(task==='tool-plan'){const g=require('../evidence-gate.cjs');return g.plan(g.load(path.resolve(__dirname,'../manifest.json')),root);}
  if(task==='memory-contract')return {task,...require('../mcp/code-memory-pilot.cjs').selfTest()};
  const dir=path.resolve(root);if(!fs.statSync(dir).isDirectory())throw Error('NOT_DIRECTORY');
  const files=[];function walk(d){for(const ent of fs.readdirSync(d,{withFileTypes:true})){if(ent.isSymbolicLink())continue;const p=path.join(d,ent.name);if(ent.isDirectory()){if(!['.git','node_modules'].includes(ent.name))walk(p)}else if(/\.(js|cjs|mjs|json)$/.test(ent.name))files.push(path.relative(dir,p))}}

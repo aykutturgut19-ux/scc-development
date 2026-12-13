@@ -12,9 +12,11 @@ test('evidence gate rejects false integrated claims',()=>{
  const r=cp.spawnSync(process.execPath,['tools/ecosystem/evidence-gate.cjs'],{cwd:temp,encoding:'utf8'});assert.notEqual(r.status,0);assert.match(r.stderr,/five independent evidence fields/);
  }finally{fs.rmSync(temp,{recursive:true,force:true})}
 });
-test('current manifest produces a 20-entry machine-readable report without integration claims',()=>{
+test('current manifest retains original 20 and reports extended lifecycle without integration claims',()=>{
  const output='/tmp/scc-evidence-test-report-'+process.pid+'.json';try{
  const r=cp.spawnSync(process.execPath,['tools/ecosystem/evidence-gate.cjs'],{cwd:root,encoding:'utf8',env:{...process.env,SCC_ECOSYSTEM_REPORT:output}});
- assert.equal(r.status,0,r.stderr);const j=JSON.parse(fs.readFileSync(output));assert.equal(j.manifestEntries,20);assert.equal(j.tools.length,20);assert.equal(j.counts.integrated,0);
+ assert.equal(r.status,0,r.stderr);const j=JSON.parse(fs.readFileSync(output));assert.equal(j.legacyEntries,20);assert.equal(j.manifestEntries,JSON.parse(fs.readFileSync(path.join(root,'tools/ecosystem/manifest.json'))).tools.length);assert.equal(j.tools.length,j.manifestEntries);assert.equal(j.operationalAccepted,0);assert.equal(j.counts.integrated,0);
  }finally{fs.rmSync(output,{force:true})}
 });
+
+test('new lifecycle profiles are read-only and fail closed',()=>{const g=require('../ecosystem/evidence-gate.cjs'),m=g.load(path.join(root,'tools/ecosystem/manifest.json'));for(const k of Object.keys(m.lifecycle_policy.profiles)){const p=g.plan(m,k);assert.equal(p.dispatchAllowed,false);assert.equal(p.modelCalls,0);assert.equal(p.authorityWrites,0)}assert.throws(()=>g.plan(m,'__proto__'),/UNKNOWN_TASK_PROFILE/);const bad=JSON.parse(JSON.stringify(m));bad.tools[20].lifecycle.current.task_receipt={success:true};assert.throws(()=>g.validate(bad),/CURRENT_RECEIPT_REQUIRES_TRUSTED_AUTHORITY/);const cross=JSON.parse(JSON.stringify(m));cross.lifecycle_policy.profiles['sales-opportunity'].required.push('Kaggle');assert.throws(()=>g.validate(cross),/TASK_TOOL_SCOPE_DENIED/)});

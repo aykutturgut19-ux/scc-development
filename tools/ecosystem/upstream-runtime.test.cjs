@@ -33,7 +33,7 @@ async function main() {
     const tools = await client.listTools();
     assert.ok(tools.tools.some(t => t.name === 'scc_ecosystem_status'));
     const result = await client.callTool({ name: 'scc_ecosystem_status', arguments: {} });
-    assert.equal(JSON.parse(result.content[0].text).total, 20);
+    const status=JSON.parse(result.content[0].text);assert.equal(status.legacyTotal,20);assert.equal(status.total,require('./manifest.json').tools.length);assert.equal(status.operationalAccepted,0);
   } finally { await client.close(); }
   console.log('SCC_UPSTREAM_INTEGRATION_PASS three playwright mcp');
 }
