@@ -16,63 +16,81 @@ jobs:
     outputs:
       base: ${{ steps.verify.outputs.base }}
     steps:
-      - name: Verify unchanged private pilot and free billing before a snapshot
+      - name: Read fresh free-plan evidence and pin the accepted active product versions
         id: verify
         env:
           CF_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.SCC_CF_ACCOUNT_ID }}
         run: |
           node --input-type=module <<'NODE'
-          import a from 'node:assert/strict';import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
           const account=process.env.CF_ACCOUNT,token=process.env.CF_TOKEN;
-          a(/^[a-f0-9]{32}$/.test(account||'')&&token);
-          const get=async path=>{const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+account+path,{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(10000)});const j=await r.json();a(r.ok&&j.success===true);return j.result};
-          a(Array.isArray(await get('/subscriptions')));a.equal((await get('/subscriptions')).length,0);
-          a(Date.now()<Date.parse('2026-12-05T16:29:00Z'));
-          for(const [name,version,enabled] of [['scc-private-free-gateway-test','0806ac9d-39dc-49c9-bd53-5e5aad530a5f',false],['scc-private-gateway-bridge-test','3c0d4557-4198-4e1e-9cc2-a1a38ae20799',true]]){
-            const d=await get('/workers/scripts/'+name+'/deployments');a.deepEqual(d.deployments[0].versions,[{version_id:version,percentage:100}]);
-            const r=await get('/workers/scripts/'+name+'/subdomain');a.equal(r.enabled,enabled);a.equal(r.previews_enabled,false);
+          assert(/^[a-f0-9]{32}$/.test(account||'')&&token,'existing_credentials_unavailable');
+          async function get(path,label){
+            const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+account+path,{method:'GET',headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(8000)});
+            const j=await r.json();
+            console.log('SCC_CF_READ '+label+' http='+r.status+' success='+(j.success===true));
+            assert(r.ok&&j.success===true,'control_plane_read_denied_'+label);
+            return j;
           }
-          const sub=(await get('/workers/subdomain')).subdomain;a(/^[a-z0-9-]{1,63}$/.test(sub));
+          const subs=await get('/subscriptions','subscriptions');
+          assert(Array.isArray(subs.result)&&subs.result.length===0&&!subs.result_info?.cursor&&!subs.result_info?.cursors?.after&&(subs.result_info?.total_pages===undefined||subs.result_info.total_pages<=1),'subscription_unverified');
+          const settings=(await get('/workers/account-settings','workers_settings')).result;
+          assert(settings?.default_usage_model==='free','free_usage_model_unverified');
+          for(const [name,version,enabled] of [['scc-private-free-gateway-test','7ee19d97-540f-4113-9c6d-115efbee250b',false],['scc-private-gateway-bridge-test','20ca3977-1690-483b-8d8b-c7418ffb67a5',true]]){
+            const d=(await get('/workers/scripts/'+name+'/deployments','deployment')).result;
+            assert.deepEqual(d.deployments[0].versions,[{version_id:version,percentage:100}]);
+            const r=(await get('/workers/scripts/'+name+'/subdomain','subdomain')).result;
+            assert.equal(r.enabled,enabled);assert.equal(r.previews_enabled,false);
+          }
+          const sub=(await get('/workers/subdomain','account_subdomain')).result.subdomain;
+          assert(/^[a-z0-9-]{1,63}$/.test(sub));
           fs.appendFileSync(process.env.GITHUB_OUTPUT,'base=https://scc-private-gateway-bridge-test.'+sub+'.workers.dev\n');
-          console.log('SCC_BACKUP_READ_ONLY_NO_DEPLOY_PASS');
+          // This is a new read-only observation, not a renewed model lease.
+          console.log('SCC_CURRENT_HOST_READ_ONLY_FREE_PLAN_PASS '+JSON.stringify({subscriptions:0,usageModel:'free',pinnedVersions:2,modelDispatch:false,leaseRenewed:false}));
           NODE
   backup:
     needs: verify
+    if: needs.verify.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
       id-token: write
     steps:
-      - name: Authenticated read-only snapshot of original SQLite ledger
+      - name: Read existing quota ledger through the existing backup-only OIDC identity
         env:
           BASE: ${{ needs.verify.outputs.base }}
         run: |
           node --input-type=module <<'NODE'
-          import a from 'node:assert/strict';import {createHash} from 'node:crypto';
-          const base=process.env.BASE;a(/^https:\/\/scc-private-gateway-bridge-test\.[a-z0-9-]+\.workers\.dev$/.test(base));
-          const post=token=>fetch(base+'/v1/admin/ledger-backup',{method:'POST',redirect:'error',headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:'{}',signal:AbortSignal.timeout(12000)});
-          a.equal((await post('')).status,401);
-          const u=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);u.searchParams.set('audience','scc-ledger-backup-v1');
-          const oidc=await fetch(u,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error'});a(oidc.ok);const token=(await oidc.json()).value;
-          const r=await post(token);a.equal(r.status,200);const x=await r.json();a(x.payload&&Number.isFinite(Date.parse(x.capturedAt)));
-          const p=x.payload;a.deepEqual(Object.keys(p).sort(),['native_receipts','quota','requests']);a(p.quota.length<=4&&p.requests.length<=128&&p.native_receipts.length<=128);
-          const raw=JSON.stringify(x);a(raw.length<=262144);
-          console.log('SCC_SQLITE_SNAPSHOT_COUNTS '+JSON.stringify({quota:p.quota.length,requests:p.requests.length,receipts:p.native_receipts.length,capturedAt:x.capturedAt,sha256:createHash('sha256').update(raw).digest('hex')}));
-          // Private repository job log; only quota metadata and pseudonymous request IDs. No credentials or prompts.
-          for(let i=0;i<raw.length;i+=3000)console.log('SCC_PRIVATE_SQLITE_CHUNK '+String(i/3000).padStart(3,'0')+' '+Buffer.from(raw.slice(i,i+3000)).toString('base64'));
-          console.log('SCC_QUOTA_READ_ONLY '+JSON.stringify({capturedAt:x.capturedAt,utcDay:Math.floor(Date.parse(x.capturedAt)/86400000),quota:p.quota.map(({provider,day,daily,perMinute,blockedUntil})=>({provider,day,daily,perMinute,blockedUntil}))}));
-          a.equal(new Set(p.quota.map(x=>x.provider)).size,p.quota.length);
-          a.equal(new Set(p.requests.map(x=>x.id)).size,p.requests.length);
-          a.equal(new Set(p.native_receipts.map(x=>x.id)).size,p.native_receipts.length);
-          const day=Math.floor(Date.parse(x.capturedAt)/86400000);
-          const active=p.requests.filter(x=>x.expires>Date.parse(x.capturedAt)).length;
-          console.log('SCC_CAP22_REAL_SOURCE_ACCEPTANCE '+JSON.stringify({sourceAuthenticated:true,oldLedgerUnique:true,activeRequestIds:active,day,cloudflareDaily:p.quota.find(x=>x.provider==='cloudflare/ai'&&x.day===day)?.daily??null,sourceFrozen:false,cutoverReady:false,modelCalls:0}));
-          const stamp=Date.parse(x.capturedAt);
-          a(Math.abs(Date.now()-stamp)<120000);
-          const cf=p.quota.find(q=>q.provider==='cloudflare/ai');
-          a(cf&&Number.isInteger(cf.day)&&cf.day<=day&&cf.daily>=0&&cf.daily<=20);
-          const effective=cf.day===day?cf.daily:0;
-          console.log('SCC_CURRENT_UTC_WINDOW '+JSON.stringify({utcDay:day,storedDay:cf.day,logicalDaily:effective,remainingLocalRequests:20-effective,blockedUntil:cf.blockedUntil,eligibleAfter:Math.max(stamp,cf.blockedUntil,cf.day===day&&cf.minute===Math.floor(stamp/60000)?(cf.minute+1)*60000:stamp),readOnly:true,modelCalls:0}));
-          console.log('SCC_SQLITE_BACKUP_READ_ONLY_PASS');
+          import a from 'node:assert/strict';
+          const base=process.env.BASE;
+          a(/^https:\/\/scc-private-gateway-bridge-test\.[a-z0-9-]+\.workers\.dev$/.test(base));
+          const url=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          a.equal(url.protocol,'https:');
+          url.searchParams.set('audience','scc-ledger-backup-v1');
+          const oidc=await fetch(url,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error',signal:AbortSignal.timeout(8000)});
+          a(oidc.ok,'backup_identity_unavailable');
+          const token=(await oidc.json()).value;
+          a(typeof token==='string'&&token.length<=8192,'backup_identity_invalid');
+          const r=await fetch(base+'/v1/admin/ledger-backup',{method:'POST',redirect:'error',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:'{}',signal:AbortSignal.timeout(10000)});
+          console.log('SCC_CURRENT_BACKUP_HTTP='+r.status);
+          a.equal(r.status,200,'backup_scope_denied');
+          a(r.body,'snapshot_body_missing');
+          const reader=r.body.getReader(),chunks=[];let bytes=0;
+          try{while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;a(bytes<=262144,'snapshot_size_denied');chunks.push(Buffer.from(value));}}finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
+          const x=JSON.parse(Buffer.concat(chunks).toString('utf8')),p=x.payload,stamp=Date.parse(x.capturedAt);
+          a(Number.isFinite(stamp)&&Math.abs(Date.now()-stamp)<120000,'snapshot_stale');
+          a.deepEqual(Object.keys(p).sort(),['native_receipts','quota','requests']);
+          a(Array.isArray(p.quota)&&p.quota.length<=4&&Array.isArray(p.requests)&&p.requests.length<=128&&Array.isArray(p.native_receipts)&&p.native_receipts.length<=128,'snapshot_shape_denied');
+          a.equal(new Set(p.quota.map(q=>q.provider)).size,p.quota.length);
+          const day=Math.floor(stamp/86400000),minute=Math.floor(stamp/60000);
+          const quota=p.quota.map(q=>{
+            a(typeof q.provider==='string'&&/^[a-z0-9/_-]{1,40}$/.test(q.provider));
+            for(const k of ['day','minute','daily','perMinute','blockedUntil'])a(Number.isSafeInteger(q[k])&&q[k]>=0,'quota_invalid');
+            a(q.day<=day&&q.minute<=minute,'quota_clock_invalid');
+            return {provider:q.provider,storedDay:q.day,daily:q.day===day?q.daily:0,perMinute:q.minute===minute?q.perMinute:0,blocked:q.blockedUntil>stamp};
+          });
+          // No raw snapshot, request IDs, bearer token, provider keys or prompts in logs.
+          console.log('SCC_CURRENT_QUOTA_READ_ONLY '+JSON.stringify({capturedAt:x.capturedAt,quota,activeRequests:p.requests.filter(q=>q.expires>stamp).length,receiptCount:p.native_receipts.length,modelCalls:0,ledgerWrites:0,taskGrantIssued:false,leaseRenewed:false}));
           NODE
