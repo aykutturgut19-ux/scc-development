@@ -74,7 +74,7 @@ async function verifyTaskReviewIdentity(token,{ledger,taskId,ledgerRevision,work
  const h=parse(parts[0]),p=parse(parts[1]),now=Math.floor(Date.now()/1000);
  deny(h.alg==='RS256'&&typeof h.kid==='string'&&h.kid.length<=128&&!h.jku&&!h.x5u&&!h.crit);
  deny(p.iss===taskOidcIssuer,'issuer');deny(p.aud===taskReviewAudience(scope),'audience');deny(p.repository===taskOidcRepo,'repository');deny(p.repository_id==='1461712800','repository_id');deny(p.repository_owner_id==='357939051','owner_id');deny(p.repository_visibility==='private','visibility');
- deny(p.ref===taskOidcRef,'ref');deny(p.sub==='repo:'+taskOidcRepo+':ref:'+taskOidcRef,'subject');deny(p.event_name==='push','event');deny(p.workflow_ref===taskOidcWorkflow,'workflow_ref');deny(p.workflow_sha===workflowRevision,'workflow_sha');deny(p.sha===workflowRevision,'sha');
+ deny(p.ref===taskOidcRef,'ref');deny(p.sub==='repo:aykutturgut19-ux@357939051/scc-development@1461712800:ref:'+taskOidcRef,'subject');deny(p.event_name==='push','event');deny(p.workflow_ref===taskOidcWorkflow,'workflow_ref');deny(p.workflow_sha===workflowRevision,'workflow_sha');deny(p.sha===workflowRevision,'sha');
  deny(p.run_id===runId,'run_id');deny(p.run_attempt==='1','run_attempt');deny(p.runner_environment==='github-hosted','runner_environment');
  deny([p.exp,p.nbf,p.iat].every(Number.isSafeInteger)&&p.exp>now&&p.nbf<=now+15&&p.iat<=now+15&&p.exp>p.iat&&p.exp-p.iat<=600&&now-p.iat<=600,'time');
  const resp=await fetch(taskOidcIssuer+'/.well-known/jwks',{redirect:'error',signal:AbortSignal.timeout(5000)});
