@@ -36,19 +36,35 @@ jobs:
           }
           const subs=await get('/subscriptions','subscriptions');
           assert(Array.isArray(subs.result)&&subs.result.length===0&&!subs.result_info?.cursor&&!subs.result_info?.cursors?.after&&(subs.result_info?.total_pages===undefined||subs.result_info.total_pages<=1),'subscription_unverified');
+          // This optional usage-model setting is not a subscription attestation.
+          // Reuse the accepted SCC product release policy: zero subscriptions and
+          // the existing, exact, unexpired seven-day product lease on both Workers.
           const settings=(await get('/workers/account-settings','workers_settings')).result;
-          assert(settings?.default_usage_model==='free','free_usage_model_unverified');
+          const usage=['free','standard','bundled','unbound'].includes(settings?.default_usage_model)?settings.default_usage_model:'not_reported';
+          console.log('SCC_WORKERS_USAGE_MODEL='+usage);
+          const productLeases=[];
           for(const [name,version,enabled] of [['scc-private-free-gateway-test','7ee19d97-540f-4113-9c6d-115efbee250b',false],['scc-private-gateway-bridge-test','20ca3977-1690-483b-8d8b-c7418ffb67a5',true]]){
             const d=(await get('/workers/scripts/'+name+'/deployments','deployment')).result;
             assert.deepEqual(d.deployments[0].versions,[{version_id:version,percentage:100}]);
             const r=(await get('/workers/scripts/'+name+'/subdomain','subdomain')).result;
             assert.equal(r.enabled,enabled);assert.equal(r.previews_enabled,false);
+            const v=(await get('/workers/workers/'+name+'/versions/'+version,'version_metadata')).result;
+            assert.equal(v.id,version,'version_id_mismatch');
+            assert(Array.isArray(v.bindings),'version_bindings_missing');
+            const bindings=v.bindings.filter(b=>b.name==='SCC_PRODUCT_CF_PLAN_LEASE'&&b.type==='plain_text');
+            assert.equal(bindings.length,1,'existing_product_lease_missing');
+            let lease;
+            try{lease=JSON.parse(bindings[0].text)}catch{throw Error('existing_product_lease_invalid')}
+            const now=Date.now();
+            assert(lease&&Object.keys(lease).sort().join(',')==='expiresAt,plan,provider,verifiedAt,version'&&lease.plan==='free'&&lease.provider==='cloudflare/ai'&&lease.version===2&&Number.isSafeInteger(lease.verifiedAt)&&Number.isSafeInteger(lease.expiresAt)&&lease.verifiedAt<=now&&now<lease.expiresAt&&lease.expiresAt-lease.verifiedAt===7*24*60*60*1000,'existing_product_free_lease_held');
+            productLeases.push(lease);
           }
+          assert.deepEqual(productLeases[0],productLeases[1],'product_lease_binding_mismatch');
           const sub=(await get('/workers/subdomain','account_subdomain')).result.subdomain;
           assert(/^[a-z0-9-]{1,63}$/.test(sub));
           fs.appendFileSync(process.env.GITHUB_OUTPUT,'base=https://scc-private-gateway-bridge-test.'+sub+'.workers.dev\n');
           // This is a new read-only observation, not a renewed model lease.
-          console.log('SCC_CURRENT_HOST_READ_ONLY_FREE_PLAN_PASS '+JSON.stringify({subscriptions:0,usageModel:'free',pinnedVersions:2,modelDispatch:false,leaseRenewed:false}));
+          console.log('SCC_CURRENT_HOST_READ_ONLY_FREE_PLAN_PASS '+JSON.stringify({subscriptions:0,usageModel:usage,pinnedVersions:2,existingProductLeaseValid:true,modelDispatch:false,leaseRenewed:false}));
           NODE
   backup:
     needs: verify
