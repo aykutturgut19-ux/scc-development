@@ -23,6 +23,34 @@ function validateFindingResultScope(t,result){
  return true;
 }
 function finish(l,lease,result,now){policy(l);const t=engine.assertOfflineLease(l,lease,now);validateFindingResultScope(t,result);const n=structuredClone(l),x=n.tasks[t.id];x.state='review_pending';delete x.offlineLease;x.offlineReceipt={...result,digest:digest(result)};n.history.push({id:t.id,event:'review_pending',run:t.run,modelCalls:0});return n}
+// P06 handoff: the offline executor and independent deterministic reviewer use
+// separate coordinator-owned challenges and keys. No native principal is granted.
+function finishReviewed(l,lease,execution,review,challenge,now){
+ policy(l);
+ const t=engine.assertOfflineLease(l,lease,now);
+ const deny=ok=>{if(!ok)throw Error('INDEPENDENT_REVIEW_DENIED')};
+ deny(lease.until===t.offlineLease.until);
+ deny(challenge&&Buffer.isBuffer(challenge.executionKey)&&Buffer.isBuffer(challenge.reviewKey)&&challenge.executionKey.length===32&&challenge.reviewKey.length===32&&!crypto.timingSafeEqual(challenge.executionKey,challenge.reviewKey));
+ const nonce=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
+ deny(nonce(challenge.executionNonce)&&nonce(challenge.reviewNonce)&&challenge.executionNonce!==challenge.reviewNonce);
+ function signed(packet,key){
+  deny(packet&&Object.keys(packet).sort().join(',')==='body,signature'&&packet.body&&typeof packet.signature==='string'&&/^[a-f0-9]{64}$/.test(packet.signature));
+  const expected=crypto.createHmac('sha256',key).update(JSON.stringify(packet.body)).digest();
+  deny(crypto.timingSafeEqual(Buffer.from(packet.signature,'hex'),expected));
+ }
+ signed(execution,challenge.executionKey);signed(review,challenge.reviewKey);
+ validateFindingResultScope(t,execution.body);
+ deny(execution.body.nonce===challenge.executionNonce);
+ const b=review.body;
+ deny(Object.keys(b).sort().join(',')==='approved,detailDigest,executionDigest,fingerprint,id,leaseDigest,modelCalls,nonce,productionWrites,run,sourceRevision,status');
+ deny(b.status==='finding_reviewed'&&b.nonce===challenge.reviewNonce&&b.executionDigest===digest(execution.body)&&b.leaseDigest===digest(lease));
+ const {executionDigest,leaseDigest,...finding}=b;
+ validateFindingResultScope(t,{...finding,status:'finding_confirmed'});
+ const n=finish(l,lease,execution.body,now);
+ n.tasks[t.id].offlineIndependentReview={contract:'execution_body_v1',reviewerKind:'deterministic_offline',nativePrincipalAccepted:false,body:b,digest:digest(b)};
+ return n;
+}
+
 function scheduleDecision(l,findings,now){
  policy(l);if(!Array.isArray(findings)||findings.length>m.registry.length)throw Error('FINDINGS_DENIED');
  const seen=new Set(),eligible=[],known=[],review=[];
@@ -77,4 +105,4 @@ function acceptExistingReview({ledgerRoot,sourceRoot,runRecord,jobsRecord,log}){
  const receipt={taskId:t.id,fingerprint:t.fingerprint,ledgerRevision:p.ledgerCommit,reviewRevision:p.reviewRevision,sourceRevision,sourceBlob:p.sourceBlob,reviewRun:p.runId,reviewJob:p.jobId,priorProofDigest:proofDigest,reviewStage:'verified',state:t.state,taskClosed:false,authorityWrites:0,modelCalls:0,productionWrites:0,releaseApproved:false};
  return {...receipt,digest:digest(receipt)};
 }
-module.exports={scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope};
+module.exports={scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed};
