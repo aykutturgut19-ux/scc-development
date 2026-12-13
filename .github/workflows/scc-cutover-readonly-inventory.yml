@@ -4,48 +4,62 @@ on:
     branches: [fix/scc-roadmap06-factory-contract-20261128]
     paths: ['.github/workflows/scc-cutover-readonly-inventory.yml']
 permissions: {}
+concurrency:
+  group: scc-cloudflare-gateway-isolated-deploy
+  cancel-in-progress: false
 jobs:
   read:
-    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    if: github.ref == 'refs/heads/fix/scc-roadmap06-factory-contract-20261128' && github.event_name == 'push' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Inspect control plane only; no Worker or inference invocation
+      - name: Inspect exact accepted native authority and model budget metadata without invoking Workers
         env:
           CF_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.SCC_CF_ACCOUNT_ID }}
-          GROQ_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
-          GROQ_FREE: ${{ vars.SCC_DEV_GROQ_FREE_CONFIRMED }}
-          OPENROUTER_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
         run: |
           node --input-type=module <<'NODE'
-          const a=process.env.CF_ACCOUNT,t=process.env.CF_TOKEN;
+          import a from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          const account=process.env.CF_ACCOUNT,token=process.env.CF_TOKEN;
+          a(/^[a-f0-9]{32}$/.test(account||'')&&token,'existing_credentials_unavailable');
           async function get(path){
-            const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+a+path,{headers:{Authorization:'Bearer '+t},redirect:'error',signal:AbortSignal.timeout(8000)});
-            const j=await r.json();return {status:r.status,ok:r.ok&&j.success===true,result:j.result,info:j.result_info};
+            const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+account+path,{method:'GET',headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(10000)});
+            a(r.ok,'control_plane_http_'+r.status);
+            a(r.body,'missing_body');
+            const reader=r.body.getReader(),chunks=[];let size=0;
+            try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;a(size<=16*1024*1024,'metadata_size');chunks.push(Buffer.from(value));}}finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
+            const j=JSON.parse(Buffer.concat(chunks).toString('utf8'));a(j.success===true,'control_plane_read_denied');return j.result;
           }
-          if(/^[a-f0-9]{32}$/.test(a||'')&&t){
-            try{
-              const plans=await get('/subscriptions'),settings=await get('/workers/account-settings');
-              console.log('SCC_CUTOVER_CF_PLAN '+JSON.stringify({subscriptions:Array.isArray(plans.result)&&plans.ok?plans.result.length:null,usage:['free','standard','bundled','unbound'].includes(settings.result?.default_usage_model)?settings.result.default_usage_model:'unverified'}));
-              const n=await get('/workers/durable_objects/namespaces');
-              console.log('SCC_CUTOVER_NAMESPACE_HTTP='+n.status);
-              if(n.ok&&Array.isArray(n.result)){
-                const matches=n.result.filter(x=>x.script==='scc-private-free-gateway-test'&&x.class==='QuotaLedger');
-                console.log('SCC_CUTOVER_EXACT_NAMESPACE_COUNT='+matches.length);
-                if(matches.length===1&&/^[a-f0-9]{32}$/.test(matches[0].id)){
-                  const o=await get('/workers/durable_objects/namespaces/'+matches[0].id+'/objects');
-                  console.log('SCC_CUTOVER_OBJECT_METADATA '+JSON.stringify({http:o.status,count:Array.isArray(o.result)?o.result.length:null,stored:Array.isArray(o.result)?o.result.filter(x=>x.hasStoredData===true).length:null,pagination:Boolean(o.info?.cursor||o.info?.cursors?.after)}));
-                }
-              }
-            }catch{console.log('SCC_CUTOVER_CONTROL_PLANE_UNVERIFIED')}
+          function lease(raw){
+            try{const v=JSON.parse(raw),now=Date.now();
+            const shape=v&&Object.keys(v).sort().join(',')==='expiresAt,plan,provider,verifiedAt,version'&&[1,2].includes(v.version)&&v.provider==='cloudflare/ai'&&v.plan==='free'&&Number.isSafeInteger(v.verifiedAt)&&Number.isSafeInteger(v.expiresAt)&&v.verifiedAt>0&&v.expiresAt-v.verifiedAt===(v.version===1?48*3600000:7*86400000);
+            return shape?{status:v.verifiedAt>now?'future':v.expiresAt<=now?'expired':'valid',expiresAt:new Date(v.expiresAt).toISOString()}:{status:'invalid'};
+            }catch{return {status:'missing_or_invalid'}}
           }
-          // A model catalogue is not billing attestation and does not consume generation quota.
-          if(process.env.GROQ_KEY){
-            try{const r=await fetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+process.env.GROQ_KEY},redirect:'error',signal:AbortSignal.timeout(8000)});const j=await r.json();console.log('SCC_GROQ_READ_ONLY '+JSON.stringify({http:r.status,modelListed:Array.isArray(j.data)&&j.data.some(x=>x.id==='openai/gpt-oss-120b'),previousFreeFlag:process.env.GROQ_FREE==='true',billingAttested:false}));}catch{console.log('SCC_GROQ_READ_ONLY_UNVERIFIED')}
+          for(const [role,name,version] of [['core','scc-private-free-gateway-test','7ee19d97-540f-4113-9c6d-115efbee250b'],['bridge','scc-private-gateway-bridge-test','20ca3977-1690-483b-8d8b-c7418ffb67a5']]){
+            const v=await get('/workers/workers/'+name+'/versions/'+version+'?include=modules');
+            a.equal(v.id,version,'version_drift');
+            a(Array.isArray(v.bindings),'bindings_missing');
+            const val=n=>v.bindings.find(b=>b.name===n&&b.type==='plain_text')?.text;
+            const flag=n=>val(n)==='true'?'true':val(n)==='false'?'false':'missing_or_other';
+            const date=val('SCC_FREE_BUDGET_VALID_UNTIL');
+            const day=new Date().toISOString().slice(0,10);
+            const validDate=typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date+'T00:00:00Z'))&&new Date(Date.parse(date+'T00:00:00Z')).toISOString().slice(0,10)===date;
+            const metadata={role,version,nativeLease:lease(val('SCC_CF_PLAN_LEASE')),productLease:lease(val('SCC_PRODUCT_CF_PLAN_LEASE')),legacyBudget:validDate?(date>=day?'valid':'expired'):'missing_or_invalid',legacyExpiry:validDate?date:null,freeGateway:flag('SCC_FREE_GATEWAY_ENABLED'),cfAiFree:flag('SCC_CF_AI_FREE_CONFIRMED'),groqFree:flag('SCC_GROQ_FREE_CONFIRMED'),githubOidc:flag('SCC_GITHUB_OIDC_ENABLED'),aiBinding:v.bindings.some(b=>b.type==='ai'),groqSecretPresent:v.bindings.some(b=>b.name==='SCC_GROQ_API_KEY'&&b.type==='secret_text'),taskAuthorityBindingNames:v.bindings.filter(b=>/TASK_GRANT|TASK_AUTHORITY|TASK_SIGNER|WORKER_GRANT|WORKER_AUTHORITY/.test(b.name||'')).map(b=>b.name).filter(n=>/^[A-Z0-9_]{1,100}$/.test(n)).sort()};
+            console.log('SCC_NATIVE_AUTHORITY_METADATA '+JSON.stringify(metadata));
+            a(Array.isArray(v.modules)&&v.modules.length>0,'exact_modules_missing');
+            const mods=v.modules.filter(m=>typeof m.content_base64==='string'&&/javascript/.test(m.content_type||''));
+            a(mods.length>0,'javascript_modules_missing');
+            for(const m of mods){
+              const b=Buffer.from(m.content_base64,'base64'),s=b.toString('utf8');
+              a(b.length<=8*1024*1024,'module_size');
+              const hash=createHash('sha256').update(b).digest('hex');
+              // Only fixed indicators: no raw source, keys, tokens, prompts or arbitrary strings in logs.
+              const markers=Object.fromEntries(['nativeIdentity','verifyGithub','cloudflareBudget','groqBudget','claimWideAuthority','finishWideAuthority','recoverWideAuthority','authenticateNativePilotPair','taskGrant','verifyTaskGrant','issueTaskGrant','task_grant','scc-native-fixture-','scc-ledger-backup-v1','/v1/admin/ledger-backup','/v1/native/','SCC_CF_PLAN_LEASE','SCC_PRODUCT_CF_PLAN_LEASE'].map(k=>[k,s.includes(k)]));
+              const paths=[...new Set([...s.matchAll(/["'](\/v1\/(?:admin|native|tasks|worker|workers)\/[a-z0-9_/-]{1,80})["']/g)].map(x=>x[1]))].sort().slice(0,30);
+              console.log('SCC_NATIVE_SOURCE_INVENTORY '+JSON.stringify({role,bytes:b.length,sha256:hash,markers,paths,markerAbsenceIsNotProof:true}));
+            }
           }
-          if(process.env.OPENROUTER_KEY){
-            try{const r=await fetch('https://openrouter.ai/api/v1/key',{headers:{Authorization:'Bearer '+process.env.OPENROUTER_KEY},redirect:'error',signal:AbortSignal.timeout(8000)});const j=await r.json();console.log('SCC_OPENROUTER_READ_ONLY '+JSON.stringify({http:r.status,freeTier:j.data?.is_free_tier===true}));}catch{console.log('SCC_OPENROUTER_READ_ONLY_UNVERIFIED')}
-          }
-          console.log('SCC_CUTOVER_NO_INFERENCE_NO_DATA_WRITES');
+          console.log('SCC_NATIVE_CONTROL_PLANE_READ_ONLY_COMPLETE '+JSON.stringify({modelCalls:0,ledgerWrites:0,workerInvocations:0,leaseRenewed:false,taskGrantIssued:false}));
           NODE
