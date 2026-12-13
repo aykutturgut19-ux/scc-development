@@ -67,22 +67,22 @@ function taskReviewScope(l,id,ledgerRevision,workflowRevision,runId){
 function taskReviewAudience(scope){return 'scc-offline-task-review-v1-'+digest(scope)}
 async function verifyTaskReviewIdentity(token,{ledger,taskId,ledgerRevision,workflowRevision,runId}){
  const scope=taskReviewScope(ledger,taskId,ledgerRevision,workflowRevision,runId);
- const deny=ok=>{if(!ok)throw Error('TASK_OIDC_IDENTITY_DENIED')};
+ const deny=(ok,label='shape')=>{if(!ok)throw Error('TASK_OIDC_IDENTITY_DENIED:'+label)};
  deny(typeof token==='string'&&token.length<=16384);
  const parts=token.split('.');deny(parts.length===3&&parts.every(x=>/^[A-Za-z0-9_-]+$/.test(x)));
  const parse=x=>JSON.parse(Buffer.from(x,'base64url').toString('utf8'));
  const h=parse(parts[0]),p=parse(parts[1]),now=Math.floor(Date.now()/1000);
  deny(h.alg==='RS256'&&typeof h.kid==='string'&&h.kid.length<=128&&!h.jku&&!h.x5u&&!h.crit);
- deny(p.iss===taskOidcIssuer&&p.aud===taskReviewAudience(scope)&&p.repository===taskOidcRepo&&p.repository_id==='1461712800'&&p.repository_owner_id==='357939051'&&p.repository_visibility==='private');
- deny(p.ref===taskOidcRef&&p.sub==='repo:'+taskOidcRepo+':ref:'+taskOidcRef&&p.event_name==='push'&&p.workflow_ref===taskOidcWorkflow&&p.workflow_sha===workflowRevision&&p.sha===workflowRevision);
- deny(p.run_id===runId&&p.run_attempt==='1'&&p.runner_environment==='github-hosted');
- deny([p.exp,p.nbf,p.iat].every(Number.isSafeInteger)&&p.exp>now&&p.nbf<=now+15&&p.iat<=now+15&&p.exp>p.iat&&p.exp-p.iat<=600&&now-p.iat<=600);
+ deny(p.iss===taskOidcIssuer,'issuer');deny(p.aud===taskReviewAudience(scope),'audience');deny(p.repository===taskOidcRepo,'repository');deny(p.repository_id==='1461712800','repository_id');deny(p.repository_owner_id==='357939051','owner_id');deny(p.repository_visibility==='private','visibility');
+ deny(p.ref===taskOidcRef,'ref');deny(p.sub==='repo:'+taskOidcRepo+':ref:'+taskOidcRef,'subject');deny(p.event_name==='push','event');deny(p.workflow_ref===taskOidcWorkflow,'workflow_ref');deny(p.workflow_sha===workflowRevision,'workflow_sha');deny(p.sha===workflowRevision,'sha');
+ deny(p.run_id===runId,'run_id');deny(p.run_attempt==='1','run_attempt');deny(p.runner_environment==='github-hosted','runner_environment');
+ deny([p.exp,p.nbf,p.iat].every(Number.isSafeInteger)&&p.exp>now&&p.nbf<=now+15&&p.iat<=now+15&&p.exp>p.iat&&p.exp-p.iat<=600&&now-p.iat<=600,'time');
  const resp=await fetch(taskOidcIssuer+'/.well-known/jwks',{redirect:'error',signal:AbortSignal.timeout(5000)});
- deny(resp.ok);const raw=await resp.text();deny(raw.length<=65536);
+ deny(resp.ok,'jwks_http');const raw=await resp.text();deny(raw.length<=65536);
  const matches=JSON.parse(raw).keys?.filter(k=>k.kid===h.kid&&k.kty==='RSA'&&(!k.alg||k.alg==='RS256')&&(!k.use||k.use==='sig'));
- deny(matches?.length===1);
+ deny(matches?.length===1,'key_match');
  const key=crypto.createPublicKey({key:matches[0],format:'jwk'});
- deny(crypto.verify('RSA-SHA256',Buffer.from(parts[0]+'.'+parts[1]),key,Buffer.from(parts[2],'base64url')));
+ deny(crypto.verify('RSA-SHA256',Buffer.from(parts[0]+'.'+parts[1]),key,Buffer.from(parts[2],'base64url')),'signature');
  return {scope,principal:{kind:'github_actions_workload',workflow:taskOidcWorkflow,runId,expiresAt:p.exp*1000},scopeDigest:digest(scope),nativePrincipalAccepted:false,taskClaimed:false,taskClosed:false,modelCalls:0,authorityWrites:0};
 }
 
