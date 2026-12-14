@@ -1,5 +1,8 @@
 'use strict';
 const a=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),{execFileSync,execFile}=require('node:child_process'),{promisify}=require('node:util'),m=require('./manifest.json'),{scan,discover,claim,finish,finishReviewed,digest}=require('./core.cjs');
+if(process.argv[2]==='--independent-machine-reviewer'){
+ require('./closure-reviewer-host.cjs').review(process.argv.slice(3)).catch(e=>{console.error('SCC_INDEPENDENT_MACHINE_HELD '+(/^[A-Z_]+$/.test(e.message)?e.message:'MACHINE_REVIEW_DENIED'));process.exitCode=1});return;
+}
 if(process.argv[2]==='--accept-existing-review'){try{if(process.argv.length!==8)throw Error('REVIEW_ARGUMENTS');const [ledgerRoot,sourceRoot,runFile,jobsFile,logFile]=process.argv.slice(3);const readBounded=(p,max)=>{const st=fs.statSync(p);if(!st.isFile()||st.size>max)throw Error('REVIEW_INPUT_DENIED');return fs.readFileSync(p,'utf8')};const receipt=require('./core.cjs').acceptExistingReview({ledgerRoot,sourceRoot,runRecord:JSON.parse(readBounded(runFile,65536)),jobsRecord:JSON.parse(readBounded(jobsFile,131072)),log:readBounded(logFile,524288)});console.log('SCC_REVIEW_RECEIPT_ACCEPTED '+JSON.stringify(receipt));}catch(e){console.error('REVIEW_RECEIPT_HELD '+e.message);process.exitCode=1}return;}
 if(process.argv[2]==='--schedule-plan'){try{if(process.argv.length!==5)throw Error('SCHEDULE_ARGUMENTS');const result=require('./core.cjs').schedulePlan(path.resolve(process.argv[3]),path.resolve(process.argv[4]),Date.now());console.log('MR3_SCHEDULE_PLAN '+JSON.stringify(result));}catch(e){console.error(e.message);process.exitCode=1}return;}
 
