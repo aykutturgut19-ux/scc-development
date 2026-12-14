@@ -3,7 +3,26 @@ import {auth,internalAuth,json,runRole} from './gateway.mjs';
 import {runNative,validNative,workerNames} from './native-fixtures.mjs';
 import {reserveState,providers,validRequest,equalToken} from './quota-core.mjs';
 import {runOvhTask,validOvhTest} from './ovh-test.mjs';
-import {cloudflareLeaseValid} from './budget-policy.mjs';
+import {cloudflareLeaseValid,legacyBudget,cloudflareBudget,groqBudget} from './budget-policy.mjs';
+
+// Read the same existing quota ledger without reserving a request, clearing
+// expired rows, or contacting a provider. Configured flags are not live proof.
+export function providerReadinessView(env,rows,now){
+ const gate=env.SCC_FREE_GATEWAY_ENABLED==='true';
+ const dateOk=legacyBudget(env,now);
+ const configs={
+  'groq':gate&&groqBudget(env,now),
+  'openrouter/free':gate&&dateOk&&env.SCC_OPENROUTER_FREE_CONFIRMED==='true'&&typeof env.SCC_OPENROUTER_API_KEY==='string'&&env.SCC_OPENROUTER_API_KEY.length>0,
+  'cloudflare/ai':gate&&cloudflareBudget(env,now)&&!!env.AI
+ };
+ return {state:'metadata_only',authority:'single-free-account-pool-v1',providers:Object.entries(configs).map(([id,configured])=>{
+  const matches=rows.filter(r=>r.provider===id);
+  if(matches.length>1)throw Error('quota_row_conflict');
+  const projected=reserveState(matches[0],now);
+  return {id,configured,localQuotaWindowAvailable:projected.ok,localRetryAt:projected.ok?null:projected.retryAt,providerQuotaVerified:false,taskGrantVerified:false,operational:false}
+ }),aggregators:[{name:'FreeLLMAPI',mode:'metadata_only',quotaBucket:null},{name:'OmniRoute',mode:'metadata_only',quotaBucket:null}],directFallbackAllowed:false,dispatchAllowed:false,modelCalls:0,authorityWrites:0,independentAcceptance:false};
+}
+
 export class QuotaLedger extends DurableObject {
  constructor(ctx,env){
   super(ctx,env);this.ctx=ctx;this.env=env;const sql=ctx.storage.sql;
@@ -29,6 +48,13 @@ export class QuotaLedger extends DurableObject {
  block(provider,until){if(!providers.includes(provider))throw Error('unknown_provider');this.ctx.storage.transactionSync(()=>{
   this.ctx.storage.sql.exec('UPDATE quota SET blockedUntil = max(blockedUntil, ?) WHERE provider = ?',until,provider);
  })}
+ async providerReadiness(proof){
+  if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return {status:401,body:{ok:false,error:'unauthorized'}};
+  return this.ctx.storage.transactionSync(()=>{
+   const rows=[...this.ctx.storage.sql.exec("SELECT provider,day,minute,daily,perMinute,blockedUntil FROM quota WHERE provider IN ('groq','openrouter/free','cloudflare/ai')")];
+   return {status:200,body:providerReadinessView(this.env,rows,Date.now())};
+  });
+ }
  async backup(proof){
   if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return null;
   // Transactional point-in-time copy. No cleanup, modification, reset, or provider call.
@@ -74,6 +100,10 @@ export class QuotaLedger extends DurableObject {
  }
 }
 export class GatewayEntrypoint extends WorkerEntrypoint {
+ async providerReadiness(proof){
+  if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return {status:401,body:{ok:false,error:'unauthorized'}};
+  return this.env.QUOTA_LEDGER.get(this.env.QUOTA_LEDGER.idFromName('single-free-account-pool-v1')).providerReadiness(proof);
+ }
  async backup(proof){
   if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return null;
   return this.env.QUOTA_LEDGER.get(this.env.QUOTA_LEDGER.idFromName('single-free-account-pool-v1')).backup(proof);
