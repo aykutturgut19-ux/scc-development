@@ -45,10 +45,21 @@ function summary(m){
  const counts=Object.fromEntries([...STATUSES].map(k=>[k,records.filter(r=>r.status===k).length]));
  return {manifestEntries:records.length,legacyEntries:20,counts,scopeComplete:false,operationalAccepted:0,issue59:m.issue59,tools:records};
 }
+
+// A plan is a handoff to the existing coordinator, never a grant. Aggregate
+// gateways must not create another billable quota bucket for the same upstream.
+function providerHandoff(names){
+ const relevant=names.filter(n=>['OmniRoute','FreeLLMAPI','OpenRouter','Groq','Cloudflare AI','Agent Router','LiteLLM'].includes(n));
+ if(!relevant.length)return null;
+ const buckets={OpenRouter:'openrouter/free',Groq:'groq','Cloudflare AI':'cloudflare/ai'};
+ return {authority:'existing_scc_cloudflare_gateway',ledger:'single-free-account-pool-v1',contract:'central role-order/triage only; no generic prompt proxy',paths:['/v1/role-order','/v1/triage'],directFallbackAllowed:false,additionalQuotaBucketsAllowed:false,routes:relevant.map(name=>({name,mode:Object.hasOwn(buckets,name)?'central_candidate':'metadata_only',quotaBucket:buckets[name]||null,operational:false})),requires:['task_scoped_grant','current_free_quota_and_privacy','central_atomic_reservation','independent_task_receipt'],dispatchAllowed:false};
+}
+
 function plan(m,profile){
  validate(m);invariant(typeof profile==='string'&&Object.hasOwn(m.lifecycle_policy.profiles,profile),'UNKNOWN_TASK_PROFILE');
  const v=m.lifecycle_policy.profiles[profile],project=n=>{const t=m.tools.find(x=>x.name===n),l=t.lifecycle;return {name:n,mode:l.mode,owner:l.owner,trigger:l.trigger,blocker:l.blocker,nextAction:l.next_action,operational:false}};
- return {profile,owner:v.owner,product:v.product,required:v.required.map(project),optional:v.optional.map(project),state:'held_pending_current_receipts',dispatchAllowed:false,modelCalls:0,authorityWrites:0};
+ const handoff=providerHandoff([...v.required,...v.optional]);
+ return {profile,owner:v.owner,product:v.product,required:v.required.map(project),optional:v.optional.map(project),...(handoff?{providerHandoff:handoff}:{}),state:'held_pending_current_receipts',dispatchAllowed:false,modelCalls:0,authorityWrites:0};
 }
 function load(file){return JSON.parse(require('node:fs').readFileSync(file,'utf8'))}
 function status(m){const s=summary(m);return {total:s.manifestEntries,legacyTotal:s.legacyEntries,scopeComplete:s.scopeComplete,operationalAccepted:s.operationalAccepted,tools:s.tools.map(t=>({name:t.name,status:t.status,auditLevel:t.issue59Audit?.level||'scope-recorded',mode:t.lifecycle.mode,owner:t.lifecycle.owner,products:t.lifecycle.products,blocker:t.blocker,operational:t.operational})),codeMemoryPilot:{mode:m.issue59.pilot.mode,nativeExecuted:false,liveConnected:false,modelDispatch:false}}}
@@ -82,5 +93,5 @@ function verifyHistoricalReview({ledgerRoot,sourceRoot,runRecord,jobsRecord,log}
  return {...out,ledgerBlob:p.ledgerBlob,workflowBlob:p.workflowBlob,sourcePinsVerified:true,verificationScope:'historical record and exact source; not current identity or independent approval'};
 }
 
-module.exports={validate,summary,plan,load,status,LEGACY,verifyHistoricalReviewRecord,verifyHistoricalReview};
+module.exports={validate,summary,plan,load,status,LEGACY,verifyHistoricalReviewRecord,verifyHistoricalReview,providerHandoff};
 if(require.main===module){const fs=require('node:fs');const m=load('tools/ecosystem/manifest.json');const s=summary(m);const file=process.env.SCC_ECOSYSTEM_REPORT||'/tmp/scc-ecosystem-evidence.json';fs.writeFileSync(file,JSON.stringify({...s,generatedAt:new Date().toISOString()},null,2)+'\n');console.log(JSON.stringify({manifestEntries:s.manifestEntries,legacyEntries:20,counts:s.counts,operationalAccepted:0,scopeComplete:false,report:file}))}
