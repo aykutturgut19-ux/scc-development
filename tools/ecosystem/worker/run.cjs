@@ -283,7 +283,8 @@ function run(task,root){
   if(typeof root!=='string'||!path.isAbsolute(root))throw Error('CCI_RESEARCH_PATH_REQUIRED');
   const fd=fs.openSync(root,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);
   try{const st=fs.fstatSync(fd);if(!st.isFile()||st.size>1048576)throw Error('CCI_RESEARCH_FILE_DENIED');
-   const x=require('./chemical-research.cjs').reconcile(JSON.parse(fs.readFileSync(fd,'utf8')));
+   const input=JSON.parse(fs.readFileSync(fd,'utf8')),research=require('./chemical-research.cjs');
+   const x=input?.contract==='cci_28d_context_projection_v1'?research.normalizeDoseContext(input.rows):research.reconcile(input);
    return {...x,task,role:'Chemical Intelligence researcher',provenance:'supplied_snapshot_not_live_session_attestation'};
   }finally{fs.closeSync(fd)}
  }

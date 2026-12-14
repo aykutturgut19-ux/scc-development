@@ -32,14 +32,16 @@ const candidates=Object.freeze([
     "key": "low-clinker-psd-patent",
     "patents": [
       "WO2025125612A1",
-      "FR3156778A1"
+      "FR3156778A1",
+      "TW202544088A"
     ],
     "title": "Adjuvant for improving the particle size distribution of a mineral composition having a reduced clinker content",
     "url": "https://patents.google.com/patent/WO2025125612A1/en",
     "topic": "co_grinding_differential_hardness",
     "rights": "unverified_for_training",
     "review": "patent_applicant_claim",
-    "familyVerified": false
+    "familyVerified": true,
+    "family": "google_patents:90904721"
   },
   {
     "key": "modified-amine-pce-family",
@@ -87,4 +89,31 @@ function reconcile(rows){
  });
  return {contract:'cci_source_reconciliation_v1',state:'research_candidates_only',decisions,newCandidates:decisions.filter(x=>x.status==='candidate_not_matched_in_projection').length,existingOrHeld:decisions.filter(x=>x.status!=='candidate_not_matched_in_projection').length,sourceWrites:0,findingWrites:0,modelCalls:0,authorityWrites:0,productionWrites:0,dispatchAllowed:false,independentAcceptance:false,trainingAllowed:false};
 }
-module.exports={reconcile};
+
+// New source-context review of the 28-day subset. Arithmetic is not a measured
+// active dosage, and the variable mortar PCE prevents isolated GA causality.
+function normalizeDoseContext(rows){
+ if(!Array.isArray(rows)||rows.length>1000)throw Error('CCI_DOSE_CONTEXT_DENIED');
+ const seen=new Set(),sources=new Map(),bfs=[],scale=[];
+ for(const x of rows){
+  if(!x||Object.keys(x).sort().join(',')!=='active,dose,key,kind,label,n,replacement'||!Number.isSafeInteger(x.n)||x.n<1||x.n>10000)throw Error('CCI_CONTEXT_ROW_DENIED');
+  const k=JSON.stringify([x.kind,x.key,x.replacement,x.label,x.dose,x.active]);if(seen.has(k))throw Error('CCI_CONTEXT_DUPLICATE');seen.add(k);
+  if(x.kind==='source'){
+   if(!/^[a-f0-9-]{36}$/.test(x.key)||sources.has(x.key)||[x.replacement,x.dose,x.active,x.label].some(v=>v!==null))throw Error('CCI_CONTEXT_SOURCE_DENIED');
+   sources.set(x.key,x.n);
+  }else if(x.kind==='bfs'){
+   if(!['BFS1','BFS2'].includes(x.key)||![30,45,60].includes(x.replacement)||x.dose!==500||x.active!==null||!['hybrid','modified','commercial'].includes(x.label)||x.n!==3)throw Error('CCI_BFS_CONTEXT_DENIED');
+   const nominal=500*(100-x.replacement)/100;
+   bfs.push({slag:x.key,replacementPct:x.replacement,mixture:x.label,count:x.n,nominalProductGPerTClinkerGypsum:500,derivedNominalProductGPerTBinder:nominal,hybridPceSolutionGPerTBinder:x.label==='hybrid'?nominal/2:null,hybridReportedPceSolidsGPerTBinder:x.label==='hybrid'?Math.round(nominal/2*0.3012*1000)/1000:null,activeDose:null,extraMortarPceDose:null,waterBinderRatio:0.45,binderSandRatio:'1:3',flowTargetMm:[200,240],strengthMethod:'ASTM C109 adapted river sand',reportedReplicates:3,source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC13766187/',location:'Sections 2.1.1, 2.2; Tables 11–12',comparison:'same slag and w/b; variable separate PCE',phaseMassPct:null});
+  }else if(x.kind==='scale'){
+   const expected=x.label==='amine'?[460,0.6]:x.label==='glycol'?[530,0.64]:[];
+   if(!['lab','industrial'].includes(x.key)||x.dose!==expected[0]||x.active!==expected[1]||x.replacement!==null||x.n!==1)throw Error('CCI_SCALE_CONTEXT_DENIED');
+   scale.push({scale:x.key,family:x.label,count:x.n,nominalProductGPerTReportedFeed:x.dose,reportedActiveFraction:x.active,derivedActiveGPerTReportedFeed:Math.round(x.dose*x.active*1000)/1000,activeGPerTFinishedBinder:null,source:'https://doi.org/10.1155/2015/938176',location:'Section 2.1; Tables 4–5',phaseMassPct:null});
+  }else throw Error('CCI_CONTEXT_KIND_DENIED');
+ }
+ const total=[...sources.values()].reduce((a,n)=>a+n,0),bc=bfs.reduce((a,x)=>a+x.count,0),sc=scale.reduce((a,x)=>a+x.count,0);
+ if(bfs.length!==18||scale.length!==4||bc!==sources.get('72615f4c-9945-4434-9800-d094158fa31b')||sc!==sources.get('de26069e-7c0e-4d00-9a8f-2dd65c5ae9b5'))throw Error('CCI_CONTEXT_COVERAGE_DRIFT');
+ return {contract:'cci_28d_dose_context_v1',state:'source_reviewed_derived_research_only',total,sourceRecords:sources.size,bfsContextRows:bc,scaleContextRows:sc,otherRowsHeld:total-bc-sc,bfs,scale,fullyTrainingEligibleRows:0,clinkerPhasesVerified:false,independentAcceptance:false,trainingAllowed:false,releaseAllowed:false,dispatchAllowed:false,modelCalls:0,authorityWrites:0,productionWrites:0};
+}
+
+module.exports={reconcile,normalizeDoseContext};
