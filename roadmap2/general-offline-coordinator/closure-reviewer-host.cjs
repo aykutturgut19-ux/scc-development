@@ -83,4 +83,66 @@ async function review([ledgerRoot,historicalLedgerRoot,sourceRoot,keyFile]){
  post('SCC_CLOSURE_GRANT_V2 '+JSON.stringify({approval:{...a,reviewerSignature:sign(message)},grant:g}));
  console.log('SCC_INDEPENDENT_MACHINE_REVIEW_SIGNED '+g.reviewerRunId);
 }
-module.exports={review,readyAllowed,grantAllowed,runMatches};
+
+async function appEvidencePreflight(keyFile,fetcher=fetch){
+ const fs=require('node:fs'),crypto=require('node:crypto');
+ const R='aykutturgut19-ux/scc-development',appId=6221655,installationId=192985746,repoId=1461712800,runId=49399813677,jobId=152046236476;
+ const need=(v,c)=>{if(!v)throw Error(c)};
+ const installed={actions:'read',contents:'read',issues:'write',metadata:'read'},requested={...installed,issues:'read'};
+ const exact=(a,b)=>a&&Object.keys(a).length===Object.keys(b).length&&Object.entries(b).every(([k,v])=>a[k]===v);
+ const st=fs.lstatSync(keyFile);need(st.isFile()&&!st.isSymbolicLink()&&st.size>0&&st.size<16384,'APP_KEY_FILE_DENIED');
+ const fd=fs.openSync(keyFile,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));let key;
+ try{const s=fs.fstatSync(fd);need(s.isFile()&&s.size===st.size,'APP_KEY_FILE_DENIED');const bytes=fs.readFileSync(fd);try{key=crypto.createPrivateKey(bytes)}finally{bytes.fill(0)}}finally{fs.closeSync(fd)}
+ need(key.asymmetricKeyType==='rsa'&&(key.asymmetricKeyDetails?.modulusLength||0)>=2048,'APP_KEY_TYPE_DENIED');
+ const enc=x=>Buffer.from(JSON.stringify(x)).toString('base64url'),now=Math.floor(Date.now()/1000);
+ const unsigned=enc({alg:'RS256',typ:'JWT'})+'.'+enc({iat:now-60,exp:now+540,iss:String(appId)});
+ const jwt=unsigned+'.'+crypto.sign('RSA-SHA256',Buffer.from(unsigned),key).toString('base64url');
+ const api=(path,auth,method='GET',body)=>fetcher('https://api.github.com'+path,{method,headers:{Authorization:'Bearer '+auth,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),redirect:'manual',signal:AbortSignal.timeout(15000)});
+ async function bounded(resp,max){
+  const reader=resp.body?.getReader();need(reader,'APP_EMPTY_RESPONSE');const a=[];let n=0;
+  try{while(true){const x=await reader.read();if(x.done)break;n+=x.value.byteLength;need(n<=max,'APP_RESPONSE_TOO_LARGE');a.push(Buffer.from(x.value))}}finally{await reader.cancel().catch(()=>{})}
+  return Buffer.concat(a).toString('utf8');
+ }
+ async function json(path,auth,method='GET',body){
+  const resp=await api(path,auth,method,body);need(resp.ok,'APP_API_HTTP_'+resp.status);return JSON.parse(await bounded(resp,4*1024*1024));
+ }
+ const app=await json('/app',jwt);need(app.id===appId&&app.owner?.login==='aykutturgut19-ux'&&exact(app.permissions,installed),'APP_ID_OR_PERMISSION_DENIED');
+ const ins=await json('/app/installations/'+installationId,jwt);
+ need(ins.id===installationId&&ins.app_id===appId&&ins.account?.login==='aykutturgut19-ux'&&ins.repository_selection==='selected'&&ins.suspended_at===null&&exact(ins.permissions,installed),'APP_INSTALLATION_DENIED');
+ let token;
+ try{
+  const issued=await json('/app/installations/'+installationId+'/access_tokens',jwt,'POST',{repository_ids:[repoId],permissions:requested});
+  token=issued.token;need(typeof token==='string'&&token.length>20&&exact(issued.permissions,requested)&&Date.parse(issued.expires_at)>Date.now(),'APP_TOKEN_SCOPE_DENIED');
+  const repos=await json('/installation/repositories?per_page=100',token);
+  need(repos.total_count===1&&repos.repositories?.length===1&&repos.repositories[0].id===repoId&&repos.repositories[0].full_name===R&&repos.repositories[0].private===true,'APP_REPOSITORY_SCOPE_DENIED');
+  const root='/repos/'+R;
+  const head=await json(root+'/git/ref/heads/scc/dynamic-queue-ledger',token);
+  const ledgerRevision='6412536b68f073e8cae5d25f61a2f567b3aa7cc8',sourceRevision='5d4c5e412cabf967de768d98e379d31cc0368b54';
+  need(head.object?.sha===ledgerRevision,'APP_LEDGER_DRIFT');
+  async function blob(path,rev,pin){
+   const x=await json(root+'/contents/'+path+'?ref='+rev,token);
+   need(x.sha===pin&&x.encoding==='base64'&&typeof x.content==='string','APP_SOURCE_PIN_DENIED');
+   const data=Buffer.from(x.content,'base64');need(crypto.createHash('sha1').update('blob '+data.length+'\0').update(data).digest('hex')===pin,'APP_SOURCE_BYTES_DENIED');return data.toString('utf8');
+  }
+  const ledger=JSON.parse(await blob('tools/scc-worker/dynamic-ledger.json',ledgerRevision,'f1b1985446f3bce875e3506e9a7050795eacbf8c'));
+  const t=ledger.tasks?.['scoped-budget-calendar-validation'];need(t?.state==='review_pending'&&t.worker==='AI Auditor'&&t.fingerprint==='ca34bd862cf2c0b418d0df8f25a5621f9969389544ca9b79c1528c0bdc2d173c','APP_TASK_DRIFT');
+  const source=await blob('tools/scc-worker/wide-worker-adapter.cjs',sourceRevision,'0eea9b5b9905ca72436ce081dbfdf390fe39c010');
+  need(source.includes('budget_expiry_invalid_calendar')&&source.includes('budget_expired')&&source.includes('parsed.toISOString().slice(0,10)!==until'),'APP_SOURCE_EVIDENCE_DENIED');
+  const run=await json(root+'/actions/runs/'+runId,token),jobs=await json(root+'/actions/runs/'+runId+'/jobs?per_page=100',token);
+  need(run.id===runId&&run.repository?.full_name===R&&run.head_repository?.full_name===R&&run.head_sha==='7565fb5db23401d4e8808172f21dde4420fb0539'&&run.workflow_id===434811228&&run.path==='.github/workflows/issue59-general-offline.yml'&&run.event==='push'&&run.run_attempt===1&&run.status==='completed'&&run.conclusion==='success','APP_RUN_EVIDENCE_DENIED');
+  const j=jobs.jobs?.filter(x=>x.id===jobId);need(j?.length===1&&j[0].run_id===runId&&j[0].name==='task-model-review'&&j[0].status==='completed'&&j[0].conclusion==='success'&&['Verify exact current task and existing repair','Execute one owner-granted model review through private gateway','Preserve central ledger after review'].every(n=>j[0].steps?.filter(s=>s.name===n&&s.status==='completed'&&s.conclusion==='success').length===1),'APP_JOB_EVIDENCE_DENIED');
+  let lr=await api(root+'/actions/jobs/'+jobId+'/logs',token);
+  if(lr.status===302||lr.status===307){const u=new URL(lr.headers.get('location'));need(u.protocol==='https:'&&!u.username&&!u.password,'APP_LOG_REDIRECT_DENIED');lr=await fetcher(u,{redirect:'error',signal:AbortSignal.timeout(15000)});}
+  need(lr.ok,'APP_LOG_HTTP_'+lr.status);
+  const log=await bounded(lr,524288),rows=log.split(/\r?\n/).filter(x=>/^\d{4}-\d\d-\d\dT\S+ SCC_TASK_MODEL_REVIEW_RECEIPT \{/.test(x));
+  need(rows.length===1,'APP_LOG_RECEIPT_DENIED');
+  const m=JSON.parse(rows[0].slice(rows[0].indexOf('SCC_TASK_MODEL_REVIEW_RECEIPT ')+'SCC_TASK_MODEL_REVIEW_RECEIPT '.length));
+  need(m.state==='model_review_candidate'&&m.runId===String(runId)&&m.taskId==='scoped-budget-calendar-validation'&&m.scopeDigest==='6847e08c20ced24d70cbe9b8a9c976d383fc38e7194bcbfcc7647e35fd249245'&&m.grantId===m.scopeDigest&&m.modelCalls===1&&m.authorityWrites===0&&m.taskClosed===false&&m.independentAcceptance===false&&exact(m.finding,{decision:'pass',reason:'calendar_validation_gap'}),'APP_RECEIPT_EVIDENCE_DENIED');
+  const end=await json(root+'/git/ref/heads/scc/dynamic-queue-ledger',token);need(end.object?.sha===ledgerRevision,'APP_LEDGER_DRIFT');
+  return {state:'app_evidence_access_verified',appId,installationId,repoId,runId,jobId,ledgerRevision,sourceRevision,installedPermissions:installed,tokenPermissions:requested,finding:m.finding,reviewDisposition:'hold_decision_reason_conflict',modelCalls:0,authorityWrites:0,taskClosed:false,independentAcceptance:false,closureAllowed:false};
+ }finally{
+  if(token){try{const revoked=await api('/installation/token',token,'DELETE');need(revoked.status===204,'APP_TOKEN_REVOCATION_UNCONFIRMED')}catch{console.error('APP_TOKEN_REVOCATION_UNCONFIRMED; token expires automatically');}}
+ }
+}
+
+module.exports={review,readyAllowed,grantAllowed,runMatches,appEvidencePreflight};
