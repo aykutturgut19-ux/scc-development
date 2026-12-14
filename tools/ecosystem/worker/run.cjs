@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
-const allowed=new Set(['inventory','syntax','tests','memory-contract','tool-plan','tool-review-evidence','tool-provider-preflight','tool-freellmapi-runtime','tool-provider-admission','tool-central-provider-metadata','tool-omniroute-identity','tool-chemical-evidence']);
+const allowed=new Set(['inventory','syntax','tests','memory-contract','tool-plan','tool-review-evidence','tool-provider-preflight','tool-freellmapi-runtime','tool-provider-admission','tool-central-provider-metadata','tool-omniroute-identity','tool-chemical-evidence','tool-chemical-reference']);
 
 // Read-only host reconciliation for the existing provider-reconciliation profile.
 // Neither a source object nor an installed checkout is a model/authority grant.
@@ -268,6 +268,16 @@ function run(task,root){
    return {...e,task:'tool-review-evidence',role:'AI Auditor',state:e.reviewDisposition,dispatchAllowed:false,operational:false,requiresIndependentReviewer:true};
   }
   return require('../evidence-gate.cjs').verifyHistoricalReview(input);
+ }
+ if(task==='tool-chemical-reference'){
+  if(typeof root!=='string'||!path.isAbsolute(root))throw Error('CCI_REFERENCE_PATH_REQUIRED');
+  const fd=fs.openSync(root,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);
+  let input;try{const st=fs.fstatSync(fd);if(!st.isFile()||st.size>16384)throw Error('CCI_REFERENCE_FILE_DENIED');input=fs.readFileSync(fd)}finally{fs.closeSync(fd)}
+  const py=spawnSync('python3',['-I',path.join(__dirname,'chemical-reference.py')],{input,encoding:'utf8',timeout:15000,maxBuffer:32768,env:{PATH:process.env.PATH||'/usr/bin:/bin',LANG:'C',OPENBLAS_NUM_THREADS:'1',OMP_NUM_THREADS:'1'}});
+  if(py.error||py.status!==0)throw Error('CCI_RDKIT_UNAVAILABLE_OR_INPUT_DENIED');
+  const x=JSON.parse(py.stdout);
+  if(x.contract!=='cci_deipa_reference_v1'||x.releaseAllowed!==false||x.activeFractionVerified!==false||x.modelCalls!==0||x.authorityWrites!==0||x.productionWrites!==0)throw Error('CCI_REFERENCE_BOUNDARY_DENIED');
+  return {...x,task,role:'Chemical Intelligence analyst',dispatchAllowed:false,independentAcceptance:false,provenance:'supplied_snapshot_not_live_session_attestation'};
  }
  if(task==='tool-chemical-evidence'){
   if(typeof root!=='string'||!path.isAbsolute(root))throw Error('CCI_EVIDENCE_PATH_REQUIRED');
