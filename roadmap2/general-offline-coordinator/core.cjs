@@ -447,7 +447,12 @@ async function readTaskProviderReadiness(ledgerRoot,sourceRoot,env=process.env,f
   const token=(await response.json()).value;
   if(typeof token!=='string'||token.length>8192||token.split('.').length!==3)return held('OIDC_ISSUE_DENIED');
   const r=await fetcher('https://scc-private-gateway-bridge-test.private-model-c1c3023b04598b4f.workers.dev/v1/task/provider-readiness',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(scope),redirect:'error',signal:AbortSignal.timeout(10000)});
-  if(!r.ok)return held('GATEWAY_READINESS_HTTP_'+r.status);
+  if(!r.ok){
+   // Allowlisted gateway error category only: never log response bodies or credentials.
+   let detail='';
+   try{const raw=await r.text();if(raw.length<=2048){const code=JSON.parse(raw)?.error;if(['task_readiness_held','task_readiness_unavailable','gateway_unavailable','task_scope_denied','unauthorized','invalid_scope'].includes(code))detail='_'+code.toUpperCase();}}catch{}
+   return held('GATEWAY_READINESS_HTTP_'+r.status+detail);
+  }
   const raw=await r.text();if(raw.length>32768)return held('READINESS_RESPONSE_DENIED');
   const x=JSON.parse(raw),view=x.readiness;
   if(x.scopeDigest!==digest(scope)||digest(x.scope)!==digest(scope)||x.dispatchAllowed!==false||x.modelCalls!==0||x.authorityWrites!==0||x.taskClosed!==false||view?.authority!=='single-free-account-pool-v1'||view.state!=='metadata_only'||view.dispatchAllowed!==false||view.modelCalls!==0||view.authorityWrites!==0||!Array.isArray(view.providers)||view.providers.map(v=>v.id).sort().join(',')!=='cloudflare/ai,groq,openrouter/free'||!view.providers.every(v=>v.providerQuotaVerified===false&&v.taskGrantVerified===false&&v.operational===false))return held('READINESS_RESPONSE_DENIED');
