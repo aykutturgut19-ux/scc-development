@@ -1,10 +1,24 @@
 import {json,parse} from './gateway.mjs';
 import {nativePath,readNative} from './native-fixtures.mjs';
-import {verifyGithub,nativeIdentity} from './github-oidc.mjs';
+import {verifyGithub,nativeIdentity,verifyTaskReadiness} from './github-oidc.mjs';
 import {inspectVercel} from './vercel-oidc.mjs';
 import {validToken} from './quota-core.mjs';
 export default {async fetch(req,env){
  const h=req.headers.get('authorization')||'',path=new URL(req.url).pathname;
+ if(path==='/v1/task/provider-readiness'){
+  if(env.SCC_TASK_READINESS_ENABLED!=='true'||!validToken(env.SCC_BRIDGE_INTERNAL_KEY))return json({ok:false,error:'task_readiness_held'},503);
+  if(req.method!=='POST'||!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||'')||!h.startsWith('Bearer '))return json({ok:false,error:'unauthorized'},401);
+  try{
+   const reader=req.body?.getReader();if(!reader)return json({ok:false,error:'invalid_scope'},400);
+   let size=0,raw='';const d=new TextDecoder();
+   while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>2048){await reader.cancel();return json({ok:false,error:'invalid_scope'},400)}raw+=d.decode(value,{stream:true})}raw+=d.decode();
+   const identity=await verifyTaskReadiness(h.slice(7),JSON.parse(raw),env.SCC_TASK_READINESS_SCOPE_JSON,{jwks:env.SCC_GITHUB_JWKS_JSON});
+   if(!identity)return json({ok:false,error:'task_scope_denied'},403);
+   const r=await env.PRIVATE_GATEWAY.providerReadiness(env.SCC_BRIDGE_INTERNAL_KEY);
+   if(r?.status!==200||r.body?.authority!=='single-free-account-pool-v1'||r.body?.dispatchAllowed!==false||r.body?.modelCalls!==0||r.body?.authorityWrites!==0)return json({ok:false,error:'gateway_unavailable'},503);
+   return json({scope:identity.scope,scopeDigest:identity.scopeDigest,readiness:r.body,dispatchAllowed:false,modelCalls:0,authorityWrites:0,taskClosed:false});
+  }catch{return json({ok:false,error:'task_readiness_unavailable'},503)}
+ }
  if(path==='/v1/admin/ledger-backup'){
   const token=h.startsWith('Bearer ')?h.slice(7):'';
   if(!await verifyGithub(token,{backup:true}))return json({ok:false,error:'unauthorized'},401);
