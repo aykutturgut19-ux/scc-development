@@ -1,0 +1,6 @@
+-- Fixed read-only public-source candidate reconciliation. No research findings or recipes are written.
+select id::text id,doi,patent_number,title from cci.sources
+where lower(trim(coalesce(doi,''))) in ('10.1016/j.cemconres.2026.108320','10.1617/s11527-024-02387-x','10.1038/s41598-026-61871-2','10.1016/j.jobe.2024.109214')
+or upper(regexp_replace(coalesce(patent_number,''),'[^A-Za-z0-9]','','g')) in ('WO2025125612A1','FR3156778A1','US20240051883A1','US12559433B2','CN115246717A','CN115246717B','WO2023035398A1')
+or lower(regexp_replace(coalesce(title,''),'[^a-zA-Z0-9]','','g')) in ('newinsightsintotheroleoftriethanolamineoncementhydrationprospectivesfromdissolutionandprecipitation','impactoftriisopropanolamineonsurfacecompositioncrystallographicvariationandthermalbehaviorofc3apolymorphs','correlationbetweenfractaldimensionofparticlesizedistributionandstrengthdevelopmentinalkanolaminemodifiedcements','adjuvantforimprovingtheparticlesizedistributionofamineralcompositionhavingareducedclinkercontent','grindingaidforcementandpreparationmethodtherefor','acomparativeinvestigationofhydrationreactionofportlandcementwiththeuseofalkanolamineasachemicaladmixtureorgrindingagentunderlaboratorycondition')
+order by id;

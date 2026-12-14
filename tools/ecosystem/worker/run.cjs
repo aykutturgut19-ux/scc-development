@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
-const allowed=new Set(['inventory','syntax','tests','memory-contract','tool-plan','tool-review-evidence','tool-provider-preflight','tool-freellmapi-runtime','tool-provider-admission','tool-central-provider-metadata','tool-omniroute-identity','tool-chemical-evidence','tool-chemical-reference']);
+const allowed=new Set(['inventory','syntax','tests','memory-contract','tool-plan','tool-review-evidence','tool-provider-preflight','tool-freellmapi-runtime','tool-provider-admission','tool-central-provider-metadata','tool-omniroute-identity','tool-chemical-evidence','tool-chemical-reference','tool-chemical-research']);
 
 // Read-only host reconciliation for the existing provider-reconciliation profile.
 // Neither a source object nor an installed checkout is a model/authority grant.
@@ -268,6 +268,14 @@ function run(task,root){
    return {...e,task:'tool-review-evidence',role:'AI Auditor',state:e.reviewDisposition,dispatchAllowed:false,operational:false,requiresIndependentReviewer:true};
   }
   return require('../evidence-gate.cjs').verifyHistoricalReview(input);
+ }
+ if(task==='tool-chemical-research'){
+  if(typeof root!=='string'||!path.isAbsolute(root))throw Error('CCI_RESEARCH_PATH_REQUIRED');
+  const fd=fs.openSync(root,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);
+  try{const st=fs.fstatSync(fd);if(!st.isFile()||st.size>1048576)throw Error('CCI_RESEARCH_FILE_DENIED');
+   const x=require('./chemical-research.cjs').reconcile(JSON.parse(fs.readFileSync(fd,'utf8')));
+   return {...x,task,role:'Chemical Intelligence researcher',provenance:'supplied_snapshot_not_live_session_attestation'};
+  }finally{fs.closeSync(fd)}
  }
  if(task==='tool-chemical-reference'){
   if(typeof root!=='string'||!path.isAbsolute(root))throw Error('CCI_REFERENCE_PATH_REQUIRED');
