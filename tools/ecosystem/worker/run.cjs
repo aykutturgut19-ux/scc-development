@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
-const allowed=new Set(['inventory','syntax','tests','memory-contract','tool-plan','tool-review-evidence','tool-provider-preflight']);
+const allowed=new Set(['inventory','syntax','tests','memory-contract','tool-plan','tool-review-evidence','tool-provider-preflight','tool-freellmapi-runtime']);
 
 // Read-only host reconciliation for the existing provider-reconciliation profile.
 // Neither a source object nor an installed checkout is a model/authority grant.
@@ -49,9 +49,63 @@ function providerPreflight(roots){
  return {task:'tool-provider-preflight',profile:'provider-reconciliation',sourceRevision:pins.revision,adapters:{router,pool},providers:{FreeLLMAPI:free,OmniRoute:omni,OpenRouter:{state:router.state==='exact_git_source'?'historical_direct_route_held':'source_unverified',runtimeAccepted:false}},centralGateway:{state:'scoped_grant_and_runtime_pending',legacyDirectFallbackAllowed:false},dispatchAllowed:false,modelCalls:0,networkCalls:0,authorityWrites:0,independentAcceptance:false};
 }
 
+
+// Exercise the installed upstream HTTP application, not the normal startup
+// (which launches automatic provider probes). Never access the configured DB
+// or keys. Mandatory separate Linux network namespace; no unsandboxed fallback.
+function freeRuntime(root){
+ const held=reason=>({task:'tool-freellmapi-runtime',state:'held',reason,runtimeAccepted:false,dispatchAllowed:false,modelCalls:0,authorityWrites:0,independentAcceptance:false});
+ if(root!=='/workspaces/freellmapi')return held('CHECKOUT_SCOPE_DENIED');
+ const rev='dd0fb71351746ed7bfcbe061a7aa7c6bdb291e1d';
+ const cp=require('node:child_process'),os=require('node:os');
+ const ge={PATH:'/usr/bin:/bin',HOME:'/nonexistent',LANG:'C',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_OPTIONAL_LOCKS:'0'};
+ const git=args=>cp.spawnSync('git',args,{cwd:root,encoding:'utf8',timeout:5000,env:ge});
+ try{
+  if(fs.realpathSync(root)!==root)return held('CHECKOUT_SCOPE_DENIED');
+  const head=git(['rev-parse','HEAD']);if(head.status!==0||head.stdout.trim()!==rev)return held('SOURCE_REVISION_DENIED');
+  if(git(['diff','--quiet','HEAD','--']).status!==0)return held('TRACKED_SOURCE_DRIFT');
+  for(const [p,h] of [['server/src/app.ts','91d10637503485e8c2d351d6946b58fc6b7b58c9'],['server/src/db/index.ts','615d03cc590f514b5fad534db3143f5cd58338ea'],['server/src/routes/status.ts','624f32c4eae5b23a92a6b8d7300ee7609740b695']]){
+   const b=git(['hash-object','--no-filters',p]);if(b.status!==0||b.stdout.trim()!==h)return held('RUNTIME_SOURCE_PIN_DENIED');
+  }
+ }catch{return held('CHECKOUT_UNAVAILABLE')}
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'scc-free-runtime-'));
+ try{
+  const script=[
+   "import {randomBytes} from 'node:crypto';",
+   "process.env.ENCRYPTION_KEY=randomBytes(32).toString('hex');",
+   "const {initDb,getUnifiedApiKey}=await import('./server/src/db/index.ts');",
+   "const {createApp}=await import('./server/src/app.ts');",
+   "const {loadConfig}=await import('./server/src/lib/config.ts');",
+   "const db=initDb(':memory:');",
+   "const app=createApp({...loadConfig(),serveStaticAssets:false});",
+   "const server=app.listen(0,'127.0.0.1');",
+   "await new Promise((resolve,reject)=>{if(server.listening)resolve();else {server.once('listening',resolve);server.once('error',reject)}});",
+   "const base='http://127.0.0.1:'+server.address().port;",
+   "async function read(p,key){const r=await fetch(base+p,{redirect:'error',signal:AbortSignal.timeout(3000),headers:key?{Authorization:'Bearer '+key}:{}});return {status:r.status,body:await r.json()}}",
+   "try{const ping=await read('/api/ping'),live=await read('/livez'),ready=await read('/readyz'),denied=await read('/v1/providers'),providers=await read('/v1/providers',getUnifiedApiKey());",
+   "const checks={ping:ping.status===200&&ping.body.status==='ok',live:live.status===200&&live.body.status==='ok',emptyPoolHeld:ready.status===503&&ready.body.reason==='no_upstreams_configured',anonymousDenied:denied.status===401,authorizedEmptyPool:providers.status===200&&Array.isArray(providers.body.providers)&&providers.body.providers.length===0};",
+   "if(!Object.values(checks).every(Boolean))throw Error('UPSTREAM_CONTRACT_DENIED');",
+   "console.log('SCC_FREELLMAPI_ISOLATED_RUNTIME '+JSON.stringify(checks));",
+   "}finally{server.closeAllConnections?.();await new Promise(r=>server.close(r));db.close?.()}",
+   "process.exit(0);"
+  ].join('\n');
+  const shell="set -eu; test \"$(readlink /proc/self/ns/net)\" != \"$SCC_PARENT_NETNS\"; test \"$(ip -o link show | wc -l)\" -eq 1; ip link set lo up; test -z \"$(ip route show default)\"; test -z \"$(ip -6 route show default)\"; exec \"$@\"";
+  const env={PATH:'/usr/sbin:/usr/bin:/sbin:/bin',HOME:tmp,TMPDIR:tmp,LANG:'C',NODE_ENV:'production',HOST:'127.0.0.1',FREEAPI_DB_PATH:':memory:',FREEAPI_ENV_PATH:'/dev/null',SCC_PARENT_NETNS:fs.readlinkSync('/proc/self/ns/net')};
+  const p=cp.spawnSync('unshare',['--user','--map-root-user','--net','--','/bin/sh','-c',shell,'scc-runtime',process.execPath,'--import','tsx','--input-type=module','-'],{cwd:root,env,input:script,encoding:'utf8',timeout:60000,maxBuffer:1024*1024});
+  if(p.status!==0)return held(/unshare:.*(?:Operation not permitted|Permission denied)/i.test(p.stderr||'')?'NETWORK_ISOLATION_UNAVAILABLE':'ISOLATED_RUNTIME_FAILED');
+  const marks=(p.stdout||'').split('\n').filter(x=>x.startsWith('SCC_FREELLMAPI_ISOLATED_RUNTIME '));
+  if(marks.length!==1)return held('RUNTIME_RECEIPT_MISSING');
+  const checks=JSON.parse(marks[0].slice('SCC_FREELLMAPI_ISOLATED_RUNTIME '.length));
+  const keys=['ping','live','emptyPoolHeld','anonymousDenied','authorizedEmptyPool'];
+  if(Object.keys(checks).length!==keys.length||!keys.every(k=>checks[k]===true))return held('RUNTIME_RECEIPT_DENIED');
+  return {task:'tool-freellmapi-runtime',state:'isolated_http_contract_pass',sourceRevision:rev,checks,networkIsolation:'separate namespace; loopback only',configuredDatabaseUsed:false,runtimeAccepted:false,dispatchAllowed:false,modelCalls:0,authorityWrites:0,independentAcceptance:false};
+ }catch{return held('ISOLATED_RUNTIME_FAILED')}finally{fs.rmSync(tmp,{recursive:true,force:true})}
+}
+
 function run(task,root){
  if(!allowed.has(task))throw Error('TASK_NOT_ALLOWED');
  if(task==='tool-provider-preflight')return providerPreflight(root);
+ if(task==='tool-freellmapi-runtime')return freeRuntime(root);
  if(task==='tool-review-evidence'){const g=require('../evidence-gate.cjs'),read=(p,max)=>{const st=fs.statSync(p);if(!st.isFile()||st.size>max)throw Error('REVIEW_INPUT_DENIED');return fs.readFileSync(p,'utf8')};if(!Array.isArray(root)||root.length!==5)throw Error('REVIEW_ARGUMENTS');const [ledgerRoot,sourceRoot,runFile,jobsFile,logFile]=root;return g.verifyHistoricalReview({ledgerRoot,sourceRoot,runRecord:JSON.parse(read(runFile,65536)),jobsRecord:JSON.parse(read(jobsFile,131072)),log:read(logFile,524288)});}
  if(task==='tool-plan'){const g=require('../evidence-gate.cjs');return g.plan(g.load(path.resolve(__dirname,'../manifest.json')),root);}
  if(task==='memory-contract')return {task,...require('../mcp/code-memory-pilot.cjs').selfTest()};
