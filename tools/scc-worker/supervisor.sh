@@ -14,6 +14,11 @@ while (( SECONDS+900 <= end )); do
   echo "update trust not configured" >&2
  fi
  timeout 900 bash "$D/orchestrator.sh" 8>&- || echo "queue batch failed" >&2
+ # The closure batch is a single signed permit, not an idle polling session.
+ # Its orchestrator owns the no-retry marker and the exact task pin.
+ if [[ -e "$D/closure.schedule" || -e "$D/closure.schedule.sig" ]]; then
+  break
+ fi
  (( SECONDS+1020 <= end )) || break
  sleep 120
 done
