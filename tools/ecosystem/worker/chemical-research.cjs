@@ -85,7 +85,7 @@ function reconcile(rows){
   const similar=rows.filter(r=>title(r.title)===title(c.title));
   const matches=[...new Set([...exact,...similar].map(x=>x.id))];
   const status=matches.length>1?'multiple_matches_hold':exact.length?'existing_identifier_or_family':similar.length?'existing_title_identity_review':'candidate_not_matched_in_projection';
-  return {key:c.key,doi:c.doi||null,patentAliases:c.patents||[],family:c.family||null,familyVerified:c.familyVerified===true,topic:c.topic,url:c.url,status,matches,rights:c.rights,review:c.review,trainingAllowed:false,quantitativeTransferAllowed:false,releaseAllowed:false};
+  return {key:c.key,doi:c.doi||null,patentAliases:c.patents||[],family:c.family||null,familyVerified:c.familyVerified===true,topic:c.topic,url:c.url,status,matches,rights:c.rights,review:c.review,sourceObservation:sourceObservations[c.key]||null,trainingAllowed:false,quantitativeTransferAllowed:false,releaseAllowed:false};
  });
  return {contract:'cci_source_reconciliation_v1',state:'research_candidates_only',decisions,newCandidates:decisions.filter(x=>x.status==='candidate_not_matched_in_projection').length,existingOrHeld:decisions.filter(x=>x.status!=='candidate_not_matched_in_projection').length,sourceWrites:0,findingWrites:0,modelCalls:0,authorityWrites:0,productionWrites:0,dispatchAllowed:false,independentAcceptance:false,trainingAllowed:false};
 }
@@ -116,4 +116,20 @@ function normalizeDoseContext(rows){
  return {contract:'cci_28d_dose_context_v1',state:'source_reviewed_derived_research_only',total,sourceRecords:sources.size,bfsContextRows:bc,scaleContextRows:sc,otherRowsHeld:total-bc-sc,bfs,scale,fullyTrainingEligibleRows:0,clinkerPhasesVerified:false,independentAcceptance:false,trainingAllowed:false,releaseAllowed:false,dispatchAllowed:false,modelCalls:0,authorityWrites:0,productionWrites:0};
 }
 
-module.exports={reconcile,normalizeDoseContext};
+
+const sourceObservations=Object.freeze({"tea-dissolution-2026":{"location":"publisher abstract and methods preview","observation":"Reported complexation order Fe(III) > Al(III) > Ca(II); hydration change principally linked to ferrite; phase and sulfate context required.","quantitativeTransfer":false},"c3a-polymorph-2024":{"location":"Sections 3.2, 4.2–4.4; Figures 3, 13","observation":"TIPA effects on cubic and orthorhombic C3A differ; synthetic phase paste at 1–3 days is not clinker mortar or 28-day cement.","quantitativeTransfer":false},"psd-fractal-2026":{"location":"publisher abstract","observation":"TEA and TIPA at 300/600 ppm compared against two reference finenesses; PSD and mineral reaction context matter.","quantitativeTransfer":false},"low-clinker-psd-patent":{"location":"Description, Claims, Family 90904721","observation":"Applicant proposes polymer structure to adjust 2–32 micrometre fraction in co-ground low-clinker compositions; not independent plant validation.","quantitativeTransfer":false}});
+const patentProof=Object.freeze([["CN102329095A",1000,66.6,61.6,"Application example 1","reported product g/t cement","vertical mill; applicant-reported site",null],["EP2582643B1",700,58.35,56.72,"Example 4 Tables 7–9","reported product g/t cement","plant grinding; commercial comparator A; 83/4/8/5 clinker/gypsum/PFA/limestone",null],["EP2582643B1",300,39.58,35.05,"Example 2 Table 4","reported product g/t cement","post-grinding addition; 71/4/25 clinker/gypsum/limestone; ASTM C109; w/c 0.52",null],["US20230212072A1",90,61.3,55.2,"Example 4 Table 1","reported TIPA ppm","reported mill trial; product concentration unresolved",null],["US20230212072A1",139,63,55.2,"Example 4 Table 1","reported component sum ppm","120 ppm TIPA + 19 ppm HCl; aqueous product mass unresolved",null],["US20240051883A1",150,45,43,"Test Example 2 Table 9 III-5","reported solid-equivalent g/t","20 kg laboratory cement; wet concentration unresolved",null],["US20240051883A1",150,44.9,43,"Test Example 2 Table 9 III-4","reported solid-equivalent g/t","20 kg laboratory cement; wet concentration unresolved",null],["US20240051883A1",200,44.9,43,"Test Example 2 Table 9 III-4","reported solid-equivalent g/t","20 kg laboratory cement; wet concentration unresolved",null],["US20240051883A1",200,45.9,43,"Test Example 2 Table 9 III-5","reported solid-equivalent g/t","20 kg laboratory cement; wet concentration unresolved",null]]);
+function reviewPatentContext(rows){
+ if(!Array.isArray(rows)||rows.length!==patentProof.length)throw Error('CCI_PATENT_COUNT_DENIED');
+ const ids=new Set(),keys=new Set();
+ const reviewed=rows.map(x=>{
+  if(!x||Object.keys(x).sort().join(',')!=='dose,measured,patent,reference,result_id'||typeof x.result_id!=='string'||!/^[a-f0-9-]{36}$/.test(x.result_id)||ids.has(x.result_id))throw Error('CCI_PATENT_ROW_DENIED');
+  ids.add(x.result_id);const k=JSON.stringify([x.patent,x.dose,x.measured,x.reference]);if(keys.has(k))throw Error('CCI_PATENT_DUPLICATE');keys.add(k);
+  const p=patentProof.find(v=>v[0]===x.patent&&v[1]===x.dose&&v[2]===x.measured&&v[3]===x.reference);
+  if(!p)throw Error('CCI_PATENT_SOURCE_MISMATCH');
+  return {resultId:x.result_id,patent:p[0],source:'https://patents.google.com/patent/'+p[0]+'/en',location:p[4],doseBasis:p[5],experimentContext:p[6],reportedDose:p[1],activeDose:null,clinkerPhases:null,applicantReported:true,trainingAllowed:false,releaseAllowed:false};
+ });
+ return {contract:'cci_patent_context_review_v1',state:'applicant_reported_source_match',matched:reviewed.length,reviewed,trainingAllowed:false,dispatchAllowed:false,independentAcceptance:false,releaseAllowed:false,modelCalls:0,authorityWrites:0,productionWrites:0};
+}
+
+module.exports={reconcile,normalizeDoseContext,reviewPatentContext};
