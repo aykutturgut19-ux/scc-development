@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
-const allowed=new Set(['inventory','syntax','tests','memory-contract','tool-plan','tool-review-evidence','tool-provider-preflight','tool-freellmapi-runtime']);
+const allowed=new Set(['inventory','syntax','tests','memory-contract','tool-plan','tool-review-evidence','tool-provider-preflight','tool-freellmapi-runtime','tool-provider-admission']);
 
 // Read-only host reconciliation for the existing provider-reconciliation profile.
 // Neither a source object nor an installed checkout is a model/authority grant.
@@ -134,10 +134,63 @@ function freeRuntime(root){
  }catch{return held('ISOLATED_RUNTIME_FAILED')}finally{fs.rmSync(tmp,{recursive:true,force:true})}
 }
 
+
+// Existing central gateway remains the only dispatch and quota authority.
+// Catalog reads never authorize inference, including when a free endpoint exists.
+const ZERO_PRICE=v=>(typeof v==='number'&&v===0)||(typeof v==='string'&&/^0(?:\.0+)?$/.test(v));
+function openRouterCandidates(rows){
+ if(!Array.isArray(rows)||rows.length>30000)throw Error('ZDR_CATALOG_SHAPE_DENIED');
+ const out=new Map();
+ for(const r of rows){
+  if(!r||typeof r.model_id!=='string'||!/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+:free$/.test(r.model_id)||typeof r.tag!=='string'||!/^[a-zA-Z0-9_.\/-]{1,120}$/.test(r.tag))continue;
+  const p=r.pricing;
+  if(!p||typeof p!=='object'||!['prompt','completion','request','image'].every(k=>Object.hasOwn(p,k)&&ZERO_PRICE(p[k]))||!Object.values(p).every(ZERO_PRICE))continue;
+  if(!Array.isArray(r.supported_parameters)||!['max_tokens','temperature'].every(k=>r.supported_parameters.includes(k)))continue;
+  const k=r.model_id+'|'+r.tag;
+  if(!out.has(k))out.set(k,{model:r.model_id,provider:r.tag,quotaBucket:'openrouter/free',providerPolicy:{only:[r.tag],max_price:{prompt:0,completion:0},data_collection:'deny',zdr:true,allow_fallbacks:false}});
+ }
+ return [...out.values()].sort((a,b)=>(a.model+'|'+a.provider).localeCompare(b.model+'|'+b.provider));
+}
+async function providerAdmission(env=process.env,fetcher=fetch){
+ const route={authority:'existing_scc_cloudflare_gateway',quotaLedger:'single-free-account-pool-v1',paths:['/v1/role-order','/v1/triage'],directFallbackAllowed:false,additionalQuotaBucketsAllowed:false};
+ const base={task:'tool-provider-admission',gateway:route,FreeLLMAPI:{state:'isolated_http_contract_observed',sourceRevision:'dd0fb71351746ed7bfcbe061a7aa7c6bdb291e1d',checksPassed:5,reportedBy:'user_host_output',operational:false,mode:'status_only_until_scoped_grant_and_shared_quota_proof'},OmniRoute:{state:'installed_identity_unverified',operational:false,mode:'status_only_until_exact_host_and_shared_quota_proof'},dispatchAllowed:false,modelCalls:0,authorityWrites:0,independentAcceptance:false};
+ const a=env.SCC_OPENROUTER_API_KEY,b=env.OPENROUTER_API_KEY;
+ const key=a||b;
+ const hold=(reason,metadataReads=0)=>({...base,OpenRouter:{state:'held',reason,metadataReads,quotaBucket:'openrouter/free',operational:false}});
+ if(a&&b&&a!==b)return hold('AMBIGUOUS_EXISTING_KEY');
+ if(typeof key!=='string'||!/^sk-or-v1-[A-Za-z0-9_-]{16,200}$/.test(key))return hold('EXISTING_OPENROUTER_KEY_NOT_AVAILABLE');
+ let metadataReads=0;
+ async function get(endpoint){
+  // Fixed vendor-origin GET only; no redirects, no prompt, no writes.
+  if(!['key','endpoints/zdr'].includes(endpoint))throw Error('ENDPOINT_DENIED');
+  metadataReads++;
+  const r=await fetcher('https://openrouter.ai/api/v1/'+endpoint,{method:'GET',redirect:'error',headers:{Authorization:'Bearer '+key,Accept:'application/json'},signal:AbortSignal.timeout(12000)});
+  if(!r.ok)throw Error('OPENROUTER_METADATA_HTTP_'+r.status);
+  const reader=r.body?.getReader();if(!reader)throw Error('METADATA_BODY_MISSING');
+  const chunks=[];let size=0;
+  try{while(true){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>8*1024*1024){await reader.cancel();throw Error('METADATA_BODY_LIMIT')}chunks.push(Buffer.from(value))}}finally{reader.releaseLock()}
+  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+ }
+ try{
+  const k=(await get('key')).data;
+  if(k?.is_free_tier!==true||k.is_management_key===true||k.is_provisioning_key===true)return hold('FREE_KEY_TIER_NOT_CONFIRMED',metadataReads);
+  if(k.expires_at!=null&&(!Number.isFinite(Date.parse(k.expires_at))||Date.parse(k.expires_at)<=Date.now()))return hold('KEY_EXPIRY_DENIED',metadataReads);
+  const rows=(await get('endpoints/zdr')).data;
+  const candidates=openRouterCandidates(rows);
+  return {...base,OpenRouter:{state:candidates.length?'metadata_candidates_only':'no_exact_zero_price_zdr_endpoint',metadataReads,freeKeyTierObserved:true,quotaRemainingVerified:false,quotaBucket:'openrouter/free',candidateCount:candidates.length,candidates:candidates.slice(0,20),catalogComplete:candidates.length<=20,operational:false,requires:['current_request_quota','provider_terms_and_privacy','central_atomic_reservation','task_scoped_grant','independent_receipt']}};
+ }catch(e){const m=String(e?.message||'');return hold(/^OPENROUTER_METADATA_HTTP_\d{3}$/.test(m)?m:'METADATA_UNAVAILABLE_OR_INVALID',metadataReads)}
+}
+function resultExitCode(r){
+ if(Array.isArray(r?.checks))return r.checks.some(x=>x?.ok!==true)?1:0;
+ if(r?.checks&&typeof r.checks==='object')return Object.values(r.checks).some(x=>x!==true)?1:0;
+ return 0;
+}
+
 function run(task,root){
  if(!allowed.has(task))throw Error('TASK_NOT_ALLOWED');
  if(task==='tool-provider-preflight')return providerPreflight(root);
  if(task==='tool-freellmapi-runtime')return freeRuntime(root);
+ if(task==='tool-provider-admission')return providerAdmission();
  if(task==='tool-review-evidence'){const g=require('../evidence-gate.cjs'),read=(p,max)=>{const st=fs.statSync(p);if(!st.isFile()||st.size>max)throw Error('REVIEW_INPUT_DENIED');return fs.readFileSync(p,'utf8')};if(!Array.isArray(root)||root.length!==5)throw Error('REVIEW_ARGUMENTS');const [ledgerRoot,sourceRoot,runFile,jobsFile,logFile]=root;return g.verifyHistoricalReview({ledgerRoot,sourceRoot,runRecord:JSON.parse(read(runFile,65536)),jobsRecord:JSON.parse(read(jobsFile,131072)),log:read(logFile,524288)});}
  if(task==='tool-plan'){const g=require('../evidence-gate.cjs');return g.plan(g.load(path.resolve(__dirname,'../manifest.json')),root);}
  if(task==='memory-contract')return {task,...require('../mcp/code-memory-pilot.cjs').selfTest()};
@@ -148,5 +201,5 @@ function run(task,root){
  const checks=(task==='tests'?tests:selected).map(file=>{const args=task==='tests'?['--test',path.join(dir,file)]:['--check',path.join(dir,file)];const p=spawnSync(process.execPath,args,{encoding:'utf8',timeout:20000,env:{PATH:process.env.PATH,HOME:process.env.HOME}});return {file,ok:p.status===0,output:(p.stderr||p.stdout||'').slice(-500)}});
  return {task,checks};
 }
-if(require.main===module){try{const r=run(process.argv[2],['tool-review-evidence','tool-provider-preflight'].includes(process.argv[2])?process.argv.slice(3):process.argv[3]);console.log(JSON.stringify(r,null,2));if(r.checks?.some(x=>!x.ok))process.exitCode=1}catch(e){console.error(e.message);process.exitCode=2}}
-module.exports={run};
+if(require.main===module){(async()=>{try{const r=await run(process.argv[2],['tool-review-evidence','tool-provider-preflight'].includes(process.argv[2])?process.argv.slice(3):process.argv[3]);console.log(JSON.stringify(r,null,2));process.exitCode=resultExitCode(r)}catch(e){console.error(e.message);process.exitCode=2}})()}
+module.exports={run,resultExitCode,openRouterCandidates,providerAdmission};
