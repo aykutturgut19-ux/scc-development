@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
-const allowed=new Set(['inventory','syntax','tests','memory-contract','tool-plan','tool-review-evidence','tool-provider-preflight','tool-freellmapi-runtime','tool-provider-admission']);
+const allowed=new Set(['inventory','syntax','tests','memory-contract','tool-plan','tool-review-evidence','tool-provider-preflight','tool-freellmapi-runtime','tool-provider-admission','tool-central-provider-metadata']);
 
 // Read-only host reconciliation for the existing provider-reconciliation profile.
 // Neither a source object nor an installed checkout is a model/authority grant.
@@ -180,6 +180,34 @@ async function providerAdmission(env=process.env,fetcher=fetch){
   return {...base,OpenRouter:{state:candidates.length?'metadata_candidates_only':'no_exact_zero_price_zdr_endpoint',metadataReads,freeKeyTierObserved:true,quotaRemainingVerified:false,quotaBucket:'openrouter/free',candidateCount:candidates.length,candidates:candidates.slice(0,20),catalogComplete:candidates.length<=20,operational:false,requires:['current_request_quota','provider_terms_and_privacy','central_atomic_reservation','task_scoped_grant','independent_receipt']}};
  }catch(e){const m=String(e?.message||'');return hold(/^OPENROUTER_METADATA_HTTP_\d{3}$/.test(m)?m:'METADATA_UNAVAILABLE_OR_INVALID',metadataReads)}
 }
+
+// The Actions adapter supplies only one key per provider, to avoid counting
+// development and central credentials as separate capacity.
+async function centralProviderMetadata(env=process.env,fetcher=fetch){
+ const held=reason=>({task:'tool-central-provider-metadata',state:'held',reason,metadataReads:0,dispatchAllowed:false,modelCalls:0,authorityWrites:0,independentAcceptance:false});
+ const until=env.SCC_WIDE_BUDGET_VALID_UNTIL, today=new Date().toISOString().slice(0,10);
+ if(env.SCC_ACTIONS_HARD_STOP_CONFIRMED!=='true'||env.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED!=='true'||typeof until!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(until)||!Number.isFinite(Date.parse(until+'T00:00:00Z'))||new Date(until+'T00:00:00Z').toISOString().slice(0,10)!==until||until<today)return held('CURRENT_BUDGET_EVIDENCE_REQUIRED');
+ const open=await providerAdmission({SCC_OPENROUTER_API_KEY:env.SCC_OPENROUTER_API_KEY},fetcher);
+ const groqKey=env.SCC_GROQ_API_KEY;
+ let groq={state:'held',reason:'GROQ_FREE_ACCOUNT_OR_KEY_UNVERIFIED',quotaBucket:'groq',metadataReads:0,operational:false};
+ if(env.SCC_DEV_GROQ_FREE_CONFIRMED==='true'&&typeof groqKey==='string'&&/^gsk_[A-Za-z0-9_-]{16,200}$/.test(groqKey)){
+  groq={...groq,metadataReads:1,reason:'GROQ_METADATA_UNAVAILABLE'};
+  try{
+   const r=await fetcher('https://api.groq.com/openai/v1/models',{method:'GET',redirect:'error',headers:{Authorization:'Bearer '+groqKey,Accept:'application/json'},signal:AbortSignal.timeout(12000)});
+   if(!r.ok){groq.reason='GROQ_METADATA_HTTP_'+r.status}
+   else{
+    const reader=r.body.getReader(),chunks=[];let size=0;
+    try{while(true){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>1048576){await reader.cancel();throw Error('LIMIT')}chunks.push(Buffer.from(value))}}finally{reader.releaseLock()}
+    const rows=JSON.parse(Buffer.concat(chunks).toString('utf8')).data;
+    if(!Array.isArray(rows)||rows.length>5000)throw Error('SHAPE');
+    const candidates=['openai/gpt-oss-120b','openai/gpt-oss-20b','llama-3.1-8b-instant'].filter(id=>rows.some(x=>x?.id===id&&x.active!==false));
+    groq={state:candidates.length?'metadata_candidates_only':'no_allowed_catalog_model',quotaBucket:'groq',metadataReads:1,candidates,quotaRemainingVerified:false,freeTierVerified:false,privacyVerified:false,operational:false};
+   }
+  }catch{}
+ }
+ return {...open,task:'tool-central-provider-metadata',state:'metadata_only',Groq:groq,metadataReads:open.OpenRouter.metadataReads+groq.metadataReads,dispatchAllowed:false,modelCalls:0,authorityWrites:0,independentAcceptance:false};
+}
+
 function resultExitCode(r){
  if(Array.isArray(r?.checks))return r.checks.some(x=>x?.ok!==true)?1:0;
  if(r?.checks&&typeof r.checks==='object')return Object.values(r.checks).some(x=>x!==true)?1:0;
@@ -191,6 +219,7 @@ function run(task,root){
  if(task==='tool-provider-preflight')return providerPreflight(root);
  if(task==='tool-freellmapi-runtime')return freeRuntime(root);
  if(task==='tool-provider-admission')return providerAdmission();
+ if(task==='tool-central-provider-metadata')return centralProviderMetadata();
  if(task==='tool-review-evidence'){const g=require('../evidence-gate.cjs'),read=(p,max)=>{const st=fs.statSync(p);if(!st.isFile()||st.size>max)throw Error('REVIEW_INPUT_DENIED');return fs.readFileSync(p,'utf8')};if(!Array.isArray(root)||root.length!==5)throw Error('REVIEW_ARGUMENTS');const [ledgerRoot,sourceRoot,runFile,jobsFile,logFile]=root;return g.verifyHistoricalReview({ledgerRoot,sourceRoot,runRecord:JSON.parse(read(runFile,65536)),jobsRecord:JSON.parse(read(jobsFile,131072)),log:read(logFile,524288)});}
  if(task==='tool-plan'){const g=require('../evidence-gate.cjs');return g.plan(g.load(path.resolve(__dirname,'../manifest.json')),root);}
  if(task==='memory-contract')return {task,...require('../mcp/code-memory-pilot.cjs').selfTest()};
@@ -202,4 +231,4 @@ function run(task,root){
  return {task,checks};
 }
 if(require.main===module){(async()=>{try{const r=await run(process.argv[2],['tool-review-evidence','tool-provider-preflight'].includes(process.argv[2])?process.argv.slice(3):process.argv[3]);console.log(JSON.stringify(r,null,2));process.exitCode=resultExitCode(r)}catch(e){console.error(e.message);process.exitCode=2}})()}
-module.exports={run,resultExitCode,openRouterCandidates,providerAdmission};
+module.exports={run,resultExitCode,openRouterCandidates,providerAdmission,centralProviderMetadata};
