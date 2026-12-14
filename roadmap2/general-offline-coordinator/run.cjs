@@ -144,3 +144,5 @@ if(focused){
 }
 const next=discover(read(),findings,Date.now());a.equal(next.created,0);a.equal(next.next.priority,95);a.notEqual(next.next.id,p.task.id);a.throws(()=>finish(read(),p.lease,body,Date.now()),/STALE_LEASE/);for(const id of Object.keys(initial.tasks))a.deepEqual(end.tasks[id],initial.tasks[id]);console.log('GENERAL_OFFLINE_RESULT '+JSON.stringify({findings,completed:end.tasks[p.task.id],next:next.next.id,oldTasksPreserved:Object.keys(initial.tasks).length,atomicLocalLedger:true,duplicateSuppressed:true,signatureVerified:true,remotePush:false,modelCalls:0,productionWrites:0}));
 }finally{fs.rmSync(dir,{recursive:true,force:true})}})().catch(e=>{console.error(e.stack||e.message);process.exitCode=1});
+
+// Existing task-scoped, read-only provider readiness activation; no model dispatch.
