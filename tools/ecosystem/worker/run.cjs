@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
-const allowed=new Set(['inventory','syntax','tests','memory-contract','tool-plan','tool-review-evidence','tool-provider-preflight','tool-freellmapi-runtime','tool-provider-admission','tool-central-provider-metadata','tool-omniroute-identity','tool-chemical-evidence','tool-chemical-reference','tool-chemical-research']);
+const allowed=new Set(['inventory','syntax','tests','memory-contract','tool-plan','tool-review-evidence','tool-provider-preflight','tool-freellmapi-runtime','tool-provider-admission','tool-central-provider-metadata','tool-omniroute-identity','tool-chemical-evidence','tool-chemical-reference','tool-chemical-research','tool-chemical-training-readiness']);
 
 // Read-only host reconciliation for the existing provider-reconciliation profile.
 // Neither a source object nor an installed checkout is a model/authority grant.
@@ -268,6 +268,16 @@ function run(task,root){
    return {...e,task:'tool-review-evidence',role:'AI Auditor',state:e.reviewDisposition,dispatchAllowed:false,operational:false,requiresIndependentReviewer:true};
   }
   return require('../evidence-gate.cjs').verifyHistoricalReview(input);
+ }
+ if(task==='tool-chemical-training-readiness'){
+  if(typeof root!=='string'||!path.isAbsolute(root))throw Error('CCI_NUMERIC_PATH_REQUIRED');
+  const fd=fs.openSync(root,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);
+  let input;try{const st=fs.fstatSync(fd);if(!st.isFile()||st.size>16384)throw Error('CCI_NUMERIC_FILE_DENIED');input=fs.readFileSync(fd)}finally{fs.closeSync(fd)}
+  const py=spawnSync('python3',['-I',path.join(__dirname,'chemical-training-readiness.py')],{input,encoding:'utf8',timeout:45000,maxBuffer:65536,env:{PATH:process.env.PATH||'/usr/bin:/bin',LANG:'C',OPENBLAS_NUM_THREADS:'1',OMP_NUM_THREADS:'1',MKL_NUM_THREADS:'1'}});
+  if(py.error||py.status!==0)throw Error('CCI_NUMERIC_DEPENDENCIES_OR_INPUT_DENIED');
+  const x=JSON.parse(py.stdout);
+  if(x.contract!=='cci_numeric_readiness_v1'||x.fitCalls!==0||x.modelCalls!==0||x.authorityWrites!==0||x.productionWrites!==0||x.trainingAllowed!==false||x.dispatchAllowed!==false||x.independentAcceptance!==false||x.releaseAllowed!==false)throw Error('CCI_NUMERIC_BOUNDARY_DENIED');
+  return {...x,task,role:'Chemical Intelligence analyst',provenance:'supplied_snapshot_not_live_session_attestation'};
  }
  if(task==='tool-chemical-research'){
   if(typeof root!=='string'||!path.isAbsolute(root))throw Error('CCI_RESEARCH_PATH_REQUIRED');
