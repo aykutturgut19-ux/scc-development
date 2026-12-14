@@ -137,6 +137,34 @@ function projectIndependentClosure({ledgerRoot,historicalLedgerRoot,sourceRoot,r
  return {ledger:n,expectedParent:c.scope.ledgerRevision,expectedLedgerBlob:c.scope.ledgerBlob,receipt:t.closureReceipt,state:'closure_candidate',taskClosed:false,authorityWrites:0,requiresCentralCAS:true,requiresTrustedReviewerGrant:true};
 }
 
+
+// The workflow must hold a fresh task-specific OIDC token, not a static
+// provider key. This is the existing bridge, not a new provider endpoint.
+async function readTaskProviderReadiness(ledgerRoot,sourceRoot,env=process.env,fetcher=fetch){
+ const held=reason=>({state:'held',reason,modelCalls:0,authorityWrites:0,dispatchAllowed:false,taskClosed:false});
+ const date=env.SCC_WIDE_BUDGET_VALID_UNTIL;
+ if(env.SCC_TASK_READINESS_ENABLED!=='true'||env.SCC_ACTIONS_HARD_STOP_CONFIRMED!=='true'||env.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED!=='true'||!(/^\d{4}-\d{2}-\d{2}$/.test(date||''))||!Number.isFinite(Date.parse(date+'T00:00:00Z'))||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date||date<new Date().toISOString().slice(0,10))return held('CURRENT_READINESS_APPROVAL_REQUIRED');
+ if(env.GITHUB_ACTIONS!=='true'||env.GITHUB_REPOSITORY!==taskOidcRepo||env.GITHUB_REF!==taskOidcRef||env.GITHUB_EVENT_NAME!=='push'||env.GITHUB_RUN_ATTEMPT!=='1')return held('WORKLOAD_SCOPE_DENIED');
+ try{
+  const scope=taskReadinessScope(ledgerRoot,sourceRoot,env.GITHUB_RUN_ID);
+  if(scope.workflowRevision!==env.GITHUB_SHA)return held('WORKFLOW_REVISION_DENIED');
+  const url=new URL(env.ACTIONS_ID_TOKEN_REQUEST_URL);
+  if(url.protocol!=='https:'||!url.hostname.endsWith('.actions.githubusercontent.com')||url.username||url.password||url.hash||typeof env.ACTIONS_ID_TOKEN_REQUEST_TOKEN!=='string'||!env.ACTIONS_ID_TOKEN_REQUEST_TOKEN)return held('OIDC_ISSUE_DENIED');
+  url.searchParams.set('audience',taskReadinessAudience(scope));
+  const response=await fetcher(url,{headers:{Authorization:'Bearer '+env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error',signal:AbortSignal.timeout(8000)});
+  if(!response.ok)return held('OIDC_ISSUE_DENIED');
+  const token=(await response.json()).value;
+  if(typeof token!=='string'||token.length>8192||token.split('.').length!==3)return held('OIDC_ISSUE_DENIED');
+  const r=await fetcher('https://scc-private-gateway-bridge-test.private-model-c1c3023b04598b4f.workers.dev/v1/task/provider-readiness',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(scope),redirect:'error',signal:AbortSignal.timeout(10000)});
+  if(!r.ok)return held('GATEWAY_READINESS_HTTP_'+r.status);
+  const raw=await r.text();if(raw.length>32768)return held('READINESS_RESPONSE_DENIED');
+  const x=JSON.parse(raw),view=x.readiness;
+  if(x.scopeDigest!==digest(scope)||digest(x.scope)!==digest(scope)||x.dispatchAllowed!==false||x.modelCalls!==0||x.authorityWrites!==0||x.taskClosed!==false||view?.authority!=='single-free-account-pool-v1'||view.state!=='metadata_only'||view.dispatchAllowed!==false||view.modelCalls!==0||view.authorityWrites!==0||!Array.isArray(view.providers)||view.providers.map(v=>v.id).sort().join(',')!=='cloudflare/ai,groq,openrouter/free'||!view.providers.every(v=>v.providerQuotaVerified===false&&v.taskGrantVerified===false&&v.operational===false))return held('READINESS_RESPONSE_DENIED');
+  // Only a sanitized projection, never an OIDC token or provider credential.
+  return {state:'task_bound_readiness_observed',scopeDigest:x.scopeDigest,taskId:scope.taskId,providers:view.providers.map(v=>({id:v.id,configured:v.configured===true,localQuotaWindowAvailable:v.localQuotaWindowAvailable===true,providerQuotaVerified:false,taskGrantVerified:false,operational:false})),dispatchAllowed:false,modelCalls:0,authorityWrites:0,taskClosed:false};
+ }catch{return held('TASK_READINESS_UNAVAILABLE')}
+}
+
 function scheduleDecision(l,findings,now){
  policy(l);if(!Array.isArray(findings)||findings.length>m.registry.length)throw Error('FINDINGS_DENIED');
  const seen=new Set(),eligible=[],known=[],review=[];
@@ -191,4 +219,4 @@ function acceptExistingReview({ledgerRoot,sourceRoot,runRecord,jobsRecord,log}){
  const receipt={taskId:t.id,fingerprint:t.fingerprint,ledgerRevision:p.ledgerCommit,reviewRevision:p.reviewRevision,sourceRevision,sourceBlob:p.sourceBlob,reviewRun:p.runId,reviewJob:p.jobId,priorProofDigest:proofDigest,reviewStage:'verified',state:t.state,taskClosed:false,authorityWrites:0,modelCalls:0,productionWrites:0,releaseApproved:false};
  return {...receipt,digest:digest(receipt)};
 }
-module.exports={scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,taskReviewAudience,verifyTaskReviewIdentity,taskReadinessScope,taskReadinessAudience,prepareReviewClosure,projectIndependentClosure};
+module.exports={scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,taskReviewAudience,verifyTaskReviewIdentity,taskReadinessScope,taskReadinessAudience,prepareReviewClosure,projectIndependentClosure,readTaskProviderReadiness};

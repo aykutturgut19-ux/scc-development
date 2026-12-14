@@ -3,6 +3,25 @@ const a=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'
 if(process.argv[2]==='--accept-existing-review'){try{if(process.argv.length!==8)throw Error('REVIEW_ARGUMENTS');const [ledgerRoot,sourceRoot,runFile,jobsFile,logFile]=process.argv.slice(3);const readBounded=(p,max)=>{const st=fs.statSync(p);if(!st.isFile()||st.size>max)throw Error('REVIEW_INPUT_DENIED');return fs.readFileSync(p,'utf8')};const receipt=require('./core.cjs').acceptExistingReview({ledgerRoot,sourceRoot,runRecord:JSON.parse(readBounded(runFile,65536)),jobsRecord:JSON.parse(readBounded(jobsFile,131072)),log:readBounded(logFile,524288)});console.log('SCC_REVIEW_RECEIPT_ACCEPTED '+JSON.stringify(receipt));}catch(e){console.error('REVIEW_RECEIPT_HELD '+e.message);process.exitCode=1}return;}
 if(process.argv[2]==='--schedule-plan'){try{if(process.argv.length!==5)throw Error('SCHEDULE_ARGUMENTS');const result=require('./core.cjs').schedulePlan(path.resolve(process.argv[3]),path.resolve(process.argv[4]),Date.now());console.log('MR3_SCHEDULE_PLAN '+JSON.stringify(result));}catch(e){console.error(e.message);process.exitCode=1}return;}
 
+if(process.argv[2]==='--task-readiness-scope'||process.argv[2]==='--task-provider-readiness'||process.argv[2]==='--prepare-review-closure'){
+ (async()=>{
+  const c=require('./core.cjs'),cmd=process.argv[2],args=process.argv.slice(3);
+  if(cmd==='--task-readiness-scope'){
+   if(args.length!==3)throw Error('READINESS_ARGUMENTS');
+   const scope=c.taskReadinessScope(args[0],args[1],args[2]);console.log('SCC_TASK_READINESS_SCOPE '+JSON.stringify({scope,scopeDigest:c.digest(scope),audience:c.taskReadinessAudience(scope),dispatchAllowed:false,modelCalls:0,authorityWrites:0}));return;
+  }
+  if(cmd==='--task-provider-readiness'){
+   if(args.length!==2)throw Error('READINESS_ARGUMENTS');
+   const out=await c.readTaskProviderReadiness(...args);console.log('SCC_TASK_PROVIDER_READINESS '+JSON.stringify(out));if(out.state==='held')process.exitCode=1;return;
+  }
+  if(args.length!==6)throw Error('CLOSURE_ARGUMENTS');
+  const [ledgerRoot,historicalLedgerRoot,sourceRoot,runFile,jobsFile,logFile]=args;
+  const read=(p,max)=>{const st=fs.statSync(p);if(!st.isFile()||st.size>max)throw Error('CLOSURE_INPUT_DENIED');return fs.readFileSync(p,'utf8')};
+  const out=c.prepareReviewClosure({ledgerRoot,historicalLedgerRoot,sourceRoot,runRecord:JSON.parse(read(runFile,65536)),jobsRecord:JSON.parse(read(jobsFile,131072)),log:read(logFile,524288)});
+  console.log('SCC_TASK_CLOSURE_PREPARED '+JSON.stringify(out));
+ })().catch(e=>{console.error(String(e.message).slice(0,120));process.exitCode=1});return;
+}
+
 if(process.argv[2]==='--oidc-review-admission'){
  (async()=>{
   const [ledgerRoot,ledgerRevision,workflowRevision,runId]=process.argv.slice(3);
