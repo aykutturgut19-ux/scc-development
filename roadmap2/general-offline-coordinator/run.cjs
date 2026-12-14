@@ -23,6 +23,21 @@ if(process.argv[2]==='--task-readiness-scope'||process.argv[2]==='--task-provide
 }
 
 
+
+if(process.argv[2]==='--issue-closure-reviewer-identity'){
+ (async()=>{
+  if(process.argv.length!==5)throw Error('CLOSURE_REVIEWER_ARGUMENTS');
+  const [approvalFile,tokenFile]=process.argv.slice(3);
+  const fd=fs.openSync(approvalFile,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);
+  let approval;
+  try{const st=fs.fstatSync(fd);if(!st.isFile()||st.size>8192||(st.mode&0o077)!==0)throw Error('CLOSURE_INPUT_DENIED');approval=JSON.parse(fs.readFileSync(fd,'utf8'))}finally{fs.closeSync(fd)}
+  const out=await require('./core.cjs').issueClosureReviewerIdentity(approval);
+  // Private handoff file only; never stdout, workflow artifacts or summaries.
+  fs.writeFileSync(tokenFile,out.token,{mode:0o600,flag:'wx'});
+  console.log('SCC_CLOSURE_REVIEWER_IDENTITY '+JSON.stringify(out.receipt));
+ })().catch(e=>{console.error('SCC_CLOSURE_REVIEWER_HELD '+(/^[A-Z_]+$/.test(e.message)?e.message:'REVIEWER_DENIED'));process.exitCode=1});return;
+}
+
 if(process.argv[2]==='--commit-independent-closure'){
  (async()=>{
   if(process.argv.length!==11)throw Error('CLOSURE_COMMIT_ARGUMENTS');
