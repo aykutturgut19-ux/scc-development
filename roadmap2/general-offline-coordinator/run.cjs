@@ -22,6 +22,17 @@ if(process.argv[2]==='--task-readiness-scope'||process.argv[2]==='--task-provide
  })().catch(e=>{console.error(String(e.message).slice(0,120));process.exitCode=1});return;
 }
 
+
+if(process.argv[2]==='--commit-independent-closure'){
+ (async()=>{
+  if(process.argv.length!==11)throw Error('CLOSURE_COMMIT_ARGUMENTS');
+  const [ledgerRoot,historicalLedgerRoot,sourceRoot,runFile,jobsFile,logFile,approvalFile,tokenFile]=process.argv.slice(3);
+  const read=(p,max,priv=false)=>{const fd=fs.openSync(p,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);try{const st=fs.fstatSync(fd);if(!st.isFile()||st.size>max||(priv&&(st.mode&0o077)!==0))throw Error('CLOSURE_INPUT_DENIED');return fs.readFileSync(fd,'utf8')}finally{fs.closeSync(fd)}};
+  const result=await require('./core.cjs').commitIndependentClosure({ledgerRoot,historicalLedgerRoot,sourceRoot,runRecord:JSON.parse(read(runFile,65536)),jobsRecord:JSON.parse(read(jobsFile,131072)),log:read(logFile,524288),approval:JSON.parse(read(approvalFile,8192,true)),reviewerToken:read(tokenFile,16384,true).trim()});
+  console.log('SCC_CENTRAL_CLOSURE_RESULT '+JSON.stringify(result));if(!result.taskClosed)process.exitCode=1;
+ })().catch(e=>{console.error('SCC_CENTRAL_CLOSURE_HELD '+(/^[A-Z_]+$/.test(e.message)?e.message:'CLOSURE_DENIED'));process.exitCode=1});return;
+}
+
 if(process.argv[2]==='--oidc-review-admission'){
  (async()=>{
   const [ledgerRoot,ledgerRevision,workflowRevision,runId]=process.argv.slice(3);
