@@ -567,4 +567,37 @@ async function executeCloudflareTaskReview(ledgerRoot,sourceRoot,env=process.env
  return {state:v.state,taskId:v.taskId,grantId:v.grantId,scopeDigest:v.scopeDigest,runId:v.runId,provider:v.provider,model:v.model,finding:v.finding,modelCalls:1,authorityWrites:0,taskClosed:false,independentAcceptance:false};
 }
 
-module.exports={executeCloudflareTaskReview,prepareCloudflareTaskReview,scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,taskReviewAudience,verifyTaskReviewIdentity,taskReadinessScope,taskReadinessAudience,prepareReviewClosure,projectIndependentClosure,commitIndependentClosure,issueClosureReviewerIdentity,sealClosureReviewerHandoff,openClosureReviewerHandoff,awaitIndependentReviewerHandoff,readTaskProviderReadiness};
+
+// A model transport success is not a review decision or independent approval.
+// Ambiguous/contradictory enum pairs never authorize task closure.
+function classifyCloudflareReviewFinding(finding){
+ if(!finding||Array.isArray(finding)||Object.keys(finding).sort().join(',')!=='decision,reason'||!['pass','concern','inconclusive'].includes(finding.decision)||!['calendar_roundtrip_and_expiry','calendar_validation_gap','expiry_comparison_gap','uncertain'].includes(finding.reason))throw Error('MODEL_REVIEW_FINDING_INVALID');
+ const compatible=(finding.decision==='pass'&&finding.reason==='calendar_roundtrip_and_expiry')||(finding.decision==='concern'&&['calendar_validation_gap','expiry_comparison_gap'].includes(finding.reason))||(finding.decision==='inconclusive'&&finding.reason==='uncertain');
+ return {consistent:compatible,disposition:compatible?'independent_review_required':'hold_decision_reason_conflict',independentAcceptance:false,closureAllowed:false};
+}
+
+// Read the actual immutable historical model receipt without replaying its grant.
+// Reuse the existing pinned task and source checks at the receipt timestamp, not
+// at a fabricated current authorization time. No provider/central write path.
+function inspectExistingCloudflareTaskReview({ledgerRoot,sourceRoot,runRecord,jobsRecord,log}){
+ const deny=ok=>{if(!ok)throw Error('HISTORICAL_MODEL_RECEIPT_DENIED')};
+ const rev='7565fb5db23401d4e8808172f21dde4420fb0539',runId=49399813677,jobId=152046236476;
+ const run=runRecord;
+ deny(run?.id===runId&&run.repository?.full_name===taskOidcRepo&&run.head_repository?.full_name===taskOidcRepo&&run.head_branch===taskOidcRef.slice('refs/heads/'.length)&&run.head_sha===rev&&run.workflow_id===434811228&&run.path==='.github/workflows/issue59-general-offline.yml'&&run.event==='push'&&run.run_attempt===1&&run.status==='completed'&&run.conclusion==='success');
+ const jobs=jobsRecord?.jobs;
+ deny(Array.isArray(jobs)&&jobs.filter(j=>j.id===jobId).length===1);
+ const job=jobs.find(j=>j.id===jobId);
+ deny(job.run_id===runId&&job.name==='task-model-review'&&job.status==='completed'&&job.conclusion==='success'&&['Verify exact current task and existing repair','Execute one owner-granted model review through private gateway','Preserve central ledger after review'].every(n=>job.steps?.filter(s=>s.name===n&&s.status==='completed'&&s.conclusion==='success').length===1));
+ deny(typeof log==='string'&&log.length<=524288);
+ const rows=log.split(/\r?\n/).filter(s=>/^\d{4}-\d\d-\d\dT\S+ SCC_TASK_MODEL_REVIEW_RECEIPT \{/.test(s));
+ deny(rows.length===1);
+ const at=Date.parse(rows[0].split(' ')[0]);
+ const prepared=prepareCloudflareTaskReview({ledgerRoot,sourceRoot,now:at}),scope=prepared.scope;
+ const v=JSON.parse(rows[0].slice(rows[0].indexOf('SCC_TASK_MODEL_REVIEW_RECEIPT ')+'SCC_TASK_MODEL_REVIEW_RECEIPT '.length));
+ deny(v&&Object.keys(v).sort().join(',')==='authorityWrites,finding,grantId,independentAcceptance,model,modelCalls,provider,runId,scopeDigest,state,taskClosed,taskId'&&v.state==='model_review_candidate'&&v.taskId===scope.taskId&&v.runId===String(runId)&&v.grantId===prepared.scopeDigest&&v.scopeDigest===prepared.scopeDigest&&v.model===scope.model&&v.provider===scope.provider&&v.modelCalls===1&&v.authorityWrites===0&&v.taskClosed===false&&v.independentAcceptance===false);
+ const disposition=classifyCloudflareReviewFinding(v.finding);
+ const evidence={contract:'existing_cloudflare_model_review_evidence_v1',taskId:scope.taskId,taskDigest:scope.taskDigest,ledgerRevision:scope.ledgerRevision,ledgerBlob:scope.ledgerBlob,sourceRevision:scope.sourceRevision,sourceBlob:scope.sourceBlob,executionRevision:rev,executionRunId:String(runId),executionJobId:String(jobId),originalScopeDigest:prepared.scopeDigest,originalReceiptDigest:digest(v),finding:v.finding,originalModelCalls:1,modelCalls:0,authorityWrites:0,taskClosed:false,independentAcceptance:false,reviewDisposition:disposition.disposition,closureAllowed:false};
+ return {...evidence,evidenceDigest:digest(evidence)};
+}
+
+module.exports={inspectExistingCloudflareTaskReview,classifyCloudflareReviewFinding,executeCloudflareTaskReview,prepareCloudflareTaskReview,scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,taskReviewAudience,verifyTaskReviewIdentity,taskReadinessScope,taskReadinessAudience,prepareReviewClosure,projectIndependentClosure,commitIndependentClosure,issueClosureReviewerIdentity,sealClosureReviewerHandoff,openClosureReviewerHandoff,awaitIndependentReviewerHandoff,readTaskProviderReadiness};

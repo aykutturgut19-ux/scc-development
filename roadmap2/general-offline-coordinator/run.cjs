@@ -1,5 +1,14 @@
 'use strict';
 const a=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),{execFileSync,execFile}=require('node:child_process'),{promisify}=require('node:util'),m=require('./manifest.json'),{scan,discover,claim,finish,finishReviewed,digest}=require('./core.cjs');
+if(process.argv[2]==='--inspect-existing-cloudflare-review'){
+ try{
+  if(process.argv.length!==8)throw Error('MODEL_REVIEW_ARGUMENTS');
+  const [ledgerRoot,sourceRoot,runFile,jobsFile,logFile]=process.argv.slice(3);
+  const read=(p,max)=>{const st=fs.statSync(p);if(!st.isFile()||st.size>max)throw Error('MODEL_REVIEW_INPUT_DENIED');return fs.readFileSync(p,'utf8')};
+  const out=require('./core.cjs').inspectExistingCloudflareTaskReview({ledgerRoot,sourceRoot,runRecord:JSON.parse(read(runFile,65536)),jobsRecord:JSON.parse(read(jobsFile,262144)),log:read(logFile,524288)});
+  console.log('SCC_HISTORICAL_MODEL_REVIEW_EVIDENCE '+JSON.stringify(out));
+ }catch(e){console.error('SCC_HISTORICAL_MODEL_REVIEW_HELD '+(/^[A-Z_]+$/.test(e.message)?e.message:'EVIDENCE_DENIED'));process.exitCode=1}return;
+}
 if(process.argv[2]==='--execute-cloudflare-task-review'){
  (async()=>{
   if(process.argv.length!==5)throw Error('TASK_MODEL_REVIEW_ARGUMENTS');
