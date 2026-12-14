@@ -800,12 +800,12 @@ jobs:
 
   independent-closure-reviewer:
     if: >-
-      github.repository == 'aykutturgut19-ux/scc-development' && github.ref == 'refs/heads/development/issue59-worker-integration-20261129' && github.event_name == 'push' && github.run_attempt == 1 && vars.SCC_CLOSURE_REVIEWER_ENABLED == 'true' && vars.SCC_CLOSURE_REVIEWER_ENVIRONMENT_CONFIRMED == 'true' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true' && github.event.head_commit.message == 'scc: admit independent closure reviewer'
+      github.repository == 'aykutturgut19-ux/scc-development' && github.ref == 'refs/heads/development/issue59-worker-integration-20261129' && github.event_name == 'push' && github.run_attempt == 1 && vars.SCC_CLOSURE_REVIEWER_ENABLED == 'true' && vars.SCC_CLOSURE_INDEPENDENT_REVIEWER_CONFIRMED == 'true' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true' && github.event.head_commit.message == 'scc: admit independent closure reviewer'
     runs-on: ubuntu-22.04
     timeout-minutes: 3
-    environment: scc-independent-closure-review
     permissions:
       contents: read
+      issues: read
       id-token: write
     steps:
       - name: Require current budget and exact live task ledger
@@ -819,24 +819,21 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Admit externally signed approval and encrypt reviewer identity
+      - name: Admit independently signed run-bound grant and encrypt reviewer identity
         env:
+          GH_TOKEN: ${{ github.token }}
           SCC_CLOSURE_REVIEWER_ENABLED: 'true'
           SCC_CLOSURE_AUTHORITY_WRITE_ENABLED: 'false'
           SCC_ACTIONS_HARD_STOP_CONFIRMED: ${{ vars.SCC_ACTIONS_HARD_STOP_CONFIRMED }}
-          SCC_CLOSURE_REVIEWER_GRANT_JSON: ${{ secrets.SCC_CLOSURE_REVIEWER_GRANT_JSON }}
           SCC_CLOSURE_REVIEWER_CHALLENGE_KEY_HEX: ${{ secrets.SCC_CLOSURE_REVIEWER_CHALLENGE_KEY_HEX }}
-          SCC_CLOSURE_APPROVAL_JSON: ${{ secrets.SCC_CLOSURE_APPROVAL_JSON }}
+          SCC_CLOSURE_INDEPENDENT_REVIEWER_PUBLIC_KEY_PEM: ${{ vars.SCC_CLOSURE_INDEPENDENT_REVIEWER_PUBLIC_KEY_PEM }}
+          SCC_CLOSURE_INDEPENDENT_REVIEWER_KEY_SHA256: ${{ vars.SCC_CLOSURE_INDEPENDENT_REVIEWER_KEY_SHA256 }}
           SCC_CLOSURE_HANDOFF_WRITER_PUBLIC_KEY_PEM: ${{ vars.SCC_CLOSURE_HANDOFF_WRITER_PUBLIC_KEY_PEM }}
           SCC_CLOSURE_HANDOFF_WRITER_KEY_SHA256: ${{ vars.SCC_CLOSURE_HANDOFF_WRITER_KEY_SHA256 }}
         run: |
           set -euo pipefail
           umask 077
-          d="$(mktemp -d)"
-          trap 'rm -rf "$d"' EXIT
-          printf '%s' "$SCC_CLOSURE_APPROVAL_JSON" > "$d/approval.json"
-          unset SCC_CLOSURE_APPROVAL_JSON
-          node roadmap2/general-offline-coordinator/run.cjs --seal-closure-reviewer-handoff "$d/approval.json" "$RUNNER_TEMP/scc-closure-handoff.json"
+          node roadmap2/general-offline-coordinator/run.cjs --await-closure-reviewer-handoff "$RUNNER_TEMP/scc-closure-handoff.json"
       - name: Transfer ciphertext only to existing trusted writer
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

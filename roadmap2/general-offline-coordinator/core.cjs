@@ -78,10 +78,11 @@ async function verifyBoundTaskIdentity(token,scope,audience,workflowRevision,run
  deny(h.alg==='RS256'&&typeof h.kid==='string'&&h.kid.length<=128&&!h.jku&&!h.x5u&&!h.crit);
  deny(p.iss===taskOidcIssuer,'issuer');deny(p.aud===audience,'audience');deny(p.repository===taskOidcRepo,'repository');deny(p.repository_id==='1461712800','repository_id');deny(p.repository_owner_id==='357939051','owner_id');deny(p.repository_visibility==='private','visibility');
  deny(p.ref===taskOidcRef,'ref');
- const closure=scope.action==='independent_observation_closure_review_only';
  const subject='repo:aykutturgut19-ux@357939051/scc-development@1461712800:';
- if(closure){deny(p.environment==='scc-independent-closure-review','reviewer_environment');deny(p.sub===subject+'environment:scc-independent-closure-review','subject');}
- else deny(p.sub===subject+'ref:'+taskOidcRef,'subject');deny(p.event_name==='push','event');deny(p.workflow_ref===taskOidcWorkflow,'workflow_ref');deny(p.workflow_sha===workflowRevision,'workflow_sha');deny(p.sha===workflowRevision,'sha');
+ deny(p.sub===subject+'ref:'+taskOidcRef,'subject');
+ // Private GitHub Free repositories do not supply a protected review environment.
+ // OIDC proves workload identity only; independent approval is verified separately.
+ if(scope.action==='independent_observation_closure_review_only')deny(p.environment===undefined,'reviewer_environment_not_allowed');deny(p.event_name==='push','event');deny(p.workflow_ref===taskOidcWorkflow,'workflow_ref');deny(p.workflow_sha===workflowRevision,'workflow_sha');deny(p.sha===workflowRevision,'sha');
  deny(p.run_id===runId,'run_id');deny(p.run_attempt==='1','run_attempt');deny(p.runner_environment==='github-hosted','runner_environment');
  deny([p.exp,p.nbf,p.iat].every(Number.isSafeInteger)&&p.exp>now&&p.nbf<=now+15&&p.iat<=now+15&&p.exp>p.iat&&p.exp-p.iat<=600&&now-p.iat<=600,'time');
  const resp=await fetch(taskOidcIssuer+'/.well-known/jwks',{redirect:'error',signal:AbortSignal.timeout(5000)});
@@ -126,12 +127,12 @@ function prepareReviewClosure({ledgerRoot,historicalLedgerRoot,sourceRoot,runRec
 }
 // Invoked only by the existing trusted coordinator using its separately held
 // reviewer challenge. It projects one transition; does not persist or push it.
-async function projectIndependentClosure({ledgerRoot,historicalLedgerRoot,sourceRoot,runRecord,jobsRecord,log,approval,reviewChallenge,reviewerToken,reviewerRunId,reviewerWorkflowRevision,now}){
+async function projectIndependentClosure({ledgerRoot,historicalLedgerRoot,sourceRoot,runRecord,jobsRecord,log,approval,reviewChallenge,reviewerToken,reviewerRunId,reviewerWorkflowRevision,reviewerGrant,now}){
  const input={ledgerRoot,historicalLedgerRoot,sourceRoot,runRecord,jobsRecord,log};
  const c=prepareReviewClosure(input),{ledger,task}=loadReadinessTask(ledgerRoot,sourceRoot);
  const deny=ok=>{if(!ok)throw Error('CLOSURE_APPROVAL_DENIED')};
  deny(Number.isSafeInteger(now)&&reviewChallenge&&Buffer.isBuffer(reviewChallenge.key)&&reviewChallenge.key.length===32&&/^[a-f0-9]{32}$/.test(reviewChallenge.nonce||'')&&Number.isSafeInteger(reviewChallenge.expiresAt)&&reviewChallenge.expiresAt>now&&reviewChallenge.expiresAt-now<=60000);
- deny(approval&&Object.keys(approval).sort().join(',')==='body,signature'&&approval.body&&typeof approval.signature==='string'&&/^[a-f0-9]{64}$/.test(approval.signature));
+ deny(approval&&Object.keys(approval).sort().join(',')==='body,reviewerSignature,signature'&&approval.body&&typeof approval.signature==='string'&&/^[a-f0-9]{64}$/.test(approval.signature));
  const b=approval.body;
  deny(Object.keys(b).sort().join(',')==='approved,decision,modelCalls,nonce,productionWrites,scopeDigest'&&b.approved===true&&b.decision==='resolve_development_observation'&&b.modelCalls===0&&b.productionWrites===0&&b.scopeDigest===c.scopeDigest&&b.nonce===reviewChallenge.nonce);
  const sig=crypto.createHmac('sha256',reviewChallenge.key).update(JSON.stringify(b)).digest();
@@ -141,14 +142,16 @@ async function projectIndependentClosure({ledgerRoot,historicalLedgerRoot,source
  deny(typeof reviewerRunId==='string'&&/^[1-9]\d{0,20}$/.test(reviewerRunId)&&![c.scope.reviewRun,String(task.verifiedRun?.runId)].includes(reviewerRunId));
  const reviewRevision=reviewerWorkflowRevision??c.scope.sourceRevision;
  deny(/^[a-f0-9]{40}$/.test(reviewRevision));
- const reviewerScope=closureReviewerScope(c.scopeDigest,b,reviewChallenge.nonce,reviewRevision,reviewerRunId);
+ deny(reviewerGrant&&reviewerGrant.scopeDigest===c.scopeDigest&&reviewerGrant.nonce===reviewChallenge.nonce&&reviewerGrant.expiresAt===reviewChallenge.expiresAt&&reviewerGrant.reviewerRunId===reviewerRunId&&reviewerGrant.reviewerWorkflowRevision===reviewRevision);
+ const authorization=verifyIndependentReviewerApproval(approval,reviewerGrant);
+ const reviewerScope=closureReviewerScope(c.scopeDigest,b,reviewChallenge.nonce,reviewRevision,reviewerRunId,authorization);
  const identity=await verifyBoundTaskIdentity(reviewerToken,reviewerScope,'scc-task-closure-review-v1-'+digest(reviewerScope),reviewRevision,reviewerRunId);
  deny(identity.principal.expiresAt> Date.now()&&reviewChallenge.expiresAt>Date.now()&&identity.scopeDigest===digest(reviewerScope));
 
  // Re-check exact authority and all task bytes after review, before projection.
  const fresh=loadReadinessTask(ledgerRoot,sourceRoot);
  deny(fresh.sourceRevision===c.scope.sourceRevision&&digest(fresh.ledger)===c.ledgerDigest&&digest(fresh.task)===c.scope.taskDigest&&!fresh.task.closureReceipt);
- const receipt={contract:'independent_observation_closure_v1',scope:c.scope,scopeDigest:c.scopeDigest,approvalDigest:digest(b),reviewerKind:'coordinator_challenge_and_github_workload',reviewerRunId,reviewerScopeDigest:identity.scopeDigest,decision:b.decision,modelCalls:0,productionWrites:0,releaseApproved:false};
+ const receipt={contract:'independent_observation_closure_v1',scope:c.scope,scopeDigest:c.scopeDigest,approvalDigest:digest(b),reviewerKind:'independent_ed25519_and_coordinator_challenge_and_github_workload',reviewerAuthorizationDigest:authorization.digest,reviewerKeySha256:authorization.keyPin,reviewerRunId,reviewerScopeDigest:identity.scopeDigest,decision:b.decision,modelCalls:0,productionWrites:0,releaseApproved:false};
  const n=structuredClone(fresh.ledger),t=n.tasks[task.id];t.state='resolved_observation';t.closureReceipt={...receipt,digest:digest(receipt)};
  n.history.push({id:task.id,event:'resolved_observation',receiptDigest:t.closureReceipt.digest,modelCalls:0});
  return {ledger:n,expectedParent:c.scope.ledgerRevision,expectedLedgerBlob:c.scope.ledgerBlob,receipt:t.closureReceipt,state:'closure_candidate',taskClosed:false,authorityWrites:0,requiresCentralCAS:true,requiresTrustedReviewerGrant:true,authorizationExpiresAt:Math.min(reviewChallenge.expiresAt,identity.principal.expiresAt)};
@@ -163,16 +166,44 @@ const ACCEPTED_CLOSURE_SOURCE='32fa8b40d3822f487f788fae40bc8d7f0317a44d';
 const CENTRAL_LEDGER_REF='refs/heads/scc/dynamic-queue-ledger';
 const CENTRAL_LEDGER_FILE='tools/scc-worker/dynamic-ledger.json';
 const CENTRAL_LEDGER_URL='https://github.com/aykutturgut19-ux/scc-development.git';
-function closureReviewerScope(scopeDigest,body,nonce,workflowRevision,runId){
- return {version:1,action:'independent_observation_closure_review_only',closureScopeDigest:scopeDigest,approvalDigest:digest(body),nonce,workflowRevision,runId,modelDispatch:false,authorityWrites:false};
+function closureReviewerScope(scopeDigest,body,nonce,workflowRevision,runId,authorization){
+ return {version:2,action:'independent_observation_closure_review_only',closureScopeDigest:scopeDigest,approvalDigest:digest(body),reviewerAuthorizationDigest:authorization.digest,reviewerKeySha256:authorization.keyPin,nonce,workflowRevision,runId,modelDispatch:false,authorityWrites:false};
 }
+
+// Only the independently controlled Ed25519 public key is provisioned to
+// Actions and the writer. Neither host receives the reviewer's signing key.
+// Canonical positional encoding binds the exact run, revisions and both keys.
+function independentReviewerMessage(approval,g){
+ return JSON.stringify(['scc-independent-closure-approval-v2',g.scopeDigest,g.reviewerRunId,g.reviewerWorkflowRevision,g.writerRevision,g.nonce,g.expiresAt,g.reviewerKeySha256,g.writerKeySha256,digest(approval.body),approval.signature]);
+}
+function verifyIndependentReviewerApproval(approval,g){
+ const deny=ok=>{if(!ok)throw Error('INDEPENDENT_REVIEWER_SIGNATURE_DENIED')};
+ deny(g&&Object.keys(g).sort().join(',')==='expiresAt,nonce,reviewerKeySha256,reviewerRunId,reviewerWorkflowRevision,scopeDigest,writerKeySha256,writerRevision');
+ deny(g.scopeDigest===ACCEPTED_CLOSURE_SCOPE&&/^[1-9]\d{0,20}$/.test(g.reviewerRunId)&&/^[a-f0-9]{40}$/.test(g.reviewerWorkflowRevision)&&/^[a-f0-9]{40}$/.test(g.writerRevision)&&/^[a-f0-9]{32}$/.test(g.nonce)&&/^[a-f0-9]{64}$/.test(g.reviewerKeySha256)&&/^[a-f0-9]{64}$/.test(g.writerKeySha256));
+ deny(Number.isSafeInteger(g.expiresAt)&&g.expiresAt>Date.now()&&g.expiresAt-Date.now()<=60000);
+ deny(approval&&Object.keys(approval).sort().join(',')==='body,reviewerSignature,signature'&&approval.body&&/^[a-f0-9]{128}$/.test(approval.reviewerSignature||'')&&/^[a-f0-9]{64}$/.test(approval.signature||''));
+ const b=approval.body;
+ deny(Object.keys(b).sort().join(',')==='approved,decision,modelCalls,nonce,productionWrites,scopeDigest'&&b.approved===true&&b.decision==='resolve_development_observation'&&b.modelCalls===0&&b.productionWrites===0&&b.scopeDigest===g.scopeDigest&&b.nonce===g.nonce);
+ const pem=process.env.SCC_CLOSURE_INDEPENDENT_REVIEWER_PUBLIC_KEY_PEM;
+ deny(typeof pem==='string'&&pem.length<=4096&&/^[a-f0-9]{64}$/.test(process.env.SCC_CLOSURE_INDEPENDENT_REVIEWER_KEY_SHA256||''));
+ const key=crypto.createPublicKey(pem);
+ deny(key.asymmetricKeyType==='ed25519');
+ const pin=crypto.createHash('sha256').update(key.export({type:'spki',format:'der'})).digest('hex');
+ deny(pin===g.reviewerKeySha256&&pin===process.env.SCC_CLOSURE_INDEPENDENT_REVIEWER_KEY_SHA256);
+ deny(g.writerKeySha256===process.env.SCC_CLOSURE_HANDOFF_WRITER_KEY_SHA256);
+ const message=independentReviewerMessage(approval,g);
+ deny(crypto.verify(null,Buffer.from(message),key,Buffer.from(approval.reviewerSignature,'hex')));
+ return {keyPin:pin,digest:digest([message,approval.reviewerSignature])};
+}
+
 function readTrustedClosureGrant(){
  const env=process.env,deny=ok=>{if(!ok)throw Error('TRUSTED_CLOSURE_GRANT_REQUIRED')};
  deny(env.SCC_ACTIONS_HARD_STOP_CONFIRMED==='true');
  deny(typeof env.SCC_CLOSURE_REVIEWER_GRANT_JSON==='string'&&env.SCC_CLOSURE_REVIEWER_GRANT_JSON.length<=2048);
  const g=JSON.parse(env.SCC_CLOSURE_REVIEWER_GRANT_JSON),now=Date.now();
- deny(g&&Object.keys(g).sort().join(',')==='expiresAt,nonce,reviewerRunId,reviewerWorkflowRevision,scopeDigest,writerRevision');
+ deny(g&&Object.keys(g).sort().join(',')==='expiresAt,nonce,reviewerKeySha256,reviewerRunId,reviewerWorkflowRevision,scopeDigest,writerKeySha256,writerRevision');
  deny(g.scopeDigest===ACCEPTED_CLOSURE_SCOPE&&typeof g.reviewerRunId==='string'&&/^[1-9]\d{0,20}$/.test(g.reviewerRunId)&&/^[a-f0-9]{40}$/.test(g.reviewerWorkflowRevision)&&/^[a-f0-9]{40}$/.test(g.writerRevision)&&/^[a-f0-9]{32}$/.test(g.nonce));
+ deny(/^[a-f0-9]{64}$/.test(g.reviewerKeySha256)&&/^[a-f0-9]{64}$/.test(g.writerKeySha256));
  deny(Number.isSafeInteger(g.expiresAt)&&g.expiresAt>now&&g.expiresAt-now<=60000);
  deny(/^[a-f0-9]{64}$/.test(env.SCC_CLOSURE_REVIEWER_CHALLENGE_KEY_HEX||''));
  return {grant:g,challenge:{key:Buffer.from(env.SCC_CLOSURE_REVIEWER_CHALLENGE_KEY_HEX,'hex'),nonce:g.nonce,expiresAt:g.expiresAt}};
@@ -204,11 +235,12 @@ async function issueClosureReviewerIdentity(approval){
  try{
   deny(env.GITHUB_ACTIONS==='true'&&env.GITHUB_REPOSITORY===taskOidcRepo&&env.GITHUB_REF===taskOidcRef&&env.GITHUB_EVENT_NAME==='push'&&env.GITHUB_RUN_ATTEMPT==='1'&&env.GITHUB_RUN_ID===g.reviewerRunId&&env.GITHUB_SHA===g.reviewerWorkflowRevision&&env.GITHUB_WORKFLOW_SHA===g.reviewerWorkflowRevision&&env.GITHUB_WORKFLOW_REF===taskOidcWorkflow);
   assertClosureRuntime(g.reviewerWorkflowRevision);
-  deny(approval&&Object.keys(approval).sort().join(',')==='body,signature'&&approval.body&&typeof approval.signature==='string'&&/^[a-f0-9]{64}$/.test(approval.signature));
+  deny(approval&&Object.keys(approval).sort().join(',')==='body,reviewerSignature,signature'&&approval.body&&typeof approval.signature==='string'&&/^[a-f0-9]{64}$/.test(approval.signature));
   const b=approval.body;
   deny(Object.keys(b).sort().join(',')==='approved,decision,modelCalls,nonce,productionWrites,scopeDigest'&&b.approved===true&&b.decision==='resolve_development_observation'&&b.modelCalls===0&&b.productionWrites===0&&b.scopeDigest===g.scopeDigest&&b.nonce===g.nonce);
   deny(crypto.timingSafeEqual(crypto.createHmac('sha256',challenge.key).update(JSON.stringify(b)).digest(),Buffer.from(approval.signature,'hex')));
-  const scope=closureReviewerScope(g.scopeDigest,b,g.nonce,g.reviewerWorkflowRevision,g.reviewerRunId),audience='scc-task-closure-review-v1-'+digest(scope);
+  const authorization=verifyIndependentReviewerApproval(approval,g);
+  const scope=closureReviewerScope(g.scopeDigest,b,g.nonce,g.reviewerWorkflowRevision,g.reviewerRunId,authorization),audience='scc-task-closure-review-v1-'+digest(scope);
   const u=new URL(env.ACTIONS_ID_TOKEN_REQUEST_URL);
   deny(u.protocol==='https:'&&u.hostname.endsWith('.actions.githubusercontent.com')&&!u.username&&!u.password&&!u.hash&&typeof env.ACTIONS_ID_TOKEN_REQUEST_TOKEN==='string'&&env.ACTIONS_ID_TOKEN_REQUEST_TOKEN.length>0);
   deny(Date.now()<g.expiresAt);
@@ -242,6 +274,7 @@ async function sealClosureReviewerHandoff(approval){
  const pem=process.env.SCC_CLOSURE_HANDOFF_WRITER_PUBLIC_KEY_PEM;
  if(typeof pem!=='string'||pem.length>8192)throw Error('CLOSURE_HANDOFF_KEY_DENIED');
  const {pub,pin}=closureHandoffKeyPin(crypto.createPublicKey(pem));
+ if(pin!==g.writerKeySha256)throw Error('CLOSURE_HANDOFF_KEY_DENIED');
  const context=closureHandoffContext(g,pin),aad=Buffer.from(JSON.stringify(context));
  const out=await issueClosureReviewerIdentity(approval);
  if(Date.now()>=out.receipt.authorizationExpiresAt||out.receipt.closureScopeDigest!==g.scopeDigest||out.receipt.reviewerRunId!==g.reviewerRunId)throw Error('CLOSURE_HANDOFF_EXPIRED');
@@ -262,6 +295,7 @@ function openClosureReviewerHandoff(envelope,privatePem){
  const deny=ok=>{if(!ok)throw Error('CLOSURE_HANDOFF_DENIED')};
  deny(typeof privatePem==='string'&&privatePem.length<=16384);
  const privateKey=crypto.createPrivateKey(privatePem),{pin}=closureHandoffKeyPin(privateKey),context=closureHandoffContext(g,pin);
+ deny(pin===g.writerKeySha256);
  deny(envelope&&Object.keys(envelope).sort().join(',')==='ciphertext,context,iv,tag,wrappedKey'&&JSON.stringify(envelope.context)===JSON.stringify(context)&&Date.now()<g.expiresAt);
  const decode=(v,max)=>{deny(typeof v==='string'&&v.length<=Math.ceil(max/3)*4&&/^[A-Za-z0-9+/]+={0,2}$/.test(v));const b=Buffer.from(v,'base64');deny(b.length<=max&&b.toString('base64')===v);return b;};
  const aad=Buffer.from(JSON.stringify(context)),iv=decode(envelope.iv,12),tag=decode(envelope.tag,16),wrapped=decode(envelope.wrappedKey,512),ciphertext=decode(envelope.ciphertext,32768);
@@ -280,19 +314,69 @@ function openClosureReviewerHandoff(envelope,privatePem){
  }finally{key.fill(0)}
 }
 
+
+// Existing private issue #59 is only a bounded non-secret grant mailbox.
+// No comment, repository variable or GitHub actor is an approval authority.
+// The separate Ed25519 signature and writer challenge are mandatory.
+async function awaitIndependentReviewerHandoff(){
+ const env=process.env,deny=ok=>{if(!ok)throw Error('CLOSURE_GRANT_MAILBOX_DENIED')};
+ deny(env.SCC_CLOSURE_REVIEWER_ENABLED==='true'&&env.SCC_CLOSURE_AUTHORITY_WRITE_ENABLED!=='true'&&env.SCC_ACTIONS_HARD_STOP_CONFIRMED==='true');
+ deny(env.GITHUB_ACTIONS==='true'&&env.GITHUB_REPOSITORY===taskOidcRepo&&env.GITHUB_REF===taskOidcRef&&env.GITHUB_EVENT_NAME==='push'&&env.GITHUB_RUN_ATTEMPT==='1'&&/^[1-9]\d{0,20}$/.test(env.GITHUB_RUN_ID||'')&&/^[a-f0-9]{40}$/.test(env.GITHUB_SHA||'')&&env.GITHUB_WORKFLOW_SHA===env.GITHUB_SHA&&env.GITHUB_WORKFLOW_REF===taskOidcWorkflow);
+ assertClosureRuntime(env.GITHUB_SHA);
+ deny(typeof env.GH_TOKEN==='string'&&env.GH_TOKEN.length>0);
+ // Verify trust roots before making even a mailbox request.
+ const reviewer=crypto.createPublicKey(env.SCC_CLOSURE_INDEPENDENT_REVIEWER_PUBLIC_KEY_PEM||'');
+ deny(reviewer.asymmetricKeyType==='ed25519'&&crypto.createHash('sha256').update(reviewer.export({type:'spki',format:'der'})).digest('hex')===env.SCC_CLOSURE_INDEPENDENT_REVIEWER_KEY_SHA256);
+ closureHandoffKeyPin(crypto.createPublicKey(env.SCC_CLOSURE_HANDOFF_WRITER_PUBLIC_KEY_PEM||''));
+ deny(/^[a-f0-9]{64}$/.test(env.SCC_CLOSURE_REVIEWER_CHALLENGE_KEY_HEX||''));
+ const start=Date.now(),since=new Date(start-120000).toISOString();
+ const endpoint=new URL('https://api.github.com/repos/aykutturgut19-ux/scc-development/issues/59/comments');
+ endpoint.searchParams.set('since',since);endpoint.searchParams.set('per_page','100');
+ const prefix='SCC_CLOSURE_GRANT_V2 ';
+ for(let i=0;i<12&&Date.now()-start<60000;i++){
+  const response=await fetch(endpoint,{headers:{Authorization:'Bearer '+env.GH_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},redirect:'error',signal:AbortSignal.timeout(4000)});
+  deny(response.ok&&!/rel="next"/.test(response.headers.get('link')||''));
+  const raw=await response.text();deny(raw.length<=1048576);
+  const comments=JSON.parse(raw);deny(Array.isArray(comments)&&comments.length<=100);
+  const valid=new Map();
+  for(const comment of comments){
+   if(typeof comment.body!=='string'||!comment.body.startsWith(prefix)||comment.body.length>12000)continue;
+   try{
+    const packet=JSON.parse(comment.body.slice(prefix.length));
+    if(!packet||Object.keys(packet).sort().join(',')!=='approval,grant')continue;
+    const g=packet.grant;
+    if(g?.reviewerRunId!==env.GITHUB_RUN_ID||g.reviewerWorkflowRevision!==env.GITHUB_SHA)continue;
+    const auth=verifyIndependentReviewerApproval(packet.approval,g);
+    const sig=crypto.createHmac('sha256',Buffer.from(env.SCC_CLOSURE_REVIEWER_CHALLENGE_KEY_HEX,'hex')).update(JSON.stringify(packet.approval.body)).digest();
+    if(!crypto.timingSafeEqual(sig,Buffer.from(packet.approval.signature,'hex')))continue;
+    valid.set(auth.digest,packet);
+   }catch{continue}
+  }
+  deny(valid.size<=1);
+  if(valid.size===1){
+   const packet=valid.values().next().value;
+   // This is an input to verification, not a grant minted by the workflow.
+   env.SCC_CLOSURE_REVIEWER_GRANT_JSON=JSON.stringify(packet.grant);
+   return await sealClosureReviewerHandoff(packet.approval);
+  }
+  if(i<11&&Date.now()-start<55000)await new Promise(resolve=>setTimeout(resolve,4000));
+ }
+ throw Error('INDEPENDENT_REVIEWER_GRANT_NOT_RECEIVED');
+}
+
 async function commitIndependentClosure(input){
  // Only this entry point can publish. The historical preparation and candidate
  // projection are deliberately not authority writes.
  const {grant,challenge}=trustedClosureGrant();
  const prepared=prepareReviewClosure(input);
  if(prepared.scopeDigest!==grant.scopeDigest||prepared.scope.sourceRevision!==ACCEPTED_CLOSURE_SOURCE)throw Error('ACCEPTED_CLOSURE_SCOPE_DENIED');
- const candidate=await projectIndependentClosure({...input,reviewChallenge:challenge,reviewerRunId:grant.reviewerRunId,reviewerWorkflowRevision:grant.reviewerWorkflowRevision,now:Date.now()});
+ const candidate=await projectIndependentClosure({...input,reviewChallenge:challenge,reviewerRunId:grant.reviewerRunId,reviewerWorkflowRevision:grant.reviewerWorkflowRevision,reviewerGrant:grant,now:Date.now()});
  const {ledgerRoot,sourceRoot}=input,fs=require('node:fs'),os=require('node:os'),path=require('node:path');
  const before=loadReadinessTask(ledgerRoot,sourceRoot),id=prepared.scope.taskId,receipt=candidate.receipt;
  const deny=ok=>{if(!ok)throw Error('CENTRAL_CLOSURE_DELTA_DENIED')};
  deny(candidate.expectedParent===TASK_READINESS_PIN.ledgerRevision&&candidate.expectedLedgerBlob===TASK_READINESS_PIN.ledgerBlob&&digest(before.ledger)===prepared.ledgerDigest&&receipt.scopeDigest===prepared.scopeDigest);
  const {digest:receiptDigest,...receiptBody}=receipt;
- deny(receiptDigest===digest(receiptBody)&&receipt.reviewerRunId===grant.reviewerRunId&&receipt.modelCalls===0&&receipt.productionWrites===0&&receipt.releaseApproved===false);
+ deny(receiptDigest===digest(receiptBody)&&receipt.reviewerRunId===grant.reviewerRunId&&receipt.reviewerKeySha256===grant.reviewerKeySha256&&/^[a-f0-9]{64}$/.test(receipt.reviewerAuthorizationDigest)&&receipt.modelCalls===0&&receipt.productionWrites===0&&receipt.releaseApproved===false);
  // Construct the only permitted transition again from the exact base.
  const expected=structuredClone(before.ledger);
  expected.tasks[id].state='resolved_observation';
@@ -422,4 +506,4 @@ function acceptExistingReview({ledgerRoot,sourceRoot,runRecord,jobsRecord,log}){
  const receipt={taskId:t.id,fingerprint:t.fingerprint,ledgerRevision:p.ledgerCommit,reviewRevision:p.reviewRevision,sourceRevision,sourceBlob:p.sourceBlob,reviewRun:p.runId,reviewJob:p.jobId,priorProofDigest:proofDigest,reviewStage:'verified',state:t.state,taskClosed:false,authorityWrites:0,modelCalls:0,productionWrites:0,releaseApproved:false};
  return {...receipt,digest:digest(receipt)};
 }
-module.exports={scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,taskReviewAudience,verifyTaskReviewIdentity,taskReadinessScope,taskReadinessAudience,prepareReviewClosure,projectIndependentClosure,commitIndependentClosure,issueClosureReviewerIdentity,sealClosureReviewerHandoff,openClosureReviewerHandoff,readTaskProviderReadiness};
+module.exports={scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,taskReviewAudience,verifyTaskReviewIdentity,taskReadinessScope,taskReadinessAudience,prepareReviewClosure,projectIndependentClosure,commitIndependentClosure,issueClosureReviewerIdentity,sealClosureReviewerHandoff,openClosureReviewerHandoff,awaitIndependentReviewerHandoff,readTaskProviderReadiness};

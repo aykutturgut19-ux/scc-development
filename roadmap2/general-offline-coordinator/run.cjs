@@ -39,6 +39,16 @@ if(process.argv[2]==='--issue-closure-reviewer-identity'){
 }
 
 
+
+if(process.argv[2]==='--await-closure-reviewer-handoff'){
+ (async()=>{
+  if(process.argv.length!==4)throw Error('CLOSURE_HANDOFF_ARGUMENTS');
+  const out=await require('./core.cjs').awaitIndependentReviewerHandoff();
+  fs.writeFileSync(process.argv[3],JSON.stringify(out.envelope),{mode:0o600,flag:'wx'});
+  console.log('SCC_CLOSURE_HANDOFF_SEALED '+JSON.stringify(out.receipt));
+ })().catch(e=>{console.error('SCC_CLOSURE_HANDOFF_HELD '+(/^[A-Z_]+$/.test(e.message)?e.message:'CLOSURE_HANDOFF_DENIED'));process.exitCode=1});return;
+}
+
 if(process.argv[2]==='--seal-closure-reviewer-handoff'||process.argv[2]==='--commit-sealed-closure'){
  (async()=>{
   const c=require('./core.cjs'),cmd=process.argv[2],args=process.argv.slice(3);
