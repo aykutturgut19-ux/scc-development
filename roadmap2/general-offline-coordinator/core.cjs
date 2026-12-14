@@ -77,7 +77,11 @@ async function verifyBoundTaskIdentity(token,scope,audience,workflowRevision,run
  const h=parse(parts[0]),p=parse(parts[1]),now=Math.floor(Date.now()/1000);
  deny(h.alg==='RS256'&&typeof h.kid==='string'&&h.kid.length<=128&&!h.jku&&!h.x5u&&!h.crit);
  deny(p.iss===taskOidcIssuer,'issuer');deny(p.aud===audience,'audience');deny(p.repository===taskOidcRepo,'repository');deny(p.repository_id==='1461712800','repository_id');deny(p.repository_owner_id==='357939051','owner_id');deny(p.repository_visibility==='private','visibility');
- deny(p.ref===taskOidcRef,'ref');deny(p.sub==='repo:aykutturgut19-ux@357939051/scc-development@1461712800:ref:'+taskOidcRef,'subject');deny(p.event_name==='push','event');deny(p.workflow_ref===taskOidcWorkflow,'workflow_ref');deny(p.workflow_sha===workflowRevision,'workflow_sha');deny(p.sha===workflowRevision,'sha');
+ deny(p.ref===taskOidcRef,'ref');
+ const closure=scope.action==='independent_observation_closure_review_only';
+ const subject='repo:aykutturgut19-ux@357939051/scc-development@1461712800:';
+ if(closure){deny(p.environment==='scc-independent-closure-review','reviewer_environment');deny(p.sub===subject+'environment:scc-independent-closure-review','subject');}
+ else deny(p.sub===subject+'ref:'+taskOidcRef,'subject');deny(p.event_name==='push','event');deny(p.workflow_ref===taskOidcWorkflow,'workflow_ref');deny(p.workflow_sha===workflowRevision,'workflow_sha');deny(p.sha===workflowRevision,'sha');
  deny(p.run_id===runId,'run_id');deny(p.run_attempt==='1','run_attempt');deny(p.runner_environment==='github-hosted','runner_environment');
  deny([p.exp,p.nbf,p.iat].every(Number.isSafeInteger)&&p.exp>now&&p.nbf<=now+15&&p.iat<=now+15&&p.exp>p.iat&&p.exp-p.iat<=600&&now-p.iat<=600,'time');
  const resp=await fetch(taskOidcIssuer+'/.well-known/jwks',{redirect:'error',signal:AbortSignal.timeout(5000)});
@@ -218,6 +222,64 @@ async function issueClosureReviewerIdentity(approval){
   return {token,receipt:{state:'reviewer_identity_verified',scopeDigest:identity.scopeDigest,closureScopeDigest:g.scopeDigest,reviewerRunId:g.reviewerRunId,authorizationExpiresAt:Math.min(identity.principal.expiresAt,g.expiresAt),taskClosed:false,authorityWrites:0,modelCalls:0}};
  }finally{challenge.key.fill(0)}
 }
+
+// The Actions artifact contains only a short-lived authenticated ciphertext.
+// The writer's private key never enters GitHub Actions. The separate trusted
+// grant remains the authority; encryption is transport, not approval.
+function closureHandoffKeyPin(key){
+ const pub=key.type==='public'?key:crypto.createPublicKey(key);
+ if(pub.asymmetricKeyType!=='rsa'||pub.asymmetricKeyDetails.modulusLength<3072||pub.asymmetricKeyDetails.modulusLength>4096)throw Error('CLOSURE_HANDOFF_KEY_DENIED');
+ const pin=crypto.createHash('sha256').update(pub.export({type:'spki',format:'der'})).digest('hex');
+ if(pin!==process.env.SCC_CLOSURE_HANDOFF_WRITER_KEY_SHA256)throw Error('CLOSURE_HANDOFF_KEY_DENIED');
+ return {pub,pin};
+}
+function closureHandoffContext(g,pin){
+ return {version:1,contract:'scc_closure_handoff_v1',scopeDigest:g.scopeDigest,reviewerRunId:g.reviewerRunId,reviewerWorkflowRevision:g.reviewerWorkflowRevision,writerRevision:g.writerRevision,nonce:g.nonce,expiresAt:g.expiresAt,writerKeySha256:pin};
+}
+async function sealClosureReviewerHandoff(approval){
+ const {grant:g,challenge}=readTrustedClosureGrant();
+ challenge.key.fill(0);
+ const pem=process.env.SCC_CLOSURE_HANDOFF_WRITER_PUBLIC_KEY_PEM;
+ if(typeof pem!=='string'||pem.length>8192)throw Error('CLOSURE_HANDOFF_KEY_DENIED');
+ const {pub,pin}=closureHandoffKeyPin(crypto.createPublicKey(pem));
+ const context=closureHandoffContext(g,pin),aad=Buffer.from(JSON.stringify(context));
+ const out=await issueClosureReviewerIdentity(approval);
+ if(Date.now()>=out.receipt.authorizationExpiresAt||out.receipt.closureScopeDigest!==g.scopeDigest||out.receipt.reviewerRunId!==g.reviewerRunId)throw Error('CLOSURE_HANDOFF_EXPIRED');
+ const key=crypto.randomBytes(32),iv=crypto.randomBytes(12);
+ try{
+  const cipher=crypto.createCipheriv('aes-256-gcm',key,iv);
+  cipher.setAAD(aad);
+  const plaintext=Buffer.from(JSON.stringify({approval,reviewerToken:out.token}));
+  try{
+   const ciphertext=Buffer.concat([cipher.update(plaintext),cipher.final()]);
+   const wrappedKey=crypto.publicEncrypt({key:pub,oaepHash:'sha256',padding:crypto.constants.RSA_PKCS1_OAEP_PADDING,oaepLabel:aad},key);
+   return {envelope:{context,wrappedKey:wrappedKey.toString('base64'),iv:iv.toString('base64'),tag:cipher.getAuthTag().toString('base64'),ciphertext:ciphertext.toString('base64')},receipt:out.receipt};
+  }finally{plaintext.fill(0)}
+ }finally{key.fill(0)}
+}
+function openClosureReviewerHandoff(envelope,privatePem){
+ const {grant:g,challenge}=trustedClosureGrant();challenge.key.fill(0);
+ const deny=ok=>{if(!ok)throw Error('CLOSURE_HANDOFF_DENIED')};
+ deny(typeof privatePem==='string'&&privatePem.length<=16384);
+ const privateKey=crypto.createPrivateKey(privatePem),{pin}=closureHandoffKeyPin(privateKey),context=closureHandoffContext(g,pin);
+ deny(envelope&&Object.keys(envelope).sort().join(',')==='ciphertext,context,iv,tag,wrappedKey'&&JSON.stringify(envelope.context)===JSON.stringify(context)&&Date.now()<g.expiresAt);
+ const decode=(v,max)=>{deny(typeof v==='string'&&v.length<=Math.ceil(max/3)*4&&/^[A-Za-z0-9+/]+={0,2}$/.test(v));const b=Buffer.from(v,'base64');deny(b.length<=max&&b.toString('base64')===v);return b;};
+ const aad=Buffer.from(JSON.stringify(context)),iv=decode(envelope.iv,12),tag=decode(envelope.tag,16),wrapped=decode(envelope.wrappedKey,512),ciphertext=decode(envelope.ciphertext,32768);
+ deny(iv.length===12&&tag.length===16&&ciphertext.length>0);
+ const key=crypto.privateDecrypt({key:privateKey,oaepHash:'sha256',padding:crypto.constants.RSA_PKCS1_OAEP_PADDING,oaepLabel:aad},wrapped);
+ try{
+  deny(key.length===32);
+  const decipher=crypto.createDecipheriv('aes-256-gcm',key,iv);decipher.setAAD(aad);decipher.setAuthTag(tag);
+  const plaintext=Buffer.concat([decipher.update(ciphertext),decipher.final()]);
+  try{
+   const packet=JSON.parse(plaintext.toString('utf8'));
+   deny(packet&&Object.keys(packet).sort().join(',')==='approval,reviewerToken'&&typeof packet.reviewerToken==='string'&&packet.reviewerToken.length<=16384&&Date.now()<g.expiresAt);
+   // Central writer independently verifies HMAC, JWT signature, scope and expiry.
+   return packet;
+  }finally{plaintext.fill(0)}
+ }finally{key.fill(0)}
+}
+
 async function commitIndependentClosure(input){
  // Only this entry point can publish. The historical preparation and candidate
  // projection are deliberately not authority writes.
@@ -286,7 +348,7 @@ async function readTaskProviderReadiness(ledgerRoot,sourceRoot,env=process.env,f
  if(env.GITHUB_ACTIONS!=='true'||env.GITHUB_REPOSITORY!==taskOidcRepo||env.GITHUB_REF!==taskOidcRef||env.GITHUB_EVENT_NAME!=='push'||env.GITHUB_RUN_ATTEMPT!=='1')return held('WORKLOAD_SCOPE_DENIED');
  try{
   const scope=taskReadinessScope(ledgerRoot,sourceRoot,env.GITHUB_RUN_ID);
-  if(scope.workflowRevision!==env.GITHUB_SHA||env.GITHUB_WORKFLOW_SHA!==scope.workflowRevision||env.GITHUB_WORKFLOW_REF!==taskOidcWorkflow)return held('WORKFLOW_REVISION_DENIED');
+  if(scope.workflowRevision!==env.GITHUB_SHA||env.GITHUB_WORKFLOW_SHA!==scope.workflowRevision||env.GITHUB_WORKFLOW_REF!==taskOidcWorkflow||env.SCC_TASK_READINESS_WORKFLOW_REVISION!==scope.workflowRevision)return held('WORKFLOW_REVISION_DENIED');
   const url=new URL(env.ACTIONS_ID_TOKEN_REQUEST_URL);
   if(url.protocol!=='https:'||!url.hostname.endsWith('.actions.githubusercontent.com')||url.username||url.password||url.hash||typeof env.ACTIONS_ID_TOKEN_REQUEST_TOKEN!=='string'||!env.ACTIONS_ID_TOKEN_REQUEST_TOKEN)return held('OIDC_ISSUE_DENIED');
   url.searchParams.set('audience',taskReadinessAudience(scope));
@@ -360,4 +422,4 @@ function acceptExistingReview({ledgerRoot,sourceRoot,runRecord,jobsRecord,log}){
  const receipt={taskId:t.id,fingerprint:t.fingerprint,ledgerRevision:p.ledgerCommit,reviewRevision:p.reviewRevision,sourceRevision,sourceBlob:p.sourceBlob,reviewRun:p.runId,reviewJob:p.jobId,priorProofDigest:proofDigest,reviewStage:'verified',state:t.state,taskClosed:false,authorityWrites:0,modelCalls:0,productionWrites:0,releaseApproved:false};
  return {...receipt,digest:digest(receipt)};
 }
-module.exports={scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,taskReviewAudience,verifyTaskReviewIdentity,taskReadinessScope,taskReadinessAudience,prepareReviewClosure,projectIndependentClosure,commitIndependentClosure,issueClosureReviewerIdentity,readTaskProviderReadiness};
+module.exports={scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,taskReviewAudience,verifyTaskReviewIdentity,taskReadinessScope,taskReadinessAudience,prepareReviewClosure,projectIndependentClosure,commitIndependentClosure,issueClosureReviewerIdentity,sealClosureReviewerHandoff,openClosureReviewerHandoff,readTaskProviderReadiness};

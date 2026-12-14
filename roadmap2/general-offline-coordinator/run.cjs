@@ -38,6 +38,25 @@ if(process.argv[2]==='--issue-closure-reviewer-identity'){
  })().catch(e=>{console.error('SCC_CLOSURE_REVIEWER_HELD '+(/^[A-Z_]+$/.test(e.message)?e.message:'REVIEWER_DENIED'));process.exitCode=1});return;
 }
 
+
+if(process.argv[2]==='--seal-closure-reviewer-handoff'||process.argv[2]==='--commit-sealed-closure'){
+ (async()=>{
+  const c=require('./core.cjs'),cmd=process.argv[2],args=process.argv.slice(3);
+  const read=(p,max,priv=false)=>{const fd=fs.openSync(p,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);try{const st=fs.fstatSync(fd);if(!st.isFile()||st.size>max||(priv&&(st.mode&0o077)!==0))throw Error('CLOSURE_INPUT_DENIED');return fs.readFileSync(fd,'utf8')}finally{fs.closeSync(fd)}};
+  if(cmd==='--seal-closure-reviewer-handoff'){
+   if(args.length!==2)throw Error('CLOSURE_HANDOFF_ARGUMENTS');
+   const out=await c.sealClosureReviewerHandoff(JSON.parse(read(args[0],8192,true)));
+   fs.writeFileSync(args[1],JSON.stringify(out.envelope),{mode:0o600,flag:'wx'});
+   console.log('SCC_CLOSURE_HANDOFF_SEALED '+JSON.stringify(out.receipt));return;
+  }
+  if(args.length!==8)throw Error('CLOSURE_HANDOFF_ARGUMENTS');
+  const [ledgerRoot,historicalLedgerRoot,sourceRoot,runFile,jobsFile,logFile,envelopeFile,keyFile]=args;
+  const packet=c.openClosureReviewerHandoff(JSON.parse(read(envelopeFile,65536)),read(keyFile,16384,true));
+  const result=await c.commitIndependentClosure({ledgerRoot,historicalLedgerRoot,sourceRoot,runRecord:JSON.parse(read(runFile,65536)),jobsRecord:JSON.parse(read(jobsFile,131072)),log:read(logFile,524288),...packet});
+  console.log('SCC_CENTRAL_CLOSURE_RESULT '+JSON.stringify(result));if(!result.taskClosed)process.exitCode=1;
+ })().catch(e=>{console.error('SCC_CLOSURE_HANDOFF_HELD '+(/^[A-Z_]+$/.test(e.message)?e.message:'CLOSURE_HANDOFF_DENIED'));process.exitCode=1});return;
+}
+
 if(process.argv[2]==='--commit-independent-closure'){
  (async()=>{
   if(process.argv.length!==11)throw Error('CLOSURE_COMMIT_ARGUMENTS');
