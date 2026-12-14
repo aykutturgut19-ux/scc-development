@@ -84,19 +84,24 @@ async function review([ledgerRoot,historicalLedgerRoot,sourceRoot,keyFile]){
  console.log('SCC_INDEPENDENT_MACHINE_REVIEW_SIGNED '+g.reviewerRunId);
 }
 
-async function appEvidencePreflight(keyFile,fetcher=fetch){
+async function appEvidencePreflight(keyFile,fetcher=fetch,readOnlyToken=null){
  const fs=require('node:fs'),crypto=require('node:crypto');
  const R='aykutturgut19-ux/scc-development',appId=6221655,installationId=192985746,repoId=1461712800,runId=49399813677,jobId=152046236476;
  const need=(v,c)=>{if(!v)throw Error(c)};
  const installed={actions:'read',contents:'read',issues:'write',metadata:'read'},requested={...installed,issues:'read'};
  const exact=(a,b)=>a&&Object.keys(a).length===Object.keys(b).length&&Object.entries(b).every(([k,v])=>a[k]===v);
+ let jwt;
+ if(readOnlyToken===null){
  const st=fs.lstatSync(keyFile);need(st.isFile()&&!st.isSymbolicLink()&&st.size>0&&st.size<16384,'APP_KEY_FILE_DENIED');
  const fd=fs.openSync(keyFile,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));let key;
  try{const s=fs.fstatSync(fd);need(s.isFile()&&s.size===st.size,'APP_KEY_FILE_DENIED');const bytes=fs.readFileSync(fd);try{key=crypto.createPrivateKey(bytes)}finally{bytes.fill(0)}}finally{fs.closeSync(fd)}
  need(key.asymmetricKeyType==='rsa'&&(key.asymmetricKeyDetails?.modulusLength||0)>=2048,'APP_KEY_TYPE_DENIED');
  const enc=x=>Buffer.from(JSON.stringify(x)).toString('base64url'),now=Math.floor(Date.now()/1000);
  const unsigned=enc({alg:'RS256',typ:'JWT'})+'.'+enc({iat:now-60,exp:now+540,iss:String(appId)});
- const jwt=unsigned+'.'+crypto.sign('RSA-SHA256',Buffer.from(unsigned),key).toString('base64url');
+ jwt=unsigned+'.'+crypto.sign('RSA-SHA256',Buffer.from(unsigned),key).toString('base64url');
+ }else{
+  need(keyFile===null&&typeof readOnlyToken==='string'&&/^ghs_[A-Za-z0-9_]+$/.test(readOnlyToken)&&readOnlyToken.length<=4096,'APP_READONLY_TOKEN_DENIED');
+ }
  const api=(path,auth,method='GET',body)=>fetcher('https://api.github.com'+path,{method,headers:{Authorization:'Bearer '+auth,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),redirect:'manual',signal:AbortSignal.timeout(15000)});
  async function bounded(resp,max){
   const reader=resp.body?.getReader();need(reader,'APP_EMPTY_RESPONSE');const a=[];let n=0;
@@ -106,13 +111,15 @@ async function appEvidencePreflight(keyFile,fetcher=fetch){
  async function json(path,auth,method='GET',body){
   const resp=await api(path,auth,method,body);need(resp.ok,'APP_API_HTTP_'+resp.status);return JSON.parse(await bounded(resp,4*1024*1024));
  }
- const app=await json('/app',jwt);need(app.id===appId&&app.owner?.login==='aykutturgut19-ux'&&exact(app.permissions,installed),'APP_ID_OR_PERMISSION_DENIED');
- const ins=await json('/app/installations/'+installationId,jwt);
- need(ins.id===installationId&&ins.app_id===appId&&ins.account?.login==='aykutturgut19-ux'&&ins.repository_selection==='selected'&&ins.suspended_at===null&&exact(ins.permissions,installed),'APP_INSTALLATION_DENIED');
- let token;
+ let token=readOnlyToken;
  try{
-  const issued=await json('/app/installations/'+installationId+'/access_tokens',jwt,'POST',{repository_ids:[repoId],permissions:requested});
-  token=issued.token;need(typeof token==='string'&&token.length>20&&exact(issued.permissions,requested)&&Date.parse(issued.expires_at)>Date.now(),'APP_TOKEN_SCOPE_DENIED');
+  if(token===null){
+   const app=await json('/app',jwt);need(app.id===appId&&app.owner?.login==='aykutturgut19-ux'&&exact(app.permissions,installed),'APP_ID_OR_PERMISSION_DENIED');
+   const ins=await json('/app/installations/'+installationId,jwt);
+   need(ins.id===installationId&&ins.app_id===appId&&ins.account?.login==='aykutturgut19-ux'&&ins.repository_selection==='selected'&&ins.suspended_at===null&&exact(ins.permissions,installed),'APP_INSTALLATION_DENIED');
+   const issued=await json('/app/installations/'+installationId+'/access_tokens',jwt,'POST',{repository_ids:[repoId],permissions:requested});
+   token=issued.token;need(typeof token==='string'&&token.length>20&&exact(issued.permissions,requested)&&Date.parse(issued.expires_at)>Date.now(),'APP_TOKEN_SCOPE_DENIED');
+  }
   const repos=await json('/installation/repositories?per_page=100',token);
   need(repos.total_count===1&&repos.repositories?.length===1&&repos.repositories[0].id===repoId&&repos.repositories[0].full_name===R&&repos.repositories[0].private===true,'APP_REPOSITORY_SCOPE_DENIED');
   const root='/repos/'+R;
@@ -139,7 +146,7 @@ async function appEvidencePreflight(keyFile,fetcher=fetch){
   const m=JSON.parse(rows[0].slice(rows[0].indexOf('SCC_TASK_MODEL_REVIEW_RECEIPT ')+'SCC_TASK_MODEL_REVIEW_RECEIPT '.length));
   need(m.state==='model_review_candidate'&&m.runId===String(runId)&&m.taskId==='scoped-budget-calendar-validation'&&m.scopeDigest==='6847e08c20ced24d70cbe9b8a9c976d383fc38e7194bcbfcc7647e35fd249245'&&m.grantId===m.scopeDigest&&m.modelCalls===1&&m.authorityWrites===0&&m.taskClosed===false&&m.independentAcceptance===false&&exact(m.finding,{decision:'pass',reason:'calendar_validation_gap'}),'APP_RECEIPT_EVIDENCE_DENIED');
   const end=await json(root+'/git/ref/heads/scc/dynamic-queue-ledger',token);need(end.object?.sha===ledgerRevision,'APP_LEDGER_DRIFT');
-  return {state:'app_evidence_access_verified',appId,installationId,repoId,runId,jobId,ledgerRevision,sourceRevision,installedPermissions:installed,tokenPermissions:requested,finding:m.finding,reviewDisposition:'hold_decision_reason_conflict',modelCalls:0,authorityWrites:0,taskClosed:false,independentAcceptance:false,closureAllowed:false};
+  return {state:readOnlyToken===null?'app_evidence_access_verified':'delegated_readonly_evidence_verified',appId,installationId,repoId,runId,jobId,ledgerRevision,sourceRevision,identityVerifiedOnHost:readOnlyToken===null,...(readOnlyToken===null?{installedPermissions:installed,tokenPermissions:requested}:{permissionAttestation:'external_issuer_not_verified_on_host'}),finding:m.finding,reviewDisposition:'hold_decision_reason_conflict',modelCalls:0,authorityWrites:0,taskClosed:false,independentAcceptance:false,closureAllowed:false};
  }finally{
   if(token){try{const revoked=await api('/installation/token',token,'DELETE');need(revoked.status===204,'APP_TOKEN_REVOCATION_UNCONFIRMED')}catch{console.error('APP_TOKEN_REVOCATION_UNCONFIRMED; token expires automatically');}}
  }
