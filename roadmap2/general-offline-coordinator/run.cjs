@@ -1,5 +1,12 @@
 'use strict';
 const a=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),{execFileSync,execFile}=require('node:child_process'),{promisify}=require('node:util'),m=require('./manifest.json'),{scan,discover,claim,finish,finishReviewed,digest}=require('./core.cjs');
+if(process.argv[2]==='--prepare-cloudflare-task-review'){
+ try{
+  if(process.argv.length!==5)throw Error('MODEL_REVIEW_ARGUMENTS');
+  const out=require('./core.cjs').prepareCloudflareTaskReview({ledgerRoot:process.argv[3],sourceRoot:process.argv[4]});
+  console.log('SCC_TASK_MODEL_REVIEW_REQUEST '+JSON.stringify(out));
+ }catch(e){console.error('SCC_TASK_MODEL_REVIEW_HELD '+(/^[A-Z_]+$/.test(e.message)?e.message:'REVIEW_DENIED'));process.exitCode=1}return;
+}
 if(process.argv[2]==='--independent-machine-reviewer'){
  require('./closure-reviewer-host.cjs').review(process.argv.slice(3)).catch(e=>{console.error('SCC_INDEPENDENT_MACHINE_HELD '+(/^[A-Z_]+$/.test(e.message)?e.message:'MACHINE_REVIEW_DENIED'));process.exitCode=1});return;
 }

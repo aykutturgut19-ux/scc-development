@@ -517,4 +517,25 @@ function acceptExistingReview({ledgerRoot,sourceRoot,runRecord,jobsRecord,log}){
  const receipt={taskId:t.id,fingerprint:t.fingerprint,ledgerRevision:p.ledgerCommit,reviewRevision:p.reviewRevision,sourceRevision,sourceBlob:p.sourceBlob,reviewRun:p.runId,reviewJob:p.jobId,priorProofDigest:proofDigest,reviewStage:'verified',state:t.state,taskClosed:false,authorityWrites:0,modelCalls:0,productionWrites:0,releaseApproved:false};
  return {...receipt,digest:digest(receipt)};
 }
-module.exports={scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,taskReviewAudience,verifyTaskReviewIdentity,taskReadinessScope,taskReadinessAudience,prepareReviewClosure,projectIndependentClosure,commitIndependentClosure,issueClosureReviewerIdentity,sealClosureReviewerHandoff,openClosureReviewerHandoff,awaitIndependentReviewerHandoff,readTaskProviderReadiness};
+
+// Prepare one review-only request for an already executed repair. This is NOT
+// an owner/worker grant, model transport, central claim or closure receipt.
+function prepareCloudflareTaskReview({ledgerRoot,sourceRoot,now=Date.now()}){
+ const deny=(ok)=>{if(!ok)throw Error('MODEL_REVIEW_REQUEST_DENIED')};
+ const ledgerRevision='6412536b68f073e8cae5d25f61a2f567b3aa7cc8',ledgerBlob='f1b1985446f3bce875e3506e9a7050795eacbf8c',ledgerPath='tools/scc-worker/dynamic-ledger.json';
+ const sourceRevision='5d4c5e412cabf967de768d98e379d31cc0368b54',sourceBlob='0eea9b5b9905ca72436ce081dbfdf390fe39c010',target='tools/scc-worker/wide-worker-adapter.cjs';
+ deny(git(ledgerRoot,['rev-parse','HEAD'])===ledgerRevision&&git(ledgerRoot,['rev-parse','HEAD:'+ledgerPath])===ledgerBlob);
+ deny(git(sourceRoot,['rev-parse','HEAD'])===sourceRevision&&git(sourceRoot,['rev-parse','HEAD:'+target])===sourceBlob);
+ const l=JSON.parse(git(ledgerRoot,['show','HEAD:'+ledgerPath]));policy(l);
+ const t=l.tasks['scoped-budget-calendar-validation'];
+ deny(t?.state==='review_pending'&&t.worker==='AI Auditor'&&t.fingerprint==='ca34bd862cf2c0b418d0df8f25a5621f9969389544ca9b79c1528c0bdc2d173c'&&t.run==='46130210931'&&t.verifiedJob==='140933472586'&&t.pr===53&&t.modelCalls===1&&t.productionWrites===0&&t.modelDispatch!==false);
+ const source=git(sourceRoot,['show',sourceRevision+':'+target]);
+ deny(source.includes('budget_expiry_invalid_calendar')&&source.includes('budget_expired')&&source.includes('parsed.toISOString().slice(0,10)!==until'));
+ // Exact owner-supplied observation, not a reusable provider API attestation.
+ const observedAt=Date.parse('2026-12-14T21:21:21Z'),expiresAt=Math.min(observedAt+30*60*1000,Date.parse('2026-12-15T00:00:00Z'));
+ deny(Number.isSafeInteger(now)&&now>=observedAt&&now<expiresAt);
+ const scope={version:1,action:'request_existing_repair_model_review',taskId:t.id,fingerprint:t.fingerprint,taskDigest:digest(t),ledgerRevision,ledgerBlob,sourceRevision,sourceBlob,priorRun:t.run,priorJob:t.verifiedJob,provider:'cloudflare/ai',model:'@cf/ibm-granite/granite-4.0-h-micro',quotaEvidenceKind:'owner_dashboard_observation',quotaEvidenceSha256:'fdd78eb828b983b096a36712c3579957f52527930c4ea726d58bce1a59fe6b6d',observedAt,observedUsedNeurons:0,observedLimitNeurons:10000,expiresAt,maxModelCalls:1,maxInputTokens:1024,maxOutputTokens:128,classification:'anonymous_calendar_logic_only',repairReplay:false,authorityWrites:false};
+ return {state:'awaiting_trusted_execution_grant',scope,scopeDigest:digest(scope),dispatchAllowed:false,modelCalls:0,taskClaimed:false,taskClosed:false,authorityWrites:0,requiresIndependentClosure:true};
+}
+
+module.exports={prepareCloudflareTaskReview,scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,taskReviewAudience,verifyTaskReviewIdentity,taskReadinessScope,taskReadinessAudience,prepareReviewClosure,projectIndependentClosure,commitIndependentClosure,issueClosureReviewerIdentity,sealClosureReviewerHandoff,openClosureReviewerHandoff,awaitIndependentReviewerHandoff,readTaskProviderReadiness};
