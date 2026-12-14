@@ -162,6 +162,12 @@ async function projectIndependentClosure({ledgerRoot,historicalLedgerRoot,source
 // bound to 32fa8b40; a later reviewer workflow is separately pinned by the
 // trusted coordinator. Never take the trust grant or HMAC key from the packet.
 const ACCEPTED_CLOSURE_SCOPE='8615cc65ae3f050388b9fbbc24aa6f9ef175d4c1c1ae8c274a280869f9864925';
+function requireClosureBudget(env=process.env,now=Date.now()){
+ const raw=env.SCC_CLOSURE_BUDGET_EXPIRES_AT||'',until=Number(raw);
+ if(env.SCC_ACTIONS_HARD_STOP_CONFIRMED!=='true'||env.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED!=='true'||env.SCC_CLOSURE_BUDGET_SCOPE_DIGEST!==ACCEPTED_CLOSURE_SCOPE||!/^\d{13}$/.test(raw)||!Number.isSafeInteger(now)||!Number.isSafeInteger(until)||until<=now||until-now>1800000)throw Error('CURRENT_CLOSURE_BUDGET_REQUIRED');
+ return until;
+}
+
 const ACCEPTED_CLOSURE_SOURCE='32fa8b40d3822f487f788fae40bc8d7f0317a44d';
 const CENTRAL_LEDGER_REF='refs/heads/scc/dynamic-queue-ledger';
 const CENTRAL_LEDGER_FILE='tools/scc-worker/dynamic-ledger.json';
@@ -200,11 +206,11 @@ function readTrustedClosureGrant(){
  const env=process.env,deny=ok=>{if(!ok)throw Error('TRUSTED_CLOSURE_GRANT_REQUIRED')};
  deny(env.SCC_ACTIONS_HARD_STOP_CONFIRMED==='true');
  deny(typeof env.SCC_CLOSURE_REVIEWER_GRANT_JSON==='string'&&env.SCC_CLOSURE_REVIEWER_GRANT_JSON.length<=2048);
- const g=JSON.parse(env.SCC_CLOSURE_REVIEWER_GRANT_JSON),now=Date.now();
+ const g=JSON.parse(env.SCC_CLOSURE_REVIEWER_GRANT_JSON),now=Date.now(),budgetUntil=requireClosureBudget(env,now);
  deny(g&&Object.keys(g).sort().join(',')==='expiresAt,nonce,reviewerKeySha256,reviewerRunId,reviewerWorkflowRevision,scopeDigest,writerKeySha256,writerRevision');
  deny(g.scopeDigest===ACCEPTED_CLOSURE_SCOPE&&typeof g.reviewerRunId==='string'&&/^[1-9]\d{0,20}$/.test(g.reviewerRunId)&&/^[a-f0-9]{40}$/.test(g.reviewerWorkflowRevision)&&/^[a-f0-9]{40}$/.test(g.writerRevision)&&/^[a-f0-9]{32}$/.test(g.nonce));
  deny(/^[a-f0-9]{64}$/.test(g.reviewerKeySha256)&&/^[a-f0-9]{64}$/.test(g.writerKeySha256));
- deny(Number.isSafeInteger(g.expiresAt)&&g.expiresAt>now&&g.expiresAt-now<=60000);
+ deny(Number.isSafeInteger(g.expiresAt)&&g.expiresAt>now&&g.expiresAt-now<=60000&&g.expiresAt<=budgetUntil);
  deny(/^[a-f0-9]{64}$/.test(env.SCC_CLOSURE_REVIEWER_CHALLENGE_KEY_HEX||''));
  return {grant:g,challenge:{key:Buffer.from(env.SCC_CLOSURE_REVIEWER_CHALLENGE_KEY_HEX,'hex'),nonce:g.nonce,expiresAt:g.expiresAt}};
 }
@@ -329,11 +335,11 @@ async function awaitIndependentReviewerHandoff(){
  deny(reviewer.asymmetricKeyType==='ed25519'&&crypto.createHash('sha256').update(reviewer.export({type:'spki',format:'der'})).digest('hex')===env.SCC_CLOSURE_INDEPENDENT_REVIEWER_KEY_SHA256);
  closureHandoffKeyPin(crypto.createPublicKey(env.SCC_CLOSURE_HANDOFF_WRITER_PUBLIC_KEY_PEM||''));
  deny(/^[a-f0-9]{64}$/.test(env.SCC_CLOSURE_REVIEWER_CHALLENGE_KEY_HEX||''));
- const start=Date.now(),since=new Date(start-120000).toISOString();
+ const start=Date.now(),budgetUntil=requireClosureBudget(env,start),since=new Date(start-120000).toISOString();
  const endpoint=new URL('https://api.github.com/repos/aykutturgut19-ux/scc-development/issues/59/comments');
  endpoint.searchParams.set('since',since);endpoint.searchParams.set('per_page','100');
  const prefix='SCC_CLOSURE_GRANT_V2 ';
- for(let i=0;i<12&&Date.now()-start<60000;i++){
+ for(let i=0;i<12&&Date.now()-start<60000&&Date.now()<budgetUntil;i++){
   const response=await fetch(endpoint,{headers:{Authorization:'Bearer '+env.GH_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},redirect:'error',signal:AbortSignal.timeout(4000)});
   deny(response.ok&&!/rel="next"/.test(response.headers.get('link')||''));
   const raw=await response.text();deny(raw.length<=1048576);

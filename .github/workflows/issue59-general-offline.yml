@@ -811,10 +811,11 @@ jobs:
       - name: Require current budget and exact live task ledger
         env:
           GH_TOKEN: ${{ github.token }}
-          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+          SCC_CLOSURE_BUDGET_EXPIRES_AT: ${{ vars.SCC_CLOSURE_BUDGET_EXPIRES_AT }}
+          SCC_CLOSURE_BUDGET_SCOPE_DIGEST: ${{ vars.SCC_CLOSURE_BUDGET_SCOPE_DIGEST }}
         run: |
           set -euo pipefail
-          node -e 'const s=process.env.SCC_WIDE_BUDGET_VALID_UNTIL; if(!/^\d{4}-\d{2}-\d{2}$/.test(s||"") || !Number.isFinite(Date.parse(s+"T00:00:00Z")) || new Date(s+"T00:00:00Z").toISOString().slice(0,10)!==s || s<new Date().toISOString().slice(0,10)) process.exit(1)'
+          node -e 'const s=process.env.SCC_CLOSURE_BUDGET_EXPIRES_AT||"", n=Date.now(), t=Number(s); if(process.env.SCC_CLOSURE_BUDGET_SCOPE_DIGEST!=="8615cc65ae3f050388b9fbbc24aa6f9ef175d4c1c1ae8c274a280869f9864925" || !/^\d{13}$/.test(s) || !Number.isSafeInteger(t) || t<=n || t-n>1800000) process.exit(1)'
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/scc/dynamic-queue-ledger" --jq .object.sha)" = 6412536b68f073e8cae5d25f61a2f567b3aa7cc8
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -825,6 +826,9 @@ jobs:
           SCC_CLOSURE_REVIEWER_ENABLED: 'true'
           SCC_CLOSURE_AUTHORITY_WRITE_ENABLED: 'false'
           SCC_ACTIONS_HARD_STOP_CONFIRMED: ${{ vars.SCC_ACTIONS_HARD_STOP_CONFIRMED }}
+          SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED: ${{ vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED }}
+          SCC_CLOSURE_BUDGET_EXPIRES_AT: ${{ vars.SCC_CLOSURE_BUDGET_EXPIRES_AT }}
+          SCC_CLOSURE_BUDGET_SCOPE_DIGEST: ${{ vars.SCC_CLOSURE_BUDGET_SCOPE_DIGEST }}
           SCC_CLOSURE_REVIEWER_CHALLENGE_KEY_HEX: ${{ secrets.SCC_CLOSURE_REVIEWER_CHALLENGE_KEY_HEX }}
           SCC_CLOSURE_INDEPENDENT_REVIEWER_PUBLIC_KEY_PEM: ${{ vars.SCC_CLOSURE_INDEPENDENT_REVIEWER_PUBLIC_KEY_PEM }}
           SCC_CLOSURE_INDEPENDENT_REVIEWER_KEY_SHA256: ${{ vars.SCC_CLOSURE_INDEPENDENT_REVIEWER_KEY_SHA256 }}
