@@ -8,7 +8,7 @@ permissions:
 jobs:
   audit:
     if: >-
-      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline' && github.event.head_commit.message != 'scc: generate native promax design previews offline' && github.event.head_commit.message != 'scc: accept native promax light ui candidate offline' && github.event.head_commit.message != 'scc: accept promax contrast repair offline' && github.event.head_commit.message != 'scc: verify measured promax contrast fixes offline' && github.event.head_commit.message != 'scc: enforce independent offline review handoff' && github.event.head_commit.message != 'scc: bind github workload identity to existing review task'
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline' && github.event.head_commit.message != 'scc: generate native promax design previews offline' && github.event.head_commit.message != 'scc: accept native promax light ui candidate offline' && github.event.head_commit.message != 'scc: accept promax contrast repair offline' && github.event.head_commit.message != 'scc: verify measured promax contrast fixes offline' && github.event.head_commit.message != 'scc: enforce independent offline review handoff' && github.event.head_commit.message != 'scc: bind github workload identity to existing review task' && github.event.head_commit.message != 'scc: inspect existing provider metadata only'
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     steps:
@@ -722,3 +722,35 @@ jobs:
       - name: Verify GitHub workload identity scoped to existing pending task
         run: |
           node roadmap2/general-offline-coordinator/run.cjs --oidc-review-admission review-ledger 41eba61902cf0824197499561e369d9f0fb14a25 "$GITHUB_SHA" "$GITHUB_RUN_ID"
+
+  provider-metadata-admission:
+    if: >-
+      github.repository == 'aykutturgut19-ux/scc-development' && github.ref == 'refs/heads/development/issue59-worker-integration-20261129' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true' && github.event.head_commit.message == 'scc: inspect existing provider metadata only'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    steps:
+      - name: Require current approved budget date before accessing credentials
+        env:
+          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+        run: |
+          node -e 'const s=process.env.SCC_WIDE_BUDGET_VALID_UNTIL; if(!/^\d{4}-\d{2}-\d{2}$/.test(s||"") || !Number.isFinite(Date.parse(s+"T00:00:00Z")) || new Date(s+"T00:00:00Z").toISOString().slice(0,10)!==s || s<new Date().toISOString().slice(0,10)) process.exit(1)'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: d61ab58d73b937032291059b7abefe0463d4af57
+          persist-credentials: false
+      - name: Read existing development provider metadata only; never dispatch inference
+        env:
+          SCC_OPENROUTER_API_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
+          SCC_GROQ_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
+          SCC_ACTIONS_HARD_STOP_CONFIRMED: ${{ vars.SCC_ACTIONS_HARD_STOP_CONFIRMED }}
+          SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED: ${{ vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED }}
+          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+          SCC_DEV_GROQ_FREE_CONFIRMED: ${{ vars.SCC_DEV_GROQ_FREE_CONFIRMED }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = d61ab58d73b937032291059b7abefe0463d4af57
+          test "$(git hash-object tools/ecosystem/worker/run.cjs)" = ee6a3681724576544a18857f57b4ac58e0c8b4d0
+          node tools/ecosystem/worker/run.cjs tool-central-provider-metadata
