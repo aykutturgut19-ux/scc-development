@@ -140,9 +140,10 @@ async function projectIndependentClosure({ledgerRoot,historicalLedgerRoot,source
  deny(identity.principal.expiresAt> Date.now()&&reviewChallenge.expiresAt>Date.now()&&identity.scopeDigest===digest(reviewerScope));
 
  // Re-check exact authority and all task bytes after review, before projection.
- deny(digest(ledger)===c.ledgerDigest&&digest(task)===c.scope.taskDigest&&!task.closureReceipt);
+ const fresh=loadReadinessTask(ledgerRoot,sourceRoot);
+ deny(fresh.sourceRevision===c.scope.sourceRevision&&digest(fresh.ledger)===c.ledgerDigest&&digest(fresh.task)===c.scope.taskDigest&&!fresh.task.closureReceipt);
  const receipt={contract:'independent_observation_closure_v1',scope:c.scope,scopeDigest:c.scopeDigest,approvalDigest:digest(b),reviewerKind:'coordinator_challenge_and_github_workload',reviewerRunId,reviewerScopeDigest:identity.scopeDigest,decision:b.decision,modelCalls:0,productionWrites:0,releaseApproved:false};
- const n=structuredClone(ledger),t=n.tasks[task.id];t.state='resolved_observation';t.closureReceipt={...receipt,digest:digest(receipt)};
+ const n=structuredClone(fresh.ledger),t=n.tasks[task.id];t.state='resolved_observation';t.closureReceipt={...receipt,digest:digest(receipt)};
  n.history.push({id:task.id,event:'resolved_observation',receiptDigest:t.closureReceipt.digest,modelCalls:0});
  return {ledger:n,expectedParent:c.scope.ledgerRevision,expectedLedgerBlob:c.scope.ledgerBlob,receipt:t.closureReceipt,state:'closure_candidate',taskClosed:false,authorityWrites:0,requiresCentralCAS:true,requiresTrustedReviewerGrant:true};
 }
