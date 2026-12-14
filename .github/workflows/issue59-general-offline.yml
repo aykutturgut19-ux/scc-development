@@ -8,7 +8,7 @@ permissions:
 jobs:
   audit:
     if: >-
-      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline' && github.event.head_commit.message != 'scc: generate native promax design previews offline' && github.event.head_commit.message != 'scc: accept native promax light ui candidate offline' && github.event.head_commit.message != 'scc: accept promax contrast repair offline' && github.event.head_commit.message != 'scc: verify measured promax contrast fixes offline' && github.event.head_commit.message != 'scc: enforce independent offline review handoff' && github.event.head_commit.message != 'scc: bind github workload identity to existing review task' && github.event.head_commit.message != 'scc: inspect existing provider metadata only' && github.event.head_commit.message != 'scc: read existing task-scoped gateway readiness' && github.event.head_commit.message != 'scc: admit independent closure reviewer'
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline' && github.event.head_commit.message != 'scc: generate native promax design previews offline' && github.event.head_commit.message != 'scc: accept native promax light ui candidate offline' && github.event.head_commit.message != 'scc: accept promax contrast repair offline' && github.event.head_commit.message != 'scc: verify measured promax contrast fixes offline' && github.event.head_commit.message != 'scc: enforce independent offline review handoff' && github.event.head_commit.message != 'scc: bind github workload identity to existing review task' && github.event.head_commit.message != 'scc: inspect existing provider metadata only' && github.event.head_commit.message != 'scc: read existing task-scoped gateway readiness' && github.event.head_commit.message != 'scc: execute one authorized cloudflare task review' && github.event.head_commit.message != 'scc: admit independent closure reviewer'
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     steps:
@@ -754,6 +754,53 @@ jobs:
           test "$(git rev-parse HEAD)" = d61ab58d73b937032291059b7abefe0463d4af57
           test "$(git hash-object tools/ecosystem/worker/run.cjs)" = ee6a3681724576544a18857f57b4ac58e0c8b4d0
           node tools/ecosystem/worker/run.cjs tool-central-provider-metadata
+
+  task-model-review:
+    if: >-
+      github.repository == 'aykutturgut19-ux/scc-development' && github.ref == 'refs/heads/development/issue59-worker-integration-20261129' && github.event_name == 'push' && github.run_attempt == 1 && vars.SCC_TASK_MODEL_REVIEW_GRANT_JSON != '' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true' && github.event.head_commit.message == 'scc: execute one authorized cloudflare task review'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: read
+    steps:
+      - name: Verify existing free GitHub budget
+        env:
+          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+        run: |
+          node -e 'const s=process.env.SCC_WIDE_BUDGET_VALID_UNTIL; if(!/^\d{4}-\d{2}-\d{2}$/.test(s||"") || !Number.isFinite(Date.parse(s+"T00:00:00Z")) || new Date(s+"T00:00:00Z").toISOString().slice(0,10)!==s || s<new Date().toISOString().slice(0,10))process.exit(1)'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6412536b68f073e8cae5d25f61a2f567b3aa7cc8
+          path: task-model-ledger
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 5d4c5e412cabf967de768d98e379d31cc0368b54
+          path: task-model-source
+          persist-credentials: false
+      - name: Verify exact current task and existing repair
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/scc/dynamic-queue-ledger" --jq .object.sha)" = 6412536b68f073e8cae5d25f61a2f567b3aa7cc8
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/53" --jq .head.sha)" = 5d4c5e412cabf967de768d98e379d31cc0368b54
+      - name: Execute one owner-granted model review through private gateway
+        env:
+          SCC_TASK_MODEL_REVIEW_GRANT_JSON: ${{ vars.SCC_TASK_MODEL_REVIEW_GRANT_JSON }}
+          SCC_ACTIONS_HARD_STOP_CONFIRMED: ${{ vars.SCC_ACTIONS_HARD_STOP_CONFIRMED }}
+          SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED: ${{ vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED }}
+          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+        run: node roadmap2/general-offline-coordinator/run.cjs --execute-cloudflare-task-review task-model-ledger task-model-source
+      - name: Preserve central ledger after review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/scc/dynamic-queue-ledger" --jq .object.sha)" = 6412536b68f073e8cae5d25f61a2f567b3aa7cc8
 
   task-provider-readiness:
     if: >-

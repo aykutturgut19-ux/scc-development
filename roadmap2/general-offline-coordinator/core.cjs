@@ -538,4 +538,33 @@ function prepareCloudflareTaskReview({ledgerRoot,sourceRoot,now=Date.now()}){
  return {state:'awaiting_trusted_execution_grant',scope,scopeDigest:digest(scope),dispatchAllowed:false,modelCalls:0,taskClaimed:false,taskClosed:false,authorityWrites:0,requiresIndependentClosure:true};
 }
 
-module.exports={prepareCloudflareTaskReview,scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,taskReviewAudience,verifyTaskReviewIdentity,taskReadinessScope,taskReadinessAudience,prepareReviewClosure,projectIndependentClosure,commitIndependentClosure,issueClosureReviewerIdentity,sealClosureReviewerHandoff,openClosureReviewerHandoff,awaitIndependentReviewerHandoff,readTaskProviderReadiness};
+
+// Existing private gateway, separate owner-issued one-use model review grant.
+// The readiness audience, old native fixtures and central writer stay unchanged.
+async function executeCloudflareTaskReview(ledgerRoot,sourceRoot,env=process.env,fetcher=fetch){
+ const deny=ok=>{if(!ok)throw Error('TASK_MODEL_REVIEW_DENIED')};
+ const p=prepareCloudflareTaskReview({ledgerRoot,sourceRoot}),scope=p.scope;
+ const day=env.SCC_WIDE_BUDGET_VALID_UNTIL;
+ deny(env.SCC_ACTIONS_HARD_STOP_CONFIRMED==='true'&&env.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED==='true'&&/^\d{4}-\d{2}-\d{2}$/.test(day||'')&&Number.isFinite(Date.parse(day+'T00:00:00Z'))&&new Date(day+'T00:00:00Z').toISOString().slice(0,10)===day&&day>=new Date().toISOString().slice(0,10));
+ deny(env.GITHUB_ACTIONS==='true'&&env.GITHUB_REPOSITORY===taskOidcRepo&&env.GITHUB_REF===taskOidcRef&&env.GITHUB_EVENT_NAME==='push'&&env.GITHUB_RUN_ATTEMPT==='1'&&/^[1-9]\d{0,20}$/.test(env.GITHUB_RUN_ID||''));
+ deny(typeof env.SCC_TASK_MODEL_REVIEW_GRANT_JSON==='string'&&env.SCC_TASK_MODEL_REVIEW_GRANT_JSON.length<=4096);
+ const g=JSON.parse(env.SCC_TASK_MODEL_REVIEW_GRANT_JSON);
+ deny(g&&Object.keys(g).sort().join(',')==='authority,grantId,scope,version,workflowRevision'&&g.version===1&&g.authority==='owner_control_plane'&&g.grantId===p.scopeDigest&&JSON.stringify(g.scope)===JSON.stringify(scope));
+ deny(g.workflowRevision===env.GITHUB_SHA&&g.workflowRevision===env.GITHUB_WORKFLOW_SHA&&env.GITHUB_WORKFLOW_REF===taskOidcWorkflow&&/^[a-f0-9]{40}$/.test(g.workflowRevision||''));
+ const request={grantId:g.grantId,scopeDigest:p.scopeDigest,workflowRevision:g.workflowRevision,runId:env.GITHUB_RUN_ID};
+ const requestDigest=digest(request),u=new URL(env.ACTIONS_ID_TOKEN_REQUEST_URL);
+ deny(u.protocol==='https:'&&u.hostname.endsWith('.actions.githubusercontent.com')&&!u.username&&!u.password&&!u.hash&&typeof env.ACTIONS_ID_TOKEN_REQUEST_TOKEN==='string'&&env.ACTIONS_ID_TOKEN_REQUEST_TOKEN.length>0);
+ u.searchParams.set('audience','scc-task-model-review-v1-'+requestDigest);
+ const issued=await fetcher(u,{headers:{Authorization:'Bearer '+env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error',signal:AbortSignal.timeout(8000)});
+ deny(issued.ok);
+ const token=(await issued.json()).value;deny(typeof token==='string'&&token.length<=8192&&token.split('.').length===3&&Date.now()<scope.expiresAt);
+ const response=await fetcher('https://scc-private-gateway-bridge-test.private-model-c1c3023b04598b4f.workers.dev/v1/task/model-review',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(request),redirect:'error',signal:AbortSignal.timeout(55000)});
+ const raw=await response.text();deny(raw.length<=8192);
+ let v;try{v=JSON.parse(raw)}catch{throw Error('TASK_MODEL_REVIEW_RESPONSE_DENIED')}
+ if(!response.ok){const code=v?.error;throw Error(['review_grant_held','review_scope_denied','review_quota_held','review_already_consumed','review_admission_held','review_provider_failed','review_output_rejected'].includes(code)?'TASK_MODEL_REVIEW_'+code.toUpperCase():'TASK_MODEL_REVIEW_HTTP_'+response.status)}
+ deny(v?.state==='model_review_candidate'&&v.grantId===g.grantId&&v.scopeDigest===p.scopeDigest&&v.runId===request.runId&&v.provider===scope.provider&&v.model===scope.model&&v.modelCalls===1&&v.authorityWrites===0&&v.taskClosed===false&&v.independentAcceptance===false&&v.taskId===scope.taskId);
+ deny(v.finding&&Object.keys(v.finding).sort().join(',')==='decision,reason'&&['pass','concern','inconclusive'].includes(v.finding.decision)&&['calendar_roundtrip_and_expiry','calendar_validation_gap','expiry_comparison_gap','uncertain'].includes(v.finding.reason));
+ return {state:v.state,taskId:v.taskId,grantId:v.grantId,scopeDigest:v.scopeDigest,runId:v.runId,provider:v.provider,model:v.model,finding:v.finding,modelCalls:1,authorityWrites:0,taskClosed:false,independentAcceptance:false};
+}
+
+module.exports={executeCloudflareTaskReview,prepareCloudflareTaskReview,scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,taskReviewAudience,verifyTaskReviewIdentity,taskReadinessScope,taskReadinessAudience,prepareReviewClosure,projectIndependentClosure,commitIndependentClosure,issueClosureReviewerIdentity,sealClosureReviewerHandoff,openClosureReviewerHandoff,awaitIndependentReviewerHandoff,readTaskProviderReadiness};
