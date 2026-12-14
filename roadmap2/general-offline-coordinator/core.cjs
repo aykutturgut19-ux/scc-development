@@ -67,13 +67,16 @@ function taskReviewScope(l,id,ledgerRevision,workflowRevision,runId){
 function taskReviewAudience(scope){return 'scc-offline-task-review-v1-'+digest(scope)}
 async function verifyTaskReviewIdentity(token,{ledger,taskId,ledgerRevision,workflowRevision,runId}){
  const scope=taskReviewScope(ledger,taskId,ledgerRevision,workflowRevision,runId);
+ return verifyBoundTaskIdentity(token,scope,taskReviewAudience(scope),workflowRevision,runId);
+}
+async function verifyBoundTaskIdentity(token,scope,audience,workflowRevision,runId){
  const deny=(ok,label='shape')=>{if(!ok)throw Error('TASK_OIDC_IDENTITY_DENIED:'+label)};
  deny(typeof token==='string'&&token.length<=16384);
  const parts=token.split('.');deny(parts.length===3&&parts.every(x=>/^[A-Za-z0-9_-]+$/.test(x)));
  const parse=x=>JSON.parse(Buffer.from(x,'base64url').toString('utf8'));
  const h=parse(parts[0]),p=parse(parts[1]),now=Math.floor(Date.now()/1000);
  deny(h.alg==='RS256'&&typeof h.kid==='string'&&h.kid.length<=128&&!h.jku&&!h.x5u&&!h.crit);
- deny(p.iss===taskOidcIssuer,'issuer');deny(p.aud===taskReviewAudience(scope),'audience');deny(p.repository===taskOidcRepo,'repository');deny(p.repository_id==='1461712800','repository_id');deny(p.repository_owner_id==='357939051','owner_id');deny(p.repository_visibility==='private','visibility');
+ deny(p.iss===taskOidcIssuer,'issuer');deny(p.aud===audience,'audience');deny(p.repository===taskOidcRepo,'repository');deny(p.repository_id==='1461712800','repository_id');deny(p.repository_owner_id==='357939051','owner_id');deny(p.repository_visibility==='private','visibility');
  deny(p.ref===taskOidcRef,'ref');deny(p.sub==='repo:aykutturgut19-ux@357939051/scc-development@1461712800:ref:'+taskOidcRef,'subject');deny(p.event_name==='push','event');deny(p.workflow_ref===taskOidcWorkflow,'workflow_ref');deny(p.workflow_sha===workflowRevision,'workflow_sha');deny(p.sha===workflowRevision,'sha');
  deny(p.run_id===runId,'run_id');deny(p.run_attempt==='1','run_attempt');deny(p.runner_environment==='github-hosted','runner_environment');
  deny([p.exp,p.nbf,p.iat].every(Number.isSafeInteger)&&p.exp>now&&p.nbf<=now+15&&p.iat<=now+15&&p.exp>p.iat&&p.exp-p.iat<=600&&now-p.iat<=600,'time');
@@ -119,7 +122,7 @@ function prepareReviewClosure({ledgerRoot,historicalLedgerRoot,sourceRoot,runRec
 }
 // Invoked only by the existing trusted coordinator using its separately held
 // reviewer challenge. It projects one transition; does not persist or push it.
-function projectIndependentClosure({ledgerRoot,historicalLedgerRoot,sourceRoot,runRecord,jobsRecord,log,approval,reviewChallenge,now}){
+async function projectIndependentClosure({ledgerRoot,historicalLedgerRoot,sourceRoot,runRecord,jobsRecord,log,approval,reviewChallenge,reviewerToken,reviewerRunId,now}){
  const input={ledgerRoot,historicalLedgerRoot,sourceRoot,runRecord,jobsRecord,log};
  const c=prepareReviewClosure(input),{ledger,task}=loadReadinessTask(ledgerRoot,sourceRoot);
  const deny=ok=>{if(!ok)throw Error('CLOSURE_APPROVAL_DENIED')};
@@ -129,9 +132,16 @@ function projectIndependentClosure({ledgerRoot,historicalLedgerRoot,sourceRoot,r
  deny(Object.keys(b).sort().join(',')==='approved,decision,modelCalls,nonce,productionWrites,scopeDigest'&&b.approved===true&&b.decision==='resolve_development_observation'&&b.modelCalls===0&&b.productionWrites===0&&b.scopeDigest===c.scopeDigest&&b.nonce===reviewChallenge.nonce);
  const sig=crypto.createHmac('sha256',reviewChallenge.key).update(JSON.stringify(b)).digest();
  deny(crypto.timingSafeEqual(sig,Buffer.from(approval.signature,'hex')));
+ // A coordinator challenge is necessary but not sufficient. Require a fresh
+ // signed workload with a closure-only audience, distinct from prior work.
+ deny(typeof reviewerRunId==='string'&&/^[1-9]\d{0,20}$/.test(reviewerRunId)&&![c.scope.reviewRun,String(task.verifiedRun?.runId)].includes(reviewerRunId));
+ const reviewerScope={version:1,action:'independent_observation_closure_review_only',closureScopeDigest:c.scopeDigest,approvalDigest:digest(b),nonce:reviewChallenge.nonce,workflowRevision:c.scope.sourceRevision,runId:reviewerRunId,modelDispatch:false,authorityWrites:false};
+ const identity=await verifyBoundTaskIdentity(reviewerToken,reviewerScope,'scc-task-closure-review-v1-'+digest(reviewerScope),c.scope.sourceRevision,reviewerRunId);
+ deny(identity.principal.expiresAt> Date.now()&&reviewChallenge.expiresAt>Date.now()&&identity.scopeDigest===digest(reviewerScope));
+
  // Re-check exact authority and all task bytes after review, before projection.
  deny(digest(ledger)===c.ledgerDigest&&digest(task)===c.scope.taskDigest&&!task.closureReceipt);
- const receipt={contract:'independent_observation_closure_v1',scope:c.scope,scopeDigest:c.scopeDigest,approvalDigest:digest(b),reviewerKind:'coordinator_challenge',decision:b.decision,modelCalls:0,productionWrites:0,releaseApproved:false};
+ const receipt={contract:'independent_observation_closure_v1',scope:c.scope,scopeDigest:c.scopeDigest,approvalDigest:digest(b),reviewerKind:'coordinator_challenge_and_github_workload',reviewerRunId,reviewerScopeDigest:identity.scopeDigest,decision:b.decision,modelCalls:0,productionWrites:0,releaseApproved:false};
  const n=structuredClone(ledger),t=n.tasks[task.id];t.state='resolved_observation';t.closureReceipt={...receipt,digest:digest(receipt)};
  n.history.push({id:task.id,event:'resolved_observation',receiptDigest:t.closureReceipt.digest,modelCalls:0});
  return {ledger:n,expectedParent:c.scope.ledgerRevision,expectedLedgerBlob:c.scope.ledgerBlob,receipt:t.closureReceipt,state:'closure_candidate',taskClosed:false,authorityWrites:0,requiresCentralCAS:true,requiresTrustedReviewerGrant:true};
