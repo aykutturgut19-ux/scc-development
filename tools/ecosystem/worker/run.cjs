@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
-const allowed=new Set(['inventory','syntax','tests','memory-contract','tool-plan','tool-review-evidence','tool-provider-preflight','tool-freellmapi-runtime','tool-provider-admission','tool-central-provider-metadata']);
+const allowed=new Set(['inventory','syntax','tests','memory-contract','tool-plan','tool-review-evidence','tool-provider-preflight','tool-freellmapi-runtime','tool-provider-admission','tool-central-provider-metadata','tool-omniroute-identity']);
 
 // Read-only host reconciliation for the existing provider-reconciliation profile.
 // Neither a source object nor an installed checkout is a model/authority grant.
@@ -208,6 +208,40 @@ async function centralProviderMetadata(env=process.env,fetcher=fetch){
  return {...open,task:'tool-central-provider-metadata',state:'metadata_only',Groq:groq,metadataReads:open.OpenRouter.metadataReads+groq.metadataReads,dispatchAllowed:false,modelCalls:0,authorityWrites:0,independentAcceptance:false};
 }
 
+
+// Recover the existing installation without starting it, importing code,
+// reading its .env or enumerating arbitrary home files.
+function omniIdentity(){
+ const cp=require('node:child_process'),os=require('node:os');
+ const home=os.homedir(),roots=[['/workspaces',2],['/opt',1],['/usr/local/lib/node_modules',2],['/usr/lib/node_modules',2],[path.join(home,'.local/share'),1],[path.join(home,'.local/lib/node_modules'),2],[path.join(home,'.npm-global/lib/node_modules'),2]];
+ const seen=new Set(),candidates=[];let examined=0,truncated=false;
+ const nameOk=n=>/^omni[-_]?route(?:[-_.][a-z0-9_.-]+)?$/i.test(n);
+ const git=(root,args)=>{try{return cp.execFileSync('git',args,{cwd:root,encoding:'utf8',timeout:3000,maxBuffer:16384,stdio:['ignore','pipe','pipe'],env:{PATH:'/usr/bin:/bin',HOME:'/nonexistent',LANG:'C',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_OPTIONAL_LOCKS:'0'}}).trim()}catch{return null}};
+ function inspect(dir){
+  if(candidates.length>=20){truncated=true;return}
+  let real;try{real=fs.realpathSync(dir);if(real!==dir||seen.has(real)||!fs.statSync(real).isDirectory())return;seen.add(real)}catch{return}
+  let packageName=null,version=null;
+  try{const p=path.join(real,'package.json'),st=fs.lstatSync(p);if(st.isFile()&&st.size<=262144){const j=JSON.parse(fs.readFileSync(p,'utf8'));if(typeof j.name==='string'&&/^[a-zA-Z0-9@/_.-]{1,120}$/.test(j.name))packageName=j.name;if(typeof j.version==='string'&&/^[0-9a-zA-Z.+-]{1,80}$/.test(j.version))version=j.version}}catch{}
+  const top=git(real,['rev-parse','--show-toplevel']),head=top===real?git(real,['rev-parse','HEAD']):null;
+  const raw=top===real?git(real,['config','--local','--get','remote.origin.url']):null;
+  const origin=raw?.match(/^(?:https:\/\/github\.com\/|git@github\.com:)([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?$/);
+  candidates.push({path:real,packageName,version,sourceRevision:/^[a-f0-9]{40}$/.test(head||'')?head:null,origin:origin?origin[1]+'/'+origin[2]:null,identityVerified:false,runtimeAccepted:false});
+ }
+ function walk(dir,depth){
+  if(examined>=1200){truncated=true;return}
+  let entries;try{const st=fs.lstatSync(dir);if(!st.isDirectory()||st.isSymbolicLink())return;entries=fs.readdirSync(dir,{withFileTypes:true})}catch{return}
+  for(const e of entries.sort((a,b)=>a.name.localeCompare(b.name))){
+   if(++examined>1200){truncated=true;break}
+   if(!e.isDirectory()||e.isSymbolicLink())continue;
+   const p=path.join(dir,e.name);
+   if(nameOk(e.name)){inspect(p);continue}
+   if(depth>1&&!e.name.startsWith('.')&&!['node_modules','vendor','dist','build','data','secrets','credentials'].includes(e.name))walk(p,depth-1);
+  }
+ }
+ for(const [dir,depth] of roots)walk(dir,depth);
+ return {task:'tool-omniroute-identity',state:candidates.length===1?'candidate_identity_observed':candidates.length?'ambiguous_candidates':'not_found_in_bounded_paths',candidates,examined,truncated,quotaBucket:null,requires:['exact_upstream_source_review','existing_central_gateway_binding','shared_upstream_quota_proof'],dispatchAllowed:false,modelCalls:0,networkCalls:0,authorityWrites:0,independentAcceptance:false};
+}
+
 function resultExitCode(r){
  if(Array.isArray(r?.checks))return r.checks.some(x=>x?.ok!==true)?1:0;
  if(r?.checks&&typeof r.checks==='object')return Object.values(r.checks).some(x=>x!==true)?1:0;
@@ -220,6 +254,7 @@ function run(task,root){
  if(task==='tool-freellmapi-runtime')return freeRuntime(root);
  if(task==='tool-provider-admission')return providerAdmission();
  if(task==='tool-central-provider-metadata')return centralProviderMetadata();
+ if(task==='tool-omniroute-identity')return omniIdentity();
  if(task==='tool-review-evidence'){const g=require('../evidence-gate.cjs'),read=(p,max)=>{const st=fs.statSync(p);if(!st.isFile()||st.size>max)throw Error('REVIEW_INPUT_DENIED');return fs.readFileSync(p,'utf8')};if(!Array.isArray(root)||root.length!==5)throw Error('REVIEW_ARGUMENTS');const [ledgerRoot,sourceRoot,runFile,jobsFile,logFile]=root;return g.verifyHistoricalReview({ledgerRoot,sourceRoot,runRecord:JSON.parse(read(runFile,65536)),jobsRecord:JSON.parse(read(jobsFile,131072)),log:read(logFile,524288)});}
  if(task==='tool-plan'){const g=require('../evidence-gate.cjs');return g.plan(g.load(path.resolve(__dirname,'../manifest.json')),root);}
  if(task==='memory-contract')return {task,...require('../mcp/code-memory-pilot.cjs').selfTest()};
@@ -231,4 +266,4 @@ function run(task,root){
  return {task,checks};
 }
 if(require.main===module){(async()=>{try{const r=await run(process.argv[2],['tool-review-evidence','tool-provider-preflight'].includes(process.argv[2])?process.argv.slice(3):process.argv[3]);console.log(JSON.stringify(r,null,2));process.exitCode=resultExitCode(r)}catch(e){console.error(e.message);process.exitCode=2}})()}
-module.exports={run,resultExitCode,openRouterCandidates,providerAdmission,centralProviderMetadata};
+module.exports={run,resultExitCode,openRouterCandidates,providerAdmission,centralProviderMetadata,omniIdentity};
