@@ -63,7 +63,39 @@ function freeRuntime(root){
  try{
   if(fs.realpathSync(root)!==root)return held('CHECKOUT_SCOPE_DENIED');
   const head=git(['rev-parse','HEAD']);if(head.status!==0||head.stdout.trim()!==rev)return held('SOURCE_REVISION_DENIED');
-  if(git(['diff','--quiet','HEAD','--']).status!==0)return held('TRACKED_SOURCE_DRIFT');
+  // The 19 Nov install intentionally changed these four dependency files.
+  // Reconcile exact semantic changes, never accept arbitrary tracked drift.
+  const delta=git(['diff','--no-ext-diff','--no-textconv','--name-status','-z','HEAD','--']);
+  if(delta.status!==0)return held('TRACKED_DIFF_UNAVAILABLE');
+  const changes=delta.stdout.split('\0').filter(Boolean);
+  const allowedFiles=['client/package.json','package-lock.json','package.json','server/package.json'];
+  if(changes.length!==8||changes.some((x,i)=>i%2===0?x!=='M':!allowedFiles.includes(x))||new Set(changes.filter((_,i)=>i%2===1)).size!==4)return held('UNEXPECTED_TRACKED_DRIFT');
+  const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
+  const equal=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+  const approved={
+   'package.json':j=>{j.overrides??={};j.overrides['@ts-morph/common']??={};j.overrides['@ts-morph/common'].minimatch='11.0.9'},
+   'client/package.json':j=>{j.devDependencies['@types/chai']='^5.2.3'},
+   'server/package.json':j=>{j.devDependencies['@vitest/mocker']='^5.0.5'}
+  };
+  const manifests={};
+  for(const [p,apply] of Object.entries(approved)){
+   const original=git(['show',rev+':'+p]);if(original.status!==0)return held('ORIGINAL_MANIFEST_UNAVAILABLE');
+   const expected=JSON.parse(original.stdout);apply(expected);
+   const current=JSON.parse(fs.readFileSync(path.join(root,p),'utf8'));
+   if(!equal(expected,current))return held('DEPENDENCY_MANIFEST_DELTA_DENIED:'+p);
+   manifests[p]=current;
+  }
+  const lockHash=git(['hash-object','--no-filters','package-lock.json']);
+  if(lockHash.status!==0||lockHash.stdout.trim()!=='610e4d215511629f4c78812b365a5762862135ea')return held('OBSERVED_LOCKFILE_CHANGED');
+  const lock=JSON.parse(fs.readFileSync(path.join(root,'package-lock.json'),'utf8'));
+  for(const [file,j] of Object.entries(manifests)){
+   const entry=lock.packages?.[file==='package.json'?'':path.dirname(file)];
+   if(!entry||!equal(entry.devDependencies||{},j.devDependencies||{})||!equal(entry.dependencies||{},j.dependencies||{}))return held('LOCK_MANIFEST_MISMATCH:'+file);
+  }
+  // A pinned observed lockfile is an isolated-test baseline, not a new audit.
+  // Do not admit untracked source code into the real application import tree.
+  const extra=git(['ls-files','--others','--exclude-standard','-z','--','server/src','shared']);
+  if(extra.status!==0||extra.stdout.length)return held('UNTRACKED_RUNTIME_SOURCE');
   for(const [p,h] of [['server/src/app.ts','91d10637503485e8c2d351d6946b58fc6b7b58c9'],['server/src/db/index.ts','615d03cc590f514b5fad534db3143f5cd58338ea'],['server/src/routes/status.ts','624f32c4eae5b23a92a6b8d7300ee7609740b695']]){
    const b=git(['hash-object','--no-filters',p]);if(b.status!==0||b.stdout.trim()!==h)return held('RUNTIME_SOURCE_PIN_DENIED');
   }
@@ -98,7 +130,7 @@ function freeRuntime(root){
   const checks=JSON.parse(marks[0].slice('SCC_FREELLMAPI_ISOLATED_RUNTIME '.length));
   const keys=['ping','live','emptyPoolHeld','anonymousDenied','authorizedEmptyPool'];
   if(Object.keys(checks).length!==keys.length||!keys.every(k=>checks[k]===true))return held('RUNTIME_RECEIPT_DENIED');
-  return {task:'tool-freellmapi-runtime',state:'isolated_http_contract_pass',sourceRevision:rev,checks,networkIsolation:'separate namespace; loopback only',configuredDatabaseUsed:false,runtimeAccepted:false,dispatchAllowed:false,modelCalls:0,authorityWrites:0,independentAcceptance:false};
+  return {task:'tool-freellmapi-runtime',state:'isolated_http_contract_pass',sourceRevision:rev,checks,networkIsolation:'separate namespace; loopback only',dependencyBaseline:'historical manifest delta + observed lockfile pin; not a supply-chain audit',configuredDatabaseUsed:false,runtimeAccepted:false,dispatchAllowed:false,modelCalls:0,authorityWrites:0,independentAcceptance:false};
  }catch{return held('ISOLATED_RUNTIME_FAILED')}finally{fs.rmSync(tmp,{recursive:true,force:true})}
 }
 
