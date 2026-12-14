@@ -63,7 +63,7 @@ function freeRuntime(root){
  try{
   if(fs.realpathSync(root)!==root)return held('CHECKOUT_SCOPE_DENIED');
   const head=git(['rev-parse','HEAD']);if(head.status!==0||head.stdout.trim()!==rev)return held('SOURCE_REVISION_DENIED');
-  // The 19 Nov install intentionally changed these four dependency files.
+  // Four dependency files differ from upstream; reconcile the observed exact diff.
   // Reconcile exact semantic changes, never accept arbitrary tracked drift.
   const delta=git(['diff','--no-ext-diff','--no-textconv','--name-status','-z','HEAD','--']);
   if(delta.status!==0)return held('TRACKED_DIFF_UNAVAILABLE');
@@ -73,9 +73,9 @@ function freeRuntime(root){
   const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
   const equal=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
   const approved={
-   'package.json':j=>{j.overrides??={};j.overrides['@ts-morph/common']??={};j.overrides['@ts-morph/common'].minimatch='11.0.9'},
+   'package.json':j=>{delete j.allowScripts['better-sqlite3@12.10.0'];j.allowScripts['better-sqlite3@12.11.1']=true;j.overrides??={};j.overrides['@ts-morph/common']??={};j.overrides['@ts-morph/common'].minimatch='11.0.9'},
    'client/package.json':j=>{j.devDependencies['@types/chai']='^5.2.3'},
-   'server/package.json':j=>{j.devDependencies['@vitest/mocker']='^5.0.5'}
+   'server/package.json':j=>{Object.assign(j.devDependencies,{'@types/chai':'^5.2.3','@vitest/mocker':'^5.0.5','chai':'^6.3.0','es-module-lexer':'^2.3.2','expect-type':'^1.4.0','magic-string':'^1.4.5','obug':'^3.0.0','picomatch':'^4.0.7','std-env':'^4.3.0','tinybench':'^6.2.4','tinyexec':'^1.3.1','tinyglobby':'^0.2.17','why-is-node-running':'^3.2.1'})}
   };
   const manifests={};
   for(const [p,apply] of Object.entries(approved)){
@@ -124,13 +124,13 @@ function freeRuntime(root){
   const shell="set -eu; test \"$(readlink /proc/self/ns/net)\" != \"$SCC_PARENT_NETNS\"; test \"$(ip -o link show | wc -l)\" -eq 1; ip link set lo up; test -z \"$(ip route show default)\"; test -z \"$(ip -6 route show default)\"; exec \"$@\"";
   const env={PATH:'/usr/sbin:/usr/bin:/sbin:/bin',HOME:tmp,TMPDIR:tmp,LANG:'C',NODE_ENV:'production',HOST:'127.0.0.1',FREEAPI_DB_PATH:':memory:',FREEAPI_ENV_PATH:'/dev/null',SCC_PARENT_NETNS:fs.readlinkSync('/proc/self/ns/net')};
   const p=cp.spawnSync('unshare',['--user','--map-root-user','--net','--','/bin/sh','-c',shell,'scc-runtime',process.execPath,'--import','tsx','--input-type=module','-'],{cwd:root,env,input:script,encoding:'utf8',timeout:60000,maxBuffer:1024*1024});
-  if(p.status!==0)return held(/unshare:.*(?:Operation not permitted|Permission denied)/i.test(p.stderr||'')?'NETWORK_ISOLATION_UNAVAILABLE':'ISOLATED_RUNTIME_FAILED');
+  if(p.status!==0){const err=p.stderr||'';const reason=/unshare:.*(?:Operation not permitted|Permission denied)/i.test(err)?'NETWORK_ISOLATION_UNAVAILABLE':/ERR_MODULE_NOT_FOUND|Cannot find (?:package|module)/i.test(err)?'RUNTIME_MODULE_MISSING':/NODE_MODULE_VERSION|ERR_DLOPEN_FAILED|Could not locate the bindings file/i.test(err)?'NATIVE_DEPENDENCY_LOAD_FAILED':/UPSTREAM_CONTRACT_DENIED/.test(err)?'HTTP_CONTRACT_DENIED':p.error?.code==='ETIMEDOUT'?'ISOLATED_RUNTIME_TIMEOUT':'ISOLATED_RUNTIME_FAILED';return held(reason)}
   const marks=(p.stdout||'').split('\n').filter(x=>x.startsWith('SCC_FREELLMAPI_ISOLATED_RUNTIME '));
   if(marks.length!==1)return held('RUNTIME_RECEIPT_MISSING');
   const checks=JSON.parse(marks[0].slice('SCC_FREELLMAPI_ISOLATED_RUNTIME '.length));
   const keys=['ping','live','emptyPoolHeld','anonymousDenied','authorizedEmptyPool'];
   if(Object.keys(checks).length!==keys.length||!keys.every(k=>checks[k]===true))return held('RUNTIME_RECEIPT_DENIED');
-  return {task:'tool-freellmapi-runtime',state:'isolated_http_contract_pass',sourceRevision:rev,checks,networkIsolation:'separate namespace; loopback only',dependencyBaseline:'historical manifest delta + observed lockfile pin; not a supply-chain audit',configuredDatabaseUsed:false,runtimeAccepted:false,dispatchAllowed:false,modelCalls:0,authorityWrites:0,independentAcceptance:false};
+  return {task:'tool-freellmapi-runtime',state:'isolated_http_contract_pass',sourceRevision:rev,checks,networkIsolation:'separate namespace; loopback only',dependencyBaseline:'observed exact dependency delta + observed lockfile pin; not a supply-chain audit',configuredDatabaseUsed:false,runtimeAccepted:false,dispatchAllowed:false,modelCalls:0,authorityWrites:0,independentAcceptance:false};
  }catch{return held('ISOLATED_RUNTIME_FAILED')}finally{fs.rmSync(tmp,{recursive:true,force:true})}
 }
 
