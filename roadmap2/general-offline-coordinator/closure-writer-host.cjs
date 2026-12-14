@@ -5,7 +5,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cryp
 const {execFileSync}=require('node:child_process');
 const {createInterface}=require('node:readline/promises');
 const R='aykutturgut19-ux/scc-development',URL='https://github.com/'+R+'.git',BR='development/issue59-worker-integration-20261129',REF='refs/heads/'+BR,LED='refs/heads/scc/dynamic-queue-ledger';
-const BASE='733f0549fa03cd0e57e20bc80caa43b6b13278de',L='6412536b68f073e8cae5d25f61a2f567b3aa7cc8',H='6547e9a0d708e436455c67b35587317b29919577',S='32fa8b40d3822f487f788fae40bc8d7f0317a44d';
+const BASE='9ba82ffd9f85bafc6e61368f0c88bfeacfb08b71',L='6412536b68f073e8cae5d25f61a2f567b3aa7cc8',H='6547e9a0d708e436455c67b35587317b29919577',S='32fa8b40d3822f487f788fae40bc8d7f0317a44d';
 const scope='8615cc65ae3f050388b9fbbc24aa6f9ef175d4c1c1ae8c274a280869f9864925',rp='27b1a65f8176db9f6e47581504834f9442d9fa572b131f7b2bbb92c4f79d5511',wp='db4deaac96b130fbbdfad9614f8d00566a9aaad0c5eb3345c39cda1e71cbd3f0';
 const rev=process.argv[2],root=process.cwd(),auth=path.join(os.homedir(),'.local/state/scc-mr32/closure-authority');
 const env={...process.env,GIT_TERMINAL_PROMPT:'0'};for(const k of ['GH_TOKEN','GITHUB_TOKEN','GITHUB_RUN_ID','GIT_TRACE','GIT_CURL_VERBOSE','GIT_TRACE_CURL','GH_DEBUG'])delete env[k];
@@ -46,7 +46,7 @@ async function main(){
  stage='prepare_exact_worktrees';
  const runtime=checkout('runtime',rev),ledger=checkout('ledger',L),historical=checkout('historical',H),source=checkout('source',S);
  assert(git('-C',runtime,'rev-parse',rev+'^')===BASE&&git('-C',runtime,'log','-1','--format=%s')==='scc: admit independent closure reviewer','ACTIVATION_COMMIT_DENIED');
- const expected=['roadmap2/general-offline-coordinator/closure-human-reviewer.sh','roadmap2/general-offline-coordinator/closure-writer-host.cjs'].sort().join('\n');
+ const expected='roadmap2/general-offline-coordinator/closure-writer-host.cjs';
  assert(git('-C',runtime,'diff','--name-only',BASE,rev).split('\n').sort().join('\n')===expected,'ACTIVATION_PATH_DENIED');
  assert(git('-C',runtime,'rev-parse','HEAD:roadmap2/general-offline-coordinator/core.cjs')==='67079dd00522bc58607c084ee88528bc4d55ffd5'&&git('-C',runtime,'rev-parse','HEAD:.github/workflows/issue59-general-offline.yml')==='ebc46840e0c1a4c6ebd66ed414a5e71a7973cefd','RUNTIME_PIN_DENIED');
  const runFile=path.join(d,'review-run.json'),jobsFile=path.join(d,'review-jobs.json'),logFile=path.join(d,'review.log');
