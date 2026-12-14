@@ -86,6 +86,57 @@ async function verifyTaskReviewIdentity(token,{ledger,taskId,ledgerRevision,work
  return {scope,principal:{kind:'github_actions_workload',workflow:taskOidcWorkflow,runId,expiresAt:p.exp*1000},scopeDigest:digest(scope),nativePrincipalAccepted:false,taskClaimed:false,taskClosed:false,modelCalls:0,authorityWrites:0};
 }
 
+
+// Scope readiness to the existing reviewed development task and exact authority
+// snapshot. A caller cannot turn a model-free review into a native dispatch.
+const TASK_READINESS_PIN=Object.freeze({id:'general-offline-legacy-direct-model-path-a64c0c5dd76ac87d',ledgerRevision:'6412536b68f073e8cae5d25f61a2f567b3aa7cc8',ledgerBlob:'f1b1985446f3bce875e3506e9a7050795eacbf8c',repairBlob:'4a5680d7b9ebf3c0c09839399d0266912f9f0d2f'});
+function loadReadinessTask(ledgerRoot,sourceRoot){
+ const p=TASK_READINESS_PIN,file='tools/scc-worker/dynamic-ledger.json';
+ if(git(ledgerRoot,['rev-parse','HEAD'])!==p.ledgerRevision||git(ledgerRoot,['rev-parse','HEAD:'+file])!==p.ledgerBlob)throw Error('READINESS_AUTHORITY_PIN_DENIED');
+ const l=JSON.parse(git(ledgerRoot,['show','HEAD:'+file]));policy(l);
+ const t=l.tasks[p.id],revision=git(sourceRoot,['rev-parse','HEAD']);
+ if(t?.state!=='review_pending'||t.modelDispatch!==false||t.worker!=='AI Auditor'||t.repairEvidence?.newBlob!==p.repairBlob||git(sourceRoot,['rev-parse',revision+':'+t.repairEvidence.path])!==p.repairBlob)throw Error('READINESS_TASK_SCOPE_DENIED');
+ const {digest:storedDigest,...body}=t.offlineReceipt||{};
+ if(digest(body)!==storedDigest||!validateFindingResultScope(t,body))throw Error('READINESS_RECEIPT_DENIED');
+ return {ledger:l,task:t,sourceRevision:revision};
+}
+function taskReadinessScope(ledgerRoot,sourceRoot,runId){
+ const {ledger,sourceRevision}=loadReadinessTask(ledgerRoot,sourceRoot),p=TASK_READINESS_PIN;
+ const s=taskReviewScope(ledger,p.id,p.ledgerRevision,sourceRevision,runId);
+ return {...s,action:'provider_readiness_only',ledgerBlob:p.ledgerBlob};
+}
+const taskReadinessAudience=scope=>'scc-task-provider-readiness-v1-'+digest(scope);
+// Reuse accepted repair evidence, but bind to the current exact ledger and
+// never infer approval from historical review_evidence_only.
+function prepareReviewClosure({ledgerRoot,historicalLedgerRoot,sourceRoot,runRecord,jobsRecord,log}){
+ const {ledger,task,sourceRevision}=loadReadinessTask(ledgerRoot,sourceRoot);
+ const verified=acceptExistingReview({ledgerRoot:historicalLedgerRoot,sourceRoot,runRecord,jobsRecord,log});
+ if(verified.taskId!==task.id||verified.fingerprint!==task.fingerprint||verified.sourceBlob!==task.repairEvidence.newBlob||verified.sourceRevision!==sourceRevision||verified.reviewStage!=='verified'||verified.taskClosed!==false)throw Error('CLOSURE_REVIEW_SCOPE_DENIED');
+ const prior=JSON.parse(git(historicalLedgerRoot,['show',verified.ledgerRevision+':tools/scc-worker/dynamic-ledger.json'])).tasks[task.id];
+ if(!prior||digest(prior)!==digest(task))throw Error('CLOSURE_TASK_CHANGED');
+ const scope={version:1,action:'independent_observation_closure',taskId:task.id,taskDigest:digest(task),ledgerRevision:TASK_READINESS_PIN.ledgerRevision,ledgerBlob:TASK_READINESS_PIN.ledgerBlob,sourceRevision,executionDigest:task.offlineReceipt.digest,reviewDigest:verified.digest,repairBlob:verified.sourceBlob,reviewRun:String(verified.reviewRun),reviewJob:String(verified.reviewJob),modelDispatch:false,production:false};
+ return {scope,scopeDigest:digest(scope),ledgerDigest:digest(ledger),state:'review_pending',requiresIndependentApproval:true,taskClosed:false,authorityWrites:0,modelCalls:0};
+}
+// Invoked only by the existing trusted coordinator using its separately held
+// reviewer challenge. It projects one transition; does not persist or push it.
+function projectIndependentClosure({ledgerRoot,historicalLedgerRoot,sourceRoot,runRecord,jobsRecord,log,approval,reviewChallenge,now}){
+ const input={ledgerRoot,historicalLedgerRoot,sourceRoot,runRecord,jobsRecord,log};
+ const c=prepareReviewClosure(input),{ledger,task}=loadReadinessTask(ledgerRoot,sourceRoot);
+ const deny=ok=>{if(!ok)throw Error('CLOSURE_APPROVAL_DENIED')};
+ deny(Number.isSafeInteger(now)&&reviewChallenge&&Buffer.isBuffer(reviewChallenge.key)&&reviewChallenge.key.length===32&&/^[a-f0-9]{32}$/.test(reviewChallenge.nonce||'')&&Number.isSafeInteger(reviewChallenge.expiresAt)&&reviewChallenge.expiresAt>now&&reviewChallenge.expiresAt-now<=60000);
+ deny(approval&&Object.keys(approval).sort().join(',')==='body,signature'&&approval.body&&typeof approval.signature==='string'&&/^[a-f0-9]{64}$/.test(approval.signature));
+ const b=approval.body;
+ deny(Object.keys(b).sort().join(',')==='approved,decision,modelCalls,nonce,productionWrites,scopeDigest'&&b.approved===true&&b.decision==='resolve_development_observation'&&b.modelCalls===0&&b.productionWrites===0&&b.scopeDigest===c.scopeDigest&&b.nonce===reviewChallenge.nonce);
+ const sig=crypto.createHmac('sha256',reviewChallenge.key).update(JSON.stringify(b)).digest();
+ deny(crypto.timingSafeEqual(sig,Buffer.from(approval.signature,'hex')));
+ // Re-check exact authority and all task bytes after review, before projection.
+ deny(digest(ledger)===c.ledgerDigest&&digest(task)===c.scope.taskDigest&&!task.closureReceipt);
+ const receipt={contract:'independent_observation_closure_v1',scope:c.scope,scopeDigest:c.scopeDigest,approvalDigest:digest(b),reviewerKind:'coordinator_challenge',decision:b.decision,modelCalls:0,productionWrites:0,releaseApproved:false};
+ const n=structuredClone(ledger),t=n.tasks[task.id];t.state='resolved_observation';t.closureReceipt={...receipt,digest:digest(receipt)};
+ n.history.push({id:task.id,event:'resolved_observation',receiptDigest:t.closureReceipt.digest,modelCalls:0});
+ return {ledger:n,expectedParent:c.scope.ledgerRevision,expectedLedgerBlob:c.scope.ledgerBlob,receipt:t.closureReceipt,state:'closure_candidate',taskClosed:false,authorityWrites:0,requiresCentralCAS:true,requiresTrustedReviewerGrant:true};
+}
+
 function scheduleDecision(l,findings,now){
  policy(l);if(!Array.isArray(findings)||findings.length>m.registry.length)throw Error('FINDINGS_DENIED');
  const seen=new Set(),eligible=[],known=[],review=[];
@@ -140,4 +191,4 @@ function acceptExistingReview({ledgerRoot,sourceRoot,runRecord,jobsRecord,log}){
  const receipt={taskId:t.id,fingerprint:t.fingerprint,ledgerRevision:p.ledgerCommit,reviewRevision:p.reviewRevision,sourceRevision,sourceBlob:p.sourceBlob,reviewRun:p.runId,reviewJob:p.jobId,priorProofDigest:proofDigest,reviewStage:'verified',state:t.state,taskClosed:false,authorityWrites:0,modelCalls:0,productionWrites:0,releaseApproved:false};
  return {...receipt,digest:digest(receipt)};
 }
-module.exports={scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,taskReviewAudience,verifyTaskReviewIdentity};
+module.exports={scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,taskReviewAudience,verifyTaskReviewIdentity,taskReadinessScope,taskReadinessAudience,prepareReviewClosure,projectIndependentClosure};
