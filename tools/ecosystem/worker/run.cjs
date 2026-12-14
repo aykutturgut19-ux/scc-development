@@ -255,7 +255,20 @@ function run(task,root){
  if(task==='tool-provider-admission')return providerAdmission();
  if(task==='tool-central-provider-metadata')return centralProviderMetadata();
  if(task==='tool-omniroute-identity')return omniIdentity();
- if(task==='tool-review-evidence'){const g=require('../evidence-gate.cjs'),read=(p,max)=>{const st=fs.statSync(p);if(!st.isFile()||st.size>max)throw Error('REVIEW_INPUT_DENIED');return fs.readFileSync(p,'utf8')};if(!Array.isArray(root)||root.length!==5)throw Error('REVIEW_ARGUMENTS');const [ledgerRoot,sourceRoot,runFile,jobsFile,logFile]=root;return g.verifyHistoricalReview({ledgerRoot,sourceRoot,runRecord:JSON.parse(read(runFile,65536)),jobsRecord:JSON.parse(read(jobsFile,131072)),log:read(logFile,524288)});}
+ if(task==='tool-review-evidence'){
+  // Existing AI Auditor entry point: choose the exact historical contract,
+  // never reinterpret a model transport receipt as independent approval.
+  if(!Array.isArray(root)||root.length!==5)throw Error('REVIEW_ARGUMENTS');
+  const read=(p,max)=>{const fd=fs.openSync(p,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);try{const st=fs.fstatSync(fd);if(!st.isFile()||st.size>max)throw Error('REVIEW_INPUT_DENIED');return fs.readFileSync(fd,'utf8')}finally{fs.closeSync(fd)}};
+  const [ledgerRoot,sourceRoot,runFile,jobsFile,logFile]=root;
+  const input={ledgerRoot,sourceRoot,runRecord:JSON.parse(read(runFile,65536)),jobsRecord:JSON.parse(read(jobsFile,131072)),log:read(logFile,524288)};
+  if(input.runRecord?.id===49399813677){
+   const e=require('../../../roadmap2/general-offline-coordinator/core.cjs').inspectExistingCloudflareTaskReview(input);
+   if(e.contract!=='existing_cloudflare_model_review_evidence_v1'||e.executionRunId!=='49399813677'||e.executionJobId!=='152046236476'||e.modelCalls!==0||e.authorityWrites!==0||e.taskClosed!==false||e.independentAcceptance!==false||e.closureAllowed!==false)throw Error('AUDITOR_EVIDENCE_BOUNDARY_DENIED');
+   return {...e,task:'tool-review-evidence',role:'AI Auditor',state:e.reviewDisposition,dispatchAllowed:false,operational:false,requiresIndependentReviewer:true};
+  }
+  return require('../evidence-gate.cjs').verifyHistoricalReview(input);
+ }
  if(task==='tool-plan'){const g=require('../evidence-gate.cjs');return g.plan(g.load(path.resolve(__dirname,'../manifest.json')),root);}
  if(task==='memory-contract')return {task,...require('../mcp/code-memory-pilot.cjs').selfTest()};
  const dir=path.resolve(root);if(!fs.statSync(dir).isDirectory())throw Error('NOT_DIRECTORY');
