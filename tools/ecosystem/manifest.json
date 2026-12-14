@@ -1110,15 +1110,15 @@
           "cost_privacy": null,
           "last_success": null
         },
-        "blocker": "Identify existing artifact, no fresh install",
-        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+        "blocker": "Installed source identity still unverified; multiple upstream projects/forks match name",
+        "next_action": "Recover exact installed host/revision before metadata integration. No reinstallation, second quota bucket or direct inference."
       }
     },
     {
       "name": "OpenRouter",
       "status": "blocked",
       "evidence": "Historical successful API probe; Later exact free/ZDR filter zero eligible endpoints; no inference on that run",
-      "next_step": "Current free endpoint, privacy, budget, scoped task grant pending",
+      "next_step": "Read existing key tier and exact zero-price ZDR catalog via fixed read-only metadata command; current quota and scoped grant still pending",
       "lifecycle": {
         "owner": "integration",
         "products": [
@@ -1143,6 +1143,11 @@
             "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/d739850891fb097e00f7473e0d3ce61b5e784794/tools/reports/2026-11-28-central-free-provider-evidence.md",
             "scope": "Later exact free/ZDR filter zero eligible endpoints; no inference on that run",
             "as_of": "2026-12-14"
+          },
+          {
+            "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/efdba0ecca8012c86bd2590b56effb7037a0a882/tools/ecosystem/worker/run.cjs",
+            "scope": "Read-only metadata admission source, no live metadata or inference accepted",
+            "as_of": "2026-12-14"
           }
         ],
         "aliases": [],
@@ -1155,15 +1160,15 @@
           "cost_privacy": null,
           "last_success": null
         },
-        "blocker": "Current free endpoint, privacy, budget, scoped task grant pending",
-        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+        "blocker": "Read existing key tier and exact zero-price ZDR catalog via fixed read-only metadata command; current quota and scoped grant still pending",
+        "next_action": "tool-provider-admission using existing key only; keep exact model/provider candidates separate from authorization."
       }
     },
     {
       "name": "FreeLLMAPI",
       "status": "blocked",
-      "evidence": "Historical gateway source contains direct OpenRouter fallback; not authorized for activation; Gated pool source; no live runtime proof",
-      "next_step": "Exact deployed adapter and central quota/grant missing",
+      "evidence": "Historical gateway source contains direct OpenRouter fallback; not authorized for activation; Gated pool source; no live runtime proof; User host reported exact dd0fb713 isolated HTTP contract 5/5 (memory DB, loopback, no model or real provider), old CLI footer error fixed in source",
+      "next_step": "Preserve isolated HTTP acceptance; real configured gateway, central quota and scoped grant still required",
       "lifecycle": {
         "owner": "integration",
         "products": [
@@ -1188,6 +1193,11 @@
             "reference": "https://github.com/aykutturgut19-ux/scc-development/blob/d739850891fb097e00f7473e0d3ce61b5e784794/tools/scc-gateway/router/free-pool.cjs",
             "scope": "Gated pool source; no live runtime proof",
             "as_of": "2026-12-14"
+          },
+          {
+            "reference": "https://app.notion.com/41a22dad-c33a-81cf-83f7-cad29d046781",
+            "scope": "User-reported exact 5/5 isolated HTTP result on 2026-12-14; CLI footer TypeError separate; not operational or independent evidence",
+            "as_of": "2026-12-14"
           }
         ],
         "aliases": [],
@@ -1200,8 +1210,8 @@
           "cost_privacy": null,
           "last_success": null
         },
-        "blocker": "Exact deployed adapter and central quota/grant missing",
-        "next_action": "Reconcile exact target runtime and existing entrypoint; prove appropriate authorized task and independent receipt; do not reinstall or enable a model by default."
+        "blocker": "Preserve isolated HTTP acceptance; real configured gateway, central quota and scoped grant still required",
+        "next_action": "Do not rerun isolated HTTP test. Reconcile existing centrally authorized adapter and shared upstream quota; no direct model or extra pool."
       }
     },
     {
