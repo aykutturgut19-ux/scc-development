@@ -102,6 +102,49 @@ function selectCapabilities(m,profile){
    alternativePolicy:'compare appropriate candidates, never substitute mandatory scientific evidence or independent review; no blind retry'};
  });
 }
+
+/* Recovery on existing task identity only. A capability group is not permission
+ * to substitute one operation for another. Never turn a review into a repair.
+ * No authority is obtained from manifest flags or caller-reported success. */
+const RECOVERY_ROUTES=Object.freeze({
+ 'wide-browser-guard':{operation:'browser_security_review',tools:['Playwright','AI Auditor','Superpowers']},
+ 'wide-impeccable-browser':{operation:'design_engine_browser_acceptance',tools:['Impeccable','Playwright','UI/UX Pro Max']},
+ 'wide-taste-full':{operation:'taste_design_review',tools:['Taste Skill','Playwright','Hallmark']},
+ 'wide-taste-layout':{operation:'taste_layout_review',tools:['Taste Skill','Playwright','Hallmark']},
+ 'wide-three-animation':{operation:'3d_render_acceptance',tools:['img2threejs','Playwright']},
+ 'wide-visual-layout':{operation:'visual_layout_acceptance',tools:['Playwright','UI/UX Pro Max','Impeccable','Taste Skill','Hallmark']},
+ 'wide-synthetic-dashboard-browser':{operation:'browser_fixture_acceptance',tools:['Playwright']},
+ 'wide-legacy-phase4-browser':{operation:'legacy_browser_acceptance',tools:['Playwright']},
+ 'wide-current-dashboard-browser':{operation:'current_product_browser_acceptance',tools:['Playwright','AI Auditor']},
+ 'wide-coordinator-isolation':{operation:'isolation_evidence',tools:['GitHub','GitHub Actions Runner','GitHub Codespaces','AI Auditor']},
+ 'wide-offline-restore':{operation:'existing_source_restore',tools:['GitHub','GitHub Codespaces','GitHub Actions Runner','Codebase Memory MCP']},
+ 'wide-workflow-gates':{operation:'workflow_gate_evidence',tools:['GitHub','GitHub Actions Runner','Superpowers','AI Auditor']},
+ 'wide-coordinator-pr52-integration':{operation:'existing_integration_evidence',tools:['GitHub','MCP','Superpowers','AI Auditor']},
+});
+function recoveryDecision(m,task,profile,failure='not_admitted'){
+ const valid=['not_admitted','source_unavailable','runtime_unavailable','quota_unverified','privacy_denied','authorization_denied','execution_uncertain','result_invalid','independent_review_missing'];
+ invariant(valid.includes(failure),'RECOVERY_FAILURE_DENIED');
+ invariant(task&&str(task.id)&&str(task.state)&&Number.isSafeInteger(task.attempts)&&task.attempts>=0,'RECOVERY_TASK_DENIED');
+ const available=new Map(selectCapabilities(m,profile).flatMap(g=>g.candidates.map(t=>[t.name,t])));
+ const denied=['quota_unverified','privacy_denied','authorization_denied','execution_uncertain','result_invalid','independent_review_missing'];
+ const stop=denied.includes(failure);
+ const review=task.state==='review_pending';
+ const exhausted=task.attempts>=2;
+ const inactive=task.state==='resolved_observation'||task.state==='closed';
+ const route=Object.hasOwn(RECOVERY_ROUTES,task.id)?RECOVERY_ROUTES[task.id]:null;
+ const tools=review?['AI Auditor','GitHub','Superpowers']:route?.tools||[];
+ // Review cannot use a writer as independent reviewer. GitHub and Superpowers
+ // supply evidence only. Neither a historical pass nor a new option is a grant.
+ const candidates=tools.filter(n=>available.has(n)).map(n=>{
+  const t=available.get(n);
+  const role=review?(n==='AI Auditor'?'independent_reviewer_candidate':'evidence_only'):'operation_evidence_candidate';
+  return {name:n,role,mode:t.mode,state:t.state,missingCurrent:t.missingCurrent,blocker:t.blocker,dispatchAllowed:false};
+ });
+ const disposition=inactive?'preserve_no_replay':stop?'hold_no_fallback':review?'independent_review_only':exhausted?'attempt_limit_review':task.state==='claimed'?'active_claim_no_duplicate':!route?'explicit_operation_required':task.state==='coverage_blocked'?'recover_evidence_without_claim':'current_authority_required';
+ return {operation:review?'existing_result_independent_review':route?.operation||null,failure,disposition,candidates:inactive?[]:candidates,
+  retryAllowed:false,selectedForExecution:null,requiresFreshAuthority:true,modelCalls:0,authorityWrites:0,dispatchAllowed:false};
+}
+
 function taskToolOptions(m,ledger){
  validate(m);invariant(ledger?.version===1&&ledger.policy?.production===false&&ledger.policy?.paidFallback===false&&ledger.policy?.maxTasksPerRun===1&&ledger.policy?.maxAttempts===2&&ledger.tasks&&typeof ledger.tasks==='object','TASK_LEDGER_POLICY_DENIED');
  const ids=Object.keys(ledger.tasks);invariant(ids.length<=1000,'TASK_LEDGER_LIMIT');
@@ -117,7 +160,7 @@ function taskToolOptions(m,ledger){
   const t=ledger.tasks[id];invariant(t.id===id&&str(t.state),'TASK_IDENTITY_DENIED');
   if(t.state==='resolved_observation')return {id,state:t.state,profile:null,disposition:'preserve_existing_observation_no_replay'};
   const profile=match(id);
-  return {id,state:t.state,profile,disposition:profile?'consider_capability_options_without_claim':'explicit_task_profile_required',options:profile?selectCapabilities(m,profile):[],dispatchAllowed:false};
+  return {id,state:t.state,profile,disposition:profile?'consider_capability_options_without_claim':'explicit_task_profile_required',options:profile?selectCapabilities(m,profile):[],recovery:profile?recoveryDecision(m,t,profile):null,dispatchAllowed:false};
  }),dispatchAllowed:false,modelCalls:0,authorityWrites:0,taskClosed:false};
 }
 
@@ -153,5 +196,5 @@ function verifyHistoricalReview({ledgerRoot,sourceRoot,runRecord,jobsRecord,log}
  return {...out,ledgerBlob:p.ledgerBlob,workflowBlob:p.workflowBlob,sourcePinsVerified:true,verificationScope:'historical record and exact source; not current identity or independent approval'};
 }
 
-module.exports={validate,summary,plan,load,status,LEGACY,verifyHistoricalReviewRecord,verifyHistoricalReview,providerHandoff,selectCapabilities,taskToolOptions};
+module.exports={validate,summary,plan,load,status,LEGACY,verifyHistoricalReviewRecord,verifyHistoricalReview,providerHandoff,selectCapabilities,taskToolOptions,recoveryDecision};
 if(require.main===module){const fs=require('node:fs');const m=load('tools/ecosystem/manifest.json');const s=summary(m);const file=process.env.SCC_ECOSYSTEM_REPORT||'/tmp/scc-ecosystem-evidence.json';fs.writeFileSync(file,JSON.stringify({...s,generatedAt:new Date().toISOString()},null,2)+'\n');console.log(JSON.stringify({manifestEntries:s.manifestEntries,legacyEntries:20,counts:s.counts,operationalAccepted:0,scopeComplete:false,report:file}))}

@@ -34,3 +34,17 @@ test('all recorded capabilities route through existing plan without authorizing 
  const missing=structuredClone(m);missing.lifecycle_policy.selection.groups.telemetry.names.pop();
  assert.throws(()=>g.validate(missing),/CAPABILITY_COVERAGE_DENIED/);
 });
+
+test('recovery preserves reviewer role, uncertain execution and attempt limits',()=>{
+ const g=require('../ecosystem/evidence-gate.cjs'),m=g.load(path.join(root,'tools/ecosystem/manifest.json'));
+ const task={id:'wide-current-dashboard-browser',state:'coverage_blocked',attempts:0};
+ const p=g.recoveryDecision(m,task,'ui-acceptance');assert.equal(p.disposition,'recover_evidence_without_claim');
+ assert.deepEqual(p.candidates.map(x=>x.name),['Playwright','AI Auditor']);assert.equal(p.selectedForExecution,null);
+ for(const failure of ['quota_unverified','privacy_denied','authorization_denied','execution_uncertain','result_invalid','independent_review_missing']){
+  const x=g.recoveryDecision(m,task,'ui-acceptance',failure);assert.equal(x.disposition,'hold_no_fallback');assert.equal(x.retryAllowed,false);
+ }
+ const r=g.recoveryDecision(m,{...task,state:'review_pending'},'ui-acceptance');assert.equal(r.disposition,'independent_review_only');
+ assert(r.candidates.every(t=>t.role==='evidence_only'||t.name==='AI Auditor'));
+ assert.equal(g.recoveryDecision(m,{...task,attempts:2},'ui-acceptance').disposition,'attempt_limit_review');
+ assert.equal(g.recoveryDecision(m,{...task,state:'claimed'},'ui-acceptance').disposition,'active_claim_no_duplicate');
+});
