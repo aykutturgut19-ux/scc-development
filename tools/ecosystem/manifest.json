@@ -3243,7 +3243,330 @@
           "Agent Router",
           "LiteLLM"
         ]
+      },
+      "host-recovery": {
+        "owner": "integration",
+        "product": "shared",
+        "required": [
+          "GitHub",
+          "MCP"
+        ],
+        "optional": [
+          "GitHub Actions Runner",
+          "GitHub Codespaces",
+          "Superpowers",
+          "Codebase Memory MCP",
+          "Native Codex",
+          "AI Auditor"
+        ]
+      },
+      "coordination-review": {
+        "owner": "integration",
+        "product": "shared",
+        "required": [
+          "GitHub",
+          "MCP"
+        ],
+        "optional": [
+          "Agent Canvas",
+          "Paperclip",
+          "Symphony",
+          "Upstash",
+          "Superpowers",
+          "AI Auditor"
+        ]
+      },
+      "telemetry-review": {
+        "owner": "integration",
+        "product": "shared",
+        "required": [
+          "Cloudflare",
+          "GitHub"
+        ],
+        "optional": [
+          "Langfuse",
+          "OpenLIT",
+          "AI Auditor"
+        ]
       }
+    },
+    "selection": {
+      "version": 1,
+      "policy": "all recorded tools discoverable on demand; readiness is not execution authority",
+      "groups": {
+        "coordination-reference": {
+          "purpose": "Existing coordinator design reference only; no competing scheduler",
+          "names": [
+            "Agent Canvas",
+            "Paperclip",
+            "Symphony"
+          ]
+        },
+        "coding-worker": {
+          "purpose": "Select one authorized coding worker, never parallel duplicate dispatch",
+          "names": [
+            "Native Codex",
+            "Aider",
+            "OpenHands",
+            "Open SWE",
+            "Codex SDK",
+            "Codex App Server",
+            "Codex Remote"
+          ]
+        },
+        "code-methodology": {
+          "purpose": "Planning and code evidence, no model dispatch",
+          "names": [
+            "Superpowers",
+            "Codebase Memory MCP",
+            "Agency Agents",
+            "MCP"
+          ]
+        },
+        "independent-review": {
+          "purpose": "Independent identity and separate review grant required; Pullfrog not independent by default",
+          "names": [
+            "AI Auditor",
+            "Pullfrog"
+          ]
+        },
+        "design-guidance": {
+          "purpose": "Design principles and separate review criteria, not substitutes for browser acceptance",
+          "names": [
+            "UI/UX Pro Max",
+            "Taste Skill",
+            "Impeccable",
+            "Awesome DESIGN.md",
+            "Hallmark"
+          ]
+        },
+        "visual-rendering": {
+          "purpose": "Three-dimensional rendering and animation only",
+          "names": [
+            "img2threejs"
+          ]
+        },
+        "browser-acceptance": {
+          "purpose": "Actual browser evidence required",
+          "names": [
+            "Playwright"
+          ]
+        },
+        "execution-host": {
+          "purpose": "Existing authorized execution host and verified free quota; no new host",
+          "names": [
+            "GitHub Actions Runner",
+            "GitHub Codespaces"
+          ]
+        },
+        "telemetry": {
+          "purpose": "One approved telemetry path, no duplicate exporters or sensitive egress",
+          "names": [
+            "Langfuse",
+            "OpenLIT"
+          ]
+        },
+        "storage-alternative": {
+          "purpose": "Conditional storage alternative, never a second authoritative queue",
+          "names": [
+            "Upstash"
+          ]
+        },
+        "gateway-routing": {
+          "purpose": "Central gateway only; routers are metadata/adapters, not separate quota buckets",
+          "names": [
+            "OmniRoute",
+            "FreeLLMAPI",
+            "Agent Router",
+            "LiteLLM"
+          ]
+        },
+        "model-provider": {
+          "purpose": "Choose only an authorized task-scoped free provider through existing gateway",
+          "names": [
+            "Cloudflare AI",
+            "OpenRouter",
+            "Groq",
+            "Gemini",
+            "Claude",
+            "Cerebras",
+            "Mistral",
+            "NVIDIA",
+            "HuggingFace",
+            "ChatGPT"
+          ]
+        },
+        "chemical-identity": {
+          "purpose": "PubChem source identity and RDKit computation are complementary, not interchangeable",
+          "names": [
+            "PubChem",
+            "RDKit"
+          ]
+        },
+        "literature-search": {
+          "purpose": "Source discovery; alternative discovery does not substitute for full-text or rights",
+          "names": [
+            "Google Science Skills",
+            "Maria",
+            "OpenAlex",
+            "Europe PMC",
+            "Semantic Scholar",
+            "Crossref",
+            "ETG"
+          ]
+        },
+        "patent-search": {
+          "purpose": "Patent family deduplication and original claim evidence",
+          "names": [
+            "Google Patents",
+            "Espacenet"
+          ]
+        },
+        "numeric-preparation": {
+          "purpose": "Numerical and tabular preparation",
+          "names": [
+            "NumPy",
+            "Pandas"
+          ]
+        },
+        "model-comparison": {
+          "purpose": "Baseline and competing estimators; no fit without Academy admission",
+          "names": [
+            "scikit-learn",
+            "XGBoost",
+            "CatBoost",
+            "LightGBM"
+          ]
+        },
+        "model-explanation": {
+          "purpose": "Explain independently accepted model only",
+          "names": [
+            "SHAP"
+          ]
+        },
+        "formulation-optimization": {
+          "purpose": "Optimize within verified domain after model acceptance",
+          "names": [
+            "Optuna"
+          ]
+        },
+        "hydration-simulation": {
+          "purpose": "Conditional simulator, not substitute for measured trials",
+          "names": [
+            "CEMHYD3D"
+          ]
+        },
+        "specialist-training": {
+          "purpose": "Existing free compute, training framework and locked dependencies",
+          "names": [
+            "Kaggle",
+            "JAX",
+            "Tunix",
+            "Qwix"
+          ]
+        },
+        "core-services": {
+          "purpose": "Preserve existing data, memory, repository and deployment boundaries",
+          "names": [
+            "Supabase",
+            "Notion",
+            "Cloudflare",
+            "GitHub",
+            "Vercel"
+          ]
+        }
+      },
+      "profileGroups": {
+        "sales-opportunity": [
+          "core-services",
+          "code-methodology",
+          "model-provider",
+          "gateway-routing"
+        ],
+        "chemistry-research": [
+          "core-services",
+          "chemical-identity",
+          "literature-search",
+          "patent-search",
+          "hydration-simulation"
+        ],
+        "numeric-training": [
+          "core-services",
+          "numeric-preparation",
+          "model-comparison",
+          "model-explanation"
+        ],
+        "formulation-optimization": [
+          "core-services",
+          "chemical-identity",
+          "numeric-preparation",
+          "model-comparison",
+          "model-explanation",
+          "formulation-optimization",
+          "hydration-simulation"
+        ],
+        "specialist-training": [
+          "core-services",
+          "specialist-training",
+          "numeric-preparation"
+        ],
+        "code-change": [
+          "core-services",
+          "coding-worker",
+          "code-methodology",
+          "independent-review",
+          "execution-host"
+        ],
+        "ui-acceptance": [
+          "core-services",
+          "design-guidance",
+          "visual-rendering",
+          "browser-acceptance",
+          "execution-host",
+          "independent-review"
+        ],
+        "provider-reconciliation": [
+          "core-services",
+          "gateway-routing",
+          "model-provider",
+          "telemetry",
+          "independent-review"
+        ],
+        "host-recovery": [
+          "core-services",
+          "execution-host",
+          "coding-worker",
+          "code-methodology",
+          "independent-review"
+        ],
+        "coordination-review": [
+          "coordination-reference",
+          "storage-alternative",
+          "code-methodology",
+          "core-services",
+          "independent-review",
+          "execution-host"
+        ],
+        "telemetry-review": [
+          "telemetry",
+          "core-services",
+          "gateway-routing",
+          "independent-review"
+        ]
+      },
+      "requireCurrentEvidence": [
+        "installation",
+        "adapter",
+        "task_receipt",
+        "independent_acceptance",
+        "cost_privacy",
+        "last_success"
+      ],
+      "onFailure": "resolve exact capability using already recorded alternatives; no new authority, no blind retry",
+      "excluded": [
+        "Everything Claude Code",
+        "Ruflo"
+      ]
     }
   }
 }

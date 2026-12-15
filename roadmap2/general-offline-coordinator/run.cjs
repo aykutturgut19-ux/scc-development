@@ -1,5 +1,15 @@
 'use strict';
 const a=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),{execFileSync,execFile}=require('node:child_process'),{promisify}=require('node:util'),m=require('./manifest.json'),{scan,discover,claim,finish,finishReviewed,digest}=require('./core.cjs');
+if(process.argv[2]==='--existing-task-tool-options'){
+ try{
+  if(process.argv.length!==4)throw Error('TASK_TOOL_OPTIONS_ARGUMENTS');
+  const root=path.resolve(process.argv[3]),c=require('./core.cjs'),g=require('../../tools/ecosystem/evidence-gate.cjs');
+  const revision=c.git(root,['rev-parse','HEAD']),file='tools/scc-worker/dynamic-ledger.json';
+  const ledger=JSON.parse(c.git(root,['show',revision+':'+file]));
+  const data=g.load(path.resolve(__dirname,'../../tools/ecosystem/manifest.json'));
+  console.log('SCC_EXISTING_TASK_TOOL_OPTIONS '+JSON.stringify({ledgerRevision:revision,...g.taskToolOptions(data,ledger)}));
+ }catch(e){console.error('SCC_TASK_TOOL_OPTIONS_HELD '+(/^[A-Z_]+$/.test(e.message)?e.message:'INPUT_DENIED'));process.exitCode=1}return;
+}
 if(process.argv[2]==='--inspect-existing-cloudflare-review'){
  try{
   if(process.argv.length!==8)throw Error('MODEL_REVIEW_ARGUMENTS');

@@ -37,6 +37,7 @@ function validate(m){
   const list=[...v.required,...v.optional];
   invariant(new Set(list).size===list.length&&list.every(n=>names.has(n)&&m.tools.find(t=>t.name===n).lifecycle.products.includes(v.product)),'TASK_TOOL_SCOPE_DENIED');
  }
+ if(p.selection)validateSelection(m);
  return m;
 }
 function summary(m){
@@ -59,8 +60,67 @@ function plan(m,profile){
  validate(m);invariant(typeof profile==='string'&&Object.hasOwn(m.lifecycle_policy.profiles,profile),'UNKNOWN_TASK_PROFILE');
  const v=m.lifecycle_policy.profiles[profile],project=n=>{const t=m.tools.find(x=>x.name===n),l=t.lifecycle;return {name:n,mode:l.mode,owner:l.owner,trigger:l.trigger,blocker:l.blocker,nextAction:l.next_action,operational:false}};
  const handoff=providerHandoff([...v.required,...v.optional]);
- return {profile,owner:v.owner,product:v.product,required:v.required.map(project),optional:v.optional.map(project),...(handoff?{providerHandoff:handoff}:{}),state:'held_pending_current_receipts',dispatchAllowed:false,modelCalls:0,authorityWrites:0};
+ return {profile,owner:v.owner,product:v.product,required:v.required.map(project),optional:v.optional.map(project),...(handoff?{providerHandoff:handoff}:{}),...(m.lifecycle_policy.selection?{capabilityOptions:selectCapabilities(m,profile)}:{}),state:'held_pending_current_receipts',dispatchAllowed:false,modelCalls:0,authorityWrites:0};
 }
+
+function validateSelection(m){
+ const s=m.lifecycle_policy.selection;invariant(s?.version===1&&s.groups&&s.profileGroups,'SELECTION_POLICY_REQUIRED');
+ invariant(JSON.stringify(s.requireCurrentEvidence)===JSON.stringify(STAGES),'SELECTION_EVIDENCE_DENIED');
+ const seen=new Set(),all=new Set(m.tools.map(t=>t.name));
+ for(const [key,g] of Object.entries(s.groups)){
+  invariant(/^[a-z][a-z0-9-]+$/.test(key)&&str(g.purpose)&&Array.isArray(g.names)&&g.names.length,'CAPABILITY_GROUP_DENIED');
+  for(const n of g.names){invariant(all.has(n)&&!seen.has(n),'CAPABILITY_DUPLICATE_OR_UNKNOWN');seen.add(n)}
+ }
+ invariant(seen.size===all.size,'CAPABILITY_COVERAGE_DENIED');
+ const profiles=m.lifecycle_policy.profiles;
+ invariant(Object.keys(s.profileGroups).length===Object.keys(profiles).length,'PROFILE_COVERAGE_DENIED');
+ const used=new Set();
+ for(const [k,groups] of Object.entries(s.profileGroups)){
+  invariant(Object.hasOwn(profiles,k)&&Array.isArray(groups)&&groups.length&&new Set(groups).size===groups.length&&groups.every(g=>Object.hasOwn(s.groups,g)),'PROFILE_CAPABILITY_DENIED');
+  for(const g of groups)used.add(g);
+  const allowed=new Set(groups.flatMap(g=>s.groups[g].names));
+  invariant([...profiles[k].required,...profiles[k].optional].every(n=>allowed.has(n)),'PROFILE_REQUIRED_CAPABILITY_DENIED');
+ }
+ invariant(used.size===Object.keys(s.groups).length,'UNROUTED_CAPABILITY_DENIED');
+ return s;
+}
+// Selection is a capability-aware recommendation, never an execution authorization.
+// Current acceptance still requires the existing trusted coordinator verifier.
+function selectCapabilities(m,profile){
+ const s=validateSelection(m),v=m.lifecycle_policy.profiles[profile],byName=new Map(m.tools.map(t=>[t.name,t]));
+ return s.profileGroups[profile].map(key=>{
+  const g=s.groups[key],eligible=g.names.filter(n=>byName.get(n).lifecycle.products.includes(v.product));
+  const candidates=eligible.map(name=>{const t=byName.get(name),l=t.lifecycle;
+   const requested=v.required.includes(name)?'required':v.optional.includes(name)?'optional':'discovered_option';
+   const historical=l.historical_evidence.length>0;
+   const rank=l.mode==='blocked'?4:l.mode==='standby'?3:l.mode==='conditional'?2:1;
+   return {name,requested,mode:l.mode,rank,historicalEvidence:historical,sourceRevision:l.source.revision,
+    state:l.mode==='blocked'?'blocked':l.mode==='standby'?'standby_review':l.mode==='conditional'?'conditional_review':'current_evidence_required',
+    missingCurrent:STAGES.filter(k=>l.current[k]===null),blocker:l.blocker,nextAction:l.next_action,dispatchAllowed:false};
+  }).sort((a,b)=>a.rank-b.rank||Number(b.historicalEvidence)-Number(a.historicalEvidence)||eligible.indexOf(a.name)-eligible.indexOf(b.name));
+  return {capability:key,purpose:g.purpose,candidates,selectedForExecution:null,requiresCurrentAuthority:true,
+   alternativePolicy:'compare appropriate candidates, never substitute mandatory scientific evidence or independent review; no blind retry'};
+ });
+}
+function taskToolOptions(m,ledger){
+ validate(m);invariant(ledger?.version===1&&ledger.policy?.production===false&&ledger.policy?.paidFallback===false&&ledger.policy?.maxTasksPerRun===1&&ledger.policy?.maxAttempts===2&&ledger.tasks&&typeof ledger.tasks==='object','TASK_LEDGER_POLICY_DENIED');
+ const ids=Object.keys(ledger.tasks);invariant(ids.length<=1000,'TASK_LEDGER_LIMIT');
+ const match=id=>{
+  if(/^wide-(browser-guard|impeccable-browser|taste-full|taste-layout|three-animation|visual-layout|synthetic-dashboard-browser|legacy-phase4-browser|current-dashboard-browser)$/.test(id))return 'ui-acceptance';
+  if(/^wide-(coordinator-isolation|offline-restore)$/.test(id))return 'host-recovery';
+  if(/^wide-(workflow-gates|coordinator-pr52-integration)$/.test(id))return 'coordination-review';
+  if(/^groq-(dispatch-available-models|null-model-record)$/.test(id)||id==='scoped-budget-calendar-validation'||/^general-offline-legacy-direct-model-path-/.test(id))return 'provider-reconciliation';
+  if(id==='scoped-ledger-resolution-evidence')return 'coordination-review';
+  return null;
+ };
+ return {contract:'scc_existing_task_tool_options_v1',state:'recommendation_only',tasks:ids.map(id=>{
+  const t=ledger.tasks[id];invariant(t.id===id&&str(t.state),'TASK_IDENTITY_DENIED');
+  if(t.state==='resolved_observation')return {id,state:t.state,profile:null,disposition:'preserve_existing_observation_no_replay'};
+  const profile=match(id);
+  return {id,state:t.state,profile,disposition:profile?'consider_capability_options_without_claim':'explicit_task_profile_required',options:profile?selectCapabilities(m,profile):[],dispatchAllowed:false};
+ }),dispatchAllowed:false,modelCalls:0,authorityWrites:0,taskClosed:false};
+}
+
 function load(file){return JSON.parse(require('node:fs').readFileSync(file,'utf8'))}
 function status(m){const s=summary(m);return {total:s.manifestEntries,legacyTotal:s.legacyEntries,scopeComplete:s.scopeComplete,operationalAccepted:s.operationalAccepted,tools:s.tools.map(t=>({name:t.name,status:t.status,auditLevel:t.issue59Audit?.level||'scope-recorded',mode:t.lifecycle.mode,owner:t.lifecycle.owner,products:t.lifecycle.products,blocker:t.blocker,operational:t.operational})),codeMemoryPilot:{mode:m.issue59.pilot.mode,nativeExecuted:false,liveConnected:false,modelDispatch:false}}}
 
@@ -93,5 +153,5 @@ function verifyHistoricalReview({ledgerRoot,sourceRoot,runRecord,jobsRecord,log}
  return {...out,ledgerBlob:p.ledgerBlob,workflowBlob:p.workflowBlob,sourcePinsVerified:true,verificationScope:'historical record and exact source; not current identity or independent approval'};
 }
 
-module.exports={validate,summary,plan,load,status,LEGACY,verifyHistoricalReviewRecord,verifyHistoricalReview,providerHandoff};
+module.exports={validate,summary,plan,load,status,LEGACY,verifyHistoricalReviewRecord,verifyHistoricalReview,providerHandoff,selectCapabilities,taskToolOptions};
 if(require.main===module){const fs=require('node:fs');const m=load('tools/ecosystem/manifest.json');const s=summary(m);const file=process.env.SCC_ECOSYSTEM_REPORT||'/tmp/scc-ecosystem-evidence.json';fs.writeFileSync(file,JSON.stringify({...s,generatedAt:new Date().toISOString()},null,2)+'\n');console.log(JSON.stringify({manifestEntries:s.manifestEntries,legacyEntries:20,counts:s.counts,operationalAccepted:0,scopeComplete:false,report:file}))}

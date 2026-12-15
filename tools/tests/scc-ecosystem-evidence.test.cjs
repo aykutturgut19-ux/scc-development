@@ -20,3 +20,17 @@ test('current manifest retains original 20 and reports extended lifecycle withou
 });
 
 test('new lifecycle profiles are read-only and fail closed',()=>{const g=require('../ecosystem/evidence-gate.cjs'),m=g.load(path.join(root,'tools/ecosystem/manifest.json'));for(const k of Object.keys(m.lifecycle_policy.profiles)){const p=g.plan(m,k);assert.equal(p.dispatchAllowed,false);assert.equal(p.modelCalls,0);assert.equal(p.authorityWrites,0)}assert.throws(()=>g.plan(m,'__proto__'),/UNKNOWN_TASK_PROFILE/);const bad=JSON.parse(JSON.stringify(m));bad.tools[20].lifecycle.current.task_receipt={success:true};assert.throws(()=>g.validate(bad),/CURRENT_RECEIPT_REQUIRES_TRUSTED_AUTHORITY/);const cross=JSON.parse(JSON.stringify(m));cross.lifecycle_policy.profiles['sales-opportunity'].required.push('Kaggle');assert.throws(()=>g.validate(cross),/TASK_TOOL_SCOPE_DENIED/)});
+
+test('all recorded capabilities route through existing plan without authorizing execution',()=>{
+ const g=require('../ecosystem/evidence-gate.cjs'),m=g.load(path.join(root,'tools/ecosystem/manifest.json'));
+ const all=new Set();
+ for(const k of Object.keys(m.lifecycle_policy.profiles)){
+  const p=g.plan(m,k);assert.equal(p.dispatchAllowed,false);
+  for(const group of p.capabilityOptions){assert.equal(group.selectedForExecution,null);for(const candidate of group.candidates){all.add(candidate.name);assert.equal(candidate.dispatchAllowed,false)}}
+ }
+ assert.equal(all.size,m.tools.length);
+ const bad=structuredClone(m);bad.lifecycle_policy.selection.groups['coding-worker'].names.push('Superpowers');
+ assert.throws(()=>g.validate(bad),/CAPABILITY_DUPLICATE_OR_UNKNOWN/);
+ const missing=structuredClone(m);missing.lifecycle_policy.selection.groups.telemetry.names.pop();
+ assert.throws(()=>g.validate(missing),/CAPABILITY_COVERAGE_DENIED/);
+});
