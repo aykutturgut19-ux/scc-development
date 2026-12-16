@@ -56,11 +56,11 @@ function providerHandoff(names){
  return {authority:'existing_scc_cloudflare_gateway',ledger:'single-free-account-pool-v1',contract:'central role-order/triage only; no generic prompt proxy',paths:['/v1/role-order','/v1/triage'],directFallbackAllowed:false,additionalQuotaBucketsAllowed:false,routes:relevant.map(name=>({name,mode:Object.hasOwn(buckets,name)?'central_candidate':'metadata_only',quotaBucket:buckets[name]||null,operational:false})),requires:['task_scoped_grant','current_free_quota_and_privacy','central_atomic_reservation','independent_task_receipt'],dispatchAllowed:false};
 }
 
-function plan(m,profile){
+function plan(m,profile,unavailable=[]){
  validate(m);invariant(typeof profile==='string'&&Object.hasOwn(m.lifecycle_policy.profiles,profile),'UNKNOWN_TASK_PROFILE');
  const v=m.lifecycle_policy.profiles[profile],project=n=>{const t=m.tools.find(x=>x.name===n),l=t.lifecycle;return {name:n,mode:l.mode,owner:l.owner,trigger:l.trigger,blocker:l.blocker,nextAction:l.next_action,operational:false}};
  const handoff=providerHandoff([...v.required,...v.optional]);
- return {profile,owner:v.owner,product:v.product,required:v.required.map(project),optional:v.optional.map(project),...(handoff?{providerHandoff:handoff}:{}),...(m.lifecycle_policy.selection?{capabilityOptions:selectCapabilities(m,profile)}:{}),state:'held_pending_current_receipts',dispatchAllowed:false,modelCalls:0,authorityWrites:0};
+ return {profile,owner:v.owner,product:v.product,required:v.required.map(project),optional:v.optional.map(project),...(handoff?{providerHandoff:handoff}:{}),...(m.lifecycle_policy.selection?{capabilityOptions:selectCapabilities(m,profile,unavailable)}:{}),state:'held_pending_current_receipts',dispatchAllowed:false,modelCalls:0,authorityWrites:0};
 }
 
 function validateSelection(m){
@@ -86,7 +86,8 @@ function validateSelection(m){
 }
 // Selection is a capability-aware recommendation, never an execution authorization.
 // Current acceptance still requires the existing trusted coordinator verifier.
-function selectCapabilities(m,profile){
+function selectCapabilities(m,profile,unavailable=[]){
+ invariant(Array.isArray(unavailable)&&unavailable.every(n=>m.tools.some(t=>t.name===n)),'UNKNOWN_UNAVAILABLE_TOOL');
  const s=validateSelection(m),v=m.lifecycle_policy.profiles[profile],byName=new Map(m.tools.map(t=>[t.name,t]));
  return s.profileGroups[profile].map(key=>{
   const g=s.groups[key],eligible=g.names.filter(n=>byName.get(n).lifecycle.products.includes(v.product));
@@ -98,7 +99,9 @@ function selectCapabilities(m,profile){
     state:l.mode==='blocked'?'blocked':l.mode==='standby'?'standby_review':l.mode==='conditional'?'conditional_review':'current_evidence_required',
     missingCurrent:STAGES.filter(k=>l.current[k]===null),blocker:l.blocker,nextAction:l.next_action,dispatchAllowed:false};
   }).sort((a,b)=>a.rank-b.rank||Number(b.historicalEvidence)-Number(a.historicalEvidence)||eligible.indexOf(a.name)-eligible.indexOf(b.name));
-  return {capability:key,purpose:g.purpose,candidates,selectedForExecution:null,requiresCurrentAuthority:true,
+  const usable=candidates.filter(t=>t.rank===1&&!unavailable.includes(t.name));
+  const missingRequired=candidates.filter(t=>t.requested==='required'&&!usable.includes(t)).map(t=>t.name);
+  return {nextEvidenceProbe:(usable.find(t=>t.requested==='required')||usable[0])?.name??null,missingRequired,capability:key,purpose:g.purpose,candidates,selectedForExecution:null,requiresCurrentAuthority:true,
    alternativePolicy:'compare appropriate candidates, never substitute mandatory scientific evidence or independent review; no blind retry'};
  });
 }
@@ -121,7 +124,7 @@ const RECOVERY_ROUTES=Object.freeze({
  'wide-workflow-gates':{operation:'workflow_gate_evidence',tools:['GitHub','GitHub Actions Runner','Superpowers','AI Auditor']},
  'wide-coordinator-pr52-integration':{operation:'existing_integration_evidence',tools:['GitHub','MCP','Superpowers','AI Auditor']},
 });
-function recoveryDecision(m,task,profile,failure='not_admitted'){
+function recoveryDecision(m,task,profile,failure='not_admitted',failedTool=null){
  const valid=['not_admitted','source_unavailable','runtime_unavailable','quota_unverified','privacy_denied','authorization_denied','execution_uncertain','result_invalid','independent_review_missing'];
  invariant(valid.includes(failure),'RECOVERY_FAILURE_DENIED');
  invariant(task&&str(task.id)&&str(task.state)&&Number.isSafeInteger(task.attempts)&&task.attempts>=0,'RECOVERY_TASK_DENIED');
@@ -141,7 +144,12 @@ function recoveryDecision(m,task,profile,failure='not_admitted'){
   return {name:n,role,mode:t.mode,state:t.state,missingCurrent:t.missingCurrent,blocker:t.blocker,dispatchAllowed:false};
  });
  const disposition=inactive?'preserve_no_replay':stop?'hold_no_fallback':review?'independent_review_only':exhausted?'attempt_limit_review':task.state==='claimed'?'active_claim_no_duplicate':!route?'explicit_operation_required':task.state==='coverage_blocked'?'recover_evidence_without_claim':'current_authority_required';
- return {operation:review?'existing_result_independent_review':route?.operation||null,failure,disposition,candidates:inactive?[]:candidates,
+ const alternate=['source_unavailable','runtime_unavailable'].includes(failure);
+ const canProbe=!stop&&!inactive&&!exhausted&&['coverage_blocked','review_pending'].includes(task.state)
+   &&(alternate?tools.includes(failedTool)&&available.has(failedTool):failedTool===null);
+ const next=canProbe?candidates.find(t=>t.name!==failedTool&&available.get(t.name).rank===1
+    &&(!review||t.role==='independent_reviewer_candidate')):null;
+ return {nextEvidenceProbe:next?.name??null,operation:review?'existing_result_independent_review':route?.operation||null,failure,disposition,candidates:inactive?[]:candidates,
   retryAllowed:false,selectedForExecution:null,requiresFreshAuthority:true,modelCalls:0,authorityWrites:0,dispatchAllowed:false};
 }
 
