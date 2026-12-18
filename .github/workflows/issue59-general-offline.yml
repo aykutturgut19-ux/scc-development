@@ -8,7 +8,7 @@ permissions:
 jobs:
   audit:
     if: >-
-      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline' && github.event.head_commit.message != 'scc: generate native promax design previews offline' && github.event.head_commit.message != 'scc: accept native promax light ui candidate offline' && github.event.head_commit.message != 'scc: accept promax contrast repair offline' && github.event.head_commit.message != 'scc: verify measured promax contrast fixes offline' && github.event.head_commit.message != 'scc: enforce independent offline review handoff' && github.event.head_commit.message != 'scc: bind github workload identity to existing review task' && github.event.head_commit.message != 'scc: inspect existing provider metadata only' && github.event.head_commit.message != 'scc: read existing task-scoped gateway readiness' && github.event.head_commit.message != 'scc: execute one authorized cloudflare task review' && github.event.head_commit.message != 'scc: admit independent closure reviewer' && github.event.head_commit.message != 'scc: admit manager review request' && github.event.head_commit.message != 'scc: verify corrected free worker credentials only' && github.event.head_commit.message != 'scc: verify corrected gemini credential only'
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline' && github.event.head_commit.message != 'scc: generate native promax design previews offline' && github.event.head_commit.message != 'scc: accept native promax light ui candidate offline' && github.event.head_commit.message != 'scc: accept promax contrast repair offline' && github.event.head_commit.message != 'scc: verify measured promax contrast fixes offline' && github.event.head_commit.message != 'scc: enforce independent offline review handoff' && github.event.head_commit.message != 'scc: bind github workload identity to existing review task' && github.event.head_commit.message != 'scc: inspect existing provider metadata only' && github.event.head_commit.message != 'scc: read existing task-scoped gateway readiness' && github.event.head_commit.message != 'scc: execute one authorized cloudflare task review' && github.event.head_commit.message != 'scc: admit independent closure reviewer' && github.event.head_commit.message != 'scc: admit manager review request' && github.event.head_commit.message != 'scc: verify corrected free worker credentials only' && github.event.head_commit.message != 'scc: verify corrected gemini credential only' && github.event.head_commit.message != 'scc: bind accepted free workers to existing task readiness'
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     steps:
@@ -153,7 +153,7 @@ jobs:
 
   accept-existing-review:
     if: >-
-      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && (github.event.head_commit.message == 'scc: bind verified existing review receipt' || github.event.head_commit.message == 'scc: enforce existing worker result scope')
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && (github.event.head_commit.message == 'scc: bind verified existing review receipt' || github.event.head_commit.message == 'scc: enforce existing worker result scope' || (github.event.head_commit.message == 'scc: bind accepted free workers to existing task readiness' && github.repository == 'aykutturgut19-ux/scc-development' && github.ref == 'refs/heads/development/issue59-worker-integration-20261129' && github.actor_id == '357939051' && github.event_name == 'push' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true'))
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     permissions:
@@ -165,6 +165,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: >-
+          github.event.head_commit.message != 'scc: bind accepted free workers to existing task readiness'
         with:
           ref: 6547e9a0d708e436455c67b35587317b29919577
           path: review-ledger
@@ -226,7 +228,56 @@ jobs:
           console.log('SCC_WORKER_RESULT_SCOPE_ENFORCED '+JSON.stringify({taskId:t.id,storedReceiptDigest:originalDigest,unexpectedClosureFieldsDenied:5,invalidNonceDenied:true,storedShapeAccepted:true,taskClosed:false,authorityWrites:0,modelCalls:0,productionWrites:0}));
           JS
           test -z "$(git -C review-ledger status --porcelain)"
-
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: >-
+          github.event.head_commit.message == 'scc: bind accepted free workers to existing task readiness'
+        with:
+          ref: scc/dynamic-queue-ledger
+          path: pilot-ledger
+          persist-credentials: false
+      - name: Read only the three existing accepted credential and OIDC receipts
+        if: >-
+          github.event.head_commit.message == 'scc: bind accepted free workers to existing task readiness'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 214cf8e0601f2dd1fd9f640a6e438924237c47fb
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/issue59-general-offline.yml
+          test "$(git hash-object tools/ecosystem/evidence-gate.cjs)" = d00d4d7c8824584b13481a8d40e338e50421dbb3
+          test "$(git hash-object tools/ecosystem/manifest.json)" = c2107819139130ad07c21ccff6fc6ba053d13090
+          test "$(git -C pilot-ledger rev-parse HEAD)" = 59ea2d719e8f184523d2d80923b1b472065b9c3f
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/scc/dynamic-queue-ledger" --jq .object.sha)" = 59ea2d719e8f184523d2d80923b1b472065b9c3f
+          test "$SCC_WIDE_BUDGET_VALID_UNTIL" = "$(date -u +%F)"
+          umask 077
+          mkdir -m 700 "$RUNNER_TEMP/scc-free-worker-proof"
+          for tuple in oidc:50350725142:155326980712 groq:50351948208:155331250053 gemini:50352889426:155334509319; do
+            IFS=: read -r kind run job <<< "$tuple"
+            gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$run" > "$RUNNER_TEMP/scc-free-worker-proof/$kind.run.json"
+            gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" > "$RUNNER_TEMP/scc-free-worker-proof/$kind.jobs.json"
+            gh api --allow-escape-sequences --method GET "repos/$GITHUB_REPOSITORY/actions/jobs/$job/logs" > "$RUNNER_TEMP/scc-free-worker-proof/$kind.job.log"
+          done
+      - name: Bind the accepted metadata to the existing manager and independent reviewer task
+        if: >-
+          github.event.head_commit.message == 'scc: bind accepted free workers to existing task readiness'
+        run: |
+          set -euo pipefail
+          before="$(git -C pilot-ledger rev-parse HEAD:tools/scc-worker/dynamic-ledger.json)"
+          sudo unshare --net -- runuser -u "$(id -un)" -- env -i PATH="$PATH" HOME=/nonexistent LANG=C node tools/ecosystem/evidence-gate.cjs --bind-free-worker-pilot . pilot-ledger "$RUNNER_TEMP/scc-free-worker-proof"
+          test "$before" = "$(git -C pilot-ledger hash-object tools/scc-worker/dynamic-ledger.json)"
+          test -z "$(git -C pilot-ledger status --porcelain)"
+      - name: Confirm unchanged authority after readiness binding
+        if: >-
+          github.event.head_commit.message == 'scc: bind accepted free workers to existing task readiness'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/scc/dynamic-queue-ledger" --jq .object.sha)" = 59ea2d719e8f184523d2d80923b1b472065b9c3f
+          rm -rf "$RUNNER_TEMP/scc-free-worker-proof"
+          echo SCC_FREE_WORKER_READINESS_NO_AUTHORITY_WRITE
 
   ui-design-tools-offline:
     if: >-
