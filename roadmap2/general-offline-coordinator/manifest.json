@@ -79,5 +79,25 @@
     "allowFallback": false,
     "modelDispatch": false,
     "authorityWrites": false
+  },
+  "groqPilotP06": {
+    "version": 1,
+    "operation": "source_candidate_readiness_only",
+    "priorRunId": 50358589188,
+    "priorJobId": 155354360693,
+    "priorReceiptCanonicalSha256": "05e1e17fb7a768567ad96411dff9150a8fe5b4264e01d396865638b4557d467f",
+    "gatewayBase": "0b94fd497442d89bcb49b4a16f89dde01c55fba5",
+    "patch": "roadmap2/general-offline-coordinator/groq-pilot-p06.patch",
+    "taskId": "free-worker-pilot-5643c175f86a6b24",
+    "taskDigest": "de8169ee30a77e33f582f9a475459d1bbf0da5cc827db09d5576fd7060f8411b",
+    "requestDigest": "861591a6f1b0354bf23555f7e07548794a6de57202b2393ec6ec5d136710ab46",
+    "candidateScopeDigest": "492db84cf1bf80e9d89335615accbcdfae602689177a93394b12dce4fe31620f",
+    "ledgerRevision": "59ea2d719e8f184523d2d80923b1b472065b9c3f",
+    "ledgerBlob": "5afd25383ecab645f55339f01a9352fa96e4fb7a",
+    "reservationContractDigest": "b968b02fb52ec632db9fd73af0485ecd52b01f3a9c09a07cc0c7862b0040c177",
+    "requestId": "d9054657bab189eebf19fd2c5f2d1cb5",
+    "modelDispatch": false,
+    "authorityWrites": false,
+    "freeLLMAPI": "held_until_quota_renews"
   }
 }

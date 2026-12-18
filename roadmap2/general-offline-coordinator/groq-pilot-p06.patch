@@ -1,0 +1,176 @@
+diff --git a/tools/scc-gateway/cloudflare/gateway.mjs b/tools/scc-gateway/cloudflare/gateway.mjs
+--- a/tools/scc-gateway/cloudflare/gateway.mjs
++++ b/tools/scc-gateway/cloudflare/gateway.mjs
+@@ -1,9 +1,9 @@
+ import pool from '../router/free-pool.cjs';
+-import {equalToken,validRequest,retryUntil,earliestRetry} from './quota-core.mjs';
+-import {verifyGithub} from './github-oidc.mjs';
++import {equalToken,validRequest,retryUntil,earliestRetry,reserveState} from './quota-core.mjs';
++import {verifyGithub,boundGroqPilotScope} from './github-oidc.mjs';
+ import {cloudflareFetch} from './safe-fetch.mjs';
+ import {workersAi,eligible as workersAiEligible,providerId as cfProvider} from './workers-ai-fallback.mjs';
+-import {legacyBudget,cloudflareBudget} from './budget-policy.mjs';
++import {legacyBudget,cloudflareBudget,groqBudget} from './budget-policy.mjs';
+ const {createPool,routes}=pool;
+ export const json=(body,status=200,extra={})=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json','cache-control':'private, no-store','x-content-type-options':'nosniff',...extra}});
+ export function auth(req,env){
+@@ -82,3 +82,27 @@
+   return json({ok:true,role:x.role,order:result.order,provider:result.provider,modelCalls:realCalls});
+  }catch{const backup=await fallback();return backup||(retryAt>0?limited():fail())}
+ }
++
++ // A strictly separate operation on the existing gateway, not a second
++ // provider pool. No model fetch, claim, retry, fallback or reservation here.
++ export function groqPilotPlan(scope,raw){
++  if(!boundGroqPilotScope(scope,raw))return null;
++  const request={id:scope.requestId,role:'triage',area:'security',priority:95};
++  if(!validRequest(request))return null;
++  const payload={model:'openai/gpt-oss-20b',temperature:0,max_tokens:128,response_format:{type:'json_object'},messages:[{role:'system',content:'Classify an anonymous failed routing-policy check. Return JSON with exactly finding (dependency, implementation, configuration, unknown) and next (scoped_fixture_required, manual_review). No commands or code.'},{role:'user',content:JSON.stringify({area:'security',priority:95,regressionFailed:true})}]};
++  // A conservative serialized UTF-8 byte ceiling, not a claim of tokenizer usage.
++  const bytes=new TextEncoder().encode(JSON.stringify(payload)).length;
++  if(bytes>1024)return null;
++  return {request,payload,provider:'groq',url:'https://api.groq.com/openai/v1/chat/completions',maxModelCalls:1,maxInputBytes:1024,maxOutputTokens:128,allowFallback:false,allowRetry:false,dispatchAllowed:false};
++ }
++ export function groqPilotQuotaProjection({scope,raw,env,quotaRow,requestRow,activeRequestCount,now}){
++  const plan=groqPilotPlan(scope,raw);
++  if(!plan||!Number.isSafeInteger(now)||now<=0||!Number.isSafeInteger(activeRequestCount)||activeRequestCount<0||activeRequestCount>128)return null;
++  if(quotaRow&&quotaRow.provider!=='groq')return null;
++  const q=reserveState(quotaRow,now),duplicate=!!requestRow;
++  const budgetConfigured=env.SCC_FREE_GATEWAY_ENABLED==='true'&&groqBudget(env,now);
++  return {authority:'single-free-account-pool-v1',provider:'groq',model:plan.payload.model,maxOutputTokens:plan.maxOutputTokens,maxModelCalls:plan.maxModelCalls,maxInputBytes:plan.maxInputBytes,allowFallback:false,allowRetry:false,duplicateRequest:duplicate,centralWindowAvailable:q.ok&&!duplicate&&activeRequestCount<128,localRetryAt:q.ok?null:q.retryAt,budgetConfigured,accountQuotaVerified:false,ownerGrantVerified:false,taskClaimed:false,quotaReserved:false,modelCalls:0,providerCalls:0,authorityWrites:0,dispatchAllowed:false,taskClosed:false};
++ }
++ export function validGroqPilotResult(value){
++  return !!value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).sort().join(',')==='finding,next'&&['dependency','implementation','configuration','unknown'].includes(value.finding)&&['scoped_fixture_required','manual_review'].includes(value.next);
++ }
+diff --git a/tools/scc-gateway/cloudflare/github-oidc.mjs b/tools/scc-gateway/cloudflare/github-oidc.mjs
+--- a/tools/scc-gateway/cloudflare/github-oidc.mjs
++++ b/tools/scc-gateway/cloudflare/github-oidc.mjs
+@@ -6,7 +6,7 @@
+ const workflow=repo+'/.github/workflows/scc-cloudflare-gateway-live.yml@'+ref;
+ function bytes(s){if(typeof s!=='string'||!s.length||!/^[a-zA-Z0-9_-]+$/.test(s))throw Error('invalid_encoding');return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0))}
+ const obj=s=>JSON.parse(new TextDecoder().decode(bytes(s)));
+-export async function verifyGithub(token,{fetcher=cloudflareFetch,now=Date.now,jwks,nativeWorker,backup=false,taskReadiness}={}){
++export async function verifyGithub(token,{fetcher=cloudflareFetch,now=Date.now,jwks,nativeWorker,backup=false,taskReadiness,groqPilot}={}){
+  try{
+   if(typeof token!=='string'||token.length>8192)return false;
+   const parts=token.split('.');if(parts.length!==3)return false;
+@@ -15,12 +15,12 @@
+   const native=nativeWorker!==undefined;
+   if(native&&!['aider','codex','pullfrog','auditor'].includes(nativeWorker))return false;
+   if(backup&&native)return false;
+-  const scoped=taskReadiness!==undefined;if(scoped&&(native||backup||!taskReadiness?.scope||!(/^[a-f0-9]{64}$/.test(taskReadiness.scopeDigest||''))))return false;
+-  const expectedAudience=scoped?'scc-task-provider-readiness-v1-'+taskReadiness.scopeDigest:backup?'scc-ledger-backup-v1':native?'scc-native-fixture-'+nativeWorker+'-v1':audience;
++  const pilot=groqPilot!==undefined,scoped=taskReadiness!==undefined||pilot;const binding=pilot?groqPilot:taskReadiness;if(scoped&&(native||backup||(pilot&&taskReadiness!==undefined)||!binding?.scope||!(/^[a-f0-9]{64}$/.test(binding.scopeDigest||''))))return false;
++  const expectedAudience=scoped?(pilot?'scc-groq-pilot-readiness-v1-':'scc-task-provider-readiness-v1-')+binding.scopeDigest:backup?'scc-ledger-backup-v1':native?'scc-native-fixture-'+nativeWorker+'-v1':audience;
+   const expectedWorkflow=scoped?taskWorkflow:backup?repo+'/.github/workflows/scc-private-ledger-backup.yml@'+ref:native?repo+'/.github/workflows/scc-central-native-pilot.yml@'+ref:workflow;
+   if(p.iss!==issuer||p.aud!==expectedAudience||p.repository!==repo||p.repository_id!=='1461712800'||p.repository_owner_id!=='357939051'||p.repository_visibility!=='private'||p.ref!==(scoped?taskRef:ref)||p.event_name!=='push'||p.workflow_ref!==expectedWorkflow)return false;
+   if((native||backup||scoped)&&(p.run_attempt!=='1'||typeof p.run_id!=='string'||!/^\d+$/.test(p.run_id)||p.runner_environment!=='github-hosted'))return false;
+-  if(scoped&&(p.run_id!==taskReadiness.scope.runId||p.workflow_sha!==taskReadiness.scope.workflowRevision||p.sha!==taskReadiness.scope.workflowRevision||p.sub!=='repo:aykutturgut19-ux@357939051/scc-development@1461712800:ref:'+taskRef))return false;
++  if(scoped&&(p.run_id!==binding.scope.runId||p.workflow_sha!==binding.scope.workflowRevision||p.sha!==binding.scope.workflowRevision||p.sub!=='repo:aykutturgut19-ux@357939051/scc-development@1461712800:ref:'+taskRef))return false;
+   if(!Number.isInteger(p.exp)||!Number.isInteger(p.iat)||!Number.isInteger(p.nbf)||p.exp<=sec||p.exp<=p.iat||p.nbf>sec+15||p.iat>sec+15||p.exp-p.iat>600||sec-p.iat>600)return false;
+   let j;if(jwks!==undefined){if(typeof jwks!=='string'||jwks.length>65536)return false;j=JSON.parse(jwks);}else{const response=await fetcher(issuer+'/.well-known/jwks',{redirect:'error',signal:AbortSignal.timeout(5000)});if(!response.ok)return false;j=await response.json();}
+   const matches=j.keys?.filter(k=>k.kid===h.kid&&k.kty==='RSA'&&(!k.alg||k.alg==='RS256')&&(!k.use||k.use==='sig'));
+@@ -62,3 +62,24 @@
+   return {scope,scopeDigest,modelCalls:0,authorityWrites:0,dispatchAllowed:false};
+  }catch{return null}
+ }
++
++ // P06: a new task's read-only admission; the old task-readiness or native
++ // audience cannot cross this boundary. This pin does NOT authorize inference.
++ const groqPilotPin=Object.freeze({"taskId":"free-worker-pilot-5643c175f86a6b24","taskDigest":"de8169ee30a77e33f582f9a475459d1bbf0da5cc827db09d5576fd7060f8411b","requestDigest":"861591a6f1b0354bf23555f7e07548794a6de57202b2393ec6ec5d136710ab46","candidateScopeDigest":"492db84cf1bf80e9d89335615accbcdfae602689177a93394b12dce4fe31620f","ledgerRevision":"59ea2d719e8f184523d2d80923b1b472065b9c3f","ledgerBlob":"5afd25383ecab645f55339f01a9352fa96e4fb7a","reservationContractDigest":"b968b02fb52ec632db9fd73af0485ecd52b01f3a9c09a07cc0c7862b0040c177","requestId":"d9054657bab189eebf19fd2c5f2d1cb5"});
++ export function boundGroqPilotScope(input,raw){
++  try{
++   if(typeof raw!=='string'||raw.length>4096||!input||Array.isArray(input))return null;
++   const cfg=JSON.parse(raw);
++   if(!cfg||typeof cfg.runId!=='string'||!/^[1-9]\d{0,20}$/.test(cfg.runId)||!/^[a-f0-9]{40}$/.test(cfg.workflowRevision||''))return null;
++   const scope={version:1,action:'anonymous_groq_pilot_readiness_only',...groqPilotPin,workflowRevision:cfg.workflowRevision,runId:cfg.runId,provider:'groq',model:'openai/gpt-oss-20b',maxCalls:1,maxInputTokens:1024,maxOutputTokens:128,allowRetry:false,allowFallback:false,modelDispatch:false,authorityWrites:false};
++   const exact=x=>x&&Object.keys(x).length===Object.keys(scope).length&&Object.entries(scope).every(([k,v])=>Object.hasOwn(x,k)&&x[k]===v);
++   return exact(cfg)&&exact(input)?scope:null;
++  }catch{return null}
++ }
++ export async function verifyGroqPilotReadiness(token,input,pin,opts={}){
++  const scope=boundGroqPilotScope(input,pin);if(!scope)return null;
++  try{const scopeDigest=await scopeHash(scope);
++   if(!await verifyGithub(token,{...opts,backup:false,nativeWorker:undefined,taskReadiness:undefined,groqPilot:{scope,scopeDigest}}))return null;
++   return {scope,scopeDigest,dispatchAllowed:false,modelCalls:0,authorityWrites:0};
++  }catch{return null}
++ }
+diff --git a/tools/scc-gateway/cloudflare/worker.mjs b/tools/scc-gateway/cloudflare/worker.mjs
+--- a/tools/scc-gateway/cloudflare/worker.mjs
++++ b/tools/scc-gateway/cloudflare/worker.mjs
+@@ -1,8 +1,9 @@
+ import {DurableObject,WorkerEntrypoint} from 'cloudflare:workers';
+-import {auth,internalAuth,json,runRole} from './gateway.mjs';
++import {auth,internalAuth,json,runRole,groqPilotQuotaProjection} from './gateway.mjs';
+ import {runNative,validNative,workerNames} from './native-fixtures.mjs';
+ import {reserveState,providers,validRequest,equalToken} from './quota-core.mjs';
+ import {runOvhTask,validOvhTest} from './ovh-test.mjs';
++import {boundGroqPilotScope} from './github-oidc.mjs';
+ import {cloudflareLeaseValid,legacyBudget,cloudflareBudget,groqBudget} from './budget-policy.mjs';
+ 
+ // Read the same existing quota ledger without reserving a request, clearing
+@@ -48,6 +49,21 @@
+  block(provider,until){if(!providers.includes(provider))throw Error('unknown_provider');this.ctx.storage.transactionSync(()=>{
+   this.ctx.storage.sql.exec('UPDATE quota SET blockedUntil = max(blockedUntil, ?) WHERE provider = ?',until,provider);
+  })}
++
++ async groqPilotReadiness(input,proof){
++  if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return {status:401,body:{ok:false,error:'unauthorized'}};
++  const raw=this.env.SCC_GROQ_PILOT_READINESS_SCOPE_JSON,scope=boundGroqPilotScope(input,raw);
++  if(!scope)return {status:403,body:{ok:false,error:'pilot_scope_denied'}};
++  return this.ctx.storage.transactionSync(()=>{
++   const s=this.ctx.storage.sql,now=Date.now();
++   const rows=[...s.exec("SELECT provider,day,minute,daily,perMinute,blockedUntil FROM quota WHERE provider = ?",'groq')];
++   const requestRows=[...s.exec('SELECT id,expires FROM requests WHERE id = ?',scope.requestId)];
++   const counts=[...s.exec('SELECT count(*) AS n FROM requests WHERE expires > ?',now)];
++   if(rows.length>1||requestRows.length>1||counts.length!==1)return {status:503,body:{ok:false,error:'quota_projection_denied'}};
++   const ready=groqPilotQuotaProjection({scope,raw,env:this.env,quotaRow:rows[0],requestRow:requestRows[0],activeRequestCount:counts[0].n,now});
++   return ready?{status:200,body:ready}:{status:503,body:{ok:false,error:'quota_projection_denied'}};
++  });
++ }
+  async providerReadiness(proof){
+   if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return {status:401,body:{ok:false,error:'unauthorized'}};
+   return this.ctx.storage.transactionSync(()=>{
+@@ -100,6 +116,11 @@
+  }
+ }
+ export class GatewayEntrypoint extends WorkerEntrypoint {
++ async groqPilotReadiness(input,proof){
++  if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return {status:401,body:{ok:false,error:'unauthorized'}};
++  if(!boundGroqPilotScope(input,this.env.SCC_GROQ_PILOT_READINESS_SCOPE_JSON))return {status:403,body:{ok:false,error:'pilot_scope_denied'}};
++  return this.env.QUOTA_LEDGER.get(this.env.QUOTA_LEDGER.idFromName('single-free-account-pool-v1')).groqPilotReadiness(input,proof);
++ }
+  async providerReadiness(proof){
+   if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return {status:401,body:{ok:false,error:'unauthorized'}};
+   return this.env.QUOTA_LEDGER.get(this.env.QUOTA_LEDGER.idFromName('single-free-account-pool-v1')).providerReadiness(proof);
+diff --git a/tools/scc-gateway/cloudflare/bridge.mjs b/tools/scc-gateway/cloudflare/bridge.mjs
+--- a/tools/scc-gateway/cloudflare/bridge.mjs
++++ b/tools/scc-gateway/cloudflare/bridge.mjs
+@@ -1,10 +1,26 @@
+ import {json,parse} from './gateway.mjs';
+ import {nativePath,readNative} from './native-fixtures.mjs';
+-import {verifyGithub,nativeIdentity,verifyTaskReadiness} from './github-oidc.mjs';
++import {verifyGithub,nativeIdentity,verifyTaskReadiness,verifyGroqPilotReadiness} from './github-oidc.mjs';
+ import {inspectVercel} from './vercel-oidc.mjs';
+ import {validToken} from './quota-core.mjs';
+ export default {async fetch(req,env){
+  const h=req.headers.get('authorization')||'',path=new URL(req.url).pathname;
++
++ if(path==='/v1/task/groq-pilot-readiness'){
++  if(env.SCC_GROQ_PILOT_READINESS_ENABLED!=='true'||!validToken(env.SCC_BRIDGE_INTERNAL_KEY))return json({ok:false,error:'pilot_readiness_held'},503);
++  if(req.method!=='POST'||!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||'')||!h.startsWith('Bearer '))return json({ok:false,error:'unauthorized'},401);
++  try{
++   const reader=req.body?.getReader();if(!reader)return json({ok:false,error:'invalid_scope'},400);
++   let size=0,raw='';const d=new TextDecoder();
++   while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>4096){await reader.cancel();return json({ok:false,error:'invalid_scope'},400)}raw+=d.decode(value,{stream:true})}raw+=d.decode();
++   const identity=await verifyGroqPilotReadiness(h.slice(7),JSON.parse(raw),env.SCC_GROQ_PILOT_READINESS_SCOPE_JSON,{jwks:env.SCC_GITHUB_JWKS_JSON});
++   if(!identity)return json({ok:false,error:'pilot_scope_denied'},403);
++   const r=await env.PRIVATE_GATEWAY.groqPilotReadiness(identity.scope,env.SCC_BRIDGE_INTERNAL_KEY);
++   const b=r?.body;
++   if(r?.status!==200||b?.authority!=='single-free-account-pool-v1'||b?.provider!=='groq'||b?.model!=='openai/gpt-oss-20b'||b?.maxModelCalls!==1||b?.maxOutputTokens!==128||b?.allowFallback!==false||b?.allowRetry!==false||b?.dispatchAllowed!==false||b?.modelCalls!==0||b?.authorityWrites!==0||b?.quotaReserved!==false||b?.taskClaimed!==false)return json({ok:false,error:'gateway_unavailable'},503);
++   return json({scope:identity.scope,scopeDigest:identity.scopeDigest,readiness:b,dispatchAllowed:false,modelCalls:0,authorityWrites:0,taskClosed:false});
++  }catch{return json({ok:false,error:'pilot_readiness_unavailable'},503)}
++ }
+  if(path==='/v1/task/provider-readiness'){
+   if(env.SCC_TASK_READINESS_ENABLED!=='true'||!validToken(env.SCC_BRIDGE_INTERNAL_KEY))return json({ok:false,error:'task_readiness_held'},503);
+   if(req.method!=='POST'||!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||'')||!h.startsWith('Bearer '))return json({ok:false,error:'unauthorized'},401);

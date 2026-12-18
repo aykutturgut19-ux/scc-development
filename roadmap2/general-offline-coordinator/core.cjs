@@ -679,4 +679,34 @@ async function prepareFreeWorkerPilotContract({ledgerRoot,gatewayRoot,prior,revi
   return {contract:'scc_held_anonymous_groq_task_candidate_v1',priorRunId:p.priorRunId,task,taskDigest,request,requestDigest,scope,scopeDigest:digest(scope),requestSchemaAccepted:true,route:'/v1/triage',routeEligible:false,routeBlockers:['LEGACY_MODEL_120B_NOT_20B','LEGACY_FALLBACK_POSSIBLE','LEGACY_OUTPUT_CAP_NOT_PINNED_128','FRESH_TASK_OIDC_REQUIRED'],resultSchema:{exactKeys:['finding','next'],finding:['dependency','implementation','configuration','unknown'],next:['scoped_fixture_required','manual_review'],commandsAllowed:false,codeAllowed:false,closureAllowed:false},independentReview:{role:'AI Auditor',historicalPublicKeyPinVerified:true,requiresFreshScope:['taskId','taskDigest','requestDigest','scopeDigest','executionReceiptDigest','decision','reviewerNonce','expiresAt'],approved:false},ledgerRevision:prior.ledgerRevision,ledgerBlob:prior.ledgerBlob,priorTaskCount:23,candidateOnly:true,ledgerInserted:false,ownerGrant:false,liveQuotaVerified:false,accountQuotaVerified:false,dispatchAllowed:false,selectedForExecution:null,taskClaimed:false,taskClosed:false,modelCalls:0,providerCalls:0,quotaReservations:0,authorityWrites:0,productionWrites:0};
  }
 
-module.exports={prepareAnonymousGroqTask,prepareFreeWorkerPilotContract,inspectExistingCloudflareTaskReview,classifyCloudflareReviewFinding,executeCloudflareTaskReview,prepareCloudflareTaskReview,scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,managerReviewScope,taskReviewAudience,verifyTaskReviewIdentity,taskReadinessScope,taskReadinessAudience,prepareReviewClosure,projectIndependentClosure,commitIndependentClosure,issueClosureReviewerIdentity,sealClosureReviewerHandoff,openClosureReviewerHandoff,awaitIndependentReviewerHandoff,readTaskProviderReadiness};
+
+ // P06 review evidence only: a separate signer binds an eventual execution
+ // receipt to the exact candidate and fresh reviewer scope. Never closes a task.
+ function pilotReviewMessage(scope,receipt){
+  const deny=ok=>{if(!ok)throw Error('GROQ_PILOT_REVIEW_SCOPE_DENIED')};
+  deny(scope&&receipt&&Object.keys(scope).sort().join(',')==='candidateScopeDigest,executionReceiptDigest,executorRunId,expiresAt,reviewerKeySha256,reviewerNonce,reviewerRunId,reviewerWorkflowRevision,taskDigest,taskId,writerKeySha256');
+  deny(scope.taskId==='free-worker-pilot-5643c175f86a6b24'&&scope.taskDigest==='de8169ee30a77e33f582f9a475459d1bbf0da5cc827db09d5576fd7060f8411b'&&scope.candidateScopeDigest==='492db84cf1bf80e9d89335615accbcdfae602689177a93394b12dce4fe31620f'&&scope.executionReceiptDigest===digest(receipt));
+  deny(/^[1-9]\d{0,20}$/.test(scope.executorRunId)&&/^[1-9]\d{0,20}$/.test(scope.reviewerRunId)&&scope.executorRunId!==scope.reviewerRunId&&/^[a-f0-9]{40}$/.test(scope.reviewerWorkflowRevision)&&/^[a-f0-9]{32}$/.test(scope.reviewerNonce)&&/^[a-f0-9]{64}$/.test(scope.reviewerKeySha256)&&/^[a-f0-9]{64}$/.test(scope.writerKeySha256)&&scope.reviewerKeySha256!==scope.writerKeySha256);
+  deny(Object.keys(receipt).sort().join(',')==='candidateScopeDigest,executionRunId,model,modelCalls,provider,requestDigest,reservationDigest,result,taskDigest,taskId');
+  deny(receipt.taskId===scope.taskId&&receipt.taskDigest===scope.taskDigest&&receipt.candidateScopeDigest===scope.candidateScopeDigest&&receipt.requestDigest==='861591a6f1b0354bf23555f7e07548794a6de57202b2393ec6ec5d136710ab46'&&receipt.executionRunId===scope.executorRunId&&receipt.provider==='groq'&&receipt.model==='openai/gpt-oss-20b'&&receipt.modelCalls===1&&/^[a-f0-9]{64}$/.test(receipt.reservationDigest||''));
+  const r=receipt.result;
+  deny(r&&Object.keys(r).sort().join(',')==='finding,next'&&['dependency','implementation','configuration','unknown'].includes(r.finding)&&['scoped_fixture_required','manual_review'].includes(r.next));
+  return ['scc-groq-pilot-independent-review-v1',scope.taskId,scope.taskDigest,scope.candidateScopeDigest,scope.executionReceiptDigest,scope.executorRunId,scope.reviewerRunId,scope.reviewerWorkflowRevision,scope.reviewerNonce,scope.expiresAt,scope.reviewerKeySha256,scope.writerKeySha256];
+ }
+ function verifyGroqPilotReviewerEvidence({scope,receipt,approval,reviewerEnv=process.env,now=Date.now()}){
+  const deny=ok=>{if(!ok)throw Error('GROQ_PILOT_REVIEW_SIGNATURE_DENIED')};
+  const msg=pilotReviewMessage(scope,receipt);
+  deny(Number.isSafeInteger(now)&&Number.isSafeInteger(scope.expiresAt)&&scope.expiresAt>now&&scope.expiresAt-now<=60000);
+  deny(approval&&Object.keys(approval).sort().join(',')==='decision,signature'&&['accept_advisory_result','reject_advisory_result'].includes(approval.decision)&&/^[a-f0-9]{128}$/.test(approval.signature||''));
+  const pem=reviewerEnv.SCC_CLOSURE_INDEPENDENT_REVIEWER_PUBLIC_KEY_PEM,pin=reviewerEnv.SCC_CLOSURE_INDEPENDENT_REVIEWER_KEY_SHA256,writer=reviewerEnv.SCC_CLOSURE_HANDOFF_WRITER_KEY_SHA256;
+  deny(typeof pem==='string'&&pem.length<=4096&&pin===scope.reviewerKeySha256&&writer===scope.writerKeySha256);
+  const key=crypto.createPublicKey(pem);
+  deny(key.asymmetricKeyType==='ed25519'&&crypto.createHash('sha256').update(key.export({type:'spki',format:'der'})).digest('hex')===pin);
+  deny(crypto.verify(null,Buffer.from(JSON.stringify([...msg,approval.decision])),key,Buffer.from(approval.signature,'hex')));
+  // A cryptographic review is not proof of real execution or authority.
+  // External trusted execution provenance and a separate current CAS grant
+  // are mandatory before any future task closure.
+  return {reviewEvidenceSignatureVerified:true,reviewerKeyPin:pin,decision:approval.decision,executionProvenanceVerified:false,independentClosureAuthorized:false,taskClosed:false,authorityWrites:0,modelCalls:0};
+ }
+
+module.exports={pilotReviewMessage,verifyGroqPilotReviewerEvidence,prepareAnonymousGroqTask,prepareFreeWorkerPilotContract,inspectExistingCloudflareTaskReview,classifyCloudflareReviewFinding,executeCloudflareTaskReview,prepareCloudflareTaskReview,scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,managerReviewScope,taskReviewAudience,verifyTaskReviewIdentity,taskReadinessScope,taskReadinessAudience,prepareReviewClosure,projectIndependentClosure,commitIndependentClosure,issueClosureReviewerIdentity,sealClosureReviewerHandoff,openClosureReviewerHandoff,awaitIndependentReviewerHandoff,readTaskProviderReadiness};

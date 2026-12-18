@@ -251,7 +251,7 @@ function parseFreeWorkerReceipt(log,kind){
   for(let j=i+1;j<Math.min(lines.length,i+100);j++){if(lines[j].trim()!=='}')continue;try{return JSON.parse(lines.slice(i-2,j+1).join('\n'))}catch{}}
   throw Error('FREE_WORKER_RECEIPT_DENIED');
  }
- const marker=kind==='oidc'?'SCC_MANAGER_OIDC_ADMISSION ':kind==='pilot'?'SCC_FREE_WORKER_PILOT_BOUND ':kind==='reservation'?'SCC_FREE_WORKER_RESERVATION_CONTRACT ':'SCC_GEMINI_METADATA_ONLY ';
+ const marker=kind==='oidc'?'SCC_MANAGER_OIDC_ADMISSION ':kind==='pilot'?'SCC_FREE_WORKER_PILOT_BOUND ':kind==='reservation'?'SCC_FREE_WORKER_RESERVATION_CONTRACT ':kind==='candidate'?'SCC_ANONYMOUS_GROQ_TASK_CANDIDATE ':'SCC_GEMINI_METADATA_ONLY ';
  const hits=lines.filter(x=>x.startsWith(marker+'{'));deny(hits.length===1);return JSON.parse(hits[0].slice(marker.length));
 }
 function verifyFreeWorkerRecord(pin,record,sourceRoot){
@@ -266,7 +266,7 @@ function verifyFreeWorkerRecord(pin,record,sourceRoot){
  const receipt=parseFreeWorkerReceipt(record.log,pin.provider);
  stage='DIGEST';
  const canonicalValue=x=>Array.isArray(x)?x.map(canonicalValue):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonicalValue(x[k])])):x;
- deny(c.digest(pin.provider==='reservation'?canonicalValue(receipt):receipt)===pin.digest);
+ deny(c.digest(['reservation','candidate'].includes(pin.provider)?canonicalValue(receipt):receipt)===pin.digest);
  return receipt;
 }
 function bindFreeWorkerPilot({sourceRoot,ledgerRoot,records}){
@@ -298,6 +298,8 @@ module.exports={validate,summary,plan,load,status,LEGACY,verifyHistoricalReviewR
 
 const FREE_WORKER_READINESS_PIN=Object.freeze({"provider":"pilot","runId":50354247160,"jobId":155339257346,"revision":"503ec70893aba2d426c6e3b2108d177a305ab50f","workflowBlob":"b4758a3066a1da7c119a28156f8dc953de87504c","job":"accept-existing-review","step":"Bind the accepted metadata to the existing manager and independent reviewer task","result":"success","runResult":"success","digest":"ea63ba68ded115bcc3dcdd52787051c53467674511d25c2a6aebc2751862aa28"});
 
+const GROQ_P05_PIN=Object.freeze({"provider":"candidate","runId":50358589188,"jobId":155354360693,"revision":"f124f3bc50d436fec0fba12582bc9f4ae2681f3e","workflowBlob":"0247fed368bf52288d2ecf2df37b5818649c481b","job":"accept-existing-review","step":"Prepare new held anonymous task through the existing coordinator","result":"success","runResult":"success","digest":"05e1e17fb7a768567ad96411dff9150a8fe5b4264e01d396865638b4557d467f"});
+module.exports.verifyP05Candidate=(record,sourceRoot)=>verifyFreeWorkerRecord(GROQ_P05_PIN,record,sourceRoot);
 const FREE_WORKER_RESERVATION_PIN=Object.freeze({"provider":"reservation","runId":50355990552,"jobId":155345339471,"revision":"ab7c04f76176d277cf3a2f960c1f7b33f27eb947","workflowBlob":"fa68c2677452b40fea36755a9282aa3f955b4319","job":"accept-existing-review","step":"Bind existing central quota source and separate reviewer public identity","result":"success","runResult":"success","digest":"7fb67acc15235486740c709a4daece9bd9fb56deee61d7bccdc4a1d82e24ecf7"});
 if(require.main===module&&process.argv[2]==='--prepare-anonymous-groq-task'){
  (async()=>{
