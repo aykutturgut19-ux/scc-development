@@ -651,7 +651,8 @@ async function prepareFreeWorkerPilotContract({ledgerRoot,gatewayRoot,prior,revi
  async function prepareAnonymousGroqTask({ledgerRoot,gatewayRoot,prior}){
   const deny=ok=>{if(!ok)throw Error('FREE_WORKER_CANDIDATE_DENIED')};
   const p=m.freeWorkerPilotCandidate,r=prior?.reservation;
-  deny(digest(prior)==='89acb59069f407089595e9db20697d63d4e4e14f1f9c8c37e09e9e9e461595a21'&&prior.contract==='existing_free_worker_pilot_reservation_readiness_v1'&&prior.state==='held_no_dispatch'&&prior.dispatchAllowed===false&&prior.modelCalls===0&&prior.quotaReservations===0&&prior.authorityWrites===0&&prior.reviewer.reviewerKeyPinVerified===true&&prior.reviewer.writerDistinct===true);
+  const canonicalValue=x=>Array.isArray(x)?x.map(canonicalValue):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonicalValue(x[k])])):x;
+  deny(digest(canonicalValue(prior))==='7fb67acc15235486740c709a4daece9bd9fb56deee61d7bccdc4a1d82e24ecf7'&&prior.contract==='existing_free_worker_pilot_reservation_readiness_v1'&&prior.state==='held_no_dispatch'&&prior.dispatchAllowed===false&&prior.modelCalls===0&&prior.quotaReservations===0&&prior.authorityWrites===0&&prior.reviewer.reviewerKeyPinVerified===true&&prior.reviewer.writerDistinct===true);
   deny(digest(r)===prior.reservationContractDigest&&r.candidateProvider===p.provider&&r.candidateModel===p.model&&r.maxModelCalls===p.maxCalls&&r.proposedMaxInputTokens===p.maxInputTokens&&r.proposedMaxOutputTokens===p.maxOutputTokens&&r.allowFallback===false&&r.allowRetry===false);
   deny(p.version===1&&p.operation==='prepare_anonymous_triage_candidate_only'&&p.priorRunId===50355990552&&p.area==='security'&&p.priority===95&&p.modelDispatch===false&&p.authorityWrites===false&&p.allowFallback===false&&p.allowRetry===false);
   const file='tools/scc-worker/dynamic-ledger.json';

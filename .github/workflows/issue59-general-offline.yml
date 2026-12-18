@@ -360,8 +360,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = ab7c04f76176d277cf3a2f960c1f7b33f27eb947
-          test "$(git diff --name-only HEAD^ HEAD | wc -l)" -eq 4
+          test "$(git rev-parse HEAD^)" = 33bef8b3dfc28c96e81d74c6dc66f3ba056dfdfc
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" -eq 3
           test "$(git hash-object tools/ecosystem/manifest.json)" = c2107819139130ad07c21ccff6fc6ba053d13090
           test "$(git -C pilot-ledger rev-parse HEAD)" = 59ea2d719e8f184523d2d80923b1b472065b9c3f
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/scc/dynamic-queue-ledger" --jq .object.sha)" = 59ea2d719e8f184523d2d80923b1b472065b9c3f

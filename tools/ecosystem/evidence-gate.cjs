@@ -255,16 +255,18 @@ function parseFreeWorkerReceipt(log,kind){
  const hits=lines.filter(x=>x.startsWith(marker+'{'));deny(hits.length===1);return JSON.parse(hits[0].slice(marker.length));
 }
 function verifyFreeWorkerRecord(pin,record,sourceRoot){
- const c=require('../../roadmap2/general-offline-coordinator/core.cjs'),deny=ok=>invariant(ok,'FREE_WORKER_RECORD_DENIED');
+ const c=require('../../roadmap2/general-offline-coordinator/core.cjs');let stage='RUN';const deny=ok=>invariant(ok,pin.provider==='reservation'?'FREE_WORKER_RECORD_'+stage+'_DENIED':'FREE_WORKER_RECORD_DENIED');
  const r=record?.run,jobs=record?.jobs?.jobs;
  deny(r?.id===pin.runId&&r.repository?.full_name==='aykutturgut19-ux/scc-development'&&r.head_repository?.full_name===r.repository.full_name&&r.head_branch===FREE_WORKER_BRANCH&&r.head_sha===pin.revision&&r.path===FREE_WORKER_WORKFLOW&&r.workflow_id===434811228&&r.actor?.id===357939051&&r.event==='push'&&r.run_attempt===1&&r.status==='completed'&&r.conclusion===pin.runResult);
- deny(Array.isArray(jobs)&&jobs.length<=100&&jobs.filter(j=>j.id===pin.jobId).length===1);
+ stage='JOB_LIST';deny(Array.isArray(jobs)&&jobs.length<=100&&jobs.filter(j=>j.id===pin.jobId).length===1);
  const j=jobs.find(j=>j.id===pin.jobId);
- deny(j.run_id===pin.runId&&j.name===pin.job&&j.status==='completed'&&j.conclusion===pin.result&&j.steps?.some(x=>x.name===pin.step&&x.status==='completed'&&x.conclusion===pin.result));
- deny(jobs.filter(x=>x.name==='task-model-review').length===1&&jobs.find(x=>x.name==='task-model-review').conclusion==='skipped');
- deny(c.git(sourceRoot,['rev-parse',pin.revision+':'+FREE_WORKER_WORKFLOW])===pin.workflowBlob);
+ stage='JOB_STEP';deny(j.run_id===pin.runId&&j.name===pin.job&&j.status==='completed'&&j.conclusion===pin.result&&j.steps?.some(x=>x.name===pin.step&&x.status==='completed'&&x.conclusion===pin.result));
+ stage='MODEL_SKIP';deny(jobs.filter(x=>x.name==='task-model-review').length===1&&jobs.find(x=>x.name==='task-model-review').conclusion==='skipped');
+ stage='SOURCE';deny(c.git(sourceRoot,['rev-parse',pin.revision+':'+FREE_WORKER_WORKFLOW])===pin.workflowBlob);
  const receipt=parseFreeWorkerReceipt(record.log,pin.provider);
- deny(c.digest(receipt)===pin.digest);
+ stage='DIGEST';
+ const canonicalValue=x=>Array.isArray(x)?x.map(canonicalValue):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonicalValue(x[k])])):x;
+ deny(c.digest(pin.provider==='reservation'?canonicalValue(receipt):receipt)===pin.digest);
  return receipt;
 }
 function bindFreeWorkerPilot({sourceRoot,ledgerRoot,records}){
@@ -296,7 +298,7 @@ module.exports={validate,summary,plan,load,status,LEGACY,verifyHistoricalReviewR
 
 const FREE_WORKER_READINESS_PIN=Object.freeze({"provider":"pilot","runId":50354247160,"jobId":155339257346,"revision":"503ec70893aba2d426c6e3b2108d177a305ab50f","workflowBlob":"b4758a3066a1da7c119a28156f8dc953de87504c","job":"accept-existing-review","step":"Bind the accepted metadata to the existing manager and independent reviewer task","result":"success","runResult":"success","digest":"ea63ba68ded115bcc3dcdd52787051c53467674511d25c2a6aebc2751862aa28"});
 
-const FREE_WORKER_RESERVATION_PIN=Object.freeze({"provider":"reservation","runId":50355990552,"jobId":155345339471,"revision":"ab7c04f76176d277cf3a2f960c1f7b33f27eb947","workflowBlob":"fa68c2677452b40fea36755a9282aa3f955b4319","job":"accept-existing-review","step":"Bind existing central quota source and separate reviewer public identity","result":"success","runResult":"success","digest":"89acb59069f407089595e9db20697d63d4e4e14f1f9c8c37e09e9e9e461595a21"});
+const FREE_WORKER_RESERVATION_PIN=Object.freeze({"provider":"reservation","runId":50355990552,"jobId":155345339471,"revision":"ab7c04f76176d277cf3a2f960c1f7b33f27eb947","workflowBlob":"fa68c2677452b40fea36755a9282aa3f955b4319","job":"accept-existing-review","step":"Bind existing central quota source and separate reviewer public identity","result":"success","runResult":"success","digest":"7fb67acc15235486740c709a4daece9bd9fb56deee61d7bccdc4a1d82e24ecf7"});
 if(require.main===module&&process.argv[2]==='--prepare-anonymous-groq-task'){
  (async()=>{
   invariant(process.argv.length===7,'FREE_WORKER_CANDIDATE_ARGUMENTS');
