@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    if: github.ref == 'refs/heads/fix/scc-roadmap06-factory-contract-20261128' && github.event_name == 'push' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_CF_FREE_PLAN_CONFIRMED == 'true'
+    if: github.ref == 'refs/heads/fix/scc-roadmap06-factory-contract-20261128' && github.event_name == 'push' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_CF_FREE_PLAN_CONFIRMED == 'true' && github.event.head_commit.message == 'scc read Groq pilot local quota without dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     outputs:
@@ -43,7 +43,8 @@ jobs:
           const usage=['free','standard','bundled','unbound'].includes(settings?.default_usage_model)?settings.default_usage_model:'not_reported';
           console.log('SCC_WORKERS_USAGE_MODEL='+usage);
           const productLeases=[];
-          for(const [name,version,enabled] of [['scc-private-free-gateway-test','7ee19d97-540f-4113-9c6d-115efbee250b',false],['scc-private-gateway-bridge-test','20ca3977-1690-483b-8d8b-c7418ffb67a5',true]]){
+          let groqSecretBindingPresent=false;
+          for(const [name,version,enabled] of [['scc-private-free-gateway-test','92c619ce-3d4a-4b7e-ba11-c45f050f936d',false],['scc-private-gateway-bridge-test','8e9c7f4f-d706-450f-90d9-5227b521ac56',true]]){
             const d=(await get('/workers/scripts/'+name+'/deployments','deployment')).result;
             assert.deepEqual(d.deployments[0].versions,[{version_id:version,percentage:100}]);
             const r=(await get('/workers/scripts/'+name+'/subdomain','subdomain')).result;
@@ -51,6 +52,10 @@ jobs:
             const v=(await get('/workers/workers/'+name+'/versions/'+version,'version_metadata')).result;
             assert.equal(v.id,version,'version_id_mismatch');
             assert(Array.isArray(v.bindings),'version_bindings_missing');
+            if(!enabled){
+              groqSecretBindingPresent=v.bindings.some(b=>b.name==='SCC_GROQ_API_KEY'&&b.type==='secret_text');
+              assert(groqSecretBindingPresent,'groq_gateway_binding_missing');
+            }
             const bindings=v.bindings.filter(b=>b.name==='SCC_PRODUCT_CF_PLAN_LEASE'&&b.type==='plain_text');
             assert.equal(bindings.length,1,'existing_product_lease_missing');
             let lease;
@@ -64,7 +69,7 @@ jobs:
           assert(/^[a-z0-9-]{1,63}$/.test(sub));
           fs.appendFileSync(process.env.GITHUB_OUTPUT,'base=https://scc-private-gateway-bridge-test.'+sub+'.workers.dev\n');
           // This is a new read-only observation, not a renewed model lease.
-          console.log('SCC_CURRENT_HOST_READ_ONLY_FREE_PLAN_PASS '+JSON.stringify({subscriptions:0,usageModel:usage,pinnedVersions:2,existingProductLeaseValid:true,modelDispatch:false,leaseRenewed:false}));
+          console.log('SCC_CURRENT_HOST_READ_ONLY_FREE_PLAN_PASS '+JSON.stringify({subscriptions:0,usageModel:usage,pinnedVersions:2,groqSecretBindingPresent,existingProductLeaseValid:true,modelDispatch:false,leaseRenewed:false}));
           NODE
   backup:
     needs: verify
@@ -80,6 +85,7 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import a from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
           const base=process.env.BASE;
           a(/^https:\/\/scc-private-gateway-bridge-test\.[a-z0-9-]+\.workers\.dev$/.test(base));
           const url=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
@@ -107,6 +113,12 @@ jobs:
             a(q.day<=day&&q.minute<=minute,'quota_clock_invalid');
             return {provider:q.provider,storedDay:q.day,daily:q.day===day?q.daily:0,perMinute:q.minute===minute?q.perMinute:0,blocked:q.blockedUntil>stamp};
           });
-          // No raw snapshot, request IDs, bearer token, provider keys or prompts in logs.
-          console.log('SCC_CURRENT_QUOTA_READ_ONLY '+JSON.stringify({capturedAt:x.capturedAt,quota,activeRequests:p.requests.filter(q=>q.expires>stamp).length,receiptCount:p.native_receipts.length,modelCalls:0,ledgerWrites:0,taskGrantIssued:false,leaseRenewed:false}));
+          // Limit observation to the existing Groq pool. The backup is never stored or uploaded.
+          const groq=quota.find(q=>q.provider==='groq');
+          const daily=groq?.daily??0,perMinute=groq?.perMinute??0,blocked=groq?.blocked??false;
+          const activeRequests=p.requests.filter(q=>q.expires>stamp).length;
+          const evidence={contract:'scc_p08_existing_oidc_groq_quota_readonly_v1',taskId:'free-worker-pilot-5643c175f86a6b24',taskDigest:'de8169ee30a77e33f582f9a475459d1bbf0da5cc827db09d5576fd7060f8411b',p07ReceiptDigest:'311000205720a7e5a835d2b9c650f4649299c42373411b24413c69cd1a9590d3',runId:process.env.GITHUB_RUN_ID,workflowRevision:process.env.GITHUB_SHA,capturedAt:x.capturedAt,authority:'single-free-account-pool-v1',provider:'groq',rowPresent:!!groq,daily,perMinute,blocked,localDailyLimit:20,localMinuteLimit:1,activeRequests,localQuotaWindowVerified:true,localQuotaWindowAvailable:!blocked&&daily<20&&perMinute<1&&activeRequests<128,accountKeyBindingVerified:false,providerRemainingQuotaVerified:false,taskGrantIssued:false,dispatchAllowed:false,modelCalls:0,realReservationAttempts:0,ledgerWrites:0,leaseRenewed:false};
+          // Only task-scoped aggregate evidence; no raw snapshot, IDs, bearer, keys or prompts.
+          console.log('SCC_P08_LOCAL_QUOTA_READ_ONLY '+JSON.stringify(evidence));
+          console.log('SCC_P08_LOCAL_QUOTA_RECEIPT_SHA256 '+createHash('sha256').update(JSON.stringify(evidence)).digest('hex'));
           NODE
