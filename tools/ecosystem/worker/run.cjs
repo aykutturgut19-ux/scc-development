@@ -191,7 +191,7 @@ async function freeWorkerCredentialMetadata(env=process.env,fetcher=fetch){
  if(env.SCC_ACTIONS_HARD_STOP_CONFIRMED!=='true'||env.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED!=='true'||typeof until!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(until)||!Number.isFinite(Date.parse(until+'T00:00:00Z'))||new Date(until+'T00:00:00Z').toISOString().slice(0,10)!==until||until!==today)return {...result,reason:'CURRENT_DAY_BUDGET_REQUIRED'};
  const targets=[
   {provider:'groq',key:env.SCC_GROQ_API_KEY,keyOk:/^gsk_[A-Za-z0-9_-]{16,200}$/,url:'https://api.groq.com/openai/v1/models',header:'Authorization',prefix:'Bearer ',bucket:'groq'},
-  {provider:'gemini',key:env.SCC_GEMINI_API_KEY,keyOk:/^[A-Za-z0-9_-]{20,256}$/,url:'https://generativelanguage.googleapis.com/v1beta/models?pageSize=100',header:'x-goog-api-key',prefix:'',bucket:null}
+  {provider:'gemini',key:env.SCC_GEMINI_API_KEY,keyOk:/^(?:[A-Za-z0-9_-]{20,256}|AQ\.[A-Za-z0-9_-]{17,253})(?![\s\S])/,url:'https://generativelanguage.googleapis.com/v1beta/models?pageSize=100',header:'x-goog-api-key',prefix:'',bucket:null}
  ];
  for(const t of targets){
   let x={provider:t.provider,metadataReads:0,credentialAuthenticated:false,quotaBucket:t.bucket,quotaRemainingVerified:false,freeTierBindingVerified:false,privacyVerified:false,operational:false,candidates:[],state:'held'};
