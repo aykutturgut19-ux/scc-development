@@ -768,7 +768,7 @@ jobs:
 
   provider-metadata-admission:
     if: >-
-      github.repository == 'aykutturgut19-ux/scc-development' && github.ref == 'refs/heads/development/issue59-worker-integration-20261129' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true' && github.event.head_commit.message == 'scc: inspect existing provider metadata only'
+      github.repository == 'aykutturgut19-ux/scc-development' && github.ref == 'refs/heads/development/issue59-worker-integration-20261129' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true' && (github.event.head_commit.message == 'scc: inspect existing provider metadata only' || (github.event.head_commit.message == 'scc: admit manager review request' && github.actor_id == '357939051' && github.event_name == 'push'))
     runs-on: ubuntu-22.04
     timeout-minutes: 2
     permissions:
@@ -780,10 +780,14 @@ jobs:
         run: |
           node -e 'const s=process.env.SCC_WIDE_BUDGET_VALID_UNTIL; if(!/^\d{4}-\d{2}-\d{2}$/.test(s||"") || !Number.isFinite(Date.parse(s+"T00:00:00Z")) || new Date(s+"T00:00:00Z").toISOString().slice(0,10)!==s || s<new Date().toISOString().slice(0,10)) process.exit(1)'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: >-
+          github.event.head_commit.message == 'scc: inspect existing provider metadata only'
         with:
           ref: d61ab58d73b937032291059b7abefe0463d4af57
           persist-credentials: false
       - name: Read existing development provider metadata only; never dispatch inference
+        if: >-
+          github.event.head_commit.message == 'scc: inspect existing provider metadata only'
         env:
           SCC_OPENROUTER_API_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
           SCC_GROQ_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
@@ -797,6 +801,34 @@ jobs:
           test "$(git rev-parse HEAD)" = d61ab58d73b937032291059b7abefe0463d4af57
           test "$(git hash-object tools/ecosystem/worker/run.cjs)" = ee6a3681724576544a18857f57b4ac58e0c8b4d0
           node tools/ecosystem/worker/run.cjs tool-central-provider-metadata
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: >-
+          github.event.head_commit.message == 'scc: admit manager review request'
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check exact owner manager request and current-day budget before free worker credentials
+        if: >-
+          github.event.head_commit.message == 'scc: admit manager review request'
+        env:
+          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node -e 'const a=require("node:assert/strict"),m=require("./roadmap2/general-offline-coordinator/manifest.json");a.equal(process.env.SCC_WIDE_BUDGET_VALID_UNTIL,new Date().toISOString().slice(0,10));a.equal(m.managerRequest.taskId,"general-offline-legacy-direct-model-path-a64c0c5dd76ac87d");a.equal(m.managerRequest.operation,"independent_review_evidence_only");a.equal(m.managerRequest.taskDigest,"6bb8e2356e696aa7d09d7273e84f143a8b725f4172ed6ad9c2428e5c8f701d39")'
+          git show HEAD^:roadmap2/general-offline-coordinator/manifest.json | jq -e '.managerRequest == null' >/dev/null
+      - name: Verify only existing Gemini and Groq API metadata; no inference
+        if: >-
+          github.event.head_commit.message == 'scc: admit manager review request'
+        env:
+          SCC_PROVIDER_METADATA_MODE: free_worker_keys_only
+          SCC_GEMINI_API_KEY: ${{ secrets.SCC_DEV_GEMINI_API_KEY }}
+          SCC_GROQ_API_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
+          SCC_DEV_GROQ_FREE_CONFIRMED: ${{ vars.SCC_DEV_GROQ_FREE_CONFIRMED }}
+          SCC_ACTIONS_HARD_STOP_CONFIRMED: ${{ vars.SCC_ACTIONS_HARD_STOP_CONFIRMED }}
+          SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED: ${{ vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED }}
+          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+        run: node tools/ecosystem/worker/run.cjs tool-central-provider-metadata
 
   task-model-review:
     if: >-

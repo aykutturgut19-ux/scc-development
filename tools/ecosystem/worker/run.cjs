@@ -183,7 +183,39 @@ async function providerAdmission(env=process.env,fetcher=fetch){
 
 // The Actions adapter supplies only one key per provider, to avoid counting
 // development and central credentials as separate capacity.
+// Credential-only metadata check for the existing Gemini/Groq worker candidates.
+// No prompts, inference endpoints, paid fallback, response body logs, or new quota buckets.
+async function freeWorkerCredentialMetadata(env=process.env,fetcher=fetch){
+ const result={task:'tool-central-provider-metadata',contract:'scc_free_worker_credential_metadata_v1',state:'held',dispatchAllowed:false,modelCalls:0,authorityWrites:0,independentAcceptance:false,metadataReads:0,providers:[]};
+ const until=env.SCC_WIDE_BUDGET_VALID_UNTIL,today=new Date().toISOString().slice(0,10);
+ if(env.SCC_ACTIONS_HARD_STOP_CONFIRMED!=='true'||env.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED!=='true'||typeof until!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(until)||!Number.isFinite(Date.parse(until+'T00:00:00Z'))||new Date(until+'T00:00:00Z').toISOString().slice(0,10)!==until||until!==today)return {...result,reason:'CURRENT_DAY_BUDGET_REQUIRED'};
+ const targets=[
+  {provider:'groq',key:env.SCC_GROQ_API_KEY,keyOk:/^gsk_[A-Za-z0-9_-]{16,200}$/,url:'https://api.groq.com/openai/v1/models',header:'Authorization',prefix:'Bearer ',bucket:'groq'},
+  {provider:'gemini',key:env.SCC_GEMINI_API_KEY,keyOk:/^[A-Za-z0-9_-]{20,256}$/,url:'https://generativelanguage.googleapis.com/v1beta/models?pageSize=100',header:'x-goog-api-key',prefix:'',bucket:null}
+ ];
+ for(const t of targets){
+  let x={provider:t.provider,metadataReads:0,credentialAuthenticated:false,quotaBucket:t.bucket,quotaRemainingVerified:false,freeTierBindingVerified:false,privacyVerified:false,operational:false,candidates:[],state:'held'};
+  if(typeof t.key!=='string'||!t.keyOk.test(t.key)||(t.provider==='groq'&&env.SCC_DEV_GROQ_FREE_CONFIRMED!=='true')){result.providers.push({...x,reason:'KEY_OR_FREE_ACCOUNT_UNVERIFIED'});continue}
+  result.metadataReads++;x.metadataReads=1;
+  try{
+   const r=await fetcher(t.url,{method:'GET',redirect:'error',headers:{[t.header]:t.prefix+t.key,Accept:'application/json'},signal:AbortSignal.timeout(12000)});
+   if(!r.ok){result.providers.push({...x,reason:'METADATA_HTTP_'+r.status});continue}
+   const reader=r.body.getReader(),chunks=[];let size=0;
+   try{while(true){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>1048576){await reader.cancel();throw Error('LIMIT')}chunks.push(Buffer.from(value))}}finally{reader.releaseLock()}
+   const raw=JSON.parse(Buffer.concat(chunks).toString('utf8')),rows=t.provider==='groq'?raw.data:raw.models;
+   if(!Array.isArray(rows)||rows.length>5000)throw Error('SHAPE');
+   const candidates=t.provider==='groq'?['openai/gpt-oss-120b','openai/gpt-oss-20b'].filter(id=>rows.some(q=>q?.id===id&&q.active!==false)):
+    [...new Set(rows.filter(q=>q?.displayName==='Gemini Helium'&&typeof q.name==='string'&&/^models\/[A-Za-z0-9_.-]{1,120}$/.test(q.name)&&Array.isArray(q.supportedGenerationMethods)&&q.supportedGenerationMethods.includes('generateContent')).map(q=>q.name))].slice(0,20);
+   x={...x,credentialAuthenticated:true,candidates,state:'metadata_authenticated',catalogPartial:t.provider==='gemini'&&typeof raw.nextPageToken==='string'&&raw.nextPageToken.length>0};
+  }catch{x={...x,reason:'METADATA_UNAVAILABLE'}}
+  result.providers.push(x);
+ }
+ result.state=result.providers.every(x=>x.credentialAuthenticated)?'metadata_authenticated':'held';
+ return result;
+}
+
 async function centralProviderMetadata(env=process.env,fetcher=fetch){
+ if(env.SCC_PROVIDER_METADATA_MODE==='free_worker_keys_only')return freeWorkerCredentialMetadata(env,fetcher);
  const held=reason=>({task:'tool-central-provider-metadata',state:'held',reason,metadataReads:0,dispatchAllowed:false,modelCalls:0,authorityWrites:0,independentAcceptance:false});
  const until=env.SCC_WIDE_BUDGET_VALID_UNTIL, today=new Date().toISOString().slice(0,10);
  if(env.SCC_ACTIONS_HARD_STOP_CONFIRMED!=='true'||env.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED!=='true'||typeof until!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(until)||!Number.isFinite(Date.parse(until+'T00:00:00Z'))||new Date(until+'T00:00:00Z').toISOString().slice(0,10)!==until||until<today)return held('CURRENT_BUDGET_EVIDENCE_REQUIRED');
@@ -243,6 +275,7 @@ function omniIdentity(){
 }
 
 function resultExitCode(r){
+ if(r?.contract==='scc_free_worker_credential_metadata_v1')return r.state==='metadata_authenticated'?0:1;
  if(Array.isArray(r?.checks))return r.checks.some(x=>x?.ok!==true)?1:0;
  if(r?.checks&&typeof r.checks==='object')return Object.values(r.checks).some(x=>x!==true)?1:0;
  return 0;
