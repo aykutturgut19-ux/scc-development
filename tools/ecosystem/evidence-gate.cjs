@@ -50,7 +50,7 @@ function summary(m){
 // A plan is a handoff to the existing coordinator, never a grant. Aggregate
 // gateways must not create another billable quota bucket for the same upstream.
 function providerHandoff(names){
- const relevant=names.filter(n=>['OmniRoute','FreeLLMAPI','OpenRouter','Groq','Cloudflare AI','Agent Router','LiteLLM'].includes(n));
+ const relevant=names.filter(n=>['OmniRoute','FreeLLMAPI','OpenRouter','Groq','Gemini','Cloudflare AI','Agent Router','LiteLLM'].includes(n));
  if(!relevant.length)return null;
  const buckets={OpenRouter:'openrouter/free',Groq:'groq','Cloudflare AI':'cloudflare/ai'};
  return {authority:'existing_scc_cloudflare_gateway',ledger:'single-free-account-pool-v1',contract:'central role-order/triage only; no generic prompt proxy',paths:['/v1/role-order','/v1/triage'],directFallbackAllowed:false,additionalQuotaBucketsAllowed:false,routes:relevant.map(name=>({name,mode:Object.hasOwn(buckets,name)?'central_candidate':'metadata_only',quotaBucket:buckets[name]||null,operational:false})),requires:['task_scoped_grant','current_free_quota_and_privacy','central_atomic_reservation','independent_task_receipt'],dispatchAllowed:false};
@@ -232,8 +232,77 @@ function verifyHistoricalReview({ledgerRoot,sourceRoot,runRecord,jobsRecord,log}
  return {...out,ledgerBlob:p.ledgerBlob,workflowBlob:p.workflowBlob,sourcePinsVerified:true,verificationScope:'historical record and exact source; not current identity or independent approval'};
 }
 
-module.exports={validate,summary,plan,load,status,LEGACY,verifyHistoricalReviewRecord,verifyHistoricalReview,providerHandoff,selectCapabilities,taskToolOptions,recoveryDecision,managerTaskHandoff};
-if(require.main===module&&process.argv[2]==='--manager-task'){
+
+ // Bind exact historical Actions evidence to the existing manager projection.
+ // This is NOT a live key check, quota lease, worker grant or reviewer approval.
+const FREE_WORKER_PINS=Object.freeze([{"provider":"oidc","runId":50350725142,"jobId":155326980712,"revision":"1364e575d437e7fdf7aea27104ec6f703c7d0536","workflowBlob":"802328201acdf205bedb629dbf1cd60906632898","job":"task-oidc-review-admission","step":"Admit exact manager request through existing task OIDC verifier","result":"success","runResult":"failure","digest":"2404b471d87288d2d5e50e84450add799e4664df1b38b828627946f9bb91e973"},{"provider":"groq","runId":50351948208,"jobId":155331250053,"revision":"b1e96235268aa1b929b38b58ab8b9d14821b79ab","workflowBlob":"892a6d5d8e1954fc4d8fa118814c6370721f306c","job":"provider-metadata-admission","step":"Verify only existing Gemini and Groq API metadata; no inference","result":"failure","runResult":"failure","digest":"e44ae4720b5e881fd72ddfa05b6cfa658663ff9ac93db49a80e4e642a332895b"},{"provider":"gemini","runId":50352889426,"jobId":155334509319,"revision":"0eda28c1ac561765a24c7e753719642154a5e950","workflowBlob":"83ca6e23b485fa7de5fa759b411349cfd15e2a11","job":"provider-metadata-admission","step":"Verify existing Gemini metadata only without loading Groq credentials","result":"success","runResult":"success","digest":"4bcff168499141dccd297f73aefe16728645892da5cab7e066d750a42e85c8b2"}]);
+const FREE_WORKER_LEDGER='59ea2d719e8f184523d2d80923b1b472065b9c3f';
+const FREE_WORKER_LEDGER_BLOB='5afd25383ecab645f55339f01a9352fa96e4fb7a';
+const FREE_WORKER_TASK='general-offline-legacy-direct-model-path-a64c0c5dd76ac87d';
+const FREE_WORKER_WORKFLOW='.github/workflows/issue59-general-offline.yml';
+const FREE_WORKER_BRANCH='development/issue59-worker-integration-20261129';
+function parseFreeWorkerReceipt(log,kind){
+ const deny=ok=>invariant(ok,'FREE_WORKER_RECEIPT_DENIED');
+ deny(typeof log==='string'&&Buffer.byteLength(log)<=1048576);
+ const lines=log.split(/\r?\n/).map(x=>x.replace(/^\d{4}-\d\d-\d\dT\S+ /,''));
+ if(kind==='groq'){
+  const hits=lines.map((x,i)=>({x,i})).filter(y=>y.x.trim()==='"contract": "scc_free_worker_credential_metadata_v1",');
+  deny(hits.length===1);const i=hits[0].i;deny(i>=2&&lines[i-2].trim()==='{'&&lines[i-1].trim()==='"task": "tool-central-provider-metadata",');
+  for(let j=i+1;j<Math.min(lines.length,i+100);j++){if(lines[j].trim()!=='}')continue;try{return JSON.parse(lines.slice(i-2,j+1).join('\n'))}catch{}}
+  throw Error('FREE_WORKER_RECEIPT_DENIED');
+ }
+ const marker=kind==='oidc'?'SCC_MANAGER_OIDC_ADMISSION ':'SCC_GEMINI_METADATA_ONLY ';
+ const hits=lines.filter(x=>x.startsWith(marker+'{'));deny(hits.length===1);return JSON.parse(hits[0].slice(marker.length));
+}
+function verifyFreeWorkerRecord(pin,record,sourceRoot){
+ const c=require('../../roadmap2/general-offline-coordinator/core.cjs'),deny=ok=>invariant(ok,'FREE_WORKER_RECORD_DENIED');
+ const r=record?.run,jobs=record?.jobs?.jobs;
+ deny(r?.id===pin.runId&&r.repository?.full_name==='aykutturgut19-ux/scc-development'&&r.head_repository?.full_name===r.repository.full_name&&r.head_branch===FREE_WORKER_BRANCH&&r.head_sha===pin.revision&&r.path===FREE_WORKER_WORKFLOW&&r.workflow_id===434811228&&r.actor?.id===357939051&&r.event==='push'&&r.run_attempt===1&&r.status==='completed'&&r.conclusion===pin.runResult);
+ deny(Array.isArray(jobs)&&jobs.length<=100&&jobs.filter(j=>j.id===pin.jobId).length===1);
+ const j=jobs.find(j=>j.id===pin.jobId);
+ deny(j.run_id===pin.runId&&j.name===pin.job&&j.status==='completed'&&j.conclusion===pin.result&&j.steps?.some(x=>x.name===pin.step&&x.status==='completed'&&x.conclusion===pin.result));
+ deny(jobs.filter(x=>x.name==='task-model-review').length===1&&jobs.find(x=>x.name==='task-model-review').conclusion==='skipped');
+ deny(c.git(sourceRoot,['rev-parse',pin.revision+':'+FREE_WORKER_WORKFLOW])===pin.workflowBlob);
+ const receipt=parseFreeWorkerReceipt(record.log,pin.provider);
+ deny(c.digest(receipt)===pin.digest);
+ return receipt;
+}
+function bindFreeWorkerPilot({sourceRoot,ledgerRoot,records}){
+ const c=require('../../roadmap2/general-offline-coordinator/core.cjs'),deny=ok=>invariant(ok,'FREE_WORKER_PILOT_SCOPE_DENIED');
+ const file='tools/scc-worker/dynamic-ledger.json',rev=c.git(ledgerRoot,['rev-parse','HEAD']),blob=c.git(ledgerRoot,['rev-parse',rev+':'+file]),sourceRev=c.git(sourceRoot,['rev-parse','HEAD']);
+ deny(rev===FREE_WORKER_LEDGER&&blob===FREE_WORKER_LEDGER_BLOB&&Array.isArray(records)&&records.length===FREE_WORKER_PINS.length);
+ const ledger=JSON.parse(c.git(ledgerRoot,['show',rev+':'+file])),manifest=JSON.parse(c.git(sourceRoot,['show',sourceRev+':tools/ecosystem/manifest.json']));
+ const request=JSON.parse(c.git(sourceRoot,['show',sourceRev+':roadmap2/general-offline-coordinator/manifest.json'])).managerRequest;
+ deny(manifest.tools.length===71&&Object.keys(manifest.lifecycle_policy.selection.groups).length===22&&Object.keys(manifest.lifecycle_policy.profiles).length===11&&request?.taskId===FREE_WORKER_TASK);
+ const [oidc,groq,gemini]=FREE_WORKER_PINS.map((pin,i)=>verifyFreeWorkerRecord(pin,records[i],sourceRoot));
+ const prior=c.managerReviewScope(ledger,request,rev,FREE_WORKER_PINS[0].revision,String(FREE_WORKER_PINS[0].runId));
+ deny(c.digest(prior.scope)===oidc.scopeDigest&&prior.requestDigest===oidc.requestDigest&&oidc.ledgerBlob===blob&&oidc.taskDigest===request.taskDigest&&oidc.independentReviewerApproved===false);
+ const g=groq.providers.find(x=>x.provider==='groq');
+ deny(g.credentialAuthenticated===true&&g.metadataReads===1&&g.quotaBucket==='groq'&&gemini.credentialAuthenticated===true&&gemini.metadataReads===1&&gemini.groqMetadataReads===0&&gemini.priorGroqRun===FREE_WORKER_PINS[1].runId);
+ const base=managerTaskHandoff(manifest,ledger,request.taskId);
+ deny(base.disposition==='independent_review_only'&&base.dispatchAllowed===false&&base.modelCalls===0&&base.authorityWrites===0);
+ const profile=manifest.lifecycle_policy.profiles['provider-reconciliation'],central=providerHandoff([...profile.required,...profile.optional,'Gemini']);
+ deny(central.routes.find(x=>x.name==='Groq')?.quotaBucket==='groq'&&central.routes.find(x=>x.name==='Gemini')?.quotaBucket===null&&central.routes.filter(x=>['OmniRoute','FreeLLMAPI'].includes(x.name)).every(x=>x.mode==='metadata_only'&&x.quotaBucket===null));
+ const tool=name=>manifest.tools.find(x=>x.name===name);
+ const candidates=base.providerPilot.candidates.map(x=>{
+  const receipt=x.name==='Groq'?g:gemini,pin=FREE_WORKER_PINS.find(p=>p.provider===x.name.toLowerCase());
+  return {...x,credentialEvidence:'historical_authenticated_metadata',receiptRunId:pin.runId,receiptJobId:pin.jobId,catalogModels:receipt.candidates,quotaBucket:x.name==='Groq'?'groq':null,accountQuotaVerified:false,freeTierBindingVerified:false,privacyVerified:false,taskGrantVerified:false,operational:false};
+ });
+ const routing=central.routes.filter(x=>['OmniRoute','FreeLLMAPI','Groq','Gemini'].includes(x.name));
+ return {...base,contract:'scc_manager_free_worker_pilot_readiness_v1',ledgerRevision:rev,ledgerBlob:blob,taskDigest:request.taskDigest,scopeDigest:oidc.scopeDigest,previousEvidence:{oidcRun:FREE_WORKER_PINS[0].runId,groqRun:FREE_WORKER_PINS[1].runId,geminiRun:FREE_WORKER_PINS[2].runId,oidcFreshGrant:false,credentialRecheck:false},providerPilot:{...base.providerPilot,candidates,centralRoute:{authority:central.authority,ledger:central.ledger,paths:central.paths,routing,directFallbackAllowed:false,additionalQuotaBucketsAllowed:false},routerReadiness:{OmniRoute:{mode:tool('OmniRoute').lifecycle.mode,exactRuntimeVerified:false},FreeLLMAPI:{mode:tool('FreeLLMAPI').lifecycle.mode,historicalIsolatedChecks:5,reportedBy:'user_host_output',liveRuntimeVerified:false}},existingIndependentReviewer:{name:'AI Auditor',approvalRequired:true,approved:false,canCloseTask:false},selectedForExecution:null,nextAction:'existing_task_independent_review_only_then_fresh_scoped_task_quota_privacy_and_owner_authorization'},toolsPreserved:manifest.tools.length,groupsPreserved:22,profilesPreserved:11,independentReviewerApproved:false,providerCalls:0,modelCalls:0,authorityWrites:0,productionWrites:0,dispatchAllowed:false,taskClaimed:false,taskClosed:false};
+}
+
+module.exports={validate,summary,plan,load,status,LEGACY,verifyHistoricalReviewRecord,verifyHistoricalReview,providerHandoff,selectCapabilities,taskToolOptions,recoveryDecision,managerTaskHandoff,bindFreeWorkerPilot};
+if(require.main===module&&process.argv[2]==='--bind-free-worker-pilot'){
+ try{
+  invariant(process.argv.length===6,'FREE_WORKER_PILOT_ARGUMENTS');
+  const fs=require('node:fs'),path=require('node:path'),root=path.resolve(process.argv[5]);
+  const read=(name,max)=>{const fd=fs.openSync(path.join(root,name),fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);try{const st=fs.fstatSync(fd);invariant(st.isFile()&&st.size<=max&&(st.mode&0o077)===0,'FREE_WORKER_PROOF_FILE_DENIED');return fs.readFileSync(fd,'utf8')}finally{fs.closeSync(fd)}};
+  const records=FREE_WORKER_PINS.map(p=>({run:JSON.parse(read(p.provider+'.run.json',65536)),jobs:JSON.parse(read(p.provider+'.jobs.json',262144)),log:read(p.provider+'.job.log',1048576)}));
+  const out=bindFreeWorkerPilot({sourceRoot:path.resolve(process.argv[3]),ledgerRoot:path.resolve(process.argv[4]),records});
+  console.log('SCC_FREE_WORKER_PILOT_BOUND '+JSON.stringify(out));
+ }catch(e){console.error('SCC_FREE_WORKER_PILOT_HELD '+(/^[A-Z_]+$/.test(e.message)?e.message:'PROOF_DENIED'));process.exitCode=1}
+}else if(require.main===module&&process.argv[2]==='--manager-task'){
  try{
   invariant(process.argv.length===5,'MANAGER_TASK_ARGUMENTS');
   const path=require('node:path'),c=require('../../roadmap2/general-offline-coordinator/core.cjs');
