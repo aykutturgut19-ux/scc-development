@@ -8,7 +8,7 @@ permissions:
 jobs:
   audit:
     if: >-
-      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline' && github.event.head_commit.message != 'scc: generate native promax design previews offline' && github.event.head_commit.message != 'scc: accept native promax light ui candidate offline' && github.event.head_commit.message != 'scc: accept promax contrast repair offline' && github.event.head_commit.message != 'scc: verify measured promax contrast fixes offline' && github.event.head_commit.message != 'scc: enforce independent offline review handoff' && github.event.head_commit.message != 'scc: bind github workload identity to existing review task' && github.event.head_commit.message != 'scc: inspect existing provider metadata only' && github.event.head_commit.message != 'scc: read existing task-scoped gateway readiness' && github.event.head_commit.message != 'scc: execute one authorized cloudflare task review' && github.event.head_commit.message != 'scc: admit independent closure reviewer' && github.event.head_commit.message != 'scc: admit manager review request'
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline' && github.event.head_commit.message != 'scc: generate native promax design previews offline' && github.event.head_commit.message != 'scc: accept native promax light ui candidate offline' && github.event.head_commit.message != 'scc: accept promax contrast repair offline' && github.event.head_commit.message != 'scc: verify measured promax contrast fixes offline' && github.event.head_commit.message != 'scc: enforce independent offline review handoff' && github.event.head_commit.message != 'scc: bind github workload identity to existing review task' && github.event.head_commit.message != 'scc: inspect existing provider metadata only' && github.event.head_commit.message != 'scc: read existing task-scoped gateway readiness' && github.event.head_commit.message != 'scc: execute one authorized cloudflare task review' && github.event.head_commit.message != 'scc: admit independent closure reviewer' && github.event.head_commit.message != 'scc: admit manager review request' && github.event.head_commit.message != 'scc: verify corrected free worker credentials only'
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     steps:
@@ -768,7 +768,7 @@ jobs:
 
   provider-metadata-admission:
     if: >-
-      github.repository == 'aykutturgut19-ux/scc-development' && github.ref == 'refs/heads/development/issue59-worker-integration-20261129' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true' && (github.event.head_commit.message == 'scc: inspect existing provider metadata only' || (github.event.head_commit.message == 'scc: admit manager review request' && github.actor_id == '357939051' && github.event_name == 'push'))
+      github.repository == 'aykutturgut19-ux/scc-development' && github.ref == 'refs/heads/development/issue59-worker-integration-20261129' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true' && (github.event.head_commit.message == 'scc: inspect existing provider metadata only' || ((github.event.head_commit.message == 'scc: admit manager review request' || github.event.head_commit.message == 'scc: verify corrected free worker credentials only') && github.actor_id == '357939051' && github.event_name == 'push'))
     runs-on: ubuntu-22.04
     timeout-minutes: 2
     permissions:
@@ -803,7 +803,7 @@ jobs:
           node tools/ecosystem/worker/run.cjs tool-central-provider-metadata
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         if: >-
-          github.event.head_commit.message == 'scc: admit manager review request'
+          (github.event.head_commit.message == 'scc: admit manager review request' || github.event.head_commit.message == 'scc: verify corrected free worker credentials only')
         with:
           fetch-depth: 2
           persist-credentials: false
@@ -817,9 +817,25 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           node -e 'const a=require("node:assert/strict"),m=require("./roadmap2/general-offline-coordinator/manifest.json");a.equal(process.env.SCC_WIDE_BUDGET_VALID_UNTIL,new Date().toISOString().slice(0,10));a.equal(m.managerRequest.taskId,"general-offline-legacy-direct-model-path-a64c0c5dd76ac87d");a.equal(m.managerRequest.operation,"independent_review_evidence_only");a.equal(m.managerRequest.taskDigest,"6bb8e2356e696aa7d09d7273e84f143a8b725f4172ed6ad9c2428e5c8f701d39")'
           git show HEAD^:roadmap2/general-offline-coordinator/manifest.json | jq -e '.managerRequest == null' >/dev/null
+      - name: Verify exact previously admitted request before one credential retry
+        if: >-
+          github.event.head_commit.message == 'scc: verify corrected free worker credentials only'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 1364e575d437e7fdf7aea27104ec6f703c7d0536
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/issue59-general-offline.yml
+          test "$(git hash-object roadmap2/general-offline-coordinator/manifest.json)" = 8cd10e2fe680e29feb9f713225af5c38dfb58d4e
+          test "$(git hash-object tools/ecosystem/worker/run.cjs)" = 05248f33314c7b7282bebac0375f51aa990351f0
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/scc/dynamic-queue-ledger" --jq .object.sha)" = 59ea2d719e8f184523d2d80923b1b472065b9c3f
+          test "$SCC_WIDE_BUDGET_VALID_UNTIL" = "$(date -u +%F)"
+          echo "SCC_FREE_WORKER_CREDENTIAL_RETRY_PINNED prior_oidc_run=50350725142 prior_oidc_job=155326980712 metadata_only=true"
       - name: Verify only existing Gemini and Groq API metadata; no inference
         if: >-
-          github.event.head_commit.message == 'scc: admit manager review request'
+          (github.event.head_commit.message == 'scc: admit manager review request' || github.event.head_commit.message == 'scc: verify corrected free worker credentials only')
         env:
           SCC_PROVIDER_METADATA_MODE: free_worker_keys_only
           SCC_GEMINI_API_KEY: ${{ secrets.SCC_DEV_GEMINI_API_KEY }}
