@@ -188,7 +188,7 @@ function taskToolOptions(m,ledger){
   if(/^wide-(browser-guard|impeccable-browser|taste-full|taste-layout|three-animation|visual-layout|synthetic-dashboard-browser|legacy-phase4-browser|current-dashboard-browser)$/.test(id))return 'ui-acceptance';
   if(/^wide-(coordinator-isolation|offline-restore)$/.test(id))return 'host-recovery';
   if(/^wide-(workflow-gates|coordinator-pr52-integration)$/.test(id))return 'coordination-review';
-  if(/^groq-(dispatch-available-models|null-model-record)$/.test(id)||id==='scoped-budget-calendar-validation'||/^general-offline-legacy-direct-model-path-/.test(id))return 'provider-reconciliation';
+  if(/^groq-(dispatch-available-models|null-model-record)$/.test(id)||id==='scoped-budget-calendar-validation'||/^general-offline-legacy-direct-model-path-/.test(id)||/^free-worker-pilot-[a-f0-9]{16}$/.test(id))return 'provider-reconciliation';
   if(id==='scoped-ledger-resolution-evidence')return 'coordination-review';
   return null;
  };
@@ -251,7 +251,7 @@ function parseFreeWorkerReceipt(log,kind){
   for(let j=i+1;j<Math.min(lines.length,i+100);j++){if(lines[j].trim()!=='}')continue;try{return JSON.parse(lines.slice(i-2,j+1).join('\n'))}catch{}}
   throw Error('FREE_WORKER_RECEIPT_DENIED');
  }
- const marker=kind==='oidc'?'SCC_MANAGER_OIDC_ADMISSION ':kind==='pilot'?'SCC_FREE_WORKER_PILOT_BOUND ':'SCC_GEMINI_METADATA_ONLY ';
+ const marker=kind==='oidc'?'SCC_MANAGER_OIDC_ADMISSION ':kind==='pilot'?'SCC_FREE_WORKER_PILOT_BOUND ':kind==='reservation'?'SCC_FREE_WORKER_RESERVATION_CONTRACT ':'SCC_GEMINI_METADATA_ONLY ';
  const hits=lines.filter(x=>x.startsWith(marker+'{'));deny(hits.length===1);return JSON.parse(hits[0].slice(marker.length));
 }
 function verifyFreeWorkerRecord(pin,record,sourceRoot){
@@ -295,7 +295,25 @@ function bindFreeWorkerPilot({sourceRoot,ledgerRoot,records}){
 module.exports={validate,summary,plan,load,status,LEGACY,verifyHistoricalReviewRecord,verifyHistoricalReview,providerHandoff,selectCapabilities,taskToolOptions,recoveryDecision,managerTaskHandoff,bindFreeWorkerPilot};
 
 const FREE_WORKER_READINESS_PIN=Object.freeze({"provider":"pilot","runId":50354247160,"jobId":155339257346,"revision":"503ec70893aba2d426c6e3b2108d177a305ab50f","workflowBlob":"b4758a3066a1da7c119a28156f8dc953de87504c","job":"accept-existing-review","step":"Bind the accepted metadata to the existing manager and independent reviewer task","result":"success","runResult":"success","digest":"ea63ba68ded115bcc3dcdd52787051c53467674511d25c2a6aebc2751862aa28"});
-if(require.main===module&&process.argv[2]==='--prepare-free-worker-pilot'){
+
+const FREE_WORKER_RESERVATION_PIN=Object.freeze({"provider":"reservation","runId":50355990552,"jobId":155345339471,"revision":"ab7c04f76176d277cf3a2f960c1f7b33f27eb947","workflowBlob":"fa68c2677452b40fea36755a9282aa3f955b4319","job":"accept-existing-review","step":"Bind existing central quota source and separate reviewer public identity","result":"success","runResult":"success","digest":"89acb59069f407089595e9db20697d63d4e4e14f1f9c8c37e09e9e9e461595a21"});
+if(require.main===module&&process.argv[2]==='--prepare-anonymous-groq-task'){
+ (async()=>{
+  invariant(process.argv.length===7,'FREE_WORKER_CANDIDATE_ARGUMENTS');
+  const fs=require('node:fs'),path=require('node:path'),root=path.resolve(process.argv[6]),sourceRoot=path.resolve(process.argv[3]);
+  const read=(name,max)=>{const fd=fs.openSync(path.join(root,name),fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);try{const st=fs.fstatSync(fd);invariant(st.isFile()&&st.size<=max&&(st.mode&0o077)===0,'FREE_WORKER_PROOF_FILE_DENIED');return fs.readFileSync(fd,'utf8')}finally{fs.closeSync(fd)}};
+  const prior=verifyFreeWorkerRecord(FREE_WORKER_RESERVATION_PIN,{run:JSON.parse(read('reservation.run.json',65536)),jobs:JSON.parse(read('reservation.jobs.json',262144)),log:read('reservation.job.log',1048576)},sourceRoot);
+  const c=require('../../roadmap2/general-offline-coordinator/core.cjs'),ledgerRoot=path.resolve(process.argv[4]);
+  const out=await c.prepareAnonymousGroqTask({ledgerRoot,gatewayRoot:path.resolve(process.argv[5]),prior});
+  const ledger=JSON.parse(c.git(ledgerRoot,['show','HEAD:tools/scc-worker/dynamic-ledger.json']));
+  const before=c.digest(ledger),projection=structuredClone(ledger);projection.tasks[out.task.id]=out.task;
+  const eco=JSON.parse(c.git(sourceRoot,['show','HEAD:tools/ecosystem/manifest.json']));
+  invariant(eco.tools.length===71&&Object.keys(eco.lifecycle_policy.selection.groups).length===22&&Object.keys(eco.lifecycle_policy.profiles).length===11,'PILOT_ECOSYSTEM_DRIFT');
+  const handoff=managerTaskHandoff(eco,projection,out.task.id);
+  invariant(handoff.profile==='provider-reconciliation'&&handoff.taskState==='coverage_blocked'&&handoff.dispatchAllowed===false&&handoff.taskClosed===false&&handoff.authorityWrites===0&&c.digest(ledger)===before,'PILOT_PROJECTION_DENIED');
+  console.log('SCC_ANONYMOUS_GROQ_TASK_CANDIDATE '+JSON.stringify({...out,managerHandoff:handoff,toolsPreserved:71,groupsPreserved:22,profilesPreserved:11}));
+ })().catch(e=>{console.error('SCC_ANONYMOUS_GROQ_CANDIDATE_HELD '+(/^[A-Z_]+$/.test(e.message)?e.message:'PROOF_DENIED'));process.exitCode=1});
+}else if(require.main===module&&process.argv[2]==='--prepare-free-worker-pilot'){
  (async()=>{
   invariant(process.argv.length===7,'FREE_WORKER_PILOT_PREPARE_ARGUMENTS');
   const fs=require('node:fs'),path=require('node:path'),root=path.resolve(process.argv[6]),sourceRoot=path.resolve(process.argv[3]);

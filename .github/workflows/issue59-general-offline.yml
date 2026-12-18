@@ -8,7 +8,7 @@ permissions:
 jobs:
   audit:
     if: >-
-      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline' && github.event.head_commit.message != 'scc: generate native promax design previews offline' && github.event.head_commit.message != 'scc: accept native promax light ui candidate offline' && github.event.head_commit.message != 'scc: accept promax contrast repair offline' && github.event.head_commit.message != 'scc: verify measured promax contrast fixes offline' && github.event.head_commit.message != 'scc: enforce independent offline review handoff' && github.event.head_commit.message != 'scc: bind github workload identity to existing review task' && github.event.head_commit.message != 'scc: inspect existing provider metadata only' && github.event.head_commit.message != 'scc: read existing task-scoped gateway readiness' && github.event.head_commit.message != 'scc: execute one authorized cloudflare task review' && github.event.head_commit.message != 'scc: admit independent closure reviewer' && github.event.head_commit.message != 'scc: admit manager review request' && github.event.head_commit.message != 'scc: verify corrected free worker credentials only' && github.event.head_commit.message != 'scc: verify corrected gemini credential only' && github.event.head_commit.message != 'scc: bind accepted free workers to existing task readiness' && github.event.head_commit.message != 'scc: prepare existing free worker reservation contract'
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline' && github.event.head_commit.message != 'scc: generate native promax design previews offline' && github.event.head_commit.message != 'scc: accept native promax light ui candidate offline' && github.event.head_commit.message != 'scc: accept promax contrast repair offline' && github.event.head_commit.message != 'scc: verify measured promax contrast fixes offline' && github.event.head_commit.message != 'scc: enforce independent offline review handoff' && github.event.head_commit.message != 'scc: bind github workload identity to existing review task' && github.event.head_commit.message != 'scc: inspect existing provider metadata only' && github.event.head_commit.message != 'scc: read existing task-scoped gateway readiness' && github.event.head_commit.message != 'scc: execute one authorized cloudflare task review' && github.event.head_commit.message != 'scc: admit independent closure reviewer' && github.event.head_commit.message != 'scc: admit manager review request' && github.event.head_commit.message != 'scc: verify corrected free worker credentials only' && github.event.head_commit.message != 'scc: verify corrected gemini credential only' && github.event.head_commit.message != 'scc: bind accepted free workers to existing task readiness' && github.event.head_commit.message != 'scc: prepare existing free worker reservation contract' && github.event.head_commit.message != 'scc: prepare held anonymous groq pilot task'
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     steps:
@@ -153,7 +153,7 @@ jobs:
 
   accept-existing-review:
     if: >-
-      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && (github.event.head_commit.message == 'scc: bind verified existing review receipt' || github.event.head_commit.message == 'scc: enforce existing worker result scope' || ((github.event.head_commit.message == 'scc: bind accepted free workers to existing task readiness' || github.event.head_commit.message == 'scc: prepare existing free worker reservation contract') && github.repository == 'aykutturgut19-ux/scc-development' && github.ref == 'refs/heads/development/issue59-worker-integration-20261129' && github.actor_id == '357939051' && github.event_name == 'push' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true'))
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && (github.event.head_commit.message == 'scc: bind verified existing review receipt' || github.event.head_commit.message == 'scc: enforce existing worker result scope' || ((github.event.head_commit.message == 'scc: bind accepted free workers to existing task readiness' || github.event.head_commit.message == 'scc: prepare existing free worker reservation contract' || github.event.head_commit.message == 'scc: prepare held anonymous groq pilot task') && github.repository == 'aykutturgut19-ux/scc-development' && github.ref == 'refs/heads/development/issue59-worker-integration-20261129' && github.actor_id == '357939051' && github.event_name == 'push' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true'))
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     permissions:
@@ -166,7 +166,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         if: >-
-          github.event.head_commit.message != 'scc: bind accepted free workers to existing task readiness' && github.event.head_commit.message != 'scc: prepare existing free worker reservation contract'
+          github.event.head_commit.message != 'scc: bind accepted free workers to existing task readiness' && github.event.head_commit.message != 'scc: prepare existing free worker reservation contract' && github.event.head_commit.message != 'scc: prepare held anonymous groq pilot task'
         with:
           ref: 6547e9a0d708e436455c67b35587317b29919577
           path: review-ledger
@@ -336,6 +336,125 @@ jobs:
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/scc/dynamic-queue-ledger" --jq .object.sha)" = 59ea2d719e8f184523d2d80923b1b472065b9c3f
           rm -rf "$RUNNER_TEMP/scc-pilot-p04"
           echo SCC_P04_RESERVATION_CONTRACT_NO_AUTHORITY_WRITE
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: >-
+          github.event.head_commit.message == 'scc: prepare held anonymous groq pilot task'
+        with:
+          ref: scc/dynamic-queue-ledger
+          path: pilot-ledger
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: >-
+          github.event.head_commit.message == 'scc: prepare held anonymous groq pilot task'
+        with:
+          ref: 0b94fd497442d89bcb49b4a16f89dde01c55fba5
+          path: gateway-source
+          persist-credentials: false
+      - name: Read only the P04 accepted reservation evidence
+        if: >-
+          github.event.head_commit.message == 'scc: prepare held anonymous groq pilot task'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = ab7c04f76176d277cf3a2f960c1f7b33f27eb947
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" -eq 4
+          test "$(git hash-object tools/ecosystem/manifest.json)" = c2107819139130ad07c21ccff6fc6ba053d13090
+          test "$(git -C pilot-ledger rev-parse HEAD)" = 59ea2d719e8f184523d2d80923b1b472065b9c3f
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/scc/dynamic-queue-ledger" --jq .object.sha)" = 59ea2d719e8f184523d2d80923b1b472065b9c3f
+          test "$SCC_WIDE_BUDGET_VALID_UNTIL" = "$(date -u +%F)"
+          umask 077
+          mkdir -m 700 "$RUNNER_TEMP/scc-pilot-p05"
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/50355990552" > "$RUNNER_TEMP/scc-pilot-p05/reservation.run.json"
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/50355990552/jobs?per_page=100" > "$RUNNER_TEMP/scc-pilot-p05/reservation.jobs.json"
+          gh api --allow-escape-sequences --method GET "repos/$GITHUB_REPOSITORY/actions/jobs/155345339471/logs" > "$RUNNER_TEMP/scc-pilot-p05/reservation.job.log"
+      - name: Prepare new held anonymous task through the existing coordinator
+        if: >-
+          github.event.head_commit.message == 'scc: prepare held anonymous groq pilot task'
+        run: |
+          set -euo pipefail
+          sudo unshare --net -- runuser -u "$(id -un)" -- env -i PATH="$PATH" HOME=/nonexistent LANG=C node tools/ecosystem/evidence-gate.cjs --prepare-anonymous-groq-task . pilot-ledger gateway-source "$RUNNER_TEMP/scc-pilot-p05"
+          test -z "$(git -C pilot-ledger status --porcelain)"
+          test -z "$(git -C gateway-source status --porcelain)"
+      - name: Inspect only existing private Worker active versions via control plane GET
+        if: >-
+          github.event.head_commit.message == 'scc: prepare held anonymous groq pilot task' && vars.SCC_CF_FREE_PLAN_CONFIRMED == 'true'
+        env:
+          SCC_CF_ACCOUNT_ID: ${{ secrets.SCC_CF_ACCOUNT_ID }}
+          SCC_CF_WORKERS_API_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # No worker endpoint invocation, no provider credential, redirects, write
+          # method, raw HTTP output, settings edit, or deployment. Safe booleans/IDs only.
+          python3 - <<'PY'
+          import os,re,json,http.client
+          account=os.environ.get("SCC_CF_ACCOUNT_ID","")
+          token=os.environ.get("SCC_CF_WORKERS_API_TOKEN","")
+          core="scc-private-free-gateway-test"
+          bridge="scc-private-gateway-bridge-test"
+          uuid=re.compile(r"[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}")
+          calls=0
+          def get(script,tail):
+              global calls
+              if not re.fullmatch(r"[a-f0-9]{32}",account) or not token: return None,"credential_missing"
+              if script not in (core,bridge) or not (tail=="deployments" or re.fullmatch(r"versions/"+uuid.pattern,tail)): return None,"scope_denied"
+              conn=http.client.HTTPSConnection("api.cloudflare.com",timeout=10)
+              try:
+                  calls+=1
+                  conn.request("GET",f"/client/v4/accounts/{account}/workers/scripts/{script}/{tail}",headers={"Authorization":"Bearer "+token,"Accept":"application/json"})
+                  res=conn.getresponse()
+                  if res.status!=200: return None,"HTTP_"+str(res.status)
+                  raw=res.read(1048577)
+                  if len(raw)>1048576: return None,"response_limit"
+                  body=json.loads(raw)
+                  return (body.get("result"),"ok") if body.get("success") is True else (None,"api_denied")
+              except (OSError,ValueError,http.client.HTTPException): return None,"metadata_unavailable"
+              finally: conn.close()
+          workers={}
+          for name in (core,bridge):
+              out={"deploymentRead":False,"versionRead":False,"singleActiveVersion":False}
+              result,status=get(name,"deployments")
+              out["deploymentStatus"]=status
+              ds=result.get("deployments",[]) if isinstance(result,dict) else []
+              if status=="ok" and ds and isinstance(ds[0],dict):
+                  out["deploymentRead"]=True
+                  versions=ds[0].get("versions",[])
+                  if len(versions)==1 and versions[0].get("percentage")==100 and uuid.fullmatch(str(versions[0].get("version_id",""))):
+                      vid=versions[0]["version_id"]
+                      out.update(singleActiveVersion=True,activeVersion=vid)
+                      v,vs=get(name,"versions/"+vid)
+                      out["versionStatus"]=vs
+                      if vs=="ok" and isinstance(v,dict) and v.get("id")==vid:
+                          out["versionRead"]=True
+                          resources=v.get("resources",{})
+                          bindings=resources.get("bindings",v.get("bindings",[])) if isinstance(resources,dict) else []
+                          if isinstance(bindings,list):
+                              b={x.get("name"):x for x in bindings if isinstance(x,dict)}
+                              if name==core:
+                                  q=b.get("QUOTA_LEDGER",{})
+                                  out["quotaLedgerBinding"]=q.get("type")=="durable_object_namespace" and q.get("class_name")=="QuotaLedger"
+                                  out["groqSecretBindingPresent"]=b.get("SCC_GROQ_API_KEY",{}).get("type") in ("secret_text","secrets_store_secret")
+                              else:
+                                  x=b.get("PRIVATE_GATEWAY",{})
+                                  out["privateGatewayBinding"]=x.get("type")=="service" and x.get("service")==core
+                                  out["taskReadinessBindingPresent"]="SCC_TASK_READINESS_SCOPE_JSON" in b
+              workers[name]=out
+          print("SCC_P05_PRIVATE_GATEWAY_CONTROL_PLANE "+json.dumps({"workers":workers,"controlPlaneGets":calls,"providerCalls":0,"modelCalls":0,"workerInvocations":0,"productionWrites":0,"deploymentWrites":0,"accountQuotaVerified":False,"localQuotaWindowVerified":False,"scope":"active_version_metadata_only"},separators=(",",":")))
+          PY
+      - name: Confirm candidate left the authoritative ledger and private sources unchanged
+        if: >-
+          github.event.head_commit.message == 'scc: prepare held anonymous groq pilot task'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/scc/dynamic-queue-ledger" --jq .object.sha)" = 59ea2d719e8f184523d2d80923b1b472065b9c3f
+          rm -rf "$RUNNER_TEMP/scc-pilot-p05"
+          echo SCC_P05_CANDIDATE_NO_AUTHORITY_WRITE
 
   ui-design-tools-offline:
     if: >-
