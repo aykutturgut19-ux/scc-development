@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy-closed:
-    if: github.ref == 'refs/heads/fix/scc-roadmap06-factory-contract-20261128' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_CF_FREE_PLAN_CONFIRMED == 'true' && github.event.head_commit.message != 'scc bind Groq key to passive Worker version'
+    if: github.ref == 'refs/heads/fix/scc-roadmap06-factory-contract-20261128' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_CF_FREE_PLAN_CONFIRMED == 'true' && github.event.head_commit.message != 'scc bind Groq key to passive Worker version' && github.event.head_commit.message != 'scc verify existing passive Groq Worker version'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -183,9 +183,65 @@ jobs:
           check(same(before,after)&&same(bridgeBefore,bridgeAfter)&&same(coreVisibility,await visibility(core,false))&&same(bridgeVisibility,await visibility(bridge,true)),'active_or_visibility_changed_hold');
           check(moduleDigest(candidate)===sourceDigest&&candidate.main_module===active.main_module&&same(candidate.compatibility_date,active.compatibility_date)&&same(candidate.compatibility_flags??[],active.compatibility_flags??[]),'candidate_source_changed_hold');
           check(same(bindingView(active),bindingView(candidate))&&same(lease(active),lease(candidate)),'candidate_binding_drift_hold');
-          check(candidate.migration_tag===active.migration_tag,'migration_tag_drift_hold');
+          // Cloudflare v2 Worker Version GET documents migration_tag as set on deployment only.
+          check(typeof active.migration_tag==='string'&&active.migration_tag.length>0&&(candidate.migration_tag===undefined||candidate.migration_tag===null),'passive_migration_tag_expectation_denied');
+          check(candidate.migrations==null||(typeof candidate.migrations==='object'&&Object.keys(candidate.migrations).length===0),'unexpected_passive_migration_configuration');
           for(const k of ['cache_options','limits','placement','usage_model','package_dependencies','exports'])check(same(active[k]??null,candidate[k]??null),'candidate_setting_drift_'+k);
           const record={contract:'scc_p08_passive_groq_key_binding_v1',taskId:'free-worker-pilot-5643c175f86a6b24',priorLocalQuotaRun:50366116822,priorLocalQuotaReceipt:'88c7adcd21f4dbc6e8af80a07171540688bf7d5a1ac732531f3a663394f890c0',priorGroqMetadataRun:50351948208,sourceVersion:pin,passiveVersion:made.id,activeVersion:pin,bridgeActiveVersion:bridgePin,sourceCodeDigest:sourceDigest,exactOtherBindingsInherited:true,groqSecretWriteAccepted:true,groqSecretSource:'existing_repo_secret',activeDeploymentUnchanged:true,previewDisabled:true,freeLeaseValid:true,subscriptions:0,versionCreates:mutationAttempts,workerCreates:0,deploymentWrites:0,providerCalls:0,modelCalls:0,realReservationAttempts:0,ledgerWrites:0,dispatchAllowed:false,activeGatewayAccountBindingVerified:false,runId:process.env.GITHUB_RUN_ID,workflowRevision:process.env.GITHUB_SHA};
           console.log('SCC_P08_PASSIVE_BINDING_ACCEPTED '+JSON.stringify(record));
           console.log('SCC_P08_PASSIVE_BINDING_SHA256 '+hash(JSON.stringify(record)));
+          NODE
+
+  verify-passive-groq-binding:
+    if: github.ref == 'refs/heads/fix/scc-roadmap06-factory-contract-20261128' && github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'scc verify existing passive Groq Worker version' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_CF_FREE_PLAN_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Verify existing passive version metadata and unchanged deployment, GET only
+        env:
+          CF_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.SCC_CF_ACCOUNT_ID }}
+        run: |
+          node --input-type=module <<'NODE'
+          import {createHash} from 'node:crypto';
+          const core='scc-private-free-gateway-test',bridge='scc-private-gateway-bridge-test',activeId='92c619ce-3d4a-4b7e-ba11-c45f050f936d',passiveId='9627a509-aada-4c2c-9691-5650963b1b2e',bridgeId='8e9c7f4f-d706-450f-90d9-5227b521ac56';
+          const keyName='SCC_GROQ_API_KEY',account=process.env.CF_ACCOUNT,token=process.env.CF_TOKEN;
+          const check=(x,label)=>{if(!x)throw Error(label)};
+          const canonical=v=>JSON.stringify(v,(_k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
+          const same=(x,y)=>canonical(x)===canonical(y);
+          const hash=x=>createHash('sha256').update(x).digest('hex');
+          check(/^[a-f0-9]{32}$/.test(account||'')&&typeof token==='string'&&token.length>10,'credentials_unavailable');
+          async function get(path,label){
+            let r,j;try{r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+account+path,{method:'GET',headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(8000)});check(r.body,'body_missing');const reader=r.body.getReader(),chunks=[];let size=0;try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;check(size<=4*1024*1024,'metadata_size');chunks.push(Buffer.from(value));}}finally{await reader.cancel().catch(()=>{});reader.releaseLock()}j=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw Error(label+'_read_unavailable')}
+            console.log('SCC_PASSIVE_READBACK_GET '+label+' http='+r.status+' success='+(j?.success===true));
+            check(r.ok&&j?.success===true&&j.result!==undefined,label+'_read_denied');return j.result;
+          }
+          for(const [name,id,enabled] of [[core,activeId,false],[bridge,bridgeId,true]]){
+            const d=(await get('/workers/scripts/'+name+'/deployments','deployment')).deployments?.[0];
+            check(same(d?.versions,[{version_id:id,percentage:100}]),'active_deployment_changed');
+            const visibility=await get('/workers/scripts/'+name+'/subdomain','visibility');
+            check(visibility.enabled===enabled&&visibility.previews_enabled===false,'preview_guard_changed');
+          }
+          const active=await get('/workers/workers/'+core+'/versions/'+activeId,'active_metadata'),passive=await get('/workers/workers/'+core+'/versions/'+passiveId,'passive_metadata');
+          check(active.id===activeId&&passive.id===passiveId&&Array.isArray(active.bindings)&&Array.isArray(passive.bindings),'version_identity_denied');
+          const view=v=>v.bindings.map(b=>b.type==='secret_text'?{name:b.name,type:b.type}:b).sort((a,b)=>a.name.localeCompare(b.name));
+          const priorTag=active.migration_tag,passiveTag=passive.migration_tag;
+          const migrationEmpty=passive.migrations==null||(typeof passive.migrations==='object'&&Object.keys(passive.migrations).length===0);
+          const exportMatch=same(active.exports??null,passive.exports??null);
+          const metadataMatches=['cache_options','limits','placement','usage_model','package_dependencies'].map(k=>({field:k,same:same(active[k]??null,passive[k]??null)}));
+          const quotaA=active.bindings.find(b=>b.name==='QUOTA_LEDGER'&&b.type==='durable_object_namespace'),quotaB=passive.bindings.find(b=>b.name==='QUOTA_LEDGER'&&b.type==='durable_object_namespace');
+          const secretPresent=passive.bindings.filter(b=>b.name===keyName&&b.type==='secret_text').length===1;
+          const tagMatches=passive.annotations?.['workers/tag']==='scc-p08-passive-groq-50368493041';
+          const bindingMatch=same(view(active),view(passive)),quotaMatch=!!quotaA&&!!quotaB&&same(quotaA,quotaB);
+          const migrationTagExpected=typeof priorTag==='string'&&priorTag.length>0&&passiveTag==null;
+          console.log('SCC_PASSIVE_METADATA_OBSERVATION '+JSON.stringify({activeId,passiveId,activeMigrationTagPresent:typeof priorTag==='string'&&priorTag.length>0,passiveMigrationTagOmitted:passiveTag==null,migrationEmpty,exportMatch,metadataMatches,bindingMatch,quotaMatch,secretPresent,tagMatches}));
+          check(migrationTagExpected&&migrationEmpty,'unexpected_migration_metadata_hold');
+          check(exportMatch&&metadataMatches.every(x=>x.same)&&bindingMatch&&quotaMatch&&secretPresent&&tagMatches,'other_candidate_metadata_drift_hold');
+          const lease=passive.bindings.find(b=>b.name==='SCC_PRODUCT_CF_PLAN_LEASE'&&b.type==='plain_text');
+          let plan;try{plan=JSON.parse(lease.text)}catch{throw Error('lease_shape_held')}
+          check(plan?.version===2&&plan.plan==='free'&&plan.provider==='cloudflare/ai'&&plan.verifiedAt<=Date.now()&&Date.now()<plan.expiresAt&&plan.expiresAt-plan.verifiedAt===7*86400000,'existing_lease_held');
+          const receipt={contract:'scc_p08_passive_groq_key_binding_readback_v1',sourceRun:50368493041,sourceJob:155388843304,sourceCommit:'836b3b23e6c10e2607167a8f176889924442046c',priorGroqMetadataRun:50351948208,sourceCodeDigest:'d1cb3c8d5e4b56c32d33f26dc667247de3edc67566349c72f6c21152717c9ecb',activeVersion:activeId,passiveVersion:passiveId,bridgeActiveVersion:bridgeId,sourceKeyBinding:'SCC_DEV_GROQ_API_KEY',targetKeyBinding:keyName,passiveTagMatchesCreateRun:true,activeDeploymentsUnchanged:true,exactExistingQuotaBinding:true,otherBindingsAndSettingsPreserved:true,passiveMigrationTagOmittedAsDocumented:true,noPendingMigration:true,privatePreviewsDisabled:true,priorCreateResponseAccepted:true,readbackOnly:true,versionCreates:0,deploymentWrites:0,providerCalls:0,modelCalls:0,quotaReservations:0,dispatchAllowed:false,activeGatewayAccountBindingVerified:false,runId:process.env.GITHUB_RUN_ID,workflowRevision:process.env.GITHUB_SHA};
+          console.log('SCC_P08_PASSIVE_BINDING_READBACK_ACCEPTED '+JSON.stringify(receipt));
+          console.log('SCC_P08_PASSIVE_BINDING_READBACK_SHA256 '+hash(JSON.stringify(receipt)));
           NODE
