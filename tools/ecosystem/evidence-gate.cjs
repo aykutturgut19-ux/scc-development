@@ -251,7 +251,7 @@ function parseFreeWorkerReceipt(log,kind){
   for(let j=i+1;j<Math.min(lines.length,i+100);j++){if(lines[j].trim()!=='}')continue;try{return JSON.parse(lines.slice(i-2,j+1).join('\n'))}catch{}}
   throw Error('FREE_WORKER_RECEIPT_DENIED');
  }
- const marker=kind==='oidc'?'SCC_MANAGER_OIDC_ADMISSION ':'SCC_GEMINI_METADATA_ONLY ';
+ const marker=kind==='oidc'?'SCC_MANAGER_OIDC_ADMISSION ':kind==='pilot'?'SCC_FREE_WORKER_PILOT_BOUND ':'SCC_GEMINI_METADATA_ONLY ';
  const hits=lines.filter(x=>x.startsWith(marker+'{'));deny(hits.length===1);return JSON.parse(hits[0].slice(marker.length));
 }
 function verifyFreeWorkerRecord(pin,record,sourceRoot){
@@ -293,7 +293,19 @@ function bindFreeWorkerPilot({sourceRoot,ledgerRoot,records}){
 }
 
 module.exports={validate,summary,plan,load,status,LEGACY,verifyHistoricalReviewRecord,verifyHistoricalReview,providerHandoff,selectCapabilities,taskToolOptions,recoveryDecision,managerTaskHandoff,bindFreeWorkerPilot};
-if(require.main===module&&process.argv[2]==='--bind-free-worker-pilot'){
+
+const FREE_WORKER_READINESS_PIN=Object.freeze({"provider":"pilot","runId":50354247160,"jobId":155339257346,"revision":"503ec70893aba2d426c6e3b2108d177a305ab50f","workflowBlob":"b4758a3066a1da7c119a28156f8dc953de87504c","job":"accept-existing-review","step":"Bind the accepted metadata to the existing manager and independent reviewer task","result":"success","runResult":"success","digest":"ea63ba68ded115bcc3dcdd52787051c53467674511d25c2a6aebc2751862aa28"});
+if(require.main===module&&process.argv[2]==='--prepare-free-worker-pilot'){
+ (async()=>{
+  invariant(process.argv.length===7,'FREE_WORKER_PILOT_PREPARE_ARGUMENTS');
+  const fs=require('node:fs'),path=require('node:path'),root=path.resolve(process.argv[6]),sourceRoot=path.resolve(process.argv[3]);
+  const read=(name,max)=>{const fd=fs.openSync(path.join(root,name),fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);try{const st=fs.fstatSync(fd);invariant(st.isFile()&&st.size<=max&&(st.mode&0o077)===0,'FREE_WORKER_PROOF_FILE_DENIED');return fs.readFileSync(fd,'utf8')}finally{fs.closeSync(fd)}};
+  const prior=verifyFreeWorkerRecord(FREE_WORKER_READINESS_PIN,{run:JSON.parse(read('pilot.run.json',65536)),jobs:JSON.parse(read('pilot.jobs.json',262144)),log:read('pilot.job.log',1048576)},sourceRoot);
+  const c=require('../../roadmap2/general-offline-coordinator/core.cjs');
+  const out=await c.prepareFreeWorkerPilotContract({ledgerRoot:path.resolve(process.argv[4]),gatewayRoot:path.resolve(process.argv[5]),prior});
+  console.log('SCC_FREE_WORKER_RESERVATION_CONTRACT '+JSON.stringify(out));
+ })().catch(e=>{console.error('SCC_FREE_WORKER_RESERVATION_HELD '+(/^[A-Z_]+$/.test(e.message)?e.message:'PROOF_DENIED'));process.exitCode=1});
+}else if(require.main===module&&process.argv[2]==='--bind-free-worker-pilot'){
  try{
   invariant(process.argv.length===6,'FREE_WORKER_PILOT_ARGUMENTS');
   const fs=require('node:fs'),path=require('node:path'),root=path.resolve(process.argv[5]);
