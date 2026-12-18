@@ -854,13 +854,13 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = b1e96235268aa1b929b38b58ab8b9d14821b79ab
+          test "$(git rev-parse HEAD^)" = 446bb4f604f5aa4af11dc979ffffa404d9ba2c12
           test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/issue59-general-offline.yml
           test "$(git hash-object roadmap2/general-offline-coordinator/manifest.json)" = 8cd10e2fe680e29feb9f713225af5c38dfb58d4e
-          test "$(git hash-object tools/ecosystem/worker/run.cjs)" = 05248f33314c7b7282bebac0375f51aa990351f0
+          test "$(git hash-object tools/ecosystem/worker/run.cjs)" = 075a86b447be4c677a16e749c4e97629019ae5aa
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/scc/dynamic-queue-ledger" --jq .object.sha)" = 59ea2d719e8f184523d2d80923b1b472065b9c3f
           test "$SCC_WIDE_BUDGET_VALID_UNTIL" = "$(date -u +%F)"
-          echo "SCC_GEMINI_RETRY_PINNED prior_oidc=50350725142 prior_groq=50351948208"
+          echo "SCC_GEMINI_RETRY_PINNED prior_oidc=50350725142 prior_groq=50351948208 auth_key_format_updated=true"
       - name: Verify existing Gemini metadata only without loading Groq credentials
         if: >-
           github.event.head_commit.message == 'scc: verify corrected gemini credential only'
