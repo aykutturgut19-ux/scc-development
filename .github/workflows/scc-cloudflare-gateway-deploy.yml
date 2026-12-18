@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy-closed:
-    if: github.ref == 'refs/heads/fix/scc-roadmap06-factory-contract-20261128' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_CF_FREE_PLAN_CONFIRMED == 'true'
+    if: github.ref == 'refs/heads/fix/scc-roadmap06-factory-contract-20261128' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_CF_FREE_PLAN_CONFIRMED == 'true' && github.event.head_commit.message != 'scc bind Groq key to passive Worker version'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -73,4 +73,119 @@ jobs:
           const r=await fetch(url,{headers:{Authorization:'Bearer '+t},redirect:'error',signal:AbortSignal.timeout(15000)});const j=await r.json();
           if(!r.ok||j.success!==true||j.result?.enabled!==false||j.result?.previews_enabled!==false){console.log('SCC_CF_PRIVATE_ROUTE_UNVERIFIED');process.exit(1)}
           console.log('SCC_CF_CLOSED_ROUTE_VERIFIED enabled=false previews_enabled=false');
+          NODE
+
+  bind-passive-groq-key:
+    if: github.ref == 'refs/heads/fix/scc-roadmap06-factory-contract-20261128' && github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'scc bind Groq key to passive Worker version' && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_CF_FREE_PLAN_CONFIRMED == 'true' && vars.SCC_DEV_GROQ_FREE_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions: {}
+    steps:
+      - name: Clone exact active private Worker version with verified Groq secret and no deployment
+        env:
+          CF_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.SCC_CF_ACCOUNT_ID }}
+          GROQ_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
+        run: |
+          node --input-type=module <<'NODE'
+          import {createHash} from 'node:crypto';
+          const core='scc-private-free-gateway-test',bridge='scc-private-gateway-bridge-test';
+          const pin='92c619ce-3d4a-4b7e-ba11-c45f050f936d',bridgePin='8e9c7f4f-d706-450f-90d9-5227b521ac56';
+          const keyName='SCC_GROQ_API_KEY',account=process.env.CF_ACCOUNT,token=process.env.CF_TOKEN,key=process.env.GROQ_KEY;
+          const check=(v,label)=>{if(!v)throw Error(label)};
+          const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(v);
+          const hash=v=>createHash('sha256').update(v).digest('hex');
+          const canonical=v=>JSON.stringify(v,(_k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
+          const same=(x,y)=>canonical(x)===canonical(y);
+          check(/^[a-f0-9]{32}$/.test(account||'')&&typeof token==='string'&&token.length>10&&/^gsk_[A-Za-z0-9_-]{20,200}$/.test(key||''),'credentials_unavailable');
+          const base='https://api.cloudflare.com/client/v4/accounts/'+account;
+          const createPath='/workers/workers/'+core+'/versions?deploy=false';
+          let mutationAttempts=0;
+          async function cf(path,label,body){
+            const isWrite=body!==undefined;
+            check(!isWrite||(path===createPath&&mutationAttempts===0),'write_scope_denied');
+            if(isWrite)mutationAttempts++;
+            let r,j;
+            try{
+              r=await fetch(base+path,{method:isWrite?'POST':'GET',headers:{Authorization:'Bearer '+token,...(isWrite?{'content-type':'application/json'}:{})},...(isWrite?{body:JSON.stringify(body)}:{}),redirect:'error',signal:AbortSignal.timeout(isWrite?20000:10000)});
+              check(r.body,'response_missing');
+              const reader=r.body.getReader(),chunks=[];let bytes=0;
+              try{while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;check(bytes<=16*1024*1024,'response_too_large');chunks.push(Buffer.from(value));}}finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
+              j=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+            }catch{throw Error(label+'_transport_or_shape_held_no_retry')}
+            const codes=Array.isArray(j?.errors)?j.errors.map(e=>e?.code).filter(Number.isSafeInteger).slice(0,5):[];
+            console.log('SCC_CF_PASSIVE_API '+label+' http='+r.status+' success='+(j?.success===true)+' codes='+JSON.stringify(codes));
+            check(r.ok&&j?.success===true&&j.result!==undefined,label+'_denied_no_retry');
+            return j;
+          }
+          async function deployments(name,expected){
+            const j=await cf('/workers/scripts/'+name+'/deployments','deployment_read');
+            const d=j.result?.deployments?.[0];
+            check(d&&uuid(d.id)&&same(d.versions,[{version_id:expected,percentage:100}]),'active_version_drift');
+            return {id:d.id,versions:d.versions};
+          }
+          async function visibility(name,enabled){
+            const r=(await cf('/workers/scripts/'+name+'/subdomain','subdomain_read')).result;
+            check(r.enabled===enabled&&r.previews_enabled===false,'private_preview_guard_held');
+            return {enabled:r.enabled,previews_enabled:r.previews_enabled};
+          }
+          async function version(name,id,modules=false){
+            const r=(await cf('/workers/workers/'+name+'/versions/'+id+(modules?'?include=modules,sourcemaps':''),'version_read')).result;
+            check(r?.id===id&&Array.isArray(r.bindings),'version_shape_denied');return r;
+          }
+          function lease(v){
+            const xs=v.bindings.filter(b=>b.name==='SCC_PRODUCT_CF_PLAN_LEASE'&&b.type==='plain_text');
+            check(xs.length===1,'free_product_lease_missing');
+            let x;try{x=JSON.parse(xs[0].text)}catch{throw Error('free_product_lease_unreadable')}
+            const now=Date.now();
+            check(x?.version===2&&x.provider==='cloudflare/ai'&&x.plan==='free'&&Number.isSafeInteger(x.verifiedAt)&&Number.isSafeInteger(x.expiresAt)&&x.verifiedAt<=now&&now<x.expiresAt&&x.expiresAt-x.verifiedAt===7*86400000,'free_product_lease_held');
+            return x;
+          }
+          function modulesOf(v){
+            check(Array.isArray(v.modules)&&v.modules.length>0&&v.modules.length<=64,'exact_version_modules_unavailable');
+            let total=0;const names=new Set();
+            const modules=v.modules.map(m=>{
+              check(typeof m.name==='string'&&m.name.length>0&&m.name.length<250&&!names.has(m.name)&&typeof m.content_type==='string'&&typeof m.content_base64==='string'&&/^[A-Za-z0-9+/]*={0,2}$/.test(m.content_base64),'module_shape_denied');
+              names.add(m.name);const bytes=Buffer.from(m.content_base64,'base64');total+=bytes.length;
+              check(bytes.toString('base64')===m.content_base64&&total<=8*1024*1024,'module_content_denied');
+              return {name:m.name,content_type:m.content_type,content_base64:m.content_base64};
+            });
+            check(typeof v.main_module==='string'&&names.has(v.main_module),'main_module_missing');
+            return modules.sort((a,b)=>a.name.localeCompare(b.name));
+          }
+          function moduleDigest(v){
+            return hash(canonical(modulesOf(v).map(m=>({name:m.name,type:m.content_type,sha256:hash(Buffer.from(m.content_base64,'base64'))}))));
+          }
+          const bindingView=v=>v.bindings.map(b=>b.type==='secret_text'?{name:b.name,type:b.type}:b).sort((a,b)=>a.name.localeCompare(b.name));
+          // No provider request, no model call, no real reservation. Fresh free-host and active version safety guards only.
+          const subs=await cf('/subscriptions','billing_subscriptions');
+          check(Array.isArray(subs.result)&&subs.result.length===0&&!subs.result_info?.cursor&&!subs.result_info?.cursors?.after&&(subs.result_info?.total_pages===undefined||subs.result_info.total_pages<=1),'billing_subscription_held');
+          const before=await deployments(core,pin),bridgeBefore=await deployments(bridge,bridgePin);
+          const coreVisibility=await visibility(core,false),bridgeVisibility=await visibility(bridge,true);
+          const active=await version(core,pin,true),bridgeActive=await version(bridge,bridgePin);
+          check(same(lease(active),lease(bridgeActive)),'free_lease_mismatch');
+          check(!active.assets&&(!active.containers||active.containers.length===0),'unexpected_assets_or_containers');
+          check(Array.isArray(active.bindings)&&active.bindings.length>0&&active.bindings.length<=100&&new Set(active.bindings.map(b=>b.name)).size===active.bindings.length,'binding_shape_denied');
+          check(active.bindings.filter(b=>b.name===keyName&&b.type==='secret_text').length===1,'existing_groq_binding_missing');
+          check(active.bindings.filter(b=>b.name==='QUOTA_LEDGER'&&b.type==='durable_object_namespace').length===1,'existing_quota_binding_missing');
+          const sourceDigest=moduleDigest(active),bindings=active.bindings.map(b=>b.name===keyName?{name:keyName,type:'secret_text',text:key}:{name:b.name,type:'inherit',version_id:pin});
+          const payload={annotations:{'workers/message':'SCC P08 passive Groq key binding only, no deployment','workers/tag':'scc-p08-passive-groq-'+process.env.GITHUB_RUN_ID},main_module:active.main_module,modules:modulesOf(active),bindings,compatibility_date:active.compatibility_date,compatibility_flags:active.compatibility_flags??[]};
+          check(typeof payload.compatibility_date==='string'&&Array.isArray(payload.compatibility_flags),'compatibility_metadata_missing');
+          for(const k of ['cache_options','limits','placement','usage_model','package_dependencies'])if(active[k]!==undefined&&active[k]!==null)payload[k]=active[k];
+          // No migrations, no exports lifecycle operation, no route, no deployments endpoint mutation.
+          // Recheck active version at write boundary; exact inheritance uses pin, never "latest".
+          check(same(await deployments(core,pin),before),'active_changed_before_write');
+          console.log('SCC_PASSIVE_BINDING_PREFLIGHT_PASS '+JSON.stringify({sourceVersion:pin,sourceCodeDigest:sourceDigest,subscriptions:0,freeLeaseValid:true,private:true,previews:false,inheritExactVersion:true,deploy:false}));
+          const made=(await cf(createPath,'create_passive_version',payload)).result;
+          check(uuid(made?.id)&&made.id!==pin,'created_version_unverified_no_retry');
+          console.log('SCC_PASSIVE_VERSION_CREATED '+JSON.stringify({id:made.id,sourceVersion:pin,deployRequested:false}));
+          const candidate=await version(core,made.id,true),after=await deployments(core,pin),bridgeAfter=await deployments(bridge,bridgePin);
+          check(same(before,after)&&same(bridgeBefore,bridgeAfter)&&same(coreVisibility,await visibility(core,false))&&same(bridgeVisibility,await visibility(bridge,true)),'active_or_visibility_changed_hold');
+          check(moduleDigest(candidate)===sourceDigest&&candidate.main_module===active.main_module&&same(candidate.compatibility_date,active.compatibility_date)&&same(candidate.compatibility_flags??[],active.compatibility_flags??[]),'candidate_source_changed_hold');
+          check(same(bindingView(active),bindingView(candidate))&&same(lease(active),lease(candidate)),'candidate_binding_drift_hold');
+          check(candidate.migration_tag===active.migration_tag,'migration_tag_drift_hold');
+          for(const k of ['cache_options','limits','placement','usage_model','package_dependencies','exports'])check(same(active[k]??null,candidate[k]??null),'candidate_setting_drift_'+k);
+          const record={contract:'scc_p08_passive_groq_key_binding_v1',taskId:'free-worker-pilot-5643c175f86a6b24',priorLocalQuotaRun:50366116822,priorLocalQuotaReceipt:'88c7adcd21f4dbc6e8af80a07171540688bf7d5a1ac732531f3a663394f890c0',priorGroqMetadataRun:50351948208,sourceVersion:pin,passiveVersion:made.id,activeVersion:pin,bridgeActiveVersion:bridgePin,sourceCodeDigest:sourceDigest,exactOtherBindingsInherited:true,groqSecretWriteAccepted:true,groqSecretSource:'existing_repo_secret',activeDeploymentUnchanged:true,previewDisabled:true,freeLeaseValid:true,subscriptions:0,versionCreates:mutationAttempts,workerCreates:0,deploymentWrites:0,providerCalls:0,modelCalls:0,realReservationAttempts:0,ledgerWrites:0,dispatchAllowed:false,activeGatewayAccountBindingVerified:false,runId:process.env.GITHUB_RUN_ID,workflowRevision:process.env.GITHUB_SHA};
+          console.log('SCC_P08_PASSIVE_BINDING_ACCEPTED '+JSON.stringify(record));
+          console.log('SCC_P08_PASSIVE_BINDING_SHA256 '+hash(JSON.stringify(record)));
           NODE
