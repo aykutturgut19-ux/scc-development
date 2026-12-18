@@ -8,7 +8,7 @@ permissions:
 jobs:
   audit:
     if: >-
-      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline' && github.event.head_commit.message != 'scc: generate native promax design previews offline' && github.event.head_commit.message != 'scc: accept native promax light ui candidate offline' && github.event.head_commit.message != 'scc: accept promax contrast repair offline' && github.event.head_commit.message != 'scc: verify measured promax contrast fixes offline' && github.event.head_commit.message != 'scc: enforce independent offline review handoff' && github.event.head_commit.message != 'scc: bind github workload identity to existing review task' && github.event.head_commit.message != 'scc: inspect existing provider metadata only' && github.event.head_commit.message != 'scc: read existing task-scoped gateway readiness' && github.event.head_commit.message != 'scc: execute one authorized cloudflare task review' && github.event.head_commit.message != 'scc: admit independent closure reviewer' && github.event.head_commit.message != 'scc: admit manager review request' && github.event.head_commit.message != 'scc: verify corrected free worker credentials only'
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline' && github.event.head_commit.message != 'scc: generate native promax design previews offline' && github.event.head_commit.message != 'scc: accept native promax light ui candidate offline' && github.event.head_commit.message != 'scc: accept promax contrast repair offline' && github.event.head_commit.message != 'scc: verify measured promax contrast fixes offline' && github.event.head_commit.message != 'scc: enforce independent offline review handoff' && github.event.head_commit.message != 'scc: bind github workload identity to existing review task' && github.event.head_commit.message != 'scc: inspect existing provider metadata only' && github.event.head_commit.message != 'scc: read existing task-scoped gateway readiness' && github.event.head_commit.message != 'scc: execute one authorized cloudflare task review' && github.event.head_commit.message != 'scc: admit independent closure reviewer' && github.event.head_commit.message != 'scc: admit manager review request' && github.event.head_commit.message != 'scc: verify corrected free worker credentials only' && github.event.head_commit.message != 'scc: verify corrected gemini credential only'
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     steps:
@@ -768,7 +768,7 @@ jobs:
 
   provider-metadata-admission:
     if: >-
-      github.repository == 'aykutturgut19-ux/scc-development' && github.ref == 'refs/heads/development/issue59-worker-integration-20261129' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true' && (github.event.head_commit.message == 'scc: inspect existing provider metadata only' || ((github.event.head_commit.message == 'scc: admit manager review request' || github.event.head_commit.message == 'scc: verify corrected free worker credentials only') && github.actor_id == '357939051' && github.event_name == 'push'))
+      github.repository == 'aykutturgut19-ux/scc-development' && github.ref == 'refs/heads/development/issue59-worker-integration-20261129' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true' && (github.event.head_commit.message == 'scc: inspect existing provider metadata only' || ((github.event.head_commit.message == 'scc: admit manager review request' || github.event.head_commit.message == 'scc: verify corrected free worker credentials only' || github.event.head_commit.message == 'scc: verify corrected gemini credential only') && github.actor_id == '357939051' && github.event_name == 'push'))
     runs-on: ubuntu-22.04
     timeout-minutes: 2
     permissions:
@@ -803,7 +803,7 @@ jobs:
           node tools/ecosystem/worker/run.cjs tool-central-provider-metadata
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         if: >-
-          (github.event.head_commit.message == 'scc: admit manager review request' || github.event.head_commit.message == 'scc: verify corrected free worker credentials only')
+          (github.event.head_commit.message == 'scc: admit manager review request' || github.event.head_commit.message == 'scc: verify corrected free worker credentials only' || github.event.head_commit.message == 'scc: verify corrected gemini credential only')
         with:
           fetch-depth: 2
           persist-credentials: false
@@ -845,6 +845,43 @@ jobs:
           SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED: ${{ vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED }}
           SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
         run: node tools/ecosystem/worker/run.cjs tool-central-provider-metadata
+      - name: Verify pinned prior decisions before Gemini credential only
+        if: >-
+          github.event.head_commit.message == 'scc: verify corrected gemini credential only'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = b1e96235268aa1b929b38b58ab8b9d14821b79ab
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/issue59-general-offline.yml
+          test "$(git hash-object roadmap2/general-offline-coordinator/manifest.json)" = 8cd10e2fe680e29feb9f713225af5c38dfb58d4e
+          test "$(git hash-object tools/ecosystem/worker/run.cjs)" = 05248f33314c7b7282bebac0375f51aa990351f0
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/scc/dynamic-queue-ledger" --jq .object.sha)" = 59ea2d719e8f184523d2d80923b1b472065b9c3f
+          test "$SCC_WIDE_BUDGET_VALID_UNTIL" = "$(date -u +%F)"
+          echo "SCC_GEMINI_RETRY_PINNED prior_oidc=50350725142 prior_groq=50351948208"
+      - name: Verify existing Gemini metadata only without loading Groq credentials
+        if: >-
+          github.event.head_commit.message == 'scc: verify corrected gemini credential only'
+        env:
+          SCC_GEMINI_API_KEY: ${{ secrets.SCC_DEV_GEMINI_API_KEY }}
+          SCC_ACTIONS_HARD_STOP_CONFIRMED: ${{ vars.SCC_ACTIONS_HARD_STOP_CONFIRMED }}
+          SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED: ${{ vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED }}
+          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+        run: |
+          node <<'NODE'
+          const {centralProviderMetadata}=require('./tools/ecosystem/worker/run.cjs');
+          (async()=>{
+            const env={SCC_PROVIDER_METADATA_MODE:'free_worker_keys_only',SCC_GEMINI_API_KEY:process.env.SCC_GEMINI_API_KEY,SCC_ACTIONS_HARD_STOP_CONFIRMED:process.env.SCC_ACTIONS_HARD_STOP_CONFIRMED,SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED:process.env.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED,SCC_WIDE_BUDGET_VALID_UNTIL:process.env.SCC_WIDE_BUDGET_VALID_UNTIL};
+            const r=await centralProviderMetadata(env);
+            const g=r.providers?.find(x=>x.provider==='gemini'),q=r.providers?.find(x=>x.provider==='groq');
+            if(!g||!q||r.providers.length!==2||q.metadataReads!==0||q.credentialAuthenticated!==false||r.modelCalls!==0||r.authorityWrites!==0||r.dispatchAllowed!==false||g.operational!==false||r.metadataReads!==g.metadataReads||![0,1].includes(g.metadataReads))throw Error('GEMINI_SCOPE_DENIED');
+            const ok=g.credentialAuthenticated===true&&g.metadataReads===1;
+            console.log('SCC_GEMINI_METADATA_ONLY '+JSON.stringify({provider:'gemini',credentialAuthenticated:ok,state:g.state,reason:g.reason??null,metadataReads:g.metadataReads,candidates:g.candidates,catalogPartial:g.catalogPartial??null,quotaRemainingVerified:g.quotaRemainingVerified,freeTierBindingVerified:g.freeTierBindingVerified,privacyVerified:g.privacyVerified,operational:false,priorGroqRun:50351948208,groqMetadataReads:0,dispatchAllowed:false,modelCalls:0,authorityWrites:0}));
+            if(!ok)process.exitCode=1;
+          })().catch(()=>{console.error('SCC_GEMINI_SCOPE_HELD');process.exitCode=1});
+          NODE
 
   task-model-review:
     if: >-
