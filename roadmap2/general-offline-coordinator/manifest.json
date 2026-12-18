@@ -57,5 +57,11 @@
     "cases": 16,
     "mode": "candidate_review_only"
   },
-  "managerRequest": null
+  "managerRequest": {
+  "version": 1,
+  "operation": "independent_review_evidence_only",
+  "taskId": "general-offline-legacy-direct-model-path-a64c0c5dd76ac87d",
+  "ledgerRevision": "59ea2d719e8f184523d2d80923b1b472065b9c3f",
+  "taskDigest": "6bb8e2356e696aa7d09d7273e84f143a8b725f4172ed6ad9c2428e5c8f701d39"
+}
 }
