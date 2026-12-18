@@ -153,6 +153,34 @@ function recoveryDecision(m,task,profile,failure='not_admitted',failedTool=null)
   retryAllowed:false,selectedForExecution:null,requiresFreshAuthority:true,modelCalls:0,authorityWrites:0,dispatchAllowed:false};
 }
 
+// ChatGPT Free/Plus is an untrusted manager, not an execution principal.
+// A manager selects a canonical existing task; no prompt, provider key, quota
+// override, model request, claim, ledger write, or reviewer impersonation is accepted.
+function managerTaskProjection(m,t,profile){
+ const state=t.state, active=state==='claimed', closed=['resolved_observation','closed'].includes(state);
+ const review=state==='review_pending', exhausted=!Number.isSafeInteger(t.attempts)||t.attempts>=2;
+ const providerProfile=profile==='provider-reconciliation';
+ const disposition=closed?'preserve_no_replay':active?'active_claim_no_duplicate':review?'independent_review_only':exhausted?'attempt_limit_review':profile&&['ready','coverage_blocked'].includes(state)?'coordinator_evidence_only':'hold_unknown_or_unmapped_task';
+ const candidates=providerProfile?['Groq','Gemini'].map(name=>{
+  const tool=m.tools.find(x=>x.name===name);invariant(tool,'PILOT_PROVIDER_NOT_IN_MANIFEST');
+  return {name,mode:tool.lifecycle.mode,route:name==='Groq'?'existing_central_candidate':'existing_manifest_standby_gateway_binding_missing',
+   quotaBucket:name==='Groq'?'groq':null,accountQuotaVerified:false,privacyVerified:false,taskGrantVerified:false,operational:false};
+ }):[];
+ return {contract:'scc_manager_existing_task_v1',taskId:t.id,profile:profile||null,taskState:state,disposition,
+  ingress:'authenticated_existing_coordinator_only',chatSubscriptionRequired:false,managerCredentialIsGrant:false,
+  providerPilot:{candidates,authority:'existing_scc_cloudflare_gateway',ledger:'single-free-account-pool-v1',
+   routing:['OmniRoute','FreeLLMAPI'],directFallbackAllowed:false,additionalQuotaBucketsAllowed:false,
+   required:['exact_existing_provider_binding','current_account_free_tier_no_payment','positive_account_model_quota','public_or_synthetic_data_only','task_scoped_oidc_grant','central_atomic_reservation','explicit_model_call_authorization','independent_task_receipt'],
+   nextAction:review?'preserve_existing_result_and_obtain_independent_review':active||closed||exhausted?'do_not_replay':'obtain_current_evidence_without_dispatch'},
+  dispatchAllowed:false,modelCalls:0,authorityWrites:0,taskClosed:false};
+}
+function managerTaskHandoff(m,ledger,taskId){
+ invariant(typeof taskId==='string'&&/^[a-z0-9][a-z0-9-]{0,127}$/.test(taskId),'MANAGER_TASK_ID_DENIED');
+ const all=taskToolOptions(m,ledger),entry=all.tasks.find(x=>x.id===taskId);
+ invariant(entry,'MANAGER_TASK_UNKNOWN');
+ return entry.managerHandoff;
+}
+
 function taskToolOptions(m,ledger){
  validate(m);invariant(ledger?.version===1&&ledger.policy?.production===false&&ledger.policy?.paidFallback===false&&ledger.policy?.maxTasksPerRun===1&&ledger.policy?.maxAttempts===2&&ledger.tasks&&typeof ledger.tasks==='object','TASK_LEDGER_POLICY_DENIED');
  const ids=Object.keys(ledger.tasks);invariant(ids.length<=1000,'TASK_LEDGER_LIMIT');
@@ -166,9 +194,9 @@ function taskToolOptions(m,ledger){
  };
  return {contract:'scc_existing_task_tool_options_v1',state:'recommendation_only',tasks:ids.map(id=>{
   const t=ledger.tasks[id];invariant(t.id===id&&str(t.state),'TASK_IDENTITY_DENIED');
-  if(t.state==='resolved_observation')return {id,state:t.state,profile:null,disposition:'preserve_existing_observation_no_replay'};
+  if(t.state==='resolved_observation'||t.state==='closed')return {id,state:t.state,profile:null,disposition:'preserve_existing_observation_no_replay',managerHandoff:managerTaskProjection(m,t,null)};
   const profile=match(id);
-  return {id,state:t.state,profile,disposition:profile?'consider_capability_options_without_claim':'explicit_task_profile_required',options:profile?selectCapabilities(m,profile):[],recovery:profile?recoveryDecision(m,t,profile):null,dispatchAllowed:false};
+  return {id,state:t.state,profile,disposition:profile?'consider_capability_options_without_claim':'explicit_task_profile_required',options:profile?selectCapabilities(m,profile):[],recovery:profile?recoveryDecision(m,t,profile):null,managerHandoff:managerTaskProjection(m,t,profile),dispatchAllowed:false};
  }),dispatchAllowed:false,modelCalls:0,authorityWrites:0,taskClosed:false};
 }
 
@@ -204,5 +232,17 @@ function verifyHistoricalReview({ledgerRoot,sourceRoot,runRecord,jobsRecord,log}
  return {...out,ledgerBlob:p.ledgerBlob,workflowBlob:p.workflowBlob,sourcePinsVerified:true,verificationScope:'historical record and exact source; not current identity or independent approval'};
 }
 
-module.exports={validate,summary,plan,load,status,LEGACY,verifyHistoricalReviewRecord,verifyHistoricalReview,providerHandoff,selectCapabilities,taskToolOptions,recoveryDecision};
-if(require.main===module){const fs=require('node:fs');const m=load('tools/ecosystem/manifest.json');const s=summary(m);const file=process.env.SCC_ECOSYSTEM_REPORT||'/tmp/scc-ecosystem-evidence.json';fs.writeFileSync(file,JSON.stringify({...s,generatedAt:new Date().toISOString()},null,2)+'\n');console.log(JSON.stringify({manifestEntries:s.manifestEntries,legacyEntries:20,counts:s.counts,operationalAccepted:0,scopeComplete:false,report:file}))}
+module.exports={validate,summary,plan,load,status,LEGACY,verifyHistoricalReviewRecord,verifyHistoricalReview,providerHandoff,selectCapabilities,taskToolOptions,recoveryDecision,managerTaskHandoff};
+if(require.main===module&&process.argv[2]==='--manager-task'){
+ try{
+  invariant(process.argv.length===5,'MANAGER_TASK_ARGUMENTS');
+  const path=require('node:path'),c=require('../../roadmap2/general-offline-coordinator/core.cjs');
+  const root=path.resolve(process.argv[3]),revision=c.git(root,['rev-parse','HEAD']);
+  invariant(/^[a-f0-9]{40}$/.test(revision),'MANAGER_LEDGER_REVISION_DENIED');
+  const file='tools/scc-worker/dynamic-ledger.json',blob=c.git(root,['rev-parse',revision+':'+file]);
+  const ledger=JSON.parse(c.git(root,['show',revision+':'+file]));
+  const m=load(path.resolve(__dirname,'manifest.json'));
+  const out=managerTaskHandoff(m,ledger,process.argv[4]);
+  console.log('SCC_MANAGER_TASK_HANDOFF '+JSON.stringify({ledgerRevision:revision,ledgerBlob:blob,taskDigest:c.digest(ledger.tasks[out.taskId]),...out}));
+ }catch(e){console.error('SCC_MANAGER_TASK_HELD '+(/^[A-Z_]+$/.test(e.message)?e.message:'INPUT_DENIED'));process.exitCode=1}
+}else if(require.main===module){const fs=require('node:fs');const m=load('tools/ecosystem/manifest.json');const s=summary(m);const file=process.env.SCC_ECOSYSTEM_REPORT||'/tmp/scc-ecosystem-evidence.json';fs.writeFileSync(file,JSON.stringify({...s,generatedAt:new Date().toISOString()},null,2)+'\n');console.log(JSON.stringify({manifestEntries:s.manifestEntries,legacyEntries:20,counts:s.counts,operationalAccepted:0,scopeComplete:false,report:file}))}
