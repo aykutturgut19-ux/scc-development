@@ -64,6 +64,16 @@ function taskReviewScope(l,id,ledgerRevision,workflowRevision,runId){
  deny(/^[a-f0-9]{64}$/.test(t.fingerprint)&&/^[a-f0-9]{40}$/.test(t.sourceRevision)&&/^[a-f0-9]{40}$/.test(ledgerRevision)&&/^[a-f0-9]{40}$/.test(workflowRevision)&&/^[1-9]\d{0,20}$/.test(runId));
  return {version:1,action:'review_evidence_only',taskId:id,fingerprint:t.fingerprint,sourceRevision:t.sourceRevision,taskRun:String(t.run),taskDigest:digest(t),ledgerRevision,workflowRevision,runId,modelDispatch:false,authorityWrites:false};
 }
+// A ChatGPT manager request is advisory and never a grant. This first
+// pilot can only admit existing review evidence for the unchanged legacy task.
+function managerReviewScope(l,request,ledgerRevision,workflowRevision,runId){
+ const deny=ok=>{if(!ok)throw Error('MANAGER_REVIEW_SCOPE_DENIED')};
+ deny(request&&Object.keys(request).sort().join(',')==='ledgerRevision,operation,taskDigest,taskId,version'&&request.version===1&&request.operation==='independent_review_evidence_only');
+ deny(request.taskId==='general-offline-legacy-direct-model-path-a64c0c5dd76ac87d'&&request.taskDigest==='6bb8e2356e696aa7d09d7273e84f143a8b725f4172ed6ad9c2428e5c8f701d39'&&request.ledgerRevision===ledgerRevision);
+ const scope=taskReviewScope(l,request.taskId,ledgerRevision,workflowRevision,runId);
+ deny(scope.taskDigest===request.taskDigest);
+ return {scope,requestDigest:digest(request),dispatchAllowed:false,modelCalls:0,authorityWrites:0,taskClosed:false};
+}
 function taskReviewAudience(scope){return 'scc-offline-task-review-v1-'+digest(scope)}
 async function verifyTaskReviewIdentity(token,{ledger,taskId,ledgerRevision,workflowRevision,runId}){
  const scope=taskReviewScope(ledger,taskId,ledgerRevision,workflowRevision,runId);
@@ -600,4 +610,4 @@ function inspectExistingCloudflareTaskReview({ledgerRoot,sourceRoot,runRecord,jo
  return {...evidence,evidenceDigest:digest(evidence)};
 }
 
-module.exports={inspectExistingCloudflareTaskReview,classifyCloudflareReviewFinding,executeCloudflareTaskReview,prepareCloudflareTaskReview,scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,taskReviewAudience,verifyTaskReviewIdentity,taskReadinessScope,taskReadinessAudience,prepareReviewClosure,projectIndependentClosure,commitIndependentClosure,issueClosureReviewerIdentity,sealClosureReviewerHandoff,openClosureReviewerHandoff,awaitIndependentReviewerHandoff,readTaskProviderReadiness};
+module.exports={inspectExistingCloudflareTaskReview,classifyCloudflareReviewFinding,executeCloudflareTaskReview,prepareCloudflareTaskReview,scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,managerReviewScope,taskReviewAudience,verifyTaskReviewIdentity,taskReadinessScope,taskReadinessAudience,prepareReviewClosure,projectIndependentClosure,commitIndependentClosure,issueClosureReviewerIdentity,sealClosureReviewerHandoff,openClosureReviewerHandoff,awaitIndependentReviewerHandoff,readTaskProviderReadiness};

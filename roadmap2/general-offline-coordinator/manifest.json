@@ -56,5 +56,6 @@
     "digest": "7dc6975f72de6bf96d77472700b640c13e013eebf44d6a2bdb878b116806f3b3",
     "cases": 16,
     "mode": "candidate_review_only"
-  }
+  },
+  "managerRequest": null
 }

@@ -8,7 +8,7 @@ permissions:
 jobs:
   audit:
     if: >-
-      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline' && github.event.head_commit.message != 'scc: generate native promax design previews offline' && github.event.head_commit.message != 'scc: accept native promax light ui candidate offline' && github.event.head_commit.message != 'scc: accept promax contrast repair offline' && github.event.head_commit.message != 'scc: verify measured promax contrast fixes offline' && github.event.head_commit.message != 'scc: enforce independent offline review handoff' && github.event.head_commit.message != 'scc: bind github workload identity to existing review task' && github.event.head_commit.message != 'scc: inspect existing provider metadata only' && github.event.head_commit.message != 'scc: read existing task-scoped gateway readiness' && github.event.head_commit.message != 'scc: execute one authorized cloudflare task review' && github.event.head_commit.message != 'scc: admit independent closure reviewer'
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message != 'scc: review existing legacy model-path repair offline' && github.event.head_commit.message != 'scc: recover canonical P14 build inputs offline' && github.event.head_commit.message != 'scc: bind verified existing review receipt' && github.event.head_commit.message != 'scc: enforce existing worker result scope' && github.event.head_commit.message != 'scc: run pinned ui design tools offline' && github.event.head_commit.message != 'scc: accept scoped ui design candidate offline' && github.event.head_commit.message != 'scc: generate native promax design previews offline' && github.event.head_commit.message != 'scc: accept native promax light ui candidate offline' && github.event.head_commit.message != 'scc: accept promax contrast repair offline' && github.event.head_commit.message != 'scc: verify measured promax contrast fixes offline' && github.event.head_commit.message != 'scc: enforce independent offline review handoff' && github.event.head_commit.message != 'scc: bind github workload identity to existing review task' && github.event.head_commit.message != 'scc: inspect existing provider metadata only' && github.event.head_commit.message != 'scc: read existing task-scoped gateway readiness' && github.event.head_commit.message != 'scc: execute one authorized cloudflare task review' && github.event.head_commit.message != 'scc: admit independent closure reviewer' && github.event.head_commit.message != 'scc: admit manager review request'
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     steps:
@@ -704,24 +704,67 @@ jobs:
 
   task-oidc-review-admission:
     if: >-
-      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.event.head_commit.message == 'scc: bind github workload identity to existing review task'
+      github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && (github.event.head_commit.message == 'scc: bind github workload identity to existing review task' || (github.event.head_commit.message == 'scc: admit manager review request' && github.repository == 'aykutturgut19-ux/scc-development' && github.actor_id == '357939051' && vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED == 'true'))
     runs-on: ubuntu-22.04
     timeout-minutes: 3
     permissions:
       contents: read
       id-token: write
     steps:
+      - name: Require current free budget for manager admission
+        if: >-
+          github.event.head_commit.message == 'scc: admit manager review request'
+        env:
+          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+        run: |
+          node -e 'const s=process.env.SCC_WIDE_BUDGET_VALID_UNTIL; if(!/^\d{4}-\d{2}-\d{2}$/.test(s||"") || !Number.isFinite(Date.parse(s+"T00:00:00Z")) || new Date(s+"T00:00:00Z").toISOString().slice(0,10)!==s || s<new Date().toISOString().slice(0,10)) process.exit(1)'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: >-
+          github.event.head_commit.message == 'scc: bind github workload identity to existing review task'
         with:
           ref: 41eba61902cf0824197499561e369d9f0fb14a25
           path: review-ledger
           persist-credentials: false
       - name: Verify GitHub workload identity scoped to existing pending task
+        if: >-
+          github.event.head_commit.message == 'scc: bind github workload identity to existing review task'
         run: |
           node roadmap2/general-offline-coordinator/run.cjs --oidc-review-admission review-ledger 41eba61902cf0824197499561e369d9f0fb14a25 "$GITHUB_SHA" "$GITHUB_RUN_ID"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: >-
+          github.event.head_commit.message == 'scc: admit manager review request'
+        with:
+          ref: scc/dynamic-queue-ledger
+          path: manager-ledger
+          persist-credentials: false
+      - name: Check current authority before manager admission
+        if: >-
+          github.event.head_commit.message == 'scc: admit manager review request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/scc/dynamic-queue-ledger" --jq .object.sha)" = "$(git -C manager-ledger rev-parse HEAD)"
+      - name: Admit exact manager request through existing task OIDC verifier
+        if: >-
+          github.event.head_commit.message == 'scc: admit manager review request'
+        env:
+          SCC_ACTIONS_HARD_STOP_CONFIRMED: ${{ vars.SCC_ACTIONS_HARD_STOP_CONFIRMED }}
+          SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED: ${{ vars.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED }}
+          SCC_WIDE_BUDGET_VALID_UNTIL: ${{ vars.SCC_WIDE_BUDGET_VALID_UNTIL }}
+        run: node roadmap2/general-offline-coordinator/run.cjs --manager-review-admission manager-ledger
+      - name: Recheck central authority after manager admission
+        if: >-
+          github.event.head_commit.message == 'scc: admit manager review request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/scc/dynamic-queue-ledger" --jq .object.sha)" = "$(git -C manager-ledger rev-parse HEAD)"
 
   provider-metadata-admission:
     if: >-

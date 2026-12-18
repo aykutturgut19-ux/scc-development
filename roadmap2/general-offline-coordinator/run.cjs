@@ -113,6 +113,35 @@ if(process.argv[2]==='--commit-independent-closure'){
  })().catch(e=>{console.error('SCC_CENTRAL_CLOSURE_HELD '+(/^[A-Z_]+$/.test(e.message)?e.message:'CLOSURE_DENIED'));process.exitCode=1});return;
 }
 
+if(process.argv[2]==='--manager-review-admission'){
+ (async()=>{
+  if(process.argv.length!==4)throw Error('MANAGER_REVIEW_ARGUMENTS');
+  const c=require('./core.cjs'),g=require('../../tools/ecosystem/evidence-gate.cjs'),env=process.env,ledgerRoot=path.resolve(process.argv[3]);
+  const deny=ok=>{if(!ok)throw Error('MANAGER_REVIEW_ADMISSION_DENIED')};
+  const date=env.SCC_WIDE_BUDGET_VALID_UNTIL||'';
+  deny(env.SCC_ACTIONS_HARD_STOP_CONFIRMED==='true'&&env.SCC_WIDE_DISCOVERY_FREE_BUDGET_CONFIRMED==='true'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date+'T00:00:00Z'))&&new Date(date+'T00:00:00Z').toISOString().slice(0,10)===date&&date>=new Date().toISOString().slice(0,10));
+  deny(env.GITHUB_ACTIONS==='true'&&env.GITHUB_REPOSITORY==='aykutturgut19-ux/scc-development'&&env.GITHUB_REF==='refs/heads/development/issue59-worker-integration-20261129'&&env.GITHUB_ACTOR_ID==='357939051'&&env.GITHUB_EVENT_NAME==='push'&&env.GITHUB_RUN_ATTEMPT==='1');
+  const root=process.cwd(),revision=c.git(root,['rev-parse','HEAD']),ledgerRevision=c.git(ledgerRoot,['rev-parse','HEAD']),file='tools/scc-worker/dynamic-ledger.json',manifest='roadmap2/general-offline-coordinator/manifest.json';
+  deny(revision===env.GITHUB_SHA&&revision===env.GITHUB_WORKFLOW_SHA&&env.GITHUB_WORKFLOW_REF==='aykutturgut19-ux/scc-development/.github/workflows/issue59-general-offline.yml@refs/heads/development/issue59-worker-integration-20261129');
+  const request=JSON.parse(c.git(root,['show',revision+':'+manifest])).managerRequest;
+  // Initial pilot consumes the null -> request transition only. Same request
+  // and any later replay are held; no dynamic queue mutation is permitted.
+  deny(JSON.parse(c.git(root,['show','HEAD^:'+manifest])).managerRequest===null);
+  const ledger=JSON.parse(c.git(ledgerRoot,['show',ledgerRevision+':'+file])),blob=c.git(ledgerRoot,['rev-parse',ledgerRevision+':'+file]);
+  const prepared=c.managerReviewScope(ledger,request,ledgerRevision,revision,env.GITHUB_RUN_ID);
+  const data=JSON.parse(c.git(root,['show',revision+':tools/ecosystem/manifest.json']));
+  const handoff=g.managerTaskHandoff(data,ledger,request.taskId);
+  deny(handoff.disposition==='independent_review_only'&&handoff.dispatchAllowed===false&&handoff.modelCalls===0&&handoff.authorityWrites===0);
+  const url=new URL(env.ACTIONS_ID_TOKEN_REQUEST_URL);
+  deny(url.protocol==='https:'&&url.hostname.endsWith('.actions.githubusercontent.com')&&!url.username&&!url.password&&!url.hash&&typeof env.ACTIONS_ID_TOKEN_REQUEST_TOKEN==='string'&&env.ACTIONS_ID_TOKEN_REQUEST_TOKEN.length>0);
+  url.searchParams.set('audience',c.taskReviewAudience(prepared.scope));
+  const response=await fetch(url,{headers:{Authorization:'Bearer '+env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error',signal:AbortSignal.timeout(8000)});
+  deny(response.ok);const token=(await response.json()).value;
+  const accepted=await c.verifyTaskReviewIdentity(token,{ledger,taskId:request.taskId,ledgerRevision,workflowRevision:revision,runId:env.GITHUB_RUN_ID});
+  deny(accepted.scopeDigest===c.digest(prepared.scope)&&accepted.scope.taskDigest===request.taskDigest&&accepted.taskClaimed===false&&accepted.taskClosed===false&&accepted.modelCalls===0&&accepted.authorityWrites===0&&c.git(ledgerRoot,['rev-parse','HEAD'])===ledgerRevision&&c.git(ledgerRoot,['rev-parse','HEAD:'+file])===blob);
+  console.log('SCC_MANAGER_OIDC_ADMISSION '+JSON.stringify({contract:'existing_manager_review_admission_v1',requestDigest:prepared.requestDigest,ledgerBlob:blob,scopeDigest:accepted.scopeDigest,taskId:request.taskId,taskDigest:request.taskDigest,ledgerRevision,workflowRevision:revision,runId:env.GITHUB_RUN_ID,principal:accepted.principal,managerCredentialIsGrant:false,independentReviewerApproved:false,dispatchAllowed:false,taskClaimed:false,taskClosed:false,modelCalls:0,authorityWrites:0}));
+ })().catch(e=>{console.error('SCC_MANAGER_OIDC_HELD '+(/^[A-Z0-9_]+$/.test(e.message)?e.message:'ADMISSION_DENIED'));process.exitCode=1});return;
+}
 if(process.argv[2]==='--oidc-review-admission'){
  (async()=>{
   const [ledgerRoot,ledgerRevision,workflowRevision,runId]=process.argv.slice(3);
