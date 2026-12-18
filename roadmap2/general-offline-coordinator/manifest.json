@@ -99,5 +99,53 @@
     "modelDispatch": false,
     "authorityWrites": false,
     "freeLLMAPI": "held_until_quota_renews"
+  },
+  "groqPilotP07": {
+    "version": 1,
+    "operation": "locked_claim_reservation_execution_candidate_only",
+    "priorRunId": 50361531754,
+    "priorJobId": 155364558289,
+    "priorReceiptCanonicalSha256": "0915b5e9e002516772ac4e9d0045dd4818f17d3c98dc2df5149347904f366f29",
+    "priorReadinessScopeDigest": "7b622e0ffbfa8025e92199a1a589d4312ba258b3c33978f4c506c3c2a17e72b1",
+    "gatewayBase": "0b94fd497442d89bcb49b4a16f89dde01c55fba5",
+    "patch": "roadmap2/general-offline-coordinator/groq-pilot-p07.patch",
+    "task": {
+      "id": "free-worker-pilot-5643c175f86a6b24",
+      "rule": "anonymous-groq-pilot-contract-triage-v1",
+      "priority": 95,
+      "worker": "Groq",
+      "reviewer": "AI Auditor",
+      "fingerprint": "5643c175f86a6b240efd95084fc50d413aae9bc1c545e2e69d59d233d0e3da23",
+      "sourceRevision": "0b94fd497442d89bcb49b4a16f89dde01c55fba5",
+      "detail": {
+        "observation": "existing_triage_source_fails_one_provider_one_model_no_fallback_contract",
+        "area": "security",
+        "priority": 95,
+        "sourceBlobs": {
+          "tools/scc-gateway/cloudflare/gateway.mjs": "a28d50e1d4e9ba62f80c54572a79b155a1140cb0",
+          "tools/scc-gateway/cloudflare/bridge.mjs": "fccacbb199c493854afd14f1b3f781c6c09eb704",
+          "tools/scc-gateway/cloudflare/quota-core.mjs": "b62fefe8efc28c0468855fd2e33e11c2d55213c9",
+          "tools/scc-gateway/cloudflare/worker.mjs": "9bc6a3a95afebde6148c2ba48939277b983dadaf"
+        },
+        "priorReservationDigest": "b968b02fb52ec632db9fd73af0485ecd52b01f3a9c09a07cc0c7862b0040c177"
+      },
+      "description": "Classify an anonymous failed routing-policy check; advisory result only.",
+      "state": "coverage_blocked",
+      "attempts": 0,
+      "dispatchMode": "requires_scoped_adapter",
+      "modelDispatch": false
+    },
+    "taskId": "free-worker-pilot-5643c175f86a6b24",
+    "taskDigest": "de8169ee30a77e33f582f9a475459d1bbf0da5cc827db09d5576fd7060f8411b",
+    "requestDigest": "861591a6f1b0354bf23555f7e07548794a6de57202b2393ec6ec5d136710ab46",
+    "candidateScopeDigest": "492db84cf1bf80e9d89335615accbcdfae602689177a93394b12dce4fe31620f",
+    "ledgerRevision": "59ea2d719e8f184523d2d80923b1b472065b9c3f",
+    "ledgerBlob": "5afd25383ecab645f55339f01a9352fa96e4fb7a",
+    "reservationContractDigest": "b968b02fb52ec632db9fd73af0485ecd52b01f3a9c09a07cc0c7862b0040c177",
+    "requestId": "d9054657bab189eebf19fd2c5f2d1cb5",
+    "modelDispatch": false,
+    "authorityWrites": false,
+    "realReservationAllowed": false,
+    "freeLLMAPI": "held_until_quota_renews"
   }
 }

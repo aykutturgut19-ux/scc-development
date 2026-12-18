@@ -709,4 +709,63 @@ async function prepareFreeWorkerPilotContract({ledgerRoot,gatewayRoot,prior,revi
   return {reviewEvidenceSignatureVerified:true,reviewerKeyPin:pin,decision:approval.decision,executionProvenanceVerified:false,independentClosureAuthorized:false,taskClosed:false,authorityWrites:0,modelCalls:0};
  }
 
-module.exports={pilotReviewMessage,verifyGroqPilotReviewerEvidence,prepareAnonymousGroqTask,prepareFreeWorkerPilotContract,inspectExistingCloudflareTaskReview,classifyCloudflareReviewFinding,executeCloudflareTaskReview,prepareCloudflareTaskReview,scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,managerReviewScope,taskReviewAudience,verifyTaskReviewIdentity,taskReadinessScope,taskReadinessAudience,prepareReviewClosure,projectIndependentClosure,commitIndependentClosure,issueClosureReviewerIdentity,sealClosureReviewerHandoff,openClosureReviewerHandoff,awaitIndependentReviewerHandoff,readTaskProviderReadiness};
+
+ // P07 candidate-only central claim. No authority push/ref update is exposed
+ // here. Existing closure writer/grant is NOT a model grant.
+ const GROQ_PILOT_CENTRAL_WRITE_LOCKED=true;
+ const GROQ_PILOT_P07_PIN=Object.freeze({"taskId":"free-worker-pilot-5643c175f86a6b24","taskDigest":"de8169ee30a77e33f582f9a475459d1bbf0da5cc827db09d5576fd7060f8411b","requestDigest":"861591a6f1b0354bf23555f7e07548794a6de57202b2393ec6ec5d136710ab46","candidateScopeDigest":"492db84cf1bf80e9d89335615accbcdfae602689177a93394b12dce4fe31620f","ledgerRevision":"59ea2d719e8f184523d2d80923b1b472065b9c3f","ledgerBlob":"5afd25383ecab645f55339f01a9352fa96e4fb7a","reservationContractDigest":"b968b02fb52ec632db9fd73af0485ecd52b01f3a9c09a07cc0c7862b0040c177","requestId":"d9054657bab189eebf19fd2c5f2d1cb5"});
+ function projectGroqPilotClaim({ledger,expectedParent,expectedLedgerBlob,grant,now=Date.now()}){
+  const deny=ok=>{if(!ok)throw Error('GROQ_PILOT_CLAIM_DENIED')};
+  policy(ledger);
+  const p=GROQ_PILOT_P07_PIN,t=ledger.tasks[p.taskId],hex40=x=>typeof x==='string'&&/^[a-f0-9]{40}$/.test(x),hex64=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+  deny(hex40(expectedParent)&&hex40(expectedLedgerBlob)&&t?.id===p.taskId&&t.state==='ready'&&t.attempts===0&&t.modelDispatch===true);
+  deny(digest({...t,state:'coverage_blocked',modelDispatch:false})===p.taskDigest);
+  deny(!Object.values(ledger.tasks).some(x=>x.state==='claimed')&&!ledger.history.some(x=>x.id===p.taskId&&['claimed','review_pending','execution_uncertain','resolved_observation','closed'].includes(x.event)));
+  deny(grant&&Object.keys(grant).sort().join(',')==='accountQuotaEvidenceDigest,action,allowFallback,allowRetry,authority,candidateTaskDigest,expiresAt,issuedAt,ledgerBlob,ledgerRevision,maxCalls,maxInputTokens,maxOutputTokens,model,nonce,provider,readyTaskDigest,requestId,runId,taskId,workflowRevision');
+  deny(grant.authority==='owner_control_plane'&&grant.action==='claim_one_anonymous_groq_pilot'&&grant.taskId===p.taskId&&grant.candidateTaskDigest===p.taskDigest&&grant.readyTaskDigest===digest(t)&&grant.ledgerRevision===expectedParent&&grant.ledgerBlob===expectedLedgerBlob&&grant.requestId===p.requestId);
+  deny(grant.provider==='groq'&&grant.model==='openai/gpt-oss-20b'&&grant.maxCalls===1&&grant.maxInputTokens===1024&&grant.maxOutputTokens===128&&grant.allowRetry===false&&grant.allowFallback===false&&hex64(grant.accountQuotaEvidenceDigest)&&hex40(grant.workflowRevision)&&/^[1-9]\d{0,20}$/.test(grant.runId||'')&&/^[a-f0-9]{32}$/.test(grant.nonce||''));
+  deny(Number.isSafeInteger(now)&&Number.isSafeInteger(grant.issuedAt)&&Number.isSafeInteger(grant.expiresAt)&&grant.issuedAt<=now&&grant.expiresAt>now&&grant.expiresAt-grant.issuedAt<=60000);
+  const ownerGrantDigest=digest(grant),lease={version:1,taskId:p.taskId,taskDigest:p.taskDigest,requestId:p.requestId,readyLedgerRevision:expectedParent,readyLedgerBlob:expectedLedgerBlob,ownerGrantDigest,accountQuotaEvidenceDigest:grant.accountQuotaEvidenceDigest,workflowRevision:grant.workflowRevision,runId:grant.runId,nonce:grant.nonce,claimedAt:now,expiresAt:grant.expiresAt,attempt:1,maxCalls:1,retryAllowed:false};
+  const claimDigest=digest(lease),n=structuredClone(ledger);
+  // The existing generic dispatcher cannot select this dedicated lease.
+  n.tasks[p.taskId]={...t,state:'claimed',attempts:1,run:grant.runId,modelDispatch:false,pilotLease:{...lease,claimDigest}};
+  n.history.push({id:p.taskId,event:'claimed',run:grant.runId,attempt:1,claimDigest,modelCalls:0});
+  return {ledger:n,lease,claimDigest,expectedParent,expectedLedgerBlob,ownerGrantDigest,dispatchAllowed:false,authorityWrites:0,taskClaimed:false,candidateOnly:true};
+ }
+ function stageGroqPilotClaimCommit({ledgerRoot,expectedParent,expectedLedgerBlob,grant,now=Date.now()}){
+  const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),file=CENTRAL_LEDGER_FILE;
+  if(git(ledgerRoot,['rev-parse','HEAD'])!==expectedParent||git(ledgerRoot,['rev-parse',expectedParent+':'+file])!==expectedLedgerBlob||git(ledgerRoot,['hash-object',file])!==expectedLedgerBlob)throw Error('GROQ_PILOT_CAS_BASE_DENIED');
+  const before=JSON.parse(git(ledgerRoot,['show',expectedParent+':'+file])),candidate=projectGroqPilotClaim({ledger:before,expectedParent,expectedLedgerBlob,grant,now});
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'scc-pilot-index-'));
+  const env={PATH:'/usr/bin:/bin',HOME:'/nonexistent',LANG:'C',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_INDEX_FILE:path.join(dir,'index'),GIT_AUTHOR_NAME:'SCC candidate',GIT_AUTHOR_EMAIL:'candidate@invalid',GIT_COMMITTER_NAME:'SCC candidate',GIT_COMMITTER_EMAIL:'candidate@invalid'};
+  const call=(args,input)=>execFileSync('/usr/bin/git',['-c','protocol.allow=never',...args],{cwd:ledgerRoot,env,encoding:'utf8',input,timeout:5000,maxBuffer:2*1024*1024,stdio:['pipe','pipe','pipe']}).trim();
+  try{
+   call(['read-tree',expectedParent]);
+   const blob=call(['hash-object','-w','--stdin'],JSON.stringify(candidate.ledger,null,2)+'\n');
+   if(call(['ls-tree',expectedParent,'--',file])!=='100644 blob '+expectedLedgerBlob+'\t'+file)throw Error('GROQ_PILOT_CAS_BASE_DENIED');
+   call(['update-index','--cacheinfo','100644,'+blob+','+file]);
+   const tree=call(['write-tree']),commit=call(['commit-tree',tree,'-p',expectedParent,'-m','queue: single held Groq pilot claim candidate']);
+   if(call(['rev-parse',commit+'^'])!==expectedParent||call(['diff-tree','--no-commit-id','--name-only','-r',commit])!==file||call(['rev-parse',commit+':'+file])!==blob||digest(JSON.parse(call(['show',commit+':'+file])))!==digest(candidate.ledger))throw Error('GROQ_PILOT_CAS_DELTA_DENIED');
+   // No update-ref, remote push or publication. The caller is allowed only
+   // to examine the candidate; future authority publication needs its own grant.
+   return {...candidate,commit,claimedLedgerBlob:blob,centralRef:CENTRAL_LEDGER_REF,centralWriteLocked:GROQ_PILOT_CENTRAL_WRITE_LOCKED,refUpdated:false};
+  }finally{fs.rmSync(dir,{recursive:true,force:true})}
+ }
+ function groqPilotExecutionScopeFromClaim(staged){
+  const p=GROQ_PILOT_P07_PIN,l=staged?.lease;
+  if(!l||staged.claimDigest!==digest(l)||staged.ownerGrantDigest!==l.ownerGrantDigest||staged.expectedParent!==l.readyLedgerRevision||staged.expectedLedgerBlob!==l.readyLedgerBlob||staged.centralRef!==CENTRAL_LEDGER_REF||!(/^[a-f0-9]{40}$/.test(staged.commit||''))||!(/^[a-f0-9]{40}$/.test(staged.claimedLedgerBlob||''))||l.taskId!==p.taskId||l.taskDigest!==p.taskDigest)throw Error('GROQ_PILOT_EXECUTION_SCOPE_DENIED');
+  return {version:1,action:'execute_one_anonymous_groq_pilot',...p,p06ReceiptDigest:'0915b5e9e002516772ac4e9d0045dd4818f17d3c98dc2df5149347904f366f29',readyLedgerRevision:l.readyLedgerRevision,readyLedgerBlob:l.readyLedgerBlob,claimedLedgerRevision:staged.commit,claimedLedgerBlob:staged.claimedLedgerBlob,claimDigest:staged.claimDigest,ownerGrantDigest:l.ownerGrantDigest,accountQuotaEvidenceDigest:l.accountQuotaEvidenceDigest,workflowRevision:l.workflowRevision,runId:l.runId,expiresAt:l.expiresAt,provider:'groq',model:'openai/gpt-oss-20b',maxCalls:1,maxInputTokens:1024,maxOutputTokens:128,allowRetry:false,allowFallback:false,modelDispatch:true,authorityWrites:false};
+ }
+ // Bind the P06 independent signer to the exact P07 claim and one-use
+ // reservation, not merely an arbitrary output object. Still no closure.
+ function verifyGroqPilotExecutionReview({staged,scope,reservation,receipt,reviewerScope,approval,reviewerEnv=process.env,now=Date.now()}){
+  const expected=groqPilotExecutionScopeFromClaim(staged),deny=ok=>{if(!ok)throw Error('GROQ_PILOT_EXECUTION_RECEIPT_DENIED')};
+  deny(digest(scope)===digest(expected));
+  deny(reservation&&Object.keys(reservation).sort().join(',')==='authority,claimDigest,executionScopeDigest,expiresAt,maxCalls,model,ownerGrantDigest,provider,requestId,reservedAt,runId,taskDigest,taskId,version');
+  deny(reservation.version===1&&reservation.authority==='single-free-account-pool-v1'&&reservation.provider==='groq'&&reservation.model==='openai/gpt-oss-20b'&&reservation.requestId===scope.requestId&&reservation.taskId===scope.taskId&&reservation.taskDigest===scope.taskDigest&&reservation.executionScopeDigest===digest(scope)&&reservation.claimDigest===scope.claimDigest&&reservation.ownerGrantDigest===scope.ownerGrantDigest&&reservation.runId===scope.runId&&reservation.maxCalls===1&&Number.isSafeInteger(reservation.reservedAt)&&reservation.reservedAt>=staged.lease.claimedAt&&reservation.reservedAt<scope.expiresAt&&reservation.expiresAt===Math.min(scope.expiresAt,reservation.reservedAt+60000));
+  deny(receipt&&receipt.reservationDigest===digest(reservation)&&receipt.executionRunId===scope.runId&&reviewerScope?.executionReceiptDigest===digest(receipt)&&reviewerScope.executorRunId===scope.runId);
+  const out=verifyGroqPilotReviewerEvidence({scope:reviewerScope,receipt,approval,reviewerEnv,now});
+  return {...out,claimDigest:scope.claimDigest,reservationDigest:receipt.reservationDigest,executionReceiptDigest:digest(receipt),exactClaimReservationReceiptLinked:true,actualExecutionProvenanceVerified:false,independentClosureAuthorized:false,taskClosed:false,authorityWrites:0};
+ }
+
+module.exports={GROQ_PILOT_CENTRAL_WRITE_LOCKED,projectGroqPilotClaim,stageGroqPilotClaimCommit,groqPilotExecutionScopeFromClaim,verifyGroqPilotExecutionReview,pilotReviewMessage,verifyGroqPilotReviewerEvidence,prepareAnonymousGroqTask,prepareFreeWorkerPilotContract,inspectExistingCloudflareTaskReview,classifyCloudflareReviewFinding,executeCloudflareTaskReview,prepareCloudflareTaskReview,scan,discover,claim,finish,digest,git,scheduleDecision,schedulePlan,acceptExistingReview,validateFindingResultScope,finishReviewed,taskReviewScope,managerReviewScope,taskReviewAudience,verifyTaskReviewIdentity,taskReadinessScope,taskReadinessAudience,prepareReviewClosure,projectIndependentClosure,commitIndependentClosure,issueClosureReviewerIdentity,sealClosureReviewerHandoff,openClosureReviewerHandoff,awaitIndependentReviewerHandoff,readTaskProviderReadiness};

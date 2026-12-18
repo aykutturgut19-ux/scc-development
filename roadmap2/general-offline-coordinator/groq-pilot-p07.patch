@@ -1,0 +1,209 @@
+diff --git a/tools/scc-gateway/cloudflare/gateway.mjs b/tools/scc-gateway/cloudflare/gateway.mjs
+--- a/tools/scc-gateway/cloudflare/gateway.mjs
++++ b/tools/scc-gateway/cloudflare/gateway.mjs
+@@ -1,6 +1,6 @@
+ import pool from '../router/free-pool.cjs';
+ import {equalToken,validRequest,retryUntil,earliestRetry,reserveState} from './quota-core.mjs';
+-import {verifyGithub,boundGroqPilotScope} from './github-oidc.mjs';
++import {verifyGithub,boundGroqPilotScope,boundGroqPilotExecutionScope} from './github-oidc.mjs';
+ import {cloudflareFetch} from './safe-fetch.mjs';
+ import {workersAi,eligible as workersAiEligible,providerId as cfProvider} from './workers-ai-fallback.mjs';
+ import {legacyBudget,cloudflareBudget,groqBudget} from './budget-policy.mjs';
+@@ -87,6 +87,9 @@
+  // provider pool. No model fetch, claim, retry, fallback or reservation here.
+  export function groqPilotPlan(scope,raw){
+   if(!boundGroqPilotScope(scope,raw))return null;
++  return fixedGroqPilotPlan(scope);
++ }
++ function fixedGroqPilotPlan(scope){
+   const request={id:scope.requestId,role:'triage',area:'security',priority:95};
+   if(!validRequest(request))return null;
+   const payload={model:'openai/gpt-oss-20b',temperature:0,max_tokens:128,response_format:{type:'json_object'},messages:[{role:'system',content:'Classify an anonymous failed routing-policy check. Return JSON with exactly finding (dependency, implementation, configuration, unknown) and next (scoped_fixture_required, manual_review). No commands or code.'},{role:'user',content:JSON.stringify({area:'security',priority:95,regressionFailed:true})}]};
+@@ -106,3 +109,60 @@
+  export function validGroqPilotResult(value){
+   return !!value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).sort().join(',')==='finding,next'&&['dependency','implementation','configuration','unknown'].includes(value.finding)&&['scoped_fixture_required','manual_review'].includes(value.next);
+  }
++
++ // Hard source lock: no configuration, token, caller or injected fetcher can
++ // permit a real reservation or model call in P07. A future reviewed source
++ // change and explicit owner authorization are necessary.
++ export const GROQ_PILOT_EXECUTION_LOCKED=true;
++ const sha256json=async x=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(x)))),v=>v.toString(16).padStart(2,'0')).join('');
++ export function groqPilotExecutionPlan(scope,raw,now=Date.now()){
++  return boundGroqPilotExecutionScope(scope,raw,now)?fixedGroqPilotPlan(scope):null;
++ }
++ // Only called inside the existing DO storage transaction. Exported for real
++ // isolated SQLite coverage; the live RPC is hard-locked below.
++ export function reserveGroqPilotSql(sql,scope,raw,scopeDigest,now){
++  const candidate=boundGroqPilotExecutionScope(scope,raw,now);
++  if(!candidate||!/^[a-f0-9]{64}$/.test(scopeDigest||''))return {ok:false,reason:'scope_denied'};
++  const duplicates=[...sql.exec('SELECT id,expires FROM requests WHERE id = ?',scope.requestId)];
++  if(duplicates.length)return {ok:false,reason:'duplicate_request'};
++  const counts=[...sql.exec('SELECT count(*) AS n FROM requests WHERE expires > ?',now)];
++  if(counts.length!==1||!Number.isSafeInteger(counts[0].n)||counts[0].n>=128)return {ok:false,reason:'request_cap'};
++  const rows=[...sql.exec('SELECT provider,day,minute,daily,perMinute,blockedUntil FROM quota WHERE provider = ?','groq')];
++  if(rows.length>1)return {ok:false,reason:'quota_conflict'};
++  const r=reserveState(rows[0],now);
++  if(!r.ok)return {ok:false,reason:'quota_unavailable',retryAt:r.retryAt};
++  // Insert both records in the same transaction or neither. Never delete a
++  // duplicate or reset a quota. The central claim is single-attempt as well.
++  const v=r.state;
++  sql.exec('INSERT INTO requests VALUES (?,?)',scope.requestId,now+86400000);
++  sql.exec('INSERT OR REPLACE INTO quota VALUES (?,?,?,?,?,?)','groq',v.day,v.minute,v.daily,v.perMinute,v.blockedUntil);
++  return {ok:true,reservation:{version:1,authority:'single-free-account-pool-v1',provider:'groq',model:'openai/gpt-oss-20b',requestId:scope.requestId,taskId:scope.taskId,taskDigest:scope.taskDigest,executionScopeDigest:scopeDigest,claimDigest:scope.claimDigest,ownerGrantDigest:scope.ownerGrantDigest,runId:scope.runId,reservedAt:now,expiresAt:Math.min(scope.expiresAt,now+60000),maxCalls:1}};
++ }
++ export async function runGroqPilotOnce({scope,raw,env,ledger,fetcher=cloudflareFetch,now=Date.now}){
++  const held=reason=>({status:503,body:{state:'held',reason,modelCalls:0,providerCalls:0,quotaReserved:false,dispatchAllowed:false,taskClosed:false,authorityWrites:0,retryAllowed:false}});
++  if(GROQ_PILOT_EXECUTION_LOCKED)return held('source_execution_lock');
++  const at=now(),plan=groqPilotExecutionPlan(scope,raw,at);
++  if(!plan||env.SCC_GROQ_PILOT_EXECUTION_ENABLED!=='true'||env.SCC_FREE_GATEWAY_ENABLED!=='true'||!groqBudget(env,at))return held('grant_or_budget_held');
++  const scopeDigest=await sha256json(scope);
++  // This method has its own hard lock and validates the configured scope.
++  let reserved;
++  try{reserved=await ledger.reserveGroqPilotExecution(scope,scopeDigest)}catch{return {status:503,body:{state:'reservation_uncertain_no_retry',modelCalls:0,providerCalls:0,quotaReserved:null,dispatchAllowed:false,taskClosed:false,retryAllowed:false}}}
++  if(!reserved?.ok)return held('reservation_denied');
++  const v=reserved.reservation;
++  if(!v||v.executionScopeDigest!==scopeDigest||v.requestId!==scope.requestId||v.claimDigest!==scope.claimDigest||v.ownerGrantDigest!==scope.ownerGrantDigest||v.provider!=='groq'||v.model!=='openai/gpt-oss-20b'||v.maxCalls!==1||v.runId!==scope.runId||v.expiresAt-now()<12000)return {status:503,body:{state:'reserved_execution_held',modelCalls:0,quotaReserved:true,retryAllowed:false,dispatchAllowed:false,taskClosed:false}};
++  const reservationDigest=await sha256json(v);
++  const uncertain=()=>({status:502,body:{state:'execution_uncertain_no_retry',reservation:v,reservationDigest,modelCalls:1,providerCalls:1,quotaReserved:true,retryAllowed:false,dispatchAllowed:false,taskClosed:false,authorityWrites:0}});
++  // A single awaited dispatch, no loop, no fallback, no retry, no generic URL.
++  let res;
++  try{
++   res=await fetcher(plan.url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(12000),headers:{Authorization:'Bearer '+env.SCC_GROQ_API_KEY,'Content-Type':'application/json'},body:JSON.stringify(plan.payload)});
++   if(!res.ok){if(res.status===429)ledger.block('groq',retryUntil(res.headers.get('retry-after'),now()));return uncertain()}
++   const reader=res.body?.getReader();if(!reader)return uncertain();
++   let size=0,body='';const dec=new TextDecoder();
++   while(true){const q=await reader.read();if(q.done)break;size+=q.value.byteLength;if(size>65536){await reader.cancel();return uncertain()}body+=dec.decode(q.value,{stream:true})}
++   const out=JSON.parse(body+dec.decode()),result=JSON.parse(out.choices?.[0]?.message?.content);
++   if(!validGroqPilotResult(result))return uncertain();
++   const receipt={taskId:scope.taskId,taskDigest:scope.taskDigest,candidateScopeDigest:scope.candidateScopeDigest,requestDigest:scope.requestDigest,executionRunId:scope.runId,provider:'groq',model:'openai/gpt-oss-20b',modelCalls:1,reservationDigest,result};
++   return {status:200,body:{state:'review_pending',reservation:v,reservationDigest,receipt,executionReceiptDigest:await sha256json(receipt),modelCalls:1,providerCalls:1,quotaReserved:true,retryAllowed:false,dispatchAllowed:false,taskClosed:false,authorityWrites:0}};
++  }catch{return uncertain()}
++ }
+diff --git a/tools/scc-gateway/cloudflare/github-oidc.mjs b/tools/scc-gateway/cloudflare/github-oidc.mjs
+--- a/tools/scc-gateway/cloudflare/github-oidc.mjs
++++ b/tools/scc-gateway/cloudflare/github-oidc.mjs
+@@ -6,7 +6,7 @@
+ const workflow=repo+'/.github/workflows/scc-cloudflare-gateway-live.yml@'+ref;
+ function bytes(s){if(typeof s!=='string'||!s.length||!/^[a-zA-Z0-9_-]+$/.test(s))throw Error('invalid_encoding');return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0))}
+ const obj=s=>JSON.parse(new TextDecoder().decode(bytes(s)));
+-export async function verifyGithub(token,{fetcher=cloudflareFetch,now=Date.now,jwks,nativeWorker,backup=false,taskReadiness,groqPilot}={}){
++export async function verifyGithub(token,{fetcher=cloudflareFetch,now=Date.now,jwks,nativeWorker,backup=false,taskReadiness,groqPilot,groqExecution}={}){
+  try{
+   if(typeof token!=='string'||token.length>8192)return false;
+   const parts=token.split('.');if(parts.length!==3)return false;
+@@ -15,8 +15,8 @@
+   const native=nativeWorker!==undefined;
+   if(native&&!['aider','codex','pullfrog','auditor'].includes(nativeWorker))return false;
+   if(backup&&native)return false;
+-  const pilot=groqPilot!==undefined,scoped=taskReadiness!==undefined||pilot;const binding=pilot?groqPilot:taskReadiness;if(scoped&&(native||backup||(pilot&&taskReadiness!==undefined)||!binding?.scope||!(/^[a-f0-9]{64}$/.test(binding.scopeDigest||''))))return false;
+-  const expectedAudience=scoped?(pilot?'scc-groq-pilot-readiness-v1-':'scc-task-provider-readiness-v1-')+binding.scopeDigest:backup?'scc-ledger-backup-v1':native?'scc-native-fixture-'+nativeWorker+'-v1':audience;
++  const execution=groqExecution!==undefined,pilot=groqPilot!==undefined,scoped=taskReadiness!==undefined||pilot||execution;const binding=execution?groqExecution:pilot?groqPilot:taskReadiness;if(scoped&&(native||backup||([taskReadiness,groqPilot,groqExecution].filter(x=>x!==undefined).length!==1)||!binding?.scope||!(/^[a-f0-9]{64}$/.test(binding.scopeDigest||''))))return false;
++  const expectedAudience=scoped?(execution?'scc-groq-pilot-execution-v1-':pilot?'scc-groq-pilot-readiness-v1-':'scc-task-provider-readiness-v1-')+binding.scopeDigest:backup?'scc-ledger-backup-v1':native?'scc-native-fixture-'+nativeWorker+'-v1':audience;
+   const expectedWorkflow=scoped?taskWorkflow:backup?repo+'/.github/workflows/scc-private-ledger-backup.yml@'+ref:native?repo+'/.github/workflows/scc-central-native-pilot.yml@'+ref:workflow;
+   if(p.iss!==issuer||p.aud!==expectedAudience||p.repository!==repo||p.repository_id!=='1461712800'||p.repository_owner_id!=='357939051'||p.repository_visibility!=='private'||p.ref!==(scoped?taskRef:ref)||p.event_name!=='push'||p.workflow_ref!==expectedWorkflow)return false;
+   if((native||backup||scoped)&&(p.run_attempt!=='1'||typeof p.run_id!=='string'||!/^\d+$/.test(p.run_id)||p.runner_environment!=='github-hosted'))return false;
+@@ -83,3 +83,24 @@
+    return {scope,scopeDigest,dispatchAllowed:false,modelCalls:0,authorityWrites:0};
+   }catch{return null}
+  }
++
++ // P07 future execution grant format. It must be independently provisioned
++ // by the owner control plane, after authoritative claim CAS readback.
++ export function boundGroqPilotExecutionScope(input,raw,now=Date.now()){
++  try{
++   if(typeof raw!=='string'||raw.length>4096||!input||Array.isArray(input)||!Number.isSafeInteger(now))return null;
++   const c=JSON.parse(raw);
++   const h40=x=>typeof x==='string'&&/^[a-f0-9]{40}$/.test(x),h64=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
++   if(!c||!h40(c.workflowRevision)||!h40(c.readyLedgerRevision)||!h40(c.readyLedgerBlob)||!h40(c.claimedLedgerRevision)||!h40(c.claimedLedgerBlob)||c.readyLedgerRevision===c.claimedLedgerRevision||c.readyLedgerBlob===c.claimedLedgerBlob||!h64(c.claimDigest)||!h64(c.ownerGrantDigest)||!h64(c.accountQuotaEvidenceDigest)||!(/^[1-9]\d{0,20}$/.test(c.runId||''))||!Number.isSafeInteger(c.expiresAt)||c.expiresAt<=now||c.expiresAt-now>60000)return null;
++   const scope={version:1,action:'execute_one_anonymous_groq_pilot',...groqPilotPin,p06ReceiptDigest:'0915b5e9e002516772ac4e9d0045dd4818f17d3c98dc2df5149347904f366f29',readyLedgerRevision:c.readyLedgerRevision,readyLedgerBlob:c.readyLedgerBlob,claimedLedgerRevision:c.claimedLedgerRevision,claimedLedgerBlob:c.claimedLedgerBlob,claimDigest:c.claimDigest,ownerGrantDigest:c.ownerGrantDigest,accountQuotaEvidenceDigest:c.accountQuotaEvidenceDigest,workflowRevision:c.workflowRevision,runId:c.runId,expiresAt:c.expiresAt,provider:'groq',model:'openai/gpt-oss-20b',maxCalls:1,maxInputTokens:1024,maxOutputTokens:128,allowRetry:false,allowFallback:false,modelDispatch:true,authorityWrites:false};
++   const exact=x=>x&&Object.keys(x).length===Object.keys(scope).length&&Object.entries(scope).every(([k,v])=>Object.hasOwn(x,k)&&x[k]===v);
++   return exact(c)&&exact(input)?scope:null;
++  }catch{return null}
++ }
++ export async function verifyGroqPilotExecution(token,input,pin,opts={}){
++  const scope=boundGroqPilotExecutionScope(input,pin,opts.now?opts.now():Date.now());if(!scope)return null;
++  try{const scopeDigest=await scopeHash(scope);
++   if(!await verifyGithub(token,{...opts,backup:false,nativeWorker:undefined,taskReadiness:undefined,groqPilot:undefined,groqExecution:{scope,scopeDigest}}))return null;
++   return {scope,scopeDigest,dispatchAllowed:false,modelCalls:0,authorityWrites:0};
++  }catch{return null}
++ }
+diff --git a/tools/scc-gateway/cloudflare/worker.mjs b/tools/scc-gateway/cloudflare/worker.mjs
+--- a/tools/scc-gateway/cloudflare/worker.mjs
++++ b/tools/scc-gateway/cloudflare/worker.mjs
+@@ -1,9 +1,9 @@
+ import {DurableObject,WorkerEntrypoint} from 'cloudflare:workers';
+-import {auth,internalAuth,json,runRole,groqPilotQuotaProjection} from './gateway.mjs';
++import {auth,internalAuth,json,runRole,groqPilotQuotaProjection,GROQ_PILOT_EXECUTION_LOCKED,reserveGroqPilotSql,runGroqPilotOnce} from './gateway.mjs';
+ import {runNative,validNative,workerNames} from './native-fixtures.mjs';
+ import {reserveState,providers,validRequest,equalToken} from './quota-core.mjs';
+ import {runOvhTask,validOvhTest} from './ovh-test.mjs';
+-import {boundGroqPilotScope} from './github-oidc.mjs';
++import {boundGroqPilotScope,boundGroqPilotExecutionScope} from './github-oidc.mjs';
+ import {cloudflareLeaseValid,legacyBudget,cloudflareBudget,groqBudget} from './budget-policy.mjs';
+ 
+ // Read the same existing quota ledger without reserving a request, clearing
+@@ -50,6 +50,20 @@
+   this.ctx.storage.sql.exec('UPDATE quota SET blockedUntil = max(blockedUntil, ?) WHERE provider = ?',until,provider);
+  })}
+ 
++
++ async reserveGroqPilotExecution(scope,scopeDigest){
++  if(GROQ_PILOT_EXECUTION_LOCKED)return {ok:false,reason:'source_execution_lock'};
++  const raw=this.env.SCC_GROQ_PILOT_EXECUTION_SCOPE_JSON,now=Date.now();
++  if(!boundGroqPilotExecutionScope(scope,raw,now)||!groqBudget(this.env,now))return {ok:false,reason:'grant_or_budget_held'};
++  const expected=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(scope)))),v=>v.toString(16).padStart(2,'0')).join('');
++  if(expected!==scopeDigest)return {ok:false,reason:'scope_denied'};
++  return this.ctx.storage.transactionSync(()=>reserveGroqPilotSql(this.ctx.storage.sql,scope,raw,scopeDigest,Date.now()));
++ }
++ async groqPilotExecute(input,proof){
++  if(GROQ_PILOT_EXECUTION_LOCKED)return {status:503,body:{state:'held',reason:'source_execution_lock',modelCalls:0,quotaReserved:false,dispatchAllowed:false}};
++  if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return {status:401,body:{ok:false,error:'unauthorized'}};
++  return runGroqPilotOnce({scope:input,raw:this.env.SCC_GROQ_PILOT_EXECUTION_SCOPE_JSON,env:this.env,ledger:this});
++ }
+  async groqPilotReadiness(input,proof){
+   if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return {status:401,body:{ok:false,error:'unauthorized'}};
+   const raw=this.env.SCC_GROQ_PILOT_READINESS_SCOPE_JSON,scope=boundGroqPilotScope(input,raw);
+@@ -116,6 +130,11 @@
+  }
+ }
+ export class GatewayEntrypoint extends WorkerEntrypoint {
++ async groqPilotExecute(input,proof){
++  if(GROQ_PILOT_EXECUTION_LOCKED)return {status:503,body:{state:'held',reason:'source_execution_lock',modelCalls:0,quotaReserved:false,dispatchAllowed:false}};
++  if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY)||!boundGroqPilotExecutionScope(input,this.env.SCC_GROQ_PILOT_EXECUTION_SCOPE_JSON))return {status:403,body:{ok:false,error:'scope_denied'}};
++  return this.env.QUOTA_LEDGER.get(this.env.QUOTA_LEDGER.idFromName('single-free-account-pool-v1')).groqPilotExecute(input,proof);
++ }
+  async groqPilotReadiness(input,proof){
+   if(this.env.SCC_GITHUB_OIDC_ENABLED!=='true'||!equalToken(proof,this.env.SCC_BRIDGE_INTERNAL_KEY))return {status:401,body:{ok:false,error:'unauthorized'}};
+   if(!boundGroqPilotScope(input,this.env.SCC_GROQ_PILOT_READINESS_SCOPE_JSON))return {status:403,body:{ok:false,error:'pilot_scope_denied'}};
+diff --git a/tools/scc-gateway/cloudflare/bridge.mjs b/tools/scc-gateway/cloudflare/bridge.mjs
+--- a/tools/scc-gateway/cloudflare/bridge.mjs
++++ b/tools/scc-gateway/cloudflare/bridge.mjs
+@@ -1,11 +1,25 @@
+-import {json,parse} from './gateway.mjs';
++import {json,parse,GROQ_PILOT_EXECUTION_LOCKED} from './gateway.mjs';
+ import {nativePath,readNative} from './native-fixtures.mjs';
+-import {verifyGithub,nativeIdentity,verifyTaskReadiness,verifyGroqPilotReadiness} from './github-oidc.mjs';
++import {verifyGithub,nativeIdentity,verifyTaskReadiness,verifyGroqPilotReadiness,verifyGroqPilotExecution} from './github-oidc.mjs';
+ import {inspectVercel} from './vercel-oidc.mjs';
+ import {validToken} from './quota-core.mjs';
+ export default {async fetch(req,env){
+  const h=req.headers.get('authorization')||'',path=new URL(req.url).pathname;
+ 
++
++ if(path==='/v1/task/groq-pilot-execute'){
++  if(GROQ_PILOT_EXECUTION_LOCKED||env.SCC_GROQ_PILOT_EXECUTION_ENABLED!=='true')return json({state:'held',reason:'source_execution_lock',modelCalls:0,quotaReserved:false,dispatchAllowed:false},503);
++  if(req.method!=='POST'||!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||'')||!h.startsWith('Bearer ')||!validToken(env.SCC_BRIDGE_INTERNAL_KEY))return json({ok:false,error:'unauthorized'},401);
++  try{
++   const reader=req.body?.getReader();if(!reader)return json({ok:false,error:'invalid_scope'},400);
++   let size=0,raw='';const d=new TextDecoder();
++   while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>4096){await reader.cancel();return json({ok:false,error:'invalid_scope'},400)}raw+=d.decode(value,{stream:true})}raw+=d.decode();
++   const identity=await verifyGroqPilotExecution(h.slice(7),JSON.parse(raw),env.SCC_GROQ_PILOT_EXECUTION_SCOPE_JSON,{jwks:env.SCC_GITHUB_JWKS_JSON});
++   if(!identity)return json({ok:false,error:'execution_scope_denied'},403);
++   const r=await env.PRIVATE_GATEWAY.groqPilotExecute(identity.scope,env.SCC_BRIDGE_INTERNAL_KEY);
++   return r&&[200,401,403,502,503].includes(r.status)&&r.body?json(r.body,r.status):json({state:'execution_uncertain_no_retry',retryAllowed:false,taskClosed:false},503);
++  }catch{return json({state:'execution_uncertain_no_retry',retryAllowed:false,taskClosed:false},503)}
++ }
+  if(path==='/v1/task/groq-pilot-readiness'){
+   if(env.SCC_GROQ_PILOT_READINESS_ENABLED!=='true'||!validToken(env.SCC_BRIDGE_INTERNAL_KEY))return json({ok:false,error:'pilot_readiness_held'},503);
+   if(req.method!=='POST'||!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||'')||!h.startsWith('Bearer '))return json({ok:false,error:'unauthorized'},401);
