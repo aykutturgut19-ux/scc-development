@@ -16,6 +16,7 @@ on:
       - 'tools/scc-gateway/cloudflare/openrouter-free.test.mjs'
       - 'tools/scc-gateway/cloudflare/gateway.mjs'
       - 'tools/scc-gateway/cloudflare/wrangler.toml'
+      - 'tools/atom-ai/openrouter-free-readiness.json'
 permissions:
   contents: read
 concurrency:
