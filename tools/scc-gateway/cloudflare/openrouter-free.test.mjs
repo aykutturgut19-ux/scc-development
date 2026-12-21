@@ -84,7 +84,8 @@ assert.equal(out.status,503);assert.equal((await out.json()).modelCalls,0);
 assert.equal(claims,0);assert.equal(gatewayFetches,0);
 
 const readyEnv={...baseEnv,SCC_GITHUB_OIDC_ENABLED:'true',SCC_BRIDGE_INTERNAL_KEY:bridgeProof};
+const fetchCallsBeforeGateway=fetchCalls;
 out=await runRole({req:mkReq('6'.repeat(32)),env:readyEnv,ledger:gatewayLedger,fetcher,now:()=>now});
 assert.equal(out.status,200);assert.equal((await out.json()).provider,OPENROUTER_PROVIDER_ID);
-assert.equal(gatewayFetches,0); // the supplied mock is still the only external-request boundary
+assert.equal(gatewayFetches,0);assert.equal(fetchCalls,fetchCallsBeforeGateway+1); // exactly one OpenRouter request; no fallback
 console.log('SCC_OPENROUTER_FREE_ADAPTER_CONTRACT_PASS');
