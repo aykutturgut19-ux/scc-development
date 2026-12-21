@@ -63,3 +63,11 @@ The gateway currently supports only its generic `analyst`, `agent`, and `triage`
 node tools/atom-ai/test-gateway-evidence.cjs
 node tools/atom-ai/test-gateway-gate.cjs
 ```
+
+## Current lease and native OIDC boundary (21 Dec 2026)
+
+The live runtime's Workers AI admission function consumes `SCC_CF_PLAN_LEASE` (or a still-valid `SCC_FREE_BUDGET_VALID_UNTIL`) together with `SCC_CF_AI_FREE_CONFIRMED`. A separate `SCC_PRODUCT_CF_PLAN_LEASE` is not a substitute for the runtime lease. The 18 Dec passive acceptance (run `50369062854`) checked the product lease and passive Groq binding only; its receipt explicitly denied dispatch and recorded zero model calls.
+
+The deployed OIDC verifier is pinned to the private repository, exact owner/repository IDs, `push` event, hosted runner, `refs/heads/fix/scc-roadmap06-factory-contract-20261128`, and `.github/workflows/scc-central-native-pilot.yml`. An Atom candidate-branch JWT is deliberately not authorized by this grant. The candidate keeps its native worker jobs held. The fixed-branch native-pilot preflight still carries the expired 5 Dec 2026 lease/date and obsolete version UUIDs, so it cannot be considered a current acceptance.
+
+A GET-only acceptance workflow has been prepared on this candidate to read the current Cloudflare account plan, active core/bridge versions, runtime lease binding and private route state, then test that the candidate branch is denied by the native OIDC scope. It makes no provider or model call and performs no deployment. No GitHub Actions run receipt has been observed from the candidate push, so the live account readback and the expected OIDC denial have not yet been executed. The runtime remains fail-closed.
