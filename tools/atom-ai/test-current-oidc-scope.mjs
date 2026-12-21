@@ -56,6 +56,8 @@ for(const bad of [
 ]){
  assert.equal(await nativeIdentity(await sign(bad),'aider',opts),null);
 }
-const tampered=good.slice(0,-1)+(good.endsWith('A')?'B':'A');
+const parts=good.split('.');
+const brokenSignature=(parts[2][0]==='A'?'B':'A')+parts[2].slice(1);
+const tampered=parts[0]+'.'+parts[1]+'.'+brokenSignature;
 assert.equal(await nativeIdentity(tampered,'aider',opts),null);
 console.log('ATOM_CURRENT_NATIVE_OIDC_SCOPE_CONTRACT_PASS');
