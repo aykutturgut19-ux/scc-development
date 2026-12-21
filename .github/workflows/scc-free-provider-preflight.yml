@@ -159,32 +159,51 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Read OpenRouter key and credit metadata (GET only; never infer)
+      - name: Read OpenRouter inference-key metadata (GET only)
         env:
           OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
         run: |
           set -euo pipefail
           node --input-type=module <<'NODE'
-          const key=process.env.OPENROUTER_API_KEY;
-          if(!key){console.log('SCC_OPENROUTER_KEY_READBACK_NOT_CONFIGURED');process.exit(0);}
-          const headers={Authorization:'Bearer '+key,Accept:'application/json'};
-          const timeout=()=>AbortSignal.timeout(12000);
-          const [keyResponse,creditsResponse]=await Promise.all([
-            fetch('https://openrouter.ai/api/v1/key',{headers,redirect:'error',signal:timeout()}),
-            fetch('https://openrouter.ai/api/v1/credits',{headers,redirect:'error',signal:timeout()})
-          ]);
-          let keyJson={},creditsJson={};
-          try{keyJson=await keyResponse.json()}catch{}
-          try{creditsJson=await creditsResponse.json()}catch{}
-          const keyAccepted=keyResponse.status===200&&keyJson?.data&&typeof keyJson.data.usage==='number';
-          const noPurchasedCredits=creditsResponse.status===200&&creditsJson?.data?.total_credits===0;
-          console.log('SCC_OPENROUTER_KEY_METADATA '+JSON.stringify({
-            keyHttp:keyResponse.status,keyAccepted,
-            creditsHttp:creditsResponse.status,noPurchasedCredits,
-            keyLimitKnown:typeof keyJson?.data?.limit==='number'||keyJson?.data?.limit===null,
-            remainingKnown:typeof keyJson?.data?.limit_remaining==='number'||keyJson?.data?.limit_remaining===null
+          const key=process.env.OPENROUTER_API_KEY||'';
+          const keyFormatValid=/^sk-or-v1-[a-f0-9]{64}$/.test(key);
+          if(!key){console.log('SCC_OPENROUTER_INFERENCE_KEY_NOT_CONFIGURED');process.exit(0);}
+          if(!keyFormatValid){console.log('SCC_OPENROUTER_INFERENCE_KEY_FORMAT_INVALID');process.exit(0);}
+          const response=await fetch('https://openrouter.ai/api/v1/key',{
+            headers:{Authorization:'Bearer '+key,Accept:'application/json'},
+            redirect:'error',signal:AbortSignal.timeout(12000)
+          });
+          let body={};try{body=await response.json()}catch{}
+          const accepted=response.status===200&&body?.data&&typeof body.data.usage==='number';
+          console.log('SCC_OPENROUTER_INFERENCE_KEY_METADATA '+JSON.stringify({
+            http:response.status,accepted,
+            usageKnown:typeof body?.data?.usage==='number',
+            limitKnown:typeof body?.data?.limit==='number'||body?.data?.limit===null,
+            remainingKnown:typeof body?.data?.limit_remaining==='number'||body?.data?.limit_remaining===null
           }));
-          // Metadata-only. This step does not call a model, reserve quota or modify account settings.
+          // No response body, credential, prompt or key content is printed.
+          NODE
+      - name: Read OpenRouter account credits with management credential (GET only)
+        env:
+          OPENROUTER_MANAGEMENT_KEY: ${{ secrets.SCC_OPENROUTER_MANAGEMENT_KEY }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          const key=process.env.OPENROUTER_MANAGEMENT_KEY||'';
+          const keyFormatValid=/^sk-or-v1-[a-f0-9]{64}$/.test(key);
+          if(!key){console.log('SCC_OPENROUTER_MANAGEMENT_KEY_NOT_CONFIGURED');process.exit(0);}
+          if(!keyFormatValid){console.log('SCC_OPENROUTER_MANAGEMENT_KEY_FORMAT_INVALID');process.exit(0);}
+          const response=await fetch('https://openrouter.ai/api/v1/credits',{
+            headers:{Authorization:'Bearer '+key,Accept:'application/json'},
+            redirect:'error',signal:AbortSignal.timeout(12000)
+          });
+          let body={};try{body=await response.json()}catch{}
+          const noPurchasedCredits=response.status===200&&body?.data?.total_credits===0;
+          console.log('SCC_OPENROUTER_ACCOUNT_CREDITS '+JSON.stringify({
+            http:response.status,accepted:response.status===200,
+            noPurchasedCredits,totalCreditsKnown:typeof body?.data?.total_credits==='number'
+          }));
+          // The management credential is used only in this GitHub metadata step, never bound to a Worker.
           NODE
       - name: Test zero-price provider catalogue and unauthenticated API reachability only
         run: |
