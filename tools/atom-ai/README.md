@@ -112,3 +112,19 @@ node tools/atom-ai/test-provider-free-catalog.mjs
 ```
 
 This acceptance deliberately does not add or enable a new provider route. The user-facing provider panel distinguishes public free-model availability from actual account connection and gateway permission.
+
+
+## OpenRouter Free — staged, closed
+
+A dedicated adapter is wired into the existing Cloudflare gateway candidate. `SCC_OPENROUTER_CANDIDATE_ONLY=true` makes that path exclusive: it cannot fall through to Groq, Workers AI or a generic provider pool. The candidate Wrangler template keeps `SCC_FREE_GATEWAY_ENABLED=false`, `SCC_OPENROUTER_FREE_CONFIRMED=false`, the API-key binding absent and the lease empty.
+
+Before dispatch can be enabled, all conditions must be true:
+1. A key is present in the active core Worker secret binding; no key is pasted into chat or committed.
+2. Read-only `GET /api/v1/key` and `GET /api/v1/credits` succeed; `total_credits=0` confirms no purchased credits.
+3. The exact selected model remains a text/chat model with prompt and completion pricing equal to zero.
+4. A dedicated synthetic preflight receipt records HTTP 200 and `usage.cost=0` while `max_price` is 0, `allow_fallbacks=false`, `data_collection=deny` and `zdr=true`.
+5. A 24-hour lease is bound to a SHA-256 fingerprint of that exact API key and to the exact free model ID.
+
+The existing quota ledger already has the `openrouter/free` bucket; its local policy is stricter than OpenRouter's public cap (1 request/minute and 20/day). A missing lease, changed key, non-free model, missing/nonzero usage cost, provider error or exhausted quota fails closed. No other provider is tried.
+
+Run `node tools/scc-gateway/cloudflare/openrouter-free.test.mjs` for the adapter contract. The test uses mock responses and makes no external inference call. The optional workflow key check is GET-only. The six specialist agents remain locked until a later real task-specific receipt and matching OIDC permission exist.
