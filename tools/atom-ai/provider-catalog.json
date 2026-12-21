@@ -4,28 +4,29 @@
     {
       "id": "cloudflare-ai",
       "label": "Cloudflare Workers AI",
-      "status": "historical_receipts_runtime_lease_unverified",
+      "status": "standard_usage_model_runtime_lease_expired",
       "evidenceRuns": [
         46158493336,
         46165826798,
         49164233534,
         50368493041,
-        50369062854
+        50369062854,
+        50808143786
       ],
-      "summary": "28 Kasım'da dört sentetik worker makbuzu başarılı. Runtime kapısı SCC_CF_PLAN_LEASE alanını ister; 18 Aralık'taki pasif kabul yalnız SCC_PRODUCT_CF_PLAN_LEASE ve pasif anahtar bağını doğruladı, dispatch kapalı kaldı.",
+      "summary": "21 Aralık canlı GET readback: account usage model standard (Workers Paid), runtime SCC_CF_PLAN_LEASE geçersiz/süresi dolmuş, eski budget tarihi yok. AI/worker binding'leri ve özel route yerinde ama ücretsiz dispatch kapalı. 28 Kasım tarihli sentetik worker makbuzları geçmiş kanıttır.",
       "dispatchAllowed": false,
       "paidFallback": false
     },
     {
       "id": "groq",
       "label": "Groq",
-      "status": "passive_secret_only_free_account_unverified",
+      "status": "secret_present_free_account_unverified_dispatch_denied",
       "evidenceRuns": [
         50351948208,
         50368493041,
         50369062854
       ],
-      "summary": "18 Aralık'ta SCC_GROQ_API_KEY pasif sürümde okundu; ücretsiz hesap uygunluğu doğrulanmadı. Pasif makbuz aktif gateway bağını doğrulamadı ve model çağrısı yapılmadı.",
+      "summary": "21 Aralık'ta aktif core'da secret bağının bulunduğu okundu ancak SCC_GROQ_FREE_CONFIRMED=false; ücretsiz hesap uygunluğu doğrulanmadı. Groq dispatch kapalı.",
       "dispatchAllowed": false,
       "paidFallback": false
     },
