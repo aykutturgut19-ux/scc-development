@@ -12,6 +12,10 @@ on:
       - 'tools/atom-ai/atom.js'
       - 'tools/atom-ai/provider-catalog.json'
       - 'tools/atom-ai/gateway-evidence.json'
+      - 'tools/scc-gateway/cloudflare/openrouter-free.mjs'
+      - 'tools/scc-gateway/cloudflare/openrouter-free.test.mjs'
+      - 'tools/scc-gateway/cloudflare/gateway.mjs'
+      - 'tools/scc-gateway/cloudflare/wrangler.toml'
 permissions:
   contents: read
 concurrency:
@@ -33,6 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           node tools/scc-gateway/cloudflare/budget-policy.test.mjs
+          node tools/scc-gateway/cloudflare/openrouter-free.test.mjs
           node tools/atom-ai/test-current-oidc-scope.mjs
           node tools/scc-gateway/cloudflare/native-cloudflare.test.mjs
           node tools/atom-ai/test-provider-free-catalog.mjs
@@ -104,11 +109,14 @@ jobs:
           const hasBridge=bridge.bindings.some(x=>x.name==='PRIVATE_GATEWAY'&&x.type==='service');
           const secretPresent=(...names)=>names.some(name=>!!val(core,name,'secret_text'));
           const groqSecret=secretPresent('SCC_GROQ_API_KEY','GROQ_API_KEY');
-          const openrouterSecret=secretPresent('SCC_OPENROUTER_API_KEY','OPENROUTER_API_KEY');
+          const openrouterSecret=secretPresent('SCC_OPENROUTER_API_KEY');
           const geminiSecret=secretPresent('SCC_GEMINI_API_KEY','GEMINI_API_KEY','GOOGLE_API_KEY');
           const freellmapiSecret=secretPresent('SCC_FREELLMAPI_KEY');
           const groqFree=text(core,'SCC_GROQ_FREE_CONFIRMED')==='true';
           const openrouterFree=text(core,'SCC_OPENROUTER_FREE_CONFIRMED')==='true';
+          const openrouterCandidateOnly=text(core,'SCC_OPENROUTER_CANDIDATE_ONLY')==='true';
+          const openrouterLeasePresent=!!val(core,'SCC_OPENROUTER_FREE_LEASE');
+          const openrouterModel=text(core,'SCC_OPENROUTER_FREE_MODEL');
           const corePrivate=core.route.enabled===false&&core.route.previews_enabled===false;
           const bridgePrivate=bridge.route.enabled===true&&bridge.route.previews_enabled===false;
           const cfBudget=cfAiFree&&(legacyValid||runtimeLease==='valid');
@@ -127,6 +135,7 @@ jobs:
             hasAi,hasLedger,hasBridge,corePrivate,bridgePrivate,
             providerSecrets:{groq:groqSecret,openrouter:openrouterSecret,gemini:geminiSecret,freellmapi:freellmapiSecret},
             providerFreeFlags:{groq:groqFree,openrouter:openrouterFree},
+            openrouterCandidateOnly,openrouterLeasePresent,openrouterModel,
             nativeReady
           };
           console.log('SCC_CF_CURRENT_READONLY_ACCEPTANCE '+JSON.stringify(summary));
@@ -149,6 +158,33 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Read OpenRouter key and credit metadata (GET only; never infer)
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          const key=process.env.OPENROUTER_API_KEY;
+          if(!key){console.log('SCC_OPENROUTER_KEY_READBACK_NOT_CONFIGURED');process.exit(0);}
+          const headers={Authorization:'Bearer '+key,Accept:'application/json'};
+          const timeout=()=>AbortSignal.timeout(12000);
+          const [keyResponse,creditsResponse]=await Promise.all([
+            fetch('https://openrouter.ai/api/v1/key',{headers,redirect:'error',signal:timeout()}),
+            fetch('https://openrouter.ai/api/v1/credits',{headers,redirect:'error',signal:timeout()})
+          ]);
+          let keyJson={},creditsJson={};
+          try{keyJson=await keyResponse.json()}catch{}
+          try{creditsJson=await creditsResponse.json()}catch{}
+          const keyAccepted=keyResponse.status===200&&keyJson?.data&&typeof keyJson.data.usage==='number';
+          const noPurchasedCredits=creditsResponse.status===200&&creditsJson?.data?.total_credits===0;
+          console.log('SCC_OPENROUTER_KEY_METADATA '+JSON.stringify({
+            keyHttp:keyResponse.status,keyAccepted,
+            creditsHttp:creditsResponse.status,noPurchasedCredits,
+            keyLimitKnown:typeof keyJson?.data?.limit==='number'||keyJson?.data?.limit===null,
+            remainingKnown:typeof keyJson?.data?.limit_remaining==='number'||keyJson?.data?.limit_remaining===null
+          }));
+          // Metadata-only. This step does not call a model, reserve quota or modify account settings.
+          NODE
       - name: Test zero-price provider catalogue and unauthenticated API reachability only
         run: |
           set -euo pipefail
