@@ -132,3 +132,13 @@ Run `node tools/scc-gateway/cloudflare/openrouter-free.test.mjs` for the adapter
 ### Latest key readback
 
 GitHub Actions run `50814112596` attempted only `GET /api/v1/key` and `GET /api/v1/credits` using the existing GitHub Actions secret. Both returned HTTP 401. The active Cloudflare core Worker also has no OpenRouter secret binding. The key value was not displayed or logged. No inference was sent; no zero-cost usage receipt exists, so dispatch remains closed.
+
+### Latest live OpenRouter acceptance (21 Dec 2026)
+
+GitHub Actions run `50814386558` passed the adapter and gateway contract tests. The candidate-branch OIDC scope check passed (the candidate remains denied by the pinned native worker grant). The provider metadata job found:
+- Public catalogue: HTTP 200, 482 models, 14 zero-price free text/chat models.
+- Existing GitHub Actions OpenRouter key readback: `GET /api/v1/key` returned 401; `GET /api/v1/credits` returned 401.
+- Active Cloudflare core version readback: no OpenRouter secret binding, free-confirmation flag false, no key-bound lease, and candidate-only mode not present on the deployed version.
+- No model inference was sent and no quota was reserved.
+
+Therefore OpenRouter is prepared in the candidate source but not connected or dispatchable. Replace the invalid GitHub Actions secret only through the secure secret manager; do not paste a key into chat or commit it. The active Worker binding and a controlled zero-price receipt still require a separately approved acceptance before dispatch.
