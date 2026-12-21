@@ -18,6 +18,14 @@ assert.match(workflow,/No response body, credential, prompt or key content is pr
 assert.match(workflow,/never bound to a Worker/);
 assert.doesNotMatch(workflow,/wrangler secret put/);
 assert.doesNotMatch(workflow,/wrangler versions deploy/);
+assert.match(workflow,/workflow_dispatch:[\\s\\S]*approve_zero_cost_probe:[\\s\\S]*default: false/);
+assert.match(workflow,/openrouter-zero-cost-preflight:[\\s\\S]*inputs\\.approve_zero_cost_probe == true/);
+assert.match(workflow,/max_price:\\{prompt:0,completion:0\\}/);
+assert.match(workflow,/data_collection:'deny'/);
+assert.match(workflow,/zdr:true/);
+assert.match(workflow,/allow_fallbacks:false/);
+assert.match(workflow,/result\\?\\.usage\\?\\.cost,0/);
+assert.match(workflow,/SCC_OPENROUTER_REAL_ZERO_COST_RECEIPT/);
 
 assert.match(vars,/SCC_FREE_GATEWAY_ENABLED = "false"/);
 assert.match(vars,/SCC_OPENROUTER_FREE_CONFIRMED = "false"/);
