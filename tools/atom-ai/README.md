@@ -1,27 +1,28 @@
-# ATOM AI — SCC Command Center (integration candidate)
+# ATOM AI — SCC Command Center
 
-This candidate registers six specialist agents behind one deterministic Ana Yönetici. It reuses the existing SCC read-only profiles for software, data and audit work, and adds separate read-only profiles for Cement Sales, Chemical Intelligence and Research.
+A separate integration candidate for the existing SCC development repository.
 
-## What is installed in this candidate
-- `agent-catalog.json`: six agent definitions and the hard-stop execution contract.
-- `provider-catalog.json`: provider inventory; every quota/status is explicitly `unverified` until current account evidence is attached.
-- `routing-policy.json` and `router.cjs`: deterministic, no-model task classification.
-- `test-router.cjs`: routing and hard-stop regression tests.
-- `../roles/scc_sales.toml`, `scc_chemical.toml`, `scc_researcher.toml`: separate read-only role profiles.
+## Included
+- Six specialist agent registrations, including separate Cement Sales and Chemical Intelligence profiles.
+- Research profile and existing read-only software, data and auditor roles.
+- A deterministic Ana Yönetici router. It classifies tasks without making model calls.
+- Provider inventory with every account and quota marked `unverified` until current account evidence is checked.
+- Stitch screen index and a native, dependency-free Command Center screen with floating mascot, chat drawer, agent selector, provider status, task list, development and audit views.
 
-## Important execution boundary
-A role profile being registered does not mean a worker is executing. The current MR3 candidate has `MODEL_DISPATCH_APPROVED=false`; the central gateway rejects model dispatch while free-account and provider eligibility remain unverified. The router therefore classifies tasks only and records `dispatched:false`, `modelCalls:0`. It must not be represented as a live AI response.
-
-No paid fallback, browser-supplied provider key, customer write, chemical-library write, CRM write, merge, deployment or production write is permitted. Cement Sales and Chemical Intelligence remain separate data domains. Independent audit is an additional read-only review, not an execution worker.
-
-## Stitch handoff
-The Stitch ZIP contains 16 HTML screen exports and one mascot image. They are visual source material, not a production React bundle. Import them as references during UI implementation; do not load the generated HTML directly into the production dashboard. The external Tailwind CDN is not accepted as a production dependency. Build the mascot launcher and chat drawer as native dashboard components under the existing application security policy.
-
-## Local validation
-Run:
+## Local checks
+From the repository root:
 
 ```bash
 node tools/atom-ai/test-router.cjs
+node tools/atom-ai/test-ui-contract.cjs
 ```
 
-Passing this test validates deterministic routing only; it is not evidence of provider access, live agent execution, Notion write access or production readiness.
+These tests cover deterministic classification, rendering of six agents and seven providers, mascot open/close, task queue insertion, and safe text rendering. They are contract tests, not a full browser/viewport test.
+
+## Execution and safety state
+This candidate does not make model or provider calls. Tasks shown in its local UI are classified and queued in browser memory only; they are not sent to the remote worker queue. The central MR3 candidate still has `MODEL_DISPATCH_APPROVED=false`, and the candidate catalog keeps `modelDispatchEnabled=false`. Paid fallback, CRM writes, Chemical Intelligence writes, merge, deployment and production writes remain disabled.
+
+The provider list is an inventory, not a live health or quota claim. No connection or quota is described as verified until current account evidence and a task receipt are available.
+
+## Stitch source
+The source ZIP contains 16 HTML screen exports plus the mascot artwork. The large exports depend on an external Tailwind CDN and are not imported directly. The current native component candidate recreates the mascot launcher, small/expanded chat, specialist menu, provider status, task center and workspace sections without external CDN dependencies. Remaining Stitch screens remain indexed in `stitch-screen-index.json` for incremental parity work.
