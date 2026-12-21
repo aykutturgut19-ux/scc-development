@@ -9,7 +9,12 @@ const centralClient=fs.readFileSync(path.join(process.cwd(),'tools/scc-worker/ce
 const openrouter=catalog.providers.find(p=>p.id==='openrouter-free');
 assert(openrouter,'OpenRouter provider entry missing');
 assert.equal(openrouter.dispatchAllowed,false);
-assert.equal(openrouter.status,'public_free_catalog_verified_credentials_missing_route_closed');
+assert.equal(openrouter.status,'adapter_staged_worker_key_missing_zero_cost_receipt_missing');
+assert.equal(openrouter.integration.candidateOnly,true);
+assert.equal(openrouter.integration.activeWorkerKeyBindingVerified,false);
+assert.equal(openrouter.integration.zeroCostUsageReceiptVerified,false);
+assert.equal(openrouter.integration.dispatchAllowed,false);
+assert.equal(openrouter.integration.paidFallback,false);
 assert.equal(openrouter.paidFallback,false);
 assert.equal(catalog.rules.noPaidFallback,true);
 assert.equal(catalog.rules.dispatchAllowed,false);
