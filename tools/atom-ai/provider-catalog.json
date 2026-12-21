@@ -31,7 +31,8 @@
       "evidenceRuns": [
         50809507073,
         50814112596,
-        50814386558
+        50814386558,
+        50814885749
       ],
       "summary": "The zero-priced public model catalogue is verified and a dedicated adapter is staged in the existing gateway. The existing GitHub Actions secret returned HTTP 401 on /api/v1/key and /api/v1/credits. Active Cloudflare core has no OpenRouter key binding, confirmation flag or lease. No inference was run.",
       "publicCatalog": {
@@ -71,7 +72,7 @@
         "model": "nvidia/nemotron-3.5-super-vl:free",
         "lease": "24h key-fingerprint-bound lease created only after API key, zero purchased credits, worker binding and exact $0 usage receipt",
         "githubActionsKeyReadback": {
-          "workflowRun": 50814386558,
+          "workflowRun": 50814885749,
           "keyHttp": 401,
           "keyAccepted": false,
           "creditsHttp": 401,
