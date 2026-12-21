@@ -15,6 +15,7 @@ const keyReadback={httpStatus:200,data:{usage:0,limit_remaining:0}};
 const creditsReadback={httpStatus:200,data:{total_credits:0,total_usage:0}};
 const receipt={httpStatus:200,modelId:OPENROUTER_FREE_MODEL,usageCost:0,promptMaxPrice:0,completionMaxPrice:0,allowFallbacks:false,zdr:true,dataCollection:'deny',receiptHash:'b'.repeat(64)};
 assert.equal(validFreeModelEntry(modelEntry),true);
+assert.equal(await openRouterFreeLeaseValid(JSON.stringify({version:1,provider:'openrouter',plan:'free',modelId:OPENROUTER_FREE_MODEL,keyFingerprint:'a'.repeat(64),receiptHash:'b'.repeat(64),verifiedAt:now,expiresAt:now+OPENROUTER_LEASE_MS}), 'sk-or-v1-'+('A'.repeat(64)), OPENROUTER_FREE_MODEL, now), false);
 assert.equal(validFreeModelEntry({...modelEntry,pricing:{prompt:'0.01',completion:'0'}}),false);
 assert.equal(validFreeModelEntry({...modelEntry,id:'nvidia/model'}),false);
 assert.equal(await makeOpenRouterFreeLease({apiKey,activeWorkerBindingConfirmed:false,keyReadback,creditsReadback,modelEntry,zeroCostReceipt:receipt},now),null);
