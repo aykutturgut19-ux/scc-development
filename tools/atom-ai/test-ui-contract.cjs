@@ -39,7 +39,7 @@ const document={
 const source=fs.readFileSync(path.join(__dirname,'atom.js'),'utf8');
 vm.runInNewContext(source,{document,setTimeout:fn=>fn()});
 assert.equal(nodes['agent-grid'].children.length,6);
-assert.equal(nodes['provider-grid'].children.length,7);
+assert.equal(nodes['provider-grid'].children.length,11);
 nodes.mascot.click();
 assert(document.body.classList.contains('chat-open'));
 assert.equal(nodes.chat.attributes['aria-hidden'],'false');
