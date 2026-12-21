@@ -151,7 +151,7 @@
     "paidFallback": false,
     "productionWrites": false,
     "modelDispatchEnabled": false,
-    "note": "The specialist profiles and historical worker receipts are registered. Current task dispatch remains blocked until a fresh free-plan lease, current active gateway binding, exact OIDC identity and task-specific receipt are verified."
+    "note": "Live readback confirms Cloudflare Workers account usage model is standard, runtime free lease is expired/invalid, Groq free confirmation is false, and the candidate OIDC token is denied by the pinned native worker. Keep dispatch closed."
   },
   "roleManifest": "tools/atom-ai/role-manifest.json",
   "gatewayExecution": {
