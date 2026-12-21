@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {runRole} from './gateway.mjs';
 import {
  OPENROUTER_API_URL,OPENROUTER_FREE_MODEL,OPENROUTER_PROVIDER_ID,OPENROUTER_LEASE_MS,
  validFreeModelEntry,makeOpenRouterFreeLease,openRouterFreeLeaseValid,openRouterFreeEligible,runOpenRouterFreeRole
@@ -64,4 +65,26 @@ fetchCalls=0;
 out=await runOpenRouterFreeRole({input:{role:'analyst'},env:baseEnv,ledger:quotaLedger,fetcher,now:()=>now});
 assert.equal(out.status,429);assert.equal(fetchCalls,0);
 assert.equal(OPENROUTER_LEASE_MS,86400000);
+
+// Exercise the actual gateway branch: closed gates must stop before claims, quota or network.
+const bridgeProof='c'.repeat(64);
+const mkReq=(id='5'.repeat(32))=>new Request('https://private-gateway.invalid/v1/role-order',{
+ method:'POST',headers:{'content-type':'application/json','x-scc-bridge-auth':bridgeProof},
+ body:JSON.stringify({id,role:'analyst'})
+});
+let claims=0,gatewayFetches=0;
+const gatewayLedger={
+ claim(){claims++;return true},
+ reserve(id){assert.equal(id,OPENROUTER_PROVIDER_ID);return {ok:true}},
+ block(){throw Error('unexpected quota block')}
+};
+const closedEnv={SCC_GITHUB_OIDC_ENABLED:'true',SCC_BRIDGE_INTERNAL_KEY:bridgeProof,SCC_OPENROUTER_CANDIDATE_ONLY:'true',SCC_FREE_GATEWAY_ENABLED:'false'};
+out=await runRole({req:mkReq(),env:closedEnv,ledger:gatewayLedger,fetcher:async()=>{gatewayFetches++;throw Error('must_not_fetch')},now:()=>now});
+assert.equal(out.status,503);assert.equal((await out.json()).modelCalls,0);
+assert.equal(claims,0);assert.equal(gatewayFetches,0);
+
+const readyEnv={...baseEnv,SCC_GITHUB_OIDC_ENABLED:'true',SCC_BRIDGE_INTERNAL_KEY:bridgeProof};
+out=await runRole({req:mkReq('6'.repeat(32)),env:readyEnv,ledger:gatewayLedger,fetcher,now:()=>now});
+assert.equal(out.status,200);assert.equal((await out.json()).provider,OPENROUTER_PROVIDER_ID);
+assert.equal(gatewayFetches,0); // the supplied mock is still the only external-request boundary
 console.log('SCC_OPENROUTER_FREE_ADAPTER_CONTRACT_PASS');
