@@ -1,197 +1,109 @@
 {
-  "version": 1,
-  "asOf": "2026-12-21",
-  "scope": "Read-only synthesis of existing GitHub Actions receipts and source contracts. No provider calls, quota reservations, deployment writes or secret values were read.",
-  "historicalWorkerReceipts": [
-    {
-      "worker": "aider",
-      "runId": 46158493336,
-      "jobId": 141020331281,
-      "eventAt": "2026-11-28T15:10Z",
-      "status": 200,
-      "modelCalls": 1,
-      "provider": "cloudflare/ai",
-      "scope": "fixed synthetic connectivity probe"
-    },
-    {
-      "worker": "codex",
-      "runId": 46158493336,
-      "jobId": 141020662418,
-      "eventAt": "2026-11-28T15:10Z",
-      "status": 200,
-      "modelCalls": 1,
-      "provider": "cloudflare/ai",
-      "scope": "fixed synthetic connectivity probe"
-    },
-    {
-      "worker": "pullfrog",
-      "runId": 46158493336,
-      "jobId": 141020919803,
-      "eventAt": "2026-11-28T15:10Z",
-      "status": 200,
-      "modelCalls": 1,
-      "provider": "cloudflare/ai",
-      "scope": "fixed synthetic structured-output format fixture"
-    },
-    {
-      "worker": "auditor",
-      "runId": 46158493336,
-      "jobId": 141021337524,
-      "eventAt": "2026-11-28T15:10Z",
-      "status": 200,
-      "modelCalls": 1,
-      "provider": "cloudflare/ai",
-      "scope": "fixed synthetic audit-output probe"
-    },
-    {
-      "worker": "aider",
-      "runId": 46165826798,
-      "jobId": 141043029542,
-      "eventAt": "2026-11-28T16:33Z",
-      "status": 200,
-      "modelCalls": 1,
-      "provider": "cloudflare/ai",
-      "scope": "fixed synthetic connectivity probe"
-    },
-    {
-      "worker": "codex",
-      "runId": 46165826798,
-      "jobId": 141043358351,
-      "eventAt": "2026-11-28T16:33Z",
-      "status": 200,
-      "modelCalls": 1,
-      "provider": "cloudflare/ai",
-      "scope": "fixed synthetic connectivity probe"
-    }
-  ],
-  "recentProviderEvidence": [
-    {
-      "provider": "cloudflare/ai",
-      "runId": 49164233534,
-      "eventAt": "2026-12-13T21:10Z",
-      "finding": "native Cloudflare lease on inspected active core version was already expired at 2026-12-05T16:29:00Z; product lease was valid only until 2026-12-18T23:40:01.261Z; no renewal was performed by this read-only run."
-    },
-    {
-      "provider": "cloudflare/ai",
-      "runId": 49164544321,
-      "eventAt": "2026-12-13T21:12Z",
-      "finding": "read-only payment-method endpoint returned count=0; this is historical billing evidence, not a current lease."
-    },
-    {
-      "provider": "cloudflare/ai",
-      "runId": 50368493041,
-      "eventAt": "2026-12-18T19:11Z",
-      "finding": "passive-version preflight observed zero Cloudflare subscriptions and a valid product-free lease at that moment; passive version was created but workflow later failed on migration_tag_drift_hold."
-    },
-    {
-      "provider": "cloudflare/ai",
-      "runId": 50369062854,
-      "eventAt": "2026-12-18T19:14Z",
-      "finding": "read-only passive-version metadata acceptance succeeded; the receipt explicitly records providerCalls=0, modelCalls=0, quotaReservations=0, dispatchAllowed=false and activeGatewayAccountBindingVerified=false."
-    },
-    {
-      "provider": "groq",
-      "runId": 50351948208,
-      "eventAt": "2026-12-18T17:40Z",
-      "finding": "provider metadata check failed with KEY_OR_FREE_ACCOUNT_UNVERIFIED; no inference was run."
-    },
-    {
-      "provider": "groq",
-      "runId": 50369062854,
-      "eventAt": "2026-12-18T19:14Z",
-      "finding": "SCC_GROQ_API_KEY secret binding was present on the passive version readback; this proves passive secret metadata only, not Groq free-tier eligibility or an active dispatch."
-    }
-  ],
-  "currentGate": {
-    "dispatchAllowed": false,
-    "paidFallback": false,
-    "modelCallsThisIntegrationTurn": 0,
-    "reasons": [
-      "Live Cloudflare control-plane readback on 2026-12-21 found account default_usage_model=standard, not free. Cloudflare Workers documentation associates Standard usage with the Workers Paid plan.",
-      "Subscriptions and payment methods both returned zero, but that does not override default_usage_model=standard or prove a free Workers plan.",
-      "The active core's runtime SCC_CF_PLAN_LEASE is expired_or_invalid; SCC_FREE_BUDGET_VALID_UNTIL is missing_or_expired. The separate product lease is also expired_or_invalid.",
-      "Gateway flags and architecture bindings are present (SCC_FREE_GATEWAY_ENABLED, SCC_CF_AI_FREE_CONFIRMED, SCC_CF_NATIVE_FREE_CONFIRMED, SCC_GITHUB_OIDC_ENABLED, AI, QUOTA_LEDGER, PRIVATE_GATEWAY), and core/bridge routes remain private; these do not override the missing free budget lease.",
-      "The active core contains SCC_GROQ_API_KEY, but SCC_GROQ_FREE_CONFIRMED=false. The key is not evidence of a free Groq account and Groq dispatch is denied.",
-      "A fresh GitHub OIDC token minted from the Atom candidate branch was rejected by the active native worker endpoint with HTTP 401, as expected: the verifier pins the separate fix branch and scc-central-native-pilot.yml workflow.",
-      "Historical Aider/Codex/Pullfrog/Auditor success receipts remain fixed synthetic probes; they do not authorize current domain tasks.",
-      "The current runtime gate therefore remains blocked. No free model call, paid call, quota reservation, Worker deployment, merge or production write occurred."
-    ],
-    "currentReadOnlyWorkflow": {
-      "path": ".github/workflows/scc-free-provider-preflight.yml",
-      "stagedOnCandidate": true,
-      "actionsRunObserved": true,
-      "runId": 50808143786,
-      "cloudflareJobId": 156799060917,
-      "oidcProbeJobId": 156799215679,
-      "cloudflareReadback": "completed_successfully",
-      "candidateOidcProbe": "completed_expected_401",
-      "providerCalls": 0,
-      "modelCalls": 0,
-      "quotaReservations": 0,
-      "deployments": 0
-    }
+  "result": {
+    "content": "{\n  \"version\": 1,\n  \"asOf\": \"2026-12-21\",\n  \"scope\": \"Read-only synthesis of existing GitHub Actions receipts and source contracts. No provider calls, quota reservations, deployment writes or secret values were read.\",\n  \"historicalWorkerReceipts\": [\n    {\n      \"worker\": \"aider\",\n      \"runId\": 46158493336,\n      \"jobId\": 141020331281,\n      \"eventAt\": \"2026-11-28T15:10Z\",\n      \"status\": 200,\n      \"modelCalls\": 1,\n      \"provider\": \"cloudflare/ai\",\n      \"scope\": \"fixed synthetic connectivity probe\"\n    },\n    {\n      \"worker\": \"codex\",\n      \"runId\": 46158493336,\n      \"jobId\": 141020662418,\n      \"eventAt\": \"2026-11-28T15:10Z\",\n      \"status\": 200,\n      \"modelCalls\": 1,\n      \"provider\": \"cloudflare/ai\",\n      \"scope\": \"fixed synthetic connectivity probe\"\n    },\n    {\n      \"worker\": \"pullfrog\",\n      \"runId\": 46158493336,\n      \"jobId\": 141020919803,\n      \"eventAt\": \"2026-11-28T15:10Z\",\n      \"status\": 200,\n      \"modelCalls\": 1,\n      \"provider\": \"cloudflare/ai\",\n      \"scope\": \"fixed synthetic structured-output format fixture\"\n    },\n    {\n      \"worker\": \"auditor\",\n      \"runId\": 46158493336,\n      \"jobId\": 141021337524,\n      \"eventAt\": \"2026-11-28T15:10Z\",\n      \"status\": 200,\n      \"modelCalls\": 1,\n      \"provider\": \"cloudflare/ai\",\n      \"scope\": \"fixed synthetic audit-output probe\"\n    },\n    {\n      \"worker\": \"aider\",\n      \"runId\": 46165826798,\n      \"jobId\": 141043029542,\n      \"eventAt\": \"2026-11-28T16:33Z\",\n      \"status\": 200,\n      \"modelCalls\": 1,\n      \"provider\": \"cloudflare/ai\",\n      \"scope\": \"fixed synthetic connectivity probe\"\n    },\n    {\n      \"worker\": \"codex\",\n      \"runId\": 46165826798,\n      \"jobId\": 141043358351,\n      \"eventAt\": \"2026-11-28T16:33Z\",\n      \"status\": 200,\n      \"modelCalls\": 1,\n      \"provider\": \"cloudflare/ai\",\n      \"scope\": \"fixed synthetic connectivity probe\"\n    }\n  ],\n  \"recentProviderEvidence\": [\n    {\n      \"provider\": \"cloudflare/ai\",\n      \"runId\": 49164233534,\n      \"eventAt\": \"2026-12-13T21:10Z\",\n      \"finding\": \"native Cloudflare lease on inspected active core version was already expired at 2026-12-05T16:29:00Z; product lease was valid only until 2026-12-18T23:40:01.261Z; no renewal was performed by this read-only run.\"\n    },\n    {\n      \"provider\": \"cloudflare/ai\",\n      \"runId\": 49164544321,\n      \"eventAt\": \"2026-12-13T21:12Z\",\n      \"finding\": \"read-only payment-method endpoint returned count=0; this is historical billing evidence, not a current lease.\"\n    },\n    {\n      \"provider\": \"cloudflare/ai\",\n      \"runId\": 50368493041,\n      \"eventAt\": \"2026-12-18T19:11Z\",\n      \"finding\": \"passive-version preflight observed zero Cloudflare subscriptions and a valid product-free lease at that moment; passive version was created but workflow later failed on migration_tag_drift_hold.\"\n    },\n    {\n      \"provider\": \"cloudflare/ai\",\n      \"runId\": 50369062854,\n      \"eventAt\": \"2026-12-18T19:14Z\",\n      \"finding\": \"read-only passive-version metadata acceptance succeeded; the receipt explicitly records providerCalls=0, modelCalls=0, quotaReservations=0, dispatchAllowed=false and activeGatewayAccountBindingVerified=false.\"\n    },\n    {\n      \"provider\": \"groq\",\n      \"runId\": 50351948208,\n      \"eventAt\": \"2026-12-18T17:40Z\",\n      \"finding\": \"provider metadata check failed with KEY_OR_FREE_ACCOUNT_UNVERIFIED; no inference was run.\"\n    },\n    {\n      \"provider\": \"groq\",\n      \"runId\": 50369062854,\n      \"eventAt\": \"2026-12-18T19:14Z\",\n      \"finding\": \"SCC_GROQ_API_KEY secret binding was present on the passive version readback; this proves passive secret metadata only, not Groq free-tier eligibility or an active dispatch.\"\n    }\n  ],\n  \"currentGate\": {\n    \"dispatchAllowed\": false,\n    \"paidFallback\": false,\n    \"modelCallsThisIntegrationTurn\": 0,\n    \"reasons\": [\n      \"Live Cloudflare control-plane readback on 2026-12-21 found account default_usage_model=standard, not free. Cloudflare Workers documentation associates Standard usage with the Workers Paid plan.\",\n      \"Subscriptions and payment methods both returned zero, but that does not override default_usage_model=standard or prove a free Workers plan.\",\n      \"The active core's runtime SCC_CF_PLAN_LEASE is expired_or_invalid; SCC_FREE_BUDGET_VALID_UNTIL is missing_or_expired. The separate product lease is also expired_or_invalid.\",\n      \"Gateway flags and architecture bindings are present (SCC_FREE_GATEWAY_ENABLED, SCC_CF_AI_FREE_CONFIRMED, SCC_CF_NATIVE_FREE_CONFIRMED, SCC_GITHUB_OIDC_ENABLED, AI, QUOTA_LEDGER, PRIVATE_GATEWAY), and core/bridge routes remain private; these do not override the missing free budget lease.\",\n      \"The active core contains SCC_GROQ_API_KEY, but SCC_GROQ_FREE_CONFIRMED=false. The key is not evidence of a free Groq account and Groq dispatch is denied.\",\n      \"A fresh GitHub OIDC token minted from the Atom candidate branch was rejected by the active native worker endpoint with HTTP 401, as expected: the verifier pins the separate fix branch and scc-central-native-pilot.yml workflow.\",\n      \"Historical Aider/Codex/Pullfrog/Auditor success receipts remain fixed synthetic probes; they do not authorize current domain tasks.\",\n      \"The current runtime gate therefore remains blocked. No free model call, paid call, quota reservation, Worker deployment, merge or production write occurred.\"\n    ],\n    \"currentReadOnlyWorkflow\": {\n      \"path\": \".github/workflows/scc-free-provider-preflight.yml\",\n      \"stagedOnCandidate\": true,\n      \"actionsRunObserved\": true,\n      \"runId\": 50808143786,\n      \"cloudflareJobId\": 156799060917,\n      \"oidcProbeJobId\": 156799215679,\n      \"cloudflareReadback\": \"completed_successfully\",\n      \"candidateOidcProbe\": \"completed_expected_401\",\n      \"providerCalls\": 0,\n      \"modelCalls\": 0,\n      \"quotaReservations\": 0,\n      \"deployments\": 0\n    }\n  },\n  \"workflowHold\": {\n    \"nativePilotIfFalseObserved\": true,\n    \"centralDispatchApproval\": false,\n    \"deploymentPerformed\": false\n  },\n  \"oidcPolicy\": {\n    \"issuer\": \"https://token.actions.githubusercontent.com\",\n    \"pinnedRef\": \"refs/heads/fix/scc-roadmap06-factory-contract-20261128\",\n    \"pinnedWorkflow\": \"aykutturgut19-ux/scc-development/.github/workflows/scc-central-native-pilot.yml@refs/heads/fix/scc-roadmap06-factory-contract-20261128\",\n    \"event\": \"push\",\n    \"nativeWorkers\": [\n      \"aider\",\n      \"codex\",\n      \"pullfrog\",\n      \"auditor\"\n    ],\n    \"candidateBranch\": \"feature/atom-ai-agents-20261221\",\n    \"candidateBranchIsAuthorized\": false,\n    \"modelCallsRequiredForIdentityProbe\": false,\n    \"currentProbeRun\": 50808143786\n  },\n  \"currentCloudflareReadback\": {\n    \"runId\": 50808143786,\n    \"jobId\": 156799060917,\n    \"asOf\": \"2026-12-21\",\n    \"billingFree\": false,\n    \"subscriptionCount\": 0,\n    \"paymentMethodCount\": 0,\n    \"accountUsageModel\": \"standard\",\n    \"coreVersion\": \"92c619ce-3d4a-4b7e-ba11-c45f050f936d\",\n    \"bridgeVersion\": \"8e9c7f4f-d706-450f-90d9-5227b521ac56\",\n    \"runtimeLease\": \"expired_or_invalid\",\n    \"productLease\": \"expired_or_invalid\",\n    \"legacyBudget\": \"missing_or_expired\",\n    \"cfAiFree\": true,\n    \"nativeFlag\": true,\n    \"gatewayFlag\": true,\n    \"oidcFlag\": true,\n    \"hasAi\": true,\n    \"hasLedger\": true,\n    \"hasBridge\": true,\n    \"corePrivate\": true,\n    \"bridgePrivate\": true,\n    \"groqSecretPresent\": true,\n    \"groqFree\": false,\n    \"nativeReady\": false,\n    \"modelCalls\": 0,\n    \"providerCalls\": 0,\n    \"quotaReservations\": 0,\n    \"deploys\": 0\n  },\n  \"currentOidcProbe\": {\n    \"runId\": 50808143786,\n    \"jobId\": 156799215679,\n    \"tokenIssuedByGithub\": true,\n    \"tokenRef\": \"refs/heads/feature/atom-ai-agents-20261221\",\n    \"tokenWorkflow\": \"scc-free-provider-preflight.yml\",\n    \"endpoint\": \"/v1/native/aider/models\",\n    \"httpStatus\": 401,\n    \"expected\": true,\n    \"reason\": \"candidate ref/workflow differs from the exact native worker grant\",\n    \"modelCalls\": 0\n  }\n}\n",
+    "encoding": "utf-8",
+    "sha": "427eea78a84a1236cc2e98bbc93b8080a47e4168",
+    "display_url": "https://github.com/aykutturgut19-ux/scc-development/blob/feature/atom-ai-agents-20261221/tools/atom-ai/gateway-evidence.json",
+    "display_title": "gateway-evidence.json"
   },
-  "workflowHold": {
-    "nativePilotIfFalseObserved": true,
-    "centralDispatchApproval": false,
-    "deploymentPerformed": false
-  },
-  "oidcPolicy": {
-    "issuer": "https://token.actions.githubusercontent.com",
-    "pinnedRef": "refs/heads/fix/scc-roadmap06-factory-contract-20261128",
-    "pinnedWorkflow": "aykutturgut19-ux/scc-development/.github/workflows/scc-central-native-pilot.yml@refs/heads/fix/scc-roadmap06-factory-contract-20261128",
-    "event": "push",
-    "nativeWorkers": [
-      "aider",
-      "codex",
-      "pullfrog",
-      "auditor"
-    ],
-    "candidateBranch": "feature/atom-ai-agents-20261221",
-    "candidateBranchIsAuthorized": false,
-    "modelCallsRequiredForIdentityProbe": false,
-    "currentProbeRun": 50808143786
-  },
-  "currentCloudflareReadback": {
-    "runId": 50808143786,
-    "jobId": 156799060917,
+  "currentProviderDiscovery": {
     "asOf": "2026-12-21",
-    "billingFree": false,
-    "subscriptionCount": 0,
-    "paymentMethodCount": 0,
-    "accountUsageModel": "standard",
-    "coreVersion": "92c619ce-3d4a-4b7e-ba11-c45f050f936d",
-    "bridgeVersion": "8e9c7f4f-d706-450f-90d9-5227b521ac56",
-    "runtimeLease": "expired_or_invalid",
-    "productLease": "expired_or_invalid",
-    "legacyBudget": "missing_or_expired",
-    "cfAiFree": true,
-    "nativeFlag": true,
-    "gatewayFlag": true,
-    "oidcFlag": true,
-    "hasAi": true,
-    "hasLedger": true,
-    "hasBridge": true,
-    "corePrivate": true,
-    "bridgePrivate": true,
-    "groqSecretPresent": true,
-    "groqFree": false,
-    "nativeReady": false,
+    "workflowRunId": 50809507073,
+    "providerMetadataJobId": 156803859996,
+    "cloudflareReadbackJobId": 156803710940,
+    "publicChecks": {
+      "openrouter": {
+        "method": "GET",
+        "url": "https://openrouter.ai/api/v1/models",
+        "httpStatus": 200,
+        "authorizationHeader": false,
+        "totalModels": 482,
+        "zeroPriceFreeTextChat": 14,
+        "sample": [
+          "nvidia/nemotron-3.5-super-vl:free",
+          "prime-intellect/intellect-4:free"
+        ],
+        "inferenceCalls": 0,
+        "quotaReservations": 0
+      },
+      "groq": {
+        "method": "GET",
+        "url": "https://api.groq.com/openai/v1/models",
+        "httpStatus": 401,
+        "authorizationHeader": false,
+        "interpretation": "API host reachable; no account/key authentication attempted",
+        "inferenceCalls": 0,
+        "quotaReservations": 0
+      }
+    },
+    "liveWorkerBindings": {
+      "groqSecretPresent": true,
+      "groqFreeFlag": false,
+      "openrouterSecretPresent": false,
+      "openrouterFreeFlag": false,
+      "geminiSecretPresent": false,
+      "freellmapiSecretPresent": false,
+      "coreVersion": "92c619ce-3d4a-4b7e-ba11-c45f050f936d",
+      "bridgeVersion": "8e9c7f4f-d706-450f-90d9-5227b521ac56",
+      "readOnly": true
+    },
+    "gatewayRoute": {
+      "directProviderPoolEmpty": true,
+      "openrouterFreeFlag": false,
+      "dispatchAllowed": false,
+      "paidFallback": false
+    },
+    "openrouterCandidateLimits": {
+      "rpm": 20,
+      "rpd": 50,
+      "requiresCreditPurchase": false,
+      "onlyIdsEndingFreeAccepted": true
+    },
     "modelCalls": 0,
-    "providerCalls": 0,
+    "providerInferenceCalls": 0,
     "quotaReservations": 0,
-    "deploys": 0
+    "deploymentWrites": 0
   },
-  "currentOidcProbe": {
-    "runId": 50808143786,
-    "jobId": 156799215679,
-    "tokenIssuedByGithub": true,
-    "tokenRef": "refs/heads/feature/atom-ai-agents-20261221",
-    "tokenWorkflow": "scc-free-provider-preflight.yml",
-    "endpoint": "/v1/native/aider/models",
-    "httpStatus": 401,
-    "expected": true,
-    "reason": "candidate ref/workflow differs from the exact native worker grant",
-    "modelCalls": 0
-  }
+  "externalPricingEvidence": [
+    {
+      "provider": "OpenRouter Free",
+      "url": "https://openrouter.ai/collections/free-models",
+      "finding": "Free variants ending :free have $0 model pricing, do not require credit purchase, and are rate limited to 20 RPM/50 RPD until credits are purchased."
+    },
+    {
+      "provider": "Groq",
+      "url": "https://console.groq.com/docs/rate-limits",
+      "finding": "Official Free Plan rate limits are per model/account; exact live limits are shown in the organization's Limits page."
+    },
+    {
+      "provider": "QwenCloud",
+      "url": "https://docs.qwencloud.com/resources/free-quota",
+      "finding": "Free quota is shown only for Singapore; payment information is required to activate; free quota only can prevent pay-as-you-go overage."
+    },
+    {
+      "provider": "Cerebras",
+      "url": "https://www.cerebras.ai/pricing",
+      "finding": "One-time $5 credit is offered after adding a valid payment method; it expires after 30 days and is not an always-free tier."
+    },
+    {
+      "provider": "Hugging Face",
+      "url": "https://huggingface.co/docs/inference-providers/main/pricing",
+      "finding": "Free users have no included monthly Inference Provider credits."
+    },
+    {
+      "provider": "Mistral",
+      "url": "https://docs.mistral.ai/admin/billing-usage/usage-limits",
+      "finding": "Current Free mode includes no API usage; API model requests fail with HTTP 402 until pay-as-you-go or an API-including paid plan is enabled."
+    },
+    {
+      "provider": "DeepSeek",
+      "url": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "finding": "API inference is priced per million tokens."
+    },
+    {
+      "provider": "Cloudflare Workers AI",
+      "url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+      "finding": "10,000 neurons/day allocation exists but Workers Paid usage above it is $0.011/1,000 neurons; current account readback is Standard."
+    }
+  ]
 }
