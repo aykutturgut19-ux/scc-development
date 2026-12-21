@@ -12,7 +12,7 @@ assert.equal(openrouter.dispatchAllowed,false);
 assert.equal(openrouter.status,'adapter_ready_inference_key_rotation_management_readback_pending_worker_version_unstaged');
 assert.equal(openrouter.integration.githubActionsKeyReadback.inferenceKey.http,401);
 assert.equal(openrouter.integration.githubActionsKeyReadback.inferenceKey.accepted,false);
-assert.equal(openrouter.integration.githubActionsKeyReadback.accountCredits.readbackWithManagementKey,'pending_after_secret_rotation');
+assert.equal(openrouter.integration.githubActionsKeyReadback.accountCredits.readbackWithManagementKey,'not_configured');
 assert.equal(openrouter.integration.githubActionsKeyReadback.modelCalls,0);
 assert.equal(openrouter.integration.candidateOnly,true);
 assert.equal(openrouter.integration.activeWorkerKeyBindingVerified,false);
