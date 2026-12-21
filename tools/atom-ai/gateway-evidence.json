@@ -8,9 +8,9 @@
   },
   "currentProviderDiscovery": {
     "asOf": "2026-12-21",
-    "workflowRunId": 50809507073,
-    "providerMetadataJobId": 156803859996,
-    "cloudflareReadbackJobId": 156803710940,
+    "workflowRunId": 50810507592,
+    "providerMetadataJobId": 156807262145,
+    "cloudflareReadbackJobId": 156807117625,
     "publicChecks": {
       "openrouter": {
         "method": "GET",
@@ -62,7 +62,16 @@
     "modelCalls": 0,
     "providerInferenceCalls": 0,
     "quotaReservations": 0,
-    "deploymentWrites": 0
+    "deploymentWrites": 0,
+    "oidcProbeJobId": 156807262165,
+    "confirmedRunStatus": "success",
+    "finalChecks": {
+      "cloudflareReadOnly": "success",
+      "providerPublicMetadata": "success",
+      "candidateOidcScope": "success",
+      "uiInteractionTest": "ATOM_UI_INTERACTION_TESTS_PASS",
+      "gatewayProviderFailClosed": "ATOM_PROVIDER_FREE_ROUTE_FAIL_CLOSED_PASS"
+    }
   },
   "externalPricingEvidence": [
     {
