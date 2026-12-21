@@ -389,7 +389,7 @@ jobs:
           persist-credentials: false
       - name: Create an unpublished Worker version with the OpenRouter inference secret
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.SCC_CF_WORKERS_VERSION_STAGE_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.SCC_CF_ACCOUNT_ID }}
           OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
         run: |
