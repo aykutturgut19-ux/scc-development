@@ -27,11 +27,13 @@
     {
       "id": "openrouter-free",
       "label": "OpenRouter Free",
-      "status": "public_free_catalog_verified_credentials_missing_route_closed",
+      "status": "adapter_staged_invalid_api_key_readback_active_worker_binding_missing",
       "evidenceRuns": [
-        50809507073
+        50809507073,
+        50814112596,
+        50814386558
       ],
-      "summary": "Public GET 200: 482 model, text-chat API için 14 adet :free varyantı ve $0 prompt/completion fiyatı doğrulandı. Aktif core'da OpenRouter secret binding yok; free flag false; candidate direct-provider router boş. API hesabı bağlı değil.",
+      "summary": "The zero-priced public model catalogue is verified and a dedicated adapter is staged in the existing gateway. The existing GitHub Actions secret returned HTTP 401 on /api/v1/key and /api/v1/credits. Active Cloudflare core has no OpenRouter key binding, confirmation flag or lease. No inference was run.",
       "publicCatalog": {
         "http": 200,
         "totalModels": 482,
@@ -56,7 +58,29 @@
         "verifyUsageCostExactlyZero": true
       },
       "dispatchAllowed": false,
-      "paidFallback": false
+      "paidFallback": false,
+      "integration": {
+        "adapter": "tools/scc-gateway/cloudflare/openrouter-free.mjs",
+        "gateway": "tools/scc-gateway/cloudflare/gateway.mjs",
+        "candidateOnly": true,
+        "activeWorkerKeyBindingVerified": false,
+        "freeAccountKeyReadbackVerified": false,
+        "zeroCostUsageReceiptVerified": false,
+        "dispatchAllowed": false,
+        "paidFallback": false,
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "lease": "24h key-fingerprint-bound lease created only after API key, zero purchased credits, worker binding and exact $0 usage receipt",
+        "githubActionsKeyReadback": {
+          "workflowRun": 50814386558,
+          "keyHttp": 401,
+          "keyAccepted": false,
+          "creditsHttp": 401,
+          "noPurchasedCreditsVerified": false,
+          "modelCalls": 0
+        },
+        "activeWorkerFreeConfirmed": false,
+        "activeWorkerLeasePresent": false
+      }
     },
     {
       "id": "gemini",
