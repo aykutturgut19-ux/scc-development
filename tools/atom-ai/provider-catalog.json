@@ -27,11 +27,11 @@
     {
       "id": "openrouter-free",
       "label": "OpenRouter Free",
-      "status": "public_free_catalog_verified_credentials_missing_route_closed",
+      "status": "adapter_staged_worker_key_missing_zero_cost_receipt_missing",
       "evidenceRuns": [
         50809507073
       ],
-      "summary": "Public GET 200: 482 model, text-chat API için 14 adet :free varyantı ve $0 prompt/completion fiyatı doğrulandı. Aktif core'da OpenRouter secret binding yok; free flag false; candidate direct-provider router boş. API hesabı bağlı değil.",
+      "summary": "Public free catalogue verified. A dedicated fail-closed adapter is now wired into the existing gateway candidate. Active Cloudflare Worker has no OpenRouter secret binding; current API key readback and a $0 usage receipt are still required. Dispatch remains closed.",
       "publicCatalog": {
         "http": 200,
         "totalModels": 482,
@@ -56,7 +56,19 @@
         "verifyUsageCostExactlyZero": true
       },
       "dispatchAllowed": false,
-      "paidFallback": false
+      "paidFallback": false,
+      "integration": {
+        "adapter": "tools/scc-gateway/cloudflare/openrouter-free.mjs",
+        "gateway": "tools/scc-gateway/cloudflare/gateway.mjs",
+        "candidateOnly": true,
+        "activeWorkerKeyBindingVerified": false,
+        "freeAccountKeyReadbackVerified": false,
+        "zeroCostUsageReceiptVerified": false,
+        "dispatchAllowed": false,
+        "paidFallback": false,
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "lease": "24h key-fingerprint-bound lease created only after API key, zero purchased credits, worker binding and exact $0 usage receipt"
+      }
     },
     {
       "id": "gemini",
