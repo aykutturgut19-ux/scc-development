@@ -146,3 +146,7 @@ Therefore OpenRouter is prepared in the candidate source but not connected or di
 ### Latest key and gateway readback
 
 GitHub Actions run `50814885749` passed the adapter, gateway fail-closed, Atom UI and OIDC scope contracts. The same run made only metadata GET requests for OpenRouter: `GET /api/v1/key` returned HTTP 401 and `GET /api/v1/credits` returned HTTP 401. The current Cloudflare core still has no OpenRouter key binding, no free-confirmation flag, no lease and no selected model. No inference or quota reservation was made. The key value is not written into logs or source.
+
+### Credential separation and Worker version boundary
+
+The read-only workflow now checks the inference credential with `GET /api/v1/key` and a separate account-management credential with `GET /api/v1/credits`. The previous 401 on `/credits` was not a valid account-credit readback because the same inference key was reused; the separate management check is pending. The Cloudflare active core still has no OpenRouter secret. The documented `wrangler versions secret put` route stages an unpublished version only; activating the binding would require a later deployment, which remains prohibited. The one-shot real $0 inference preflight is manual-only and defaults to not approved.
