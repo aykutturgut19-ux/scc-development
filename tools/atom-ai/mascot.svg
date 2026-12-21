@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Atom AI robot mascot">
+<defs>
+ <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".62" stop-color="#e5edf7"/><stop offset="1" stop-color="#b8c8de"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#536eb8"/><stop offset="1" stop-color="#172f70"/></linearGradient>
+ <radialGradient id="eye"><stop stop-color="#d7ffff"/><stop offset=".35" stop-color="#65f0ff"/><stop offset="1" stop-color="#1685c3"/></radialGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle cx="64" cy="64" r="62" fill="#f8fbff"/>
+<g fill="none" stroke="#59dcca" stroke-width="2.5" opacity=".95">
+ <ellipse cx="64" cy="17" rx="20" ry="7" transform="rotate(55 64 17)"/>
+ <ellipse cx="64" cy="17" rx="20" ry="7" transform="rotate(-55 64 17)"/>
+ <circle cx="64" cy="17" r="3" fill="#59dcca"/>
+</g>
+<path d="M64 22v10" stroke="#6a7fc0" stroke-width="3" stroke-linecap="round"/>
+<circle cx="64" cy="30" r="4" fill="#57dfd0"/>
+<rect x="22" y="37" width="84" height="67" rx="25" fill="url(#shell)" stroke="#9cacc4" stroke-width="2"/>
+<rect x="17" y="56" width="12" height="29" rx="6" fill="url(#blue)"/>
+<rect x="99" y="56" width="12" height="29" rx="6" fill="url(#blue)"/>
+<rect x="28" y="48" width="72" height="46" rx="18" fill="url(#blue)" stroke="#9fb2de" stroke-width="2"/>
+<rect x="34" y="54" width="60" height="34" rx="13" fill="#1b2b48"/>
+<ellipse cx="49" cy="69" rx="8" ry="9" fill="url(#eye)" filter="url(#glow)"/>
+<ellipse cx="79" cy="69" rx="8" ry="9" fill="url(#eye)" filter="url(#glow)"/>
+<path d="M54 80q10 8 20 0" fill="none" stroke="#a9c7e7" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M48 103v8q16 12 32 0v-8" fill="url(#blue)" stroke="#859bc9" stroke-width="1.5"/>
+<circle cx="64" cy="108" r="6" fill="#e4ffff" stroke="#41bfe0" stroke-width="3"/>
+</svg>
