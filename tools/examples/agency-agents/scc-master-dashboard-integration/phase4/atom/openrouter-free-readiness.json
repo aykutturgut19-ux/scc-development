@@ -34,7 +34,7 @@
     "activeWorkerFreeConfirmed": false,
     "activeWorkerLeasePresent": false,
     "optionalGitHubSecretReadback": {
-      "workflowRun": 50814386558,
+      "runId": 50814885749,
       "keyHttp": 401,
       "keyAccepted": false,
       "creditsHttp": 401,
@@ -45,14 +45,26 @@
     "dispatchAllowed": false,
     "paidFallback": false,
     "liveWorkerReadback": {
-      "workflowRun": 50814386558,
-      "cloudflareJobId": 156820570367,
+      "runId": 50814885749,
       "accountUsageModel": "standard",
       "openrouterKeyBinding": false,
       "freeConfirmed": false,
       "candidateOnly": false,
       "leasePresent": false,
       "modelConfigured": false
+    },
+    "lastAcceptanceRun": {
+      "runId": 50814885749,
+      "workflowStatus": "success",
+      "cloudflareReadOnlyJob": 156822177882,
+      "oidcScopeJob": 156822349188,
+      "providerMetadataJob": 156822353658,
+      "tests": [
+        "SCC_OPENROUTER_FREE_ADAPTER_CONTRACT_PASS",
+        "ATOM_CURRENT_NATIVE_OIDC_SCOPE_CONTRACT_PASS",
+        "ATOM_PROVIDER_FREE_ROUTE_FAIL_CLOSED_PASS",
+        "ATOM_UI_INTERACTION_TESTS_PASS"
+      ]
     }
   },
   "agents": {
