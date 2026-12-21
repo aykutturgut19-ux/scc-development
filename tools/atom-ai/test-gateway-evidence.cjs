@@ -22,5 +22,14 @@ assert.equal(evidence.oidcPolicy.pinnedRef,'refs/heads/fix/scc-roadmap06-factory
 assert.equal(evidence.oidcPolicy.candidateBranch,'feature/atom-ai-agents-20261221');
 assert.equal(evidence.oidcPolicy.candidateBranchIsAuthorized,false);
 assert.equal(evidence.oidcPolicy.modelCallsRequiredForIdentityProbe,false);
+assert.equal(evidence.currentCloudflareReadback.accountUsageModel,'standard');
+assert.equal(evidence.currentCloudflareReadback.billingFree,false);
+assert.equal(evidence.currentCloudflareReadback.runtimeLease,'expired_or_invalid');
+assert.equal(evidence.currentCloudflareReadback.groqFree,false);
+assert.equal(evidence.currentCloudflareReadback.nativeReady,false);
+assert.equal(evidence.currentCloudflareReadback.modelCalls,0);
+assert.equal(evidence.currentOidcProbe.httpStatus,401);
+assert.equal(evidence.currentOidcProbe.expected,true);
+assert.equal(evidence.currentGate.currentReadOnlyWorkflow.runId,50808143786);
 for(const p of providers.providers)assert(typeof p.summary==='string'&&p.summary.length>10);
 console.log('ATOM_GATEWAY_EVIDENCE_CONTRACT_PASS');
