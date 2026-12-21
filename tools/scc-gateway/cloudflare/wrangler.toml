@@ -11,7 +11,6 @@ SCC_OPENROUTER_CANDIDATE_ONLY = "true"
 SCC_OPENROUTER_FREE_MODEL = "nvidia/nemotron-3.5-super-vl:free"
 SCC_OPENROUTER_FREE_LEASE = ""
 SCC_GROQ_MODEL = "openai/gpt-oss-120b"
-SCC_OPENROUTER_FREE_CONFIRMED = "false"
 SCC_OVH_TEST_ENABLED = "false"
 SCC_FREE_BUDGET_VALID_UNTIL = ""
 [[durable_objects.bindings]]
