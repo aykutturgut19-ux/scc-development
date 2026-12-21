@@ -19,6 +19,8 @@ assert.equal(await openRouterFreeLeaseValid(JSON.stringify({version:1,provider:'
 assert.equal(validFreeModelEntry({...modelEntry,pricing:{prompt:'0.01',completion:'0'}}),false);
 assert.equal(validFreeModelEntry({...modelEntry,id:'nvidia/model'}),false);
 assert.equal(await makeOpenRouterFreeLease({apiKey,activeWorkerBindingConfirmed:false,keyReadback,creditsReadback,modelEntry,zeroCostReceipt:receipt},now),null);
+assert.equal(await makeOpenRouterFreeLease({apiKey:'sk-or-v1-'+('A'.repeat(64)),activeWorkerBindingConfirmed:true,keyReadback,creditsReadback,modelEntry,zeroCostReceipt:receipt},now),null);
+assert.equal(await makeOpenRouterFreeLease({apiKey:'sk-or-v1-'+('a'.repeat(63)),activeWorkerBindingConfirmed:true,keyReadback,creditsReadback,modelEntry,zeroCostReceipt:receipt},now),null);
 assert.equal(await makeOpenRouterFreeLease({apiKey,activeWorkerBindingConfirmed:true,keyReadback:{httpStatus:401},creditsReadback,modelEntry,zeroCostReceipt:receipt},now),null);
 assert.equal(await makeOpenRouterFreeLease({apiKey,activeWorkerBindingConfirmed:true,keyReadback,creditsReadback:{httpStatus:200,data:{total_credits:10}},modelEntry,zeroCostReceipt:receipt},now),null);
 assert.equal(await makeOpenRouterFreeLease({apiKey,activeWorkerBindingConfirmed:true,keyReadback,creditsReadback,modelEntry,zeroCostReceipt:{...receipt,usageCost:0.01}},now),null);
