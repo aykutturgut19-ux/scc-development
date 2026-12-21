@@ -1,0 +1,18 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { routeTask, validateCatalog } = require('./router.cjs');
+assert.equal(validateCatalog(), true);
+let x = routeTask('CEM II/A-B için TIPA ve DEIPA formülasyon dozajını karşılaştır');
+assert.deepEqual(x.agents, ['chemical_expert']);
+assert.equal(x.modelCalls, 0); assert.equal(x.dispatched, false);
+x = routeTask('Limak fabrikasında müşteri ziyareti ve numune takibini incele');
+assert.deepEqual(x.agents, ['cement_sales']);
+x = routeTask('Dashboard gateway API güvenlik hatasını araştır');
+assert.deepEqual(x.agents, ['software_developer', 'independent_auditor']);
+x = routeTask('Patent ve literatür kanıtını araştır');
+assert.deepEqual(x.agents, ['researcher']);
+x = routeTask('KPI mutabakatı ve kaynak kayıt sayısını incele');
+assert.deepEqual(x.agents, ['independent_auditor', 'data_analyst']);
+x = routeTask(''); assert.equal(x.status, 'needs_input');
+x = routeTask('Selam'); assert.equal(x.status, 'manager_review');
+console.log('ATOM_ROUTER_TESTS_PASS');

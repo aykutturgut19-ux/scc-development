@@ -34,5 +34,23 @@
     "label": "SCC geliştirme hafızası sorumlusu",
     "upstream_file": "tools/profiles/agency-agents/generated/codex/agents/technical-writer.toml",
     "role_file": "tools/roles/scc_memory.toml"
+  },
+  {
+    "role": "scc_sales",
+    "label": "Cement Sales uzmanı",
+    "upstream_file": null,
+    "role_file": "tools/roles/scc_sales.toml"
+  },
+  {
+    "role": "scc_chemical",
+    "label": "Chemical Intelligence uzmanı",
+    "upstream_file": null,
+    "role_file": "tools/roles/scc_chemical.toml"
+  },
+  {
+    "role": "scc_researcher",
+    "label": "SCC araştırmacısı",
+    "upstream_file": null,
+    "role_file": "tools/roles/scc_researcher.toml"
   }
 ]
