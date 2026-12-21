@@ -175,7 +175,7 @@ jobs:
           persist-credentials: false
       - name: Read OpenRouter inference-key metadata (GET only)
         env:
-          OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.SCC_ATOM_OPENROUTER_API_KEY }}
         run: |
           set -euo pipefail
           node --input-type=module <<'NODE'
@@ -305,7 +305,7 @@ jobs:
           persist-credentials: false
       - name: One zero-price OpenRouter preflight after account checks
         env:
-          OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.SCC_ATOM_OPENROUTER_API_KEY }}
           OPENROUTER_MANAGEMENT_KEY: ${{ secrets.SCC_OPENROUTER_MANAGEMENT_KEY }}
         run: |
           set -euo pipefail
@@ -391,7 +391,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.SCC_CF_WORKERS_VERSION_STAGE_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.SCC_CF_ACCOUNT_ID }}
-          OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.SCC_ATOM_OPENROUTER_API_KEY }}
         run: |
           set -euo pipefail
           test -n "$CLOUDFLARE_API_TOKEN"
