@@ -33,7 +33,12 @@
         "visit_sample_trial_analysis",
         "opportunity_prioritization",
         "sales_followup_drafts"
-      ]
+      ],
+      "gatewayExecution": {
+        "status": "no_dedicated_gateway_role",
+        "workers": [],
+        "scope": "Sales profile is read-only; do not map it to generic analyst/agent prompts."
+      }
     },
     {
       "id": "chemical_expert",
@@ -47,7 +52,12 @@
         "formulation_candidate_review",
         "experiment_design",
         "negative_result_analysis"
-      ]
+      ],
+      "gatewayExecution": {
+        "status": "no_dedicated_gateway_role",
+        "workers": [],
+        "scope": "Chemical profile is read-only; do not map it to generic analyst/agent prompts."
+      }
     },
     {
       "id": "software_developer",
@@ -61,7 +71,15 @@
         "ui_implementation_review",
         "patch_proposal",
         "test_planning"
-      ]
+      ],
+      "gatewayExecution": {
+        "status": "historical_probe_only",
+        "workers": [
+          "aider",
+          "codex"
+        ],
+        "scope": "Prior authenticated synthetic probes only; not evidence of a current code-edit worker or current provider lease."
+      }
     },
     {
       "id": "researcher",
@@ -75,7 +93,14 @@
         "patent_mapping",
         "evidence_grading",
         "research_questions"
-      ]
+      ],
+      "gatewayExecution": {
+        "status": "format_fixture_only",
+        "workers": [
+          "pullfrog"
+        ],
+        "scope": "Prior structured-output protocol fixture only; not evidence of literature/patent research execution."
+      }
     },
     {
       "id": "independent_auditor",
@@ -88,7 +113,14 @@
         "security_review",
         "test_evidence_review",
         "decision_consistency_review"
-      ]
+      ],
+      "gatewayExecution": {
+        "status": "historical_probe_only",
+        "workers": [
+          "auditor"
+        ],
+        "scope": "Prior synthetic audit fixture only; not evidence of current live audit execution."
+      }
     },
     {
       "id": "data_analyst",
@@ -102,7 +134,13 @@
         "kpi_reconciliation",
         "source_lineage",
         "null_and_duplicate_checks"
-      ]
+      ],
+      "gatewayExecution": {
+        "status": "role_contract_only",
+        "workers": [],
+        "gatewayRole": "analyst",
+        "scope": "Existing generic analyst role contract; no recent current live task receipt."
+      }
     }
   ],
   "executionContract": {
@@ -113,7 +151,14 @@
     "paidFallback": false,
     "productionWrites": false,
     "modelDispatchEnabled": false,
-    "note": "Role profiles are registered. A role is not presented as executing until its worker identity, provider free-plan evidence and task receipt are verified."
+    "note": "The specialist profiles and historical worker receipts are registered. Current task dispatch remains blocked until a fresh free-plan lease, current active gateway binding, exact OIDC identity and task-specific receipt are verified."
   },
-  "roleManifest": "tools/atom-ai/role-manifest.json"
+  "roleManifest": "tools/atom-ai/role-manifest.json",
+  "gatewayExecution": {
+    "evidence": "tools/atom-ai/gateway-evidence.json",
+    "gateModule": "tools/atom-ai/gateway-gate.cjs",
+    "currentDispatchAllowed": false,
+    "reason": "current_free_lease_and_active_worker_identity_not_reverified",
+    "rule": "Historical synthetic worker receipts do not authorize new live task dispatch."
+  }
 }

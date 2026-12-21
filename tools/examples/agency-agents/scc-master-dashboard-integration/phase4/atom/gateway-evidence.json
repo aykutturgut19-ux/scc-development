@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "asOf": "2026-12-21",
+  "scope": "Read-only synthesis of existing GitHub Actions receipts and source contracts. No provider calls, quota reservations, deployment writes or secret values were read.",
+  "historicalWorkerReceipts": [
+    {
+      "worker": "aider",
+      "runId": 46158493336,
+      "jobId": 141020331281,
+      "eventAt": "2026-11-28T15:10Z",
+      "status": 200,
+      "modelCalls": 1,
+      "provider": "cloudflare/ai",
+      "scope": "fixed synthetic connectivity probe"
+    },
+    {
+      "worker": "codex",
+      "runId": 46158493336,
+      "jobId": 141020662418,
+      "eventAt": "2026-11-28T15:10Z",
+      "status": 200,
+      "modelCalls": 1,
+      "provider": "cloudflare/ai",
+      "scope": "fixed synthetic connectivity probe"
+    },
+    {
+      "worker": "pullfrog",
+      "runId": 46158493336,
+      "jobId": 141020919803,
+      "eventAt": "2026-11-28T15:10Z",
+      "status": 200,
+      "modelCalls": 1,
+      "provider": "cloudflare/ai",
+      "scope": "fixed structured-output format probe"
+    },
+    {
+      "worker": "auditor",
+      "runId": 46158493336,
+      "jobId": 141021337524,
+      "eventAt": "2026-11-28T15:10Z",
+      "status": 200,
+      "modelCalls": 1,
+      "provider": "cloudflare/ai",
+      "scope": "fixed synthetic audit-output probe"
+    },
+    {
+      "worker": "aider",
+      "runId": 46165826798,
+      "jobId": 141043029542,
+      "eventAt": "2026-11-28T16:33Z",
+      "status": 200,
+      "modelCalls": 1,
+      "provider": "cloudflare/ai",
+      "scope": "fixed synthetic connectivity probe"
+    },
+    {
+      "worker": "codex",
+      "runId": 46165826798,
+      "jobId": 141043358351,
+      "eventAt": "2026-11-28T16:33Z",
+      "status": 200,
+      "modelCalls": 1,
+      "provider": "cloudflare/ai",
+      "scope": "fixed synthetic connectivity probe"
+    }
+  ],
+  "recentProviderEvidence": [
+    {
+      "provider": "cloudflare/ai",
+      "runId": 49164233534,
+      "eventAt": "2026-12-13T21:10Z",
+      "finding": "native Cloudflare lease on inspected active core version was already expired at 2026-12-05T16:29:00Z; product lease was valid only until 2026-12-18T23:40:01.261Z; no renewal was performed by this read-only run."
+    },
+    {
+      "provider": "cloudflare/ai",
+      "runId": 49164544321,
+      "eventAt": "2026-12-13T21:12Z",
+      "finding": "read-only payment-method endpoint returned count=0; this is historical billing evidence, not a current lease."
+    },
+    {
+      "provider": "cloudflare/ai",
+      "runId": 50368493041,
+      "eventAt": "2026-12-18T19:11Z",
+      "finding": "passive-version preflight observed zero Cloudflare subscriptions and a valid product-free lease at that moment; passive version was created but workflow later failed on migration_tag_drift_hold."
+    },
+    {
+      "provider": "cloudflare/ai",
+      "runId": 50369062854,
+      "eventAt": "2026-12-18T19:14Z",
+      "finding": "read-only passive-version metadata acceptance succeeded; the receipt explicitly records providerCalls=0, modelCalls=0, quotaReservations=0, dispatchAllowed=false and activeGatewayAccountBindingVerified=false."
+    },
+    {
+      "provider": "groq",
+      "runId": 50351948208,
+      "eventAt": "2026-12-18T17:40Z",
+      "finding": "provider metadata check failed with KEY_OR_FREE_ACCOUNT_UNVERIFIED; no inference was run."
+    },
+    {
+      "provider": "groq",
+      "runId": 50369062854,
+      "eventAt": "2026-12-18T19:14Z",
+      "finding": "SCC_GROQ_API_KEY secret binding was present on the passive version readback; this proves passive secret metadata only, not Groq free-tier eligibility or an active dispatch."
+    }
+  ],
+  "currentGate": {
+    "dispatchAllowed": false,
+    "paidFallback": false,
+    "modelCallsThisIntegrationTurn": 0,
+    "reasons": [
+      "No fresh current free-plan lease/readback for the deployed native Cloudflare gateway was established on 2026-12-21.",
+      "The latest accepted Groq receipt is passive-only and explicitly says activeGatewayAccountBindingVerified=false and dispatchAllowed=false.",
+      "Groq free-account eligibility remained unverified in the 2026-12-18 provider metadata attempt.",
+      "The deployed gateway role protocol is limited to analyst, agent and triage; it does not expose six separate SCC domain-agent task schemas.",
+      "Aider/Codex/Pullfrog/Auditor receipts are historical fixed synthetic probes, not current customer, formulation, research or code-edit task receipts."
+    ]
+  },
+  "workflowHold": {
+    "nativePilotIfFalseObserved": true,
+    "centralDispatchApproval": false,
+    "deploymentPerformed": false
+  }
+}

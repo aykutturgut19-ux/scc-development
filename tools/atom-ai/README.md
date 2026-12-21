@@ -50,3 +50,16 @@ Run the boundary regression with:
 ```bash
 node tools/atom-ai/test-role-manifest.cjs
 ```
+
+## Existing gateway acceptance
+
+The exact historical worker receipts and current dispatch boundary are recorded in `gateway-evidence.json`. The authenticated central gateway has previously returned successful, one-call Cloudflare Workers AI receipts for the fixed Aider, Codex, Pullfrog and Auditor synthetic probes (GitHub Actions runs `46158493336` and `46165826798`, 28 Nov 2026). These are real gateway/model executions, but they are not customer, formulation, literature, or production code-edit tasks.
+
+The 18 Dec 2026 passive Groq key readback (run `50369062854`) confirmed the secret binding on a passive Worker version only. Its receipt explicitly records zero provider calls, zero model calls, zero quota reservations and `dispatchAllowed:false`; the active gateway binding was not accepted. The separate provider metadata check (run `50351948208`) still returned `KEY_OR_FREE_ACCOUNT_UNVERIFIED`. The 13 Dec Cloudflare control-plane read found the native lease expired on 5 Dec; later product-lease readback on 18 Dec does not by itself prove a fresh native execution lease on 21 Dec.
+
+The gateway currently supports only its generic `analyst`, `agent`, and `triage` role contracts, not six distinct SCC domain task schemas. Therefore the adapter remains fail-closed for all Atom agents. No new model call was made during this integration turn. Run:
+
+```bash
+node tools/atom-ai/test-gateway-evidence.cjs
+node tools/atom-ai/test-gateway-gate.cjs
+```

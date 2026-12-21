@@ -1,19 +1,92 @@
 {
   "version": 1,
   "providers": [
-    {"id":"groq","label":"Groq","status":"unverified","paidFallback":false},
-    {"id":"openrouter-free","label":"OpenRouter Free","status":"unverified","paidFallback":false},
-    {"id":"cloudflare-ai","label":"Cloudflare Workers AI","status":"unverified","paidFallback":false},
-    {"id":"freellmapi","label":"FreeLLMAPI","status":"unverified","paidFallback":false},
-    {"id":"gemini","label":"Gemini","status":"unverified","paidFallback":false},
-    {"id":"qwen","label":"Qwen","status":"unverified","paidFallback":false},
-    {"id":"evren","label":"EVREN","status":"unverified","paidFallback":false}
+    {
+      "id": "cloudflare-ai",
+      "label": "Cloudflare Workers AI",
+      "status": "historical_receipts_current_lease_unverified",
+      "evidenceRuns": [
+        46158493336,
+        46165826798,
+        49164233534,
+        50368493041,
+        50369062854
+      ],
+      "summary": "28 Kasım'da dört sentetik worker makbuzu başarılı. 13 Aralık'ta native lease 5 Aralık'ta bitmiş görünüyordu; 18 Aralık'ta pasif product lease geçerliydi ama aktif dispatch onaylanmadı.",
+      "dispatchAllowed": false,
+      "paidFallback": false
+    },
+    {
+      "id": "groq",
+      "label": "Groq",
+      "status": "passive_secret_only_free_account_unverified",
+      "evidenceRuns": [
+        50351948208,
+        50368493041,
+        50369062854
+      ],
+      "summary": "18 Aralık'ta SCC_GROQ_API_KEY pasif Worker sürümünde okundu; ücretsiz hesap uygunluğu doğrulanmadı. Pasif makbuzda 0 model çağrısı ve dispatchAllowed=false.",
+      "dispatchAllowed": false,
+      "paidFallback": false
+    },
+    {
+      "id": "openrouter-free",
+      "label": "OpenRouter Free",
+      "status": "disabled_no_current_zero_cost_receipt",
+      "evidenceRuns": [],
+      "summary": "Mevcut gateway kaynağında free flag kapalı; bu turda sıfır maliyetli gerçek makbuz yok.",
+      "dispatchAllowed": false,
+      "paidFallback": false
+    },
+    {
+      "id": "gemini",
+      "label": "Gemini",
+      "status": "free_account_unverified",
+      "evidenceRuns": [
+        50351948208
+      ],
+      "summary": "18 Aralık metaveri kabulü KEY_OR_FREE_ACCOUNT_UNVERIFIED ile başarısız; çağrı yapılmadı.",
+      "dispatchAllowed": false,
+      "paidFallback": false
+    },
+    {
+      "id": "freellmapi",
+      "label": "FreeLLMAPI",
+      "status": "no_current_gateway_binding",
+      "evidenceRuns": [],
+      "summary": "Mevcut merkezî gateway için ayrı, doğrulanmış uç/ücretsiz hesap makbuzu bulunmuyor.",
+      "dispatchAllowed": false,
+      "paidFallback": false
+    },
+    {
+      "id": "qwen",
+      "label": "Qwen",
+      "status": "no_current_gateway_binding",
+      "evidenceRuns": [],
+      "summary": "Mevcut gateway’de doğrulanmış ücretsiz worker yolu bulunmuyor.",
+      "dispatchAllowed": false,
+      "paidFallback": false
+    },
+    {
+      "id": "evren",
+      "label": "EVREN",
+      "status": "no_current_gateway_binding",
+      "evidenceRuns": [],
+      "summary": "API erişimi ve ücretsiz hesap makbuzu mevcut gateway’de doğrulanmadı.",
+      "dispatchAllowed": false,
+      "paidFallback": false
+    }
   ],
   "rules": {
     "neverInferQuota": true,
     "requireCurrentAccountEvidence": true,
     "requireZeroCostConfirmation": true,
+    "requireActiveWorkerBinding": true,
+    "requireFreshGatewayLease": true,
+    "requireTaskSpecificReceipt": true,
     "noPaidFallback": true,
-    "noBrowserSuppliedProviderKeys": true
-  }
+    "noBrowserSuppliedProviderKeys": true,
+    "dispatchAllowed": false
+  },
+  "evidence": "tools/atom-ai/gateway-evidence.json"
 }
