@@ -18,6 +18,7 @@ class Element {
   get classList(){return {
     add:x=>this.classes.add(x),
     remove:x=>this.classes.delete(x),
+    contains:x=>this.classes.has(x),
     toggle:(x,v)=>{if(v===undefined){if(this.classes.has(x))this.classes.delete(x);else this.classes.add(x);}else if(v)this.classes.add(x);else this.classes.delete(x);}
   };}
   click(){if(this.handlers.click)this.handlers.click({target:this});}
