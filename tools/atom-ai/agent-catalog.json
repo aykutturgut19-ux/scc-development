@@ -6,16 +6,104 @@
     "label": "Ana Yönetici",
     "mode": "deterministic",
     "modelCalls": false,
-    "permissions": ["classify_task", "route_task", "read_status"],
-    "never": ["invent_provider_quota", "paid_fallback", "write_customer_data", "merge", "deploy", "production_write"]
+    "permissions": [
+      "classify_task",
+      "route_task",
+      "read_status"
+    ],
+    "never": [
+      "invent_provider_quota",
+      "paid_fallback",
+      "write_customer_data",
+      "merge",
+      "deploy",
+      "production_write"
+    ]
   },
   "agents": [
-    {"id":"cement_sales","label":"Cement Sales Uzmanı","domain":"cement_sales","profile":"tools/roles/scc_sales.toml","runtime":"not_connected","dataBoundary":"sales_only","capabilities":["factory_context_read","visit_sample_trial_analysis","opportunity_prioritization","sales_followup_drafts"]},
-    {"id":"chemical_expert","label":"Chemical Intelligence Uzmanı","domain":"chemical_intelligence","profile":"tools/roles/scc_chemical.toml","runtime":"not_connected","dataBoundary":"chemical_only","capabilities":["evidence_review","formulation_candidate_review","experiment_design","negative_result_analysis"]},
-    {"id":"software_developer","label":"Yazılım Geliştirici","domain":"development","profile":"tools/roles/scc_architect.toml;tools/roles/scc_frontend.toml","runtime":"existing_read_only_profiles","dataBoundary":"development_only","capabilities":["architecture_review","ui_implementation_review","patch_proposal","test_planning"]},
-    {"id":"researcher","label":"Araştırmacı","domain":"research","profile":"tools/roles/scc_researcher.toml","runtime":"not_connected","dataBoundary":"research_only","capabilities":["literature_review","patent_mapping","evidence_grading","research_questions"]},
-    {"id":"independent_auditor","label":"Bağımsız Denetçi","domain":"assurance","profile":"tools/roles/scc_security.toml;tools/roles/scc_qa.toml;tools/roles/scc_memory.toml","runtime":"existing_read_only_profiles","dataBoundary":"cross_domain_read_only","capabilities":["security_review","test_evidence_review","decision_consistency_review"]},
-    {"id":"data_analyst","label":"Veri Analisti","domain":"analytics","profile":"tools/roles/scc_data.toml","runtime":"existing_read_only_profiles","dataBoundary":"source_scoped_read_only","capabilities":["data_quality_review","kpi_reconciliation","source_lineage","null_and_duplicate_checks"]}
+    {
+      "id": "cement_sales",
+      "label": "Cement Sales Uzmanı",
+      "domain": "cement_sales",
+      "profile": "tools/roles/scc_sales.toml",
+      "runtime": "not_connected",
+      "dataBoundary": "sales_only",
+      "capabilities": [
+        "factory_context_read",
+        "visit_sample_trial_analysis",
+        "opportunity_prioritization",
+        "sales_followup_drafts"
+      ]
+    },
+    {
+      "id": "chemical_expert",
+      "label": "Chemical Intelligence Uzmanı",
+      "domain": "chemical_intelligence",
+      "profile": "tools/roles/scc_chemical.toml",
+      "runtime": "not_connected",
+      "dataBoundary": "chemical_only",
+      "capabilities": [
+        "evidence_review",
+        "formulation_candidate_review",
+        "experiment_design",
+        "negative_result_analysis"
+      ]
+    },
+    {
+      "id": "software_developer",
+      "label": "Yazılım Geliştirici",
+      "domain": "development",
+      "profile": "tools/roles/scc_architect.toml;tools/roles/scc_frontend.toml",
+      "runtime": "existing_read_only_profiles",
+      "dataBoundary": "development_only",
+      "capabilities": [
+        "architecture_review",
+        "ui_implementation_review",
+        "patch_proposal",
+        "test_planning"
+      ]
+    },
+    {
+      "id": "researcher",
+      "label": "Araştırmacı",
+      "domain": "research",
+      "profile": "tools/roles/scc_researcher.toml",
+      "runtime": "not_connected",
+      "dataBoundary": "research_only",
+      "capabilities": [
+        "literature_review",
+        "patent_mapping",
+        "evidence_grading",
+        "research_questions"
+      ]
+    },
+    {
+      "id": "independent_auditor",
+      "label": "Bağımsız Denetçi",
+      "domain": "assurance",
+      "profile": "tools/roles/scc_security.toml;tools/roles/scc_qa.toml;tools/roles/scc_memory.toml",
+      "runtime": "existing_read_only_profiles",
+      "dataBoundary": "cross_domain_read_only",
+      "capabilities": [
+        "security_review",
+        "test_evidence_review",
+        "decision_consistency_review"
+      ]
+    },
+    {
+      "id": "data_analyst",
+      "label": "Veri Analisti",
+      "domain": "analytics",
+      "profile": "tools/roles/scc_data.toml",
+      "runtime": "existing_read_only_profiles",
+      "dataBoundary": "source_scoped_read_only",
+      "capabilities": [
+        "data_quality_review",
+        "kpi_reconciliation",
+        "source_lineage",
+        "null_and_duplicate_checks"
+      ]
+    }
   ],
   "executionContract": {
     "defaultPolicy": "deny",
@@ -26,5 +114,6 @@
     "productionWrites": false,
     "modelDispatchEnabled": false,
     "note": "Role profiles are registered. A role is not presented as executing until its worker identity, provider free-plan evidence and task receipt are verified."
-  }
+  },
+  "roleManifest": "tools/atom-ai/role-manifest.json"
 }
