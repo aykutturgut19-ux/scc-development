@@ -4,7 +4,7 @@
     {
       "id": "cloudflare-ai",
       "label": "Cloudflare Workers AI",
-      "status": "historical_receipts_current_lease_unverified",
+      "status": "historical_receipts_runtime_lease_unverified",
       "evidenceRuns": [
         46158493336,
         46165826798,
@@ -12,7 +12,7 @@
         50368493041,
         50369062854
       ],
-      "summary": "28 Kasım'da dört sentetik worker makbuzu başarılı. 13 Aralık'ta native lease 5 Aralık'ta bitmiş görünüyordu; 18 Aralık'ta pasif product lease geçerliydi ama aktif dispatch onaylanmadı.",
+      "summary": "28 Kasım'da dört sentetik worker makbuzu başarılı. Runtime kapısı SCC_CF_PLAN_LEASE alanını ister; 18 Aralık'taki pasif kabul yalnız SCC_PRODUCT_CF_PLAN_LEASE ve pasif anahtar bağını doğruladı, dispatch kapalı kaldı.",
       "dispatchAllowed": false,
       "paidFallback": false
     },
@@ -25,7 +25,7 @@
         50368493041,
         50369062854
       ],
-      "summary": "18 Aralık'ta SCC_GROQ_API_KEY pasif Worker sürümünde okundu; ücretsiz hesap uygunluğu doğrulanmadı. Pasif makbuzda 0 model çağrısı ve dispatchAllowed=false.",
+      "summary": "18 Aralık'ta SCC_GROQ_API_KEY pasif sürümde okundu; ücretsiz hesap uygunluğu doğrulanmadı. Pasif makbuz aktif gateway bağını doğrulamadı ve model çağrısı yapılmadı.",
       "dispatchAllowed": false,
       "paidFallback": false
     },
