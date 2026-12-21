@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/scc-free-provider-preflight.yml'
       - 'tools/atom-ai/test-current-oidc-scope.mjs'
+      - 'tools/atom-ai/test-provider-free-catalog.mjs'
 permissions:
   contents: read
 concurrency:
@@ -95,8 +96,13 @@ jobs:
           const hasAi=core.bindings.some(x=>x.type==='ai');
           const hasLedger=core.bindings.some(x=>x.name==='QUOTA_LEDGER'&&x.type==='durable_object_namespace');
           const hasBridge=bridge.bindings.some(x=>x.name==='PRIVATE_GATEWAY'&&x.type==='service');
-          const groqSecret=!!val(core,'SCC_GROQ_API_KEY','secret_text');
+          const secretPresent=(...names)=>names.some(name=>!!val(core,name,'secret_text'));
+          const groqSecret=secretPresent('SCC_GROQ_API_KEY','GROQ_API_KEY');
+          const openrouterSecret=secretPresent('SCC_OPENROUTER_API_KEY','OPENROUTER_API_KEY');
+          const geminiSecret=secretPresent('SCC_GEMINI_API_KEY','GEMINI_API_KEY','GOOGLE_API_KEY');
+          const freellmapiSecret=secretPresent('SCC_FREELLMAPI_KEY');
           const groqFree=text(core,'SCC_GROQ_FREE_CONFIRMED')==='true';
+          const openrouterFree=text(core,'SCC_OPENROUTER_FREE_CONFIRMED')==='true';
           const corePrivate=core.route.enabled===false&&core.route.previews_enabled===false;
           const bridgePrivate=bridge.route.enabled===true&&bridge.route.previews_enabled===false;
           const cfBudget=cfAiFree&&(legacyValid||runtimeLease==='valid');
@@ -113,7 +119,8 @@ jobs:
             legacyBudget:legacyValid?'valid':'missing_or_expired',
             cfAiFree,nativeFlag,gatewayFlag,oidcFlag,
             hasAi,hasLedger,hasBridge,corePrivate,bridgePrivate,
-            groqSecretPresent:groqSecret,groqFree,
+            providerSecrets:{groq:groqSecret,openrouter:openrouterSecret,gemini:geminiSecret,freellmapi:freellmapiSecret},
+            providerFreeFlags:{groq:groqFree,openrouter:openrouterFree},
             nativeReady
           };
           console.log('SCC_CF_CURRENT_READONLY_ACCEPTANCE '+JSON.stringify(summary));
@@ -124,6 +131,53 @@ jobs:
           console.log(nativeReady?'SCC_CF_CURRENT_NATIVE_GATE_READY':'SCC_CF_CURRENT_NATIVE_GATE_BLOCKED');
           // All calls in this step are Cloudflare control-plane GETs. No Worker invocation,
           // quota reservation, secret readback, provider request, model call or deployment.
+          NODE
+  provider-public-metadata:
+    needs: cloudflare-readonly
+    if: needs.cloudflare-readonly.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test zero-price provider catalogue and unauthenticated API reachability only
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          const timeout=()=>AbortSignal.timeout(12000);
+          const catalogResponse=await fetch('https://openrouter.ai/api/v1/models',{
+            headers:{Accept:'application/json','User-Agent':'SCC-Provider-Metadata-ReadOnly/1.0'},
+            redirect:'error',signal:timeout()
+          });
+          assert.equal(catalogResponse.status,200,'openrouter_public_catalog_unavailable');
+          const catalog=await catalogResponse.json();
+          assert(Array.isArray(catalog.data),'openrouter_catalog_schema_invalid');
+          const free=catalog.data.filter(m=>
+            typeof m?.id==='string'&&m.id.endsWith(':free')&&
+            Number(m.pricing?.prompt)===0&&Number(m.pricing?.completion)===0&&
+            Array.isArray(m.architecture?.input_modalities)&&m.architecture.input_modalities.includes('text')&&
+            Array.isArray(m.endpoints)&&m.endpoints.includes('/api/v1/chat/completions')
+          );
+          assert(free.length>0,'no_zero_price_chat_models_found');
+          const preferred=['nvidia/nemotron-3-ultra:free','nvidia/nemotron-3.5-super-vl:free','prime-intellect/intellect-4:free'];
+          const available=preferred.filter(id=>free.some(m=>m.id===id));
+          const sample=(available.length?available:free.map(m=>m.id).sort()).slice(0,5);
+          console.log('SCC_OPENROUTER_PUBLIC_CATALOG_PASS '+JSON.stringify({
+            http:catalogResponse.status,models:catalog.data.length,zeroPriceFreeTextChat:free.length,sample
+          }));
+          // No key and no inference: this checks only that the Groq API host responds
+          // with its expected unauthenticated status. It does not test the stored secret.
+          const groqResponse=await fetch('https://api.groq.com/openai/v1/models',{
+            headers:{Accept:'application/json'},
+            redirect:'error',signal:timeout()
+          });
+          assert([401,403].includes(groqResponse.status),'groq_unauthenticated_status_unexpected');
+          console.log('SCC_GROQ_PUBLIC_API_HOST_REACHABLE_NO_CREDENTIALS '+groqResponse.status);
+          // Do not submit chat/completions, reserve quota, send Authorization, or use API keys.
           NODE
   candidate-oidc-scope:
     needs: cloudflare-readonly
