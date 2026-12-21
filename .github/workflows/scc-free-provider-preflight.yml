@@ -8,6 +8,10 @@ on:
       - '.github/workflows/scc-free-provider-preflight.yml'
       - 'tools/atom-ai/test-current-oidc-scope.mjs'
       - 'tools/atom-ai/test-provider-free-catalog.mjs'
+      - 'tools/atom-ai/test-ui-contract.cjs'
+      - 'tools/atom-ai/atom.js'
+      - 'tools/atom-ai/provider-catalog.json'
+      - 'tools/atom-ai/gateway-evidence.json'
 permissions:
   contents: read
 concurrency:
