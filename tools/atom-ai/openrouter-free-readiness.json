@@ -34,7 +34,7 @@
     "activeWorkerFreeConfirmed": false,
     "activeWorkerLeasePresent": false,
     "optionalGitHubSecretReadback": {
-      "runId": 50814112596,
+      "workflowRun": 50814386558,
       "keyHttp": 401,
       "keyAccepted": false,
       "creditsHttp": 401,
@@ -43,17 +43,28 @@
     },
     "zeroCostUsageReceiptVerified": false,
     "dispatchAllowed": false,
-    "paidFallback": false
+    "paidFallback": false,
+    "liveWorkerReadback": {
+      "workflowRun": 50814386558,
+      "cloudflareJobId": 156820570367,
+      "accountUsageModel": "standard",
+      "openrouterKeyBinding": false,
+      "freeConfirmed": false,
+      "candidateOnly": false,
+      "leasePresent": false,
+      "modelConfigured": false
+    }
   },
   "agents": {
     "allSixRemainDisabled": true,
     "reason": "No current OpenRouter worker acceptance receipt and no active OIDC worker grant for six domain roles."
   },
   "blockers": [
-    "GitHub Actions secret SCC_OPENROUTER_API_KEY is present but OpenRouter GET /api/v1/key returned HTTP 401.",
-    "OpenRouter GET /api/v1/credits returned HTTP 401; the account cannot be accepted yet.",
+    "The current GitHub Actions secret SCC_OPENROUTER_API_KEY received HTTP 401 from GET /api/v1/key.",
+    "GET /api/v1/credits also returned HTTP 401; account purchase/credit status is unverified.",
     "The active Cloudflare core Worker has no SCC_OPENROUTER_API_KEY secret binding.",
-    "No real usage.cost=0 receipt exists because no model request was made.",
-    "SCC_OPENROUTER_FREE_CONFIRMED and the key-bound 24-hour lease must remain unset."
+    "The active Worker has SCC_OPENROUTER_FREE_CONFIRMED=false, no SCC_OPENROUTER_FREE_LEASE, and candidate-only mode is not enabled in the deployed version.",
+    "No actual usage.cost=0 receipt exists because no inference request was sent.",
+    "The 24-hour key-fingerprint lease and dispatch permission therefore remain unset."
   ]
 }
