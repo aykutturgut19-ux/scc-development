@@ -27,11 +27,11 @@
     {
       "id": "openrouter-free",
       "label": "OpenRouter Free",
-      "status": "adapter_staged_worker_key_missing_zero_cost_receipt_missing",
+      "status": "adapter_staged_invalid_api_key_readback_active_worker_binding_missing",
       "evidenceRuns": [
         50809507073
       ],
-      "summary": "Public free catalogue verified. A dedicated fail-closed adapter is now wired into the existing gateway candidate. Active Cloudflare Worker has no OpenRouter secret binding; current API key readback and a $0 usage receipt are still required. Dispatch remains closed.",
+      "summary": "OpenRouter free catalogue is public and $0, and the adapter is staged. The current GitHub secret returned HTTP 401 on both /api/v1/key and /api/v1/credits; the active Cloudflare Worker also has no OpenRouter key binding. No inference or dispatch.",
       "publicCatalog": {
         "http": 200,
         "totalModels": 482,
@@ -67,7 +67,14 @@
         "dispatchAllowed": false,
         "paidFallback": false,
         "model": "nvidia/nemotron-3.5-super-vl:free",
-        "lease": "24h key-fingerprint-bound lease created only after API key, zero purchased credits, worker binding and exact $0 usage receipt"
+        "lease": "24h key-fingerprint-bound lease created only after API key, zero purchased credits, worker binding and exact $0 usage receipt",
+        "githubActionsKeyReadback": {
+          "keyHttp": 401,
+          "keyAccepted": false,
+          "creditsHttp": 401,
+          "noPurchasedCreditsVerified": false,
+          "modelCalls": 0
+        }
       }
     },
     {
