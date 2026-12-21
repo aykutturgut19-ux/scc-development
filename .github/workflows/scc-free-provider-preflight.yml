@@ -6,6 +6,7 @@ on:
       - feature/atom-ai-agents-20261221
     paths:
       - '.github/workflows/scc-free-provider-preflight.yml'
+      - 'tools/atom-ai/test-current-oidc-scope.mjs'
 permissions:
   contents: read
 concurrency:
