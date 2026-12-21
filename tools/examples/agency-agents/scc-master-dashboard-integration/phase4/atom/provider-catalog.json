@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "providers": [
+    {"id":"groq","label":"Groq","status":"unverified","paidFallback":false},
+    {"id":"openrouter-free","label":"OpenRouter Free","status":"unverified","paidFallback":false},
+    {"id":"cloudflare-ai","label":"Cloudflare Workers AI","status":"unverified","paidFallback":false},
+    {"id":"freellmapi","label":"FreeLLMAPI","status":"unverified","paidFallback":false},
+    {"id":"gemini","label":"Gemini","status":"unverified","paidFallback":false},
+    {"id":"qwen","label":"Qwen","status":"unverified","paidFallback":false},
+    {"id":"evren","label":"EVREN","status":"unverified","paidFallback":false}
+  ],
+  "rules": {
+    "neverInferQuota": true,
+    "requireCurrentAccountEvidence": true,
+    "requireZeroCostConfirmation": true,
+    "noPaidFallback": true,
+    "noBrowserSuppliedProviderKeys": true
+  }
+}
