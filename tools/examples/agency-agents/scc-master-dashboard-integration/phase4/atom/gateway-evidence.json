@@ -107,16 +107,91 @@
     "paidFallback": false,
     "modelCallsThisIntegrationTurn": 0,
     "reasons": [
-      "No fresh current free-plan lease/readback for the deployed native Cloudflare gateway was established on 2026-12-21.",
-      "The latest accepted Groq receipt is passive-only and explicitly says activeGatewayAccountBindingVerified=false and dispatchAllowed=false.",
-      "Groq free-account eligibility remained unverified in the 2026-12-18 provider metadata attempt.",
-      "The deployed gateway role protocol is limited to analyst, agent and triage; it does not expose six separate SCC domain-agent task schemas.",
-      "Aider/Codex/Pullfrog/Auditor receipts are historical fixed synthetic probes, not current customer, formulation, research or code-edit task receipts."
-    ]
+      "Live Cloudflare control-plane readback on 2026-12-21 found account default_usage_model=standard, not free. Cloudflare Workers documentation associates Standard usage with the Workers Paid plan.",
+      "Subscriptions and payment methods both returned zero, but that does not override default_usage_model=standard or prove a free Workers plan.",
+      "The active core's runtime SCC_CF_PLAN_LEASE is expired_or_invalid; SCC_FREE_BUDGET_VALID_UNTIL is missing_or_expired. The separate product lease is also expired_or_invalid.",
+      "Gateway flags and architecture bindings are present (SCC_FREE_GATEWAY_ENABLED, SCC_CF_AI_FREE_CONFIRMED, SCC_CF_NATIVE_FREE_CONFIRMED, SCC_GITHUB_OIDC_ENABLED, AI, QUOTA_LEDGER, PRIVATE_GATEWAY), and core/bridge routes remain private; these do not override the missing free budget lease.",
+      "The active core contains SCC_GROQ_API_KEY, but SCC_GROQ_FREE_CONFIRMED=false. The key is not evidence of a free Groq account and Groq dispatch is denied.",
+      "A fresh GitHub OIDC token minted from the Atom candidate branch was rejected by the active native worker endpoint with HTTP 401, as expected: the verifier pins the separate fix branch and scc-central-native-pilot.yml workflow.",
+      "Historical Aider/Codex/Pullfrog/Auditor success receipts remain fixed synthetic probes; they do not authorize current domain tasks.",
+      "The current runtime gate therefore remains blocked. No free model call, paid call, quota reservation, Worker deployment, merge or production write occurred."
+    ],
+    "currentReadOnlyWorkflow": {
+      "path": ".github/workflows/scc-free-provider-preflight.yml",
+      "stagedOnCandidate": true,
+      "actionsRunObserved": true,
+      "runId": 50808143786,
+      "cloudflareJobId": 156799060917,
+      "oidcProbeJobId": 156799215679,
+      "cloudflareReadback": "completed_successfully",
+      "candidateOidcProbe": "completed_expected_401",
+      "providerCalls": 0,
+      "modelCalls": 0,
+      "quotaReservations": 0,
+      "deployments": 0
+    }
   },
   "workflowHold": {
     "nativePilotIfFalseObserved": true,
     "centralDispatchApproval": false,
     "deploymentPerformed": false
+  },
+  "oidcPolicy": {
+    "issuer": "https://token.actions.githubusercontent.com",
+    "pinnedRef": "refs/heads/fix/scc-roadmap06-factory-contract-20261128",
+    "pinnedWorkflow": "aykutturgut19-ux/scc-development/.github/workflows/scc-central-native-pilot.yml@refs/heads/fix/scc-roadmap06-factory-contract-20261128",
+    "event": "push",
+    "nativeWorkers": [
+      "aider",
+      "codex",
+      "pullfrog",
+      "auditor"
+    ],
+    "candidateBranch": "feature/atom-ai-agents-20261221",
+    "candidateBranchIsAuthorized": false,
+    "modelCallsRequiredForIdentityProbe": false,
+    "currentProbeRun": 50808143786
+  },
+  "currentCloudflareReadback": {
+    "runId": 50808143786,
+    "jobId": 156799060917,
+    "asOf": "2026-12-21",
+    "billingFree": false,
+    "subscriptionCount": 0,
+    "paymentMethodCount": 0,
+    "accountUsageModel": "standard",
+    "coreVersion": "92c619ce-3d4a-4b7e-ba11-c45f050f936d",
+    "bridgeVersion": "8e9c7f4f-d706-450f-90d9-5227b521ac56",
+    "runtimeLease": "expired_or_invalid",
+    "productLease": "expired_or_invalid",
+    "legacyBudget": "missing_or_expired",
+    "cfAiFree": true,
+    "nativeFlag": true,
+    "gatewayFlag": true,
+    "oidcFlag": true,
+    "hasAi": true,
+    "hasLedger": true,
+    "hasBridge": true,
+    "corePrivate": true,
+    "bridgePrivate": true,
+    "groqSecretPresent": true,
+    "groqFree": false,
+    "nativeReady": false,
+    "modelCalls": 0,
+    "providerCalls": 0,
+    "quotaReservations": 0,
+    "deploys": 0
+  },
+  "currentOidcProbe": {
+    "runId": 50808143786,
+    "jobId": 156799215679,
+    "tokenIssuedByGithub": true,
+    "tokenRef": "refs/heads/feature/atom-ai-agents-20261221",
+    "tokenWorkflow": "scc-free-provider-preflight.yml",
+    "endpoint": "/v1/native/aider/models",
+    "httpStatus": 401,
+    "expected": true,
+    "reason": "candidate ref/workflow differs from the exact native worker grant",
+    "modelCalls": 0
   }
 }
