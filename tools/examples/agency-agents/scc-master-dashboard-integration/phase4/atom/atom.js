@@ -2,13 +2,17 @@
 (() => {
 const agents=[{id:'cement_sales',name:'Cement Sales Uzmanı',desc:'Fabrika, ziyaret, numune, deneme ve fırsat takibi',icon:'S',domain:'Cement Sales'},{id:'chemical_expert',name:'Chemical Intelligence Uzmanı',desc:'Formülasyon, teknik kanıt ve deney tasarımı',icon:'C',domain:'Chemical Intelligence'},{id:'software_developer',name:'Yazılım Geliştirici',desc:'Mimari, arayüz, gateway ve geliştirme görevleri',icon:'⌘',domain:'Development'},{id:'researcher',name:'Araştırmacı',desc:'Yayın, patent ve bilimsel kanıt incelemesi',icon:'R',domain:'Research'},{id:'independent_auditor',name:'Bağımsız Denetçi',desc:'Güvenlik, test kanıtı ve karar tutarlılığı',icon:'✓',domain:'Assurance'},{id:'data_analyst',name:'Veri Analisti',desc:'KPI, kaynak mutabakatı ve veri kalitesi',icon:'D',domain:'Analytics'}];
 const providers=[
- {id:'cloudflare-ai',name:'Cloudflare Workers AI',status:'Standard plan · runtime lease süresi dolmuş',detail:'21 Aralık canlı okuma: hesap kullanım modeli standard (Workers Paid); runtime SCC_CF_PLAN_LEASE süresi dolmuş/geçersiz. Ücretsiz dispatch kapalı.'},
- {id:'groq',name:'Groq',status:'Pasif anahtar makbuzu · ücretsiz hesap doğrulanmadı',detail:'21 Aralık’ta aktif core secret metadata’sı mevcut, ancak SCC_GROQ_FREE_CONFIRMED=false. Ücretsiz hesap onayı yok; çağrı yapılmıyor.'},
- {id:'openrouter-free',name:'OpenRouter Free',status:'Kapalı',detail:'Merkezî gateway kaynağında ücretsiz yönlendirme kapalı; sıfır maliyetli canlı makbuz yok.'},
- {id:'gemini',name:'Gemini',status:'Ücretsiz hesap doğrulanmadı',detail:'18 Aralık sağlayıcı metaveri denetimi uygunluğu doğrulayamadı; model çağrısı yapılmadı.'},
- {id:'freellmapi',name:'FreeLLMAPI',status:'Gateway bağlantısı yok',detail:'Ayrı bir doğrulanmış ücretsiz worker yolu bulunmuyor.'},
- {id:'qwen',name:'Qwen',status:'Gateway bağlantısı yok',detail:'Doğrulanmış ücretsiz yürütme yolu yok.'},
- {id:'evren',name:'EVREN',status:'API erişimi doğrulanmadı',detail:'Ücretsiz hesap ve API makbuzu mevcut gateway’de doğrulanmadı.'}
+ {id:'cloudflare-ai',name:'Cloudflare Workers AI',status:'Standard plan · runtime lease expired',detail:'21 Dec live readback: account usage model standard; runtime lease expired. Not enabled under the no-Cloudflare-Standard constraint.'},
+ {id:'groq',name:'Groq',status:'Free tier exists · account unverified',detail:'Secret binding is present, but SCC_GROQ_FREE_CONFIRMED=false. Unauthenticated API GET returned 401; stored key was not tested.'},
+ {id:'openrouter-free',name:'OpenRouter Free',status:'14 free models found · API key missing',detail:'Public model catalog is reachable. 14 zero-priced free text-chat variants found; no active OpenRouter secret, free flag or gateway route.'},
+ {id:'gemini',name:'Gemini API',status:'No active key · free project unverified',detail:'No Gemini key binding in the live gateway; prior account metadata check failed free-tier verification.'},
+ {id:'freellmapi',name:'FreeLLMAPI',status:'No key or endpoint',detail:'No current key or endpoint binding in the live gateway.'},
+ {id:'qwen',name:'QwenCloud',status:'Not eligible for strict $0',detail:'Free quota is Singapore-only and requires payment information to activate.'},
+ {id:'cerebras',name:'Cerebras',status:'Trial only · card required',detail:'One-time $5 credit expires after 30 days and requires a verified payment method.'},
+ {id:'huggingface',name:'Hugging Face',status:'No free inference credits',detail:'Free accounts have no included Inference Provider credits.'},
+ {id:'deepseek',name:'DeepSeek API',status:'Pay-as-you-go',detail:'API is token-priced; no persistent free quota confirmed.'},
+ {id:'mistral',name:'Mistral API',status:'Free mode excludes API',detail:'Current Free mode includes Vibe/Studio only; API inference requires an API-including plan or prepaid credits.'},
+ {id:'evren',name:'EVREN',status:'Free API not verified',detail:'No verified endpoint or free-account receipt in the existing gateway.'}
 ];
 const rules=[['chemical_expert',['formülasyon','amin','tea','tipa','deipa','öğütme yardımcısı','dayanım artırıcı','dozaj','g/ton','blaine','c3s','c2s','c3a','c4af','hidrasyon','xrd','tg-dtg']],['cement_sales',['müşteri','fabrika','çimento tesisi','ziyaret','numune','satış','teklif','fırsat','rakip','deneme']],['software_developer',['kod','bug','arayüz','dashboard','api','gateway','bridge','github','vercel','kurulum','atom ai','ajan kur']],['researcher',['literatür','makale','patent','yayın','kaynak taraması','araştırma','bilimsel kanıt']],['independent_auditor',['denetle','audit','güvenlik incelemesi','kanıt doğrula','test sonucu','bağımsız inceleme','güvenlik','mutabakat']],['data_analyst',['kpi','raporla','veri analizi','mutabakat','kayıt sayısı','istatistik','grafik','tutarsızlık']]];
 const norm=s=>String(s||'').toLocaleLowerCase('tr-TR').normalize('NFKC');

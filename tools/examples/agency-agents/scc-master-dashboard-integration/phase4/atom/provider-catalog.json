@@ -6,74 +6,132 @@
       "label": "Cloudflare Workers AI",
       "status": "standard_usage_model_runtime_lease_expired",
       "evidenceRuns": [
-        46158493336,
-        46165826798,
-        49164233534,
-        50368493041,
-        50369062854,
-        50808143786
+        50809507073
       ],
-      "summary": "21 Aralık canlı GET readback: account usage model standard (Workers Paid), runtime SCC_CF_PLAN_LEASE geçersiz/süresi dolmuş, eski budget tarihi yok. AI/worker binding'leri ve özel route yerinde ama ücretsiz dispatch kapalı. 28 Kasım tarihli sentetik worker makbuzları geçmiş kanıttır.",
+      "summary": "21 Aralık canlı GET: hesap usage model standard (Workers Paid); runtime lease geçersiz/süresi dolmuş. Gateway ve özel route ayakta, ancak senin sıfır-Cloudflare-Standard şartına uymuyor.",
       "dispatchAllowed": false,
       "paidFallback": false
     },
     {
       "id": "groq",
       "label": "Groq",
-      "status": "secret_present_free_account_unverified_dispatch_denied",
+      "status": "free_tier_exists_account_unverified",
       "evidenceRuns": [
         50351948208,
-        50368493041,
-        50369062854
+        50809507073
       ],
-      "summary": "21 Aralık'ta aktif core'da secret bağının bulunduğu okundu ancak SCC_GROQ_FREE_CONFIRMED=false; ücretsiz hesap uygunluğu doğrulanmadı. Groq dispatch kapalı.",
+      "summary": "Aktif gateway sürümünde secret binding mevcut; SCC_GROQ_FREE_CONFIRMED=false. Kimliksiz API GET 401 döndü; bu yalnız API host erişimini doğrular, anahtar/ücretsiz planı değil. Ücretsiz hesap uygunluğu önceki metadata testinde doğrulanamadı.",
       "dispatchAllowed": false,
       "paidFallback": false
     },
     {
       "id": "openrouter-free",
       "label": "OpenRouter Free",
-      "status": "disabled_no_current_zero_cost_receipt",
-      "evidenceRuns": [],
-      "summary": "Mevcut gateway kaynağında free flag kapalı; bu turda sıfır maliyetli gerçek makbuz yok.",
+      "status": "public_free_catalog_verified_credentials_missing_route_closed",
+      "evidenceRuns": [
+        50809507073
+      ],
+      "summary": "Public GET 200: 482 model, text-chat API için 14 adet :free varyantı ve $0 prompt/completion fiyatı doğrulandı. Aktif core'da OpenRouter secret binding yok; free flag false; candidate direct-provider router boş. API hesabı bağlı değil.",
+      "publicCatalog": {
+        "http": 200,
+        "totalModels": 482,
+        "zeroPriceFreeTextChat": 14,
+        "sample": [
+          "nvidia/nemotron-3.5-super-vl:free",
+          "prime-intellect/intellect-4:free"
+        ]
+      },
+      "freeLimits": {
+        "requestsPerMinute": 20,
+        "requestsPerDay": 50,
+        "creditPurchaseRequired": false
+      },
+      "gatewayPolicy": {
+        "requiresModelIdSuffixFree": true,
+        "maxPromptPrice": 0,
+        "maxCompletionPrice": 0,
+        "allowFallbacks": false,
+        "dataCollection": "deny",
+        "zeroDataRetentionRequired": true,
+        "verifyUsageCostExactlyZero": true
+      },
       "dispatchAllowed": false,
       "paidFallback": false
     },
     {
       "id": "gemini",
-      "label": "Gemini",
-      "status": "free_account_unverified",
+      "label": "Gemini API",
+      "status": "no_active_secret_project_free_eligibility_unverified",
       "evidenceRuns": [
-        50351948208
+        50351948208,
+        50809507073
       ],
-      "summary": "18 Aralık metaveri kabulü KEY_OR_FREE_ACCOUNT_UNVERIFIED ile başarısız; çağrı yapılmadı.",
+      "summary": "Aktif core'da Gemini key binding yok. Önceki provider metadata kabulü KEY_OR_FREE_ACCOUNT_UNVERIFIED döndü; ücretsiz proje erişimi doğrulanamadı.",
       "dispatchAllowed": false,
       "paidFallback": false
     },
     {
       "id": "freellmapi",
       "label": "FreeLLMAPI",
-      "status": "no_current_gateway_binding",
-      "evidenceRuns": [],
-      "summary": "Mevcut merkezî gateway için ayrı, doğrulanmış uç/ücretsiz hesap makbuzu bulunmuyor.",
+      "status": "no_active_key_or_endpoint",
+      "evidenceRuns": [
+        50809507073
+      ],
+      "summary": "Aktif core'da FreeLLMAPI key binding yok; ayrı endpoint binding'i de bulunmuyor. Bağlantı kanıtı yok.",
       "dispatchAllowed": false,
       "paidFallback": false
     },
     {
       "id": "qwen",
-      "label": "Qwen",
-      "status": "no_current_gateway_binding",
+      "label": "QwenCloud",
+      "status": "not_suitable_free_quota_region_and_payment_requirements",
       "evidenceRuns": [],
-      "summary": "Mevcut gateway’de doğrulanmış ücretsiz worker yolu bulunmuyor.",
+      "summary": "Resmî ücretsiz kota yalnızca Singapur bölgesinde; etkinleştirmek için ödeme bilgisi isteniyor. SCC'nin 0 ödeme şartıyla uyumlu değil.",
+      "dispatchAllowed": false,
+      "paidFallback": false
+    },
+    {
+      "id": "cerebras",
+      "label": "Cerebras Inference",
+      "status": "trial_only_requires_verified_payment_method",
+      "evidenceRuns": [],
+      "summary": "$5 tanıtım kredisi tek seferlik ve 30 gün geçerli; doğrulanmış ödeme yöntemi gerekiyor. Sürekli ücretsiz değil.",
+      "dispatchAllowed": false,
+      "paidFallback": false
+    },
+    {
+      "id": "huggingface",
+      "label": "Hugging Face Inference Providers",
+      "status": "free_account_has_no_inference_credits",
+      "evidenceRuns": [],
+      "summary": "Güncel dokümana göre Free kullanıcıların dahil edilmiş inference kredisi yok; kullanım için kredi satın almak veya PRO gerekiyor.",
+      "dispatchAllowed": false,
+      "paidFallback": false
+    },
+    {
+      "id": "deepseek",
+      "label": "DeepSeek API",
+      "status": "metered_pay_as_you_go",
+      "evidenceRuns": [],
+      "summary": "Resmî API fiyatlandırması token başına ücretli; doğrulanmış sürekli ücretsiz kota yok.",
+      "dispatchAllowed": false,
+      "paidFallback": false
+    },
+    {
+      "id": "mistral",
+      "label": "Mistral API",
+      "status": "free_mode_api_not_included",
+      "evidenceRuns": [],
+      "summary": "Güncel Mistral admin dokümanı Free mode'da API kullanımı olmadığını; API isteğinin 402 ile reddedildiğini belirtiyor.",
       "dispatchAllowed": false,
       "paidFallback": false
     },
     {
       "id": "evren",
       "label": "EVREN",
-      "status": "no_current_gateway_binding",
+      "status": "free_api_and_account_not_verified",
       "evidenceRuns": [],
-      "summary": "API erişimi ve ücretsiz hesap makbuzu mevcut gateway’de doğrulanmadı.",
+      "summary": "Mevcut gateway'e bağlı API endpoint'i veya hesap ücretsiz kullanım makbuzu doğrulanamadı.",
       "dispatchAllowed": false,
       "paidFallback": false
     }
