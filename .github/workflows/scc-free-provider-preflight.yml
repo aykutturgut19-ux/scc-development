@@ -333,7 +333,7 @@ jobs:
           assert.equal(modelResponse.status,200,'public_model_catalog_unavailable');
           const models=await modelResponse.json();
           const model=models.data?.find(x=>x.id==='nvidia/nemotron-3.5-super-vl:free');
-          assert(model&&model.pricing?.prompt==='0'&&model.pricing?.completion==='0','selected_free_model_price_changed');
+          assert(model&&Number(model.pricing?.prompt)===0&&Number(model.pricing?.completion)===0,'selected_free_model_price_changed');
           assert(model.architecture?.input_modalities?.includes('text'),'selected_model_not_text');
           assert(model.endpoints?.includes('/api/v1/chat/completions'),'selected_model_not_chat');
           const body={
