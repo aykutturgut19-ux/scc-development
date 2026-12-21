@@ -31,6 +31,7 @@ jobs:
           node tools/scc-gateway/cloudflare/budget-policy.test.mjs
           node tools/atom-ai/test-current-oidc-scope.mjs
           node tools/scc-gateway/cloudflare/native-cloudflare.test.mjs
+          node tools/atom-ai/test-provider-free-catalog.mjs
       - name: Read current Cloudflare free plan, active versions and bindings (GET only)
         id: readback
         env:
