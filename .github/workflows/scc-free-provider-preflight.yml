@@ -39,6 +39,7 @@ jobs:
           set -euo pipefail
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
+          import fs from 'node:fs';
           const account=process.env.CF_ACCOUNT,token=process.env.CF_TOKEN;
           assert(/^[a-f0-9]{32}$/.test(account||'')&&token,'credentials_unavailable');
           const root='https://api.cloudflare.com/client/v4/accounts/'+account;
@@ -119,7 +120,7 @@ jobs:
           const host=subdomain.result?.subdomain;
           assert(typeof host==='string'&&/^[a-z0-9-]{1,63}$/.test(host),'workers_subdomain_unverified');
           const gatewayBase='https://scc-private-gateway-bridge-test.'+host+'.workers.dev';
-          require('node:fs').appendFileSync(process.env.GITHUB_OUTPUT,'gateway_base='+gatewayBase+'\\nnative_ready='+String(nativeReady)+'\\n');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,'gateway_base='+gatewayBase+'\\nnative_ready='+String(nativeReady)+'\\n');
           console.log(nativeReady?'SCC_CF_CURRENT_NATIVE_GATE_READY':'SCC_CF_CURRENT_NATIVE_GATE_BLOCKED');
           // All calls in this step are Cloudflare control-plane GETs. No Worker invocation,
           // quota reservation, secret readback, provider request, model call or deployment.
