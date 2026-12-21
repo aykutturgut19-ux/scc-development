@@ -1,43 +1,161 @@
-name: SCC independent Cloudflare billing evidence read-only
+name: SCC current free gateway and OIDC scope read-only acceptance
 on:
   push:
-    branches: [fix/scc-roadmap06-factory-contract-20261128]
-    paths: ['.github/workflows/scc-free-provider-preflight.yml']
-permissions: {}
+    branches:
+      - fix/scc-roadmap06-factory-contract-20261128
+      - feature/atom-ai-agents-20261221
+    paths:
+      - '.github/workflows/scc-free-provider-preflight.yml'
+permissions:
+  contents: read
+concurrency:
+  group: scc-free-gateway-readonly-acceptance
+  cancel-in-progress: false
 jobs:
-  billing:
+  cloudflare-readonly:
     if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 4
+    outputs:
+      gateway_base: ${{ steps.readback.outputs.gateway_base }}
+      native_ready: ${{ steps.readback.outputs.native_ready }}
     steps:
-      - name: Inspect subscription and billing status without exposing payment details
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run offline budget, OIDC and native protocol contracts
+        run: |
+          set -euo pipefail
+          node tools/scc-gateway/cloudflare/budget-policy.test.mjs
+          node tools/scc-gateway/cloudflare/oidc-triage.test.mjs
+          node tools/scc-gateway/cloudflare/native-fixtures.test.mjs
+          node tools/scc-gateway/cloudflare/native-cloudflare.test.mjs
+      - name: Read current Cloudflare free plan, active versions and bindings (GET only)
+        id: readback
         env:
           CF_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.SCC_CF_ACCOUNT_ID }}
         run: |
+          set -euo pipefail
           node --input-type=module <<'NODE'
-          const a=process.env.CF_ACCOUNT,t=process.env.CF_TOKEN;
-          if(!/^[a-f0-9]{32}$/.test(a||'')||!t)throw Error('missing credential');
-          const base='https://api.cloudflare.com/client/v4/accounts/'+a;
+          import assert from 'node:assert/strict';
+          const account=process.env.CF_ACCOUNT,token=process.env.CF_TOKEN;
+          assert(/^[a-f0-9]{32}$/.test(account||'')&&token,'credentials_unavailable');
+          const root='https://api.cloudflare.com/client/v4/accounts/'+account;
           async function read(path){
-            try{
-              const r=await fetch(base+path,{headers:{Authorization:'Bearer '+t},redirect:'error',signal:AbortSignal.timeout(10000)});
-              const j=await r.json();console.log('SCC_CF_READ '+path+' http='+r.status+' success='+(j.success===true));
-              return r.ok&&j.success===true?j.result:null;
-            }catch{console.log('SCC_CF_READ_FAILED '+path);return null}
+            const r=await fetch(root+path,{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(12000)});
+            const j=await r.json();
+            if(!r.ok||j.success!==true)throw Error('cloudflare_read_failed_'+r.status);
+            return j;
           }
-          const sub=await read('/subscriptions');
-          console.log('SCC_CF_SUBSCRIPTIONS='+ (Array.isArray(sub)?sub.length:'unverified'));
-          const usage=await read('/workers/account-settings');
-          console.log('SCC_CF_ACCOUNT_USAGE='+(['free','standard','bundled','unbound'].includes(usage?.default_usage_model)?usage.default_usage_model:'unverified'));
-          const profile=await read('/billing/profile');
-          // Never print profile, address, email, balance, card digits or account identifiers.
-          console.log('SCC_CF_BILLING_PROFILE='+ (profile&&typeof profile==='object'?'exists':'unverified_or_absent'));
-          if(profile&&typeof profile==='object')console.log('SCC_CF_PAYMENT_METHOD_INDICATOR='+ (profile.card_number||profile.payment_method||profile.paypal_email?'present':'not_reported'));
-          const p=await read('/billing/spend-policies');
-          console.log('SCC_CF_SPEND_POLICIES='+ (Array.isArray(p)?p.length:'unverified'));
-          const date=new Date().toISOString().slice(0,10);
-          const u=await read('/billable/usage?start_date='+date+'&end_date='+date);
-          console.log('SCC_CF_BILLABLE_USAGE_READ='+ (u!==null?'available':'unverified'));
-          console.log('SCC_CF_FREE_ATTESTATION='+ (Array.isArray(sub)&&sub.length===0&&usage?.default_usage_model==='free'?'candidate_requires_full_checks':'blocked'));
+          const completeEmpty=x=>Array.isArray(x.result)&&x.result.length===0&&!(x.result_info?.total_pages>1)&&!x.result_info?.cursor&&!x.result_info?.cursors?.after;
+          const [subscriptions,accountSettings,payments,scripts,subdomain]=await Promise.all([
+            read('/subscriptions'),
+            read('/workers/account-settings'),
+            read('/payment-methods?page=1&per_page=50'),
+            read('/workers/scripts'),
+            read('/workers/subdomain')
+          ]);
+          const billingFree=completeEmpty(subscriptions)&&completeEmpty(payments)&&accountSettings.result?.default_usage_model==='free';
+          const found=scripts.result;
+          assert(Array.isArray(found)&&!(scripts.result_info?.total_pages>1),'worker_inventory_incomplete');
+          const names=['scc-private-free-gateway-test','scc-private-gateway-bridge-test'];
+          assert(names.every(n=>found.some(x=>x.id===n)),'existing_gateway_worker_missing');
+          async function active(name){
+            const [deployments,route]=await Promise.all([
+              read('/workers/scripts/'+name+'/deployments'),
+              read('/workers/scripts/'+name+'/subdomain')
+            ]);
+            const entry=deployments.result?.deployments?.[0];
+            assert(entry&&Array.isArray(entry.versions)&&entry.versions.length===1&&entry.versions[0].percentage===100,'active_version_unverified_'+name);
+            const id=entry.versions[0].version_id;
+            const version=await read('/workers/workers/'+name+'/versions/'+id);
+            assert(version.result?.id===id&&Array.isArray(version.result.bindings),'active_metadata_unverified_'+name);
+            return {id,route:route.result,bindings:version.result.bindings};
+          }
+          const core=await active(names[0]),bridge=await active(names[1]);
+          const val=(obj,name,type='plain_text')=>obj.bindings.find(x=>x.name===name&&x.type===type);
+          const text=(obj,name)=>val(obj,name)?.text??'';
+          function leaseStatus(raw){
+            try{
+              const x=JSON.parse(raw);
+              const duration=x.version===1?48*60*60*1000:x.version===2?7*24*60*60*1000:0;
+              return x.provider==='cloudflare/ai'&&x.plan==='free'&&Number.isSafeInteger(x.verifiedAt)&&Number.isSafeInteger(x.expiresAt)&&x.verifiedAt>0&&x.verifiedAt<=Date.now()&&x.expiresAt>Date.now()&&x.expiresAt-x.verifiedAt===duration?'valid':'expired_or_invalid';
+            }catch{return 'missing_or_invalid'}
+          }
+          const runtimeLease=leaseStatus(text(core,'SCC_CF_PLAN_LEASE'));
+          const productLease=leaseStatus(text(core,'SCC_PRODUCT_CF_PLAN_LEASE'));
+          const legacyDate=text(core,'SCC_FREE_BUDGET_VALID_UNTIL');
+          const legacyValid=/^\\d{4}-\\d{2}-\\d{2}$/.test(legacyDate)&&legacyDate>=new Date().toISOString().slice(0,10);
+          const cfAiFree=text(core,'SCC_CF_AI_FREE_CONFIRMED')==='true';
+          const nativeFlag=text(core,'SCC_CF_NATIVE_FREE_CONFIRMED')==='true';
+          const gatewayFlag=text(core,'SCC_FREE_GATEWAY_ENABLED')==='true';
+          const oidcFlag=text(core,'SCC_GITHUB_OIDC_ENABLED')==='true';
+          const hasAi=core.bindings.some(x=>x.type==='ai');
+          const hasLedger=core.bindings.some(x=>x.name==='QUOTA_LEDGER'&&x.type==='durable_object_namespace');
+          const hasBridge=bridge.bindings.some(x=>x.name==='PRIVATE_GATEWAY'&&x.type==='service');
+          const groqSecret=!!val(core,'SCC_GROQ_API_KEY','secret_text');
+          const groqFree=text(core,'SCC_GROQ_FREE_CONFIRMED')==='true';
+          const corePrivate=core.route.enabled===false&&core.route.previews_enabled===false;
+          const bridgePrivate=bridge.route.enabled===true&&bridge.route.previews_enabled===false;
+          const cfBudget=cfAiFree&&(legacyValid||runtimeLease==='valid');
+          const nativeReady=billingFree&&cfBudget&&nativeFlag&&gatewayFlag&&oidcFlag&&hasAi&&hasLedger&&hasBridge&&corePrivate&&bridgePrivate;
+          const summary={
+            billingFree,
+            subscriptionCount:Array.isArray(subscriptions.result)?subscriptions.result.length:null,
+            paymentMethodCount:Array.isArray(payments.result)?payments.result.length:null,
+            accountUsageModel:accountSettings.result?.default_usage_model??'unverified',
+            coreVersion:core.id,
+            bridgeVersion:bridge.id,
+            runtimeLease,
+            productLease,
+            legacyBudget:legacyValid?'valid':'missing_or_expired',
+            cfAiFree,nativeFlag,gatewayFlag,oidcFlag,
+            hasAi,hasLedger,hasBridge,corePrivate,bridgePrivate,
+            groqSecretPresent:groqSecret,groqFree,
+            nativeReady
+          };
+          console.log('SCC_CF_CURRENT_READONLY_ACCEPTANCE '+JSON.stringify(summary));
+          const host=subdomain.result?.subdomain;
+          assert(typeof host==='string'&&/^[a-z0-9-]{1,63}$/.test(host),'workers_subdomain_unverified');
+          const gatewayBase='https://scc-private-gateway-bridge-test.'+host+'.workers.dev';
+          require('node:fs').appendFileSync(process.env.GITHUB_OUTPUT,'gateway_base='+gatewayBase+'\\nnative_ready='+String(nativeReady)+'\\n');
+          console.log(nativeReady?'SCC_CF_CURRENT_NATIVE_GATE_READY':'SCC_CF_CURRENT_NATIVE_GATE_BLOCKED');
+          // All calls in this step are Cloudflare control-plane GETs. No Worker invocation,
+          // quota reservation, secret readback, provider request, model call or deployment.
+          NODE
+  candidate-oidc-scope:
+    needs: cloudflare-readonly
+    if: github.ref == 'refs/heads/feature/atom-ai-agents-20261221' && needs.cloudflare-readonly.outputs.native_ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check this candidate branch cannot impersonate the pinned native workflow
+        env:
+          GATEWAY_BASE: ${{ needs.cloudflare-readonly.outputs.gateway_base }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          const base=process.env.GATEWAY_BASE;
+          assert(/^https:\/\/scc-private-gateway-bridge-test\.[a-z0-9-]+\.workers\.dev$/.test(base||''));
+          const u=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          u.searchParams.set('audience','scc-native-fixture-aider-v1');
+          const tokenResponse=await fetch(u,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error',signal:AbortSignal.timeout(10000)});
+          assert(tokenResponse.ok,'github_oidc_token_unavailable');
+          const token=(await tokenResponse.json()).value;
+          assert(typeof token==='string'&&token.split('.').length===3,'github_oidc_token_invalid');
+          console.log('::add-mask::'+token);
+          const claims=JSON.parse(Buffer.from(token.split('.')[1],'base64url').toString('utf8'));
+          const candidateRef='refs/heads/feature/atom-ai-agents-20261221';
+          const pinnedRef='refs/heads/fix/scc-roadmap06-factory-contract-20261128';
+          assert.equal(claims.ref,candidateRef,'unexpected_candidate_ref');
+          assert(String(claims.workflow_ref||'').includes('scc-free-provider-preflight.yml'),'unexpected_preflight_workflow');
+          assert(claims.ref!==pinnedRef&&claims.workflow_ref!=='aykutturgut19-ux/scc-development/.github/workflows/scc-central-native-pilot.yml@'+pinnedRef,'candidate_must_not_match_native_grant');
+          const response=await fetch(base+'/v1/native/aider/models',{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(10000)});
+          assert.equal(response.status,401,'candidate_branch_must_not_be_accepted_by_pinned_native_worker');
+          console.log('SCC_OIDC_CANDIDATE_REF_DENIED_AS_EXPECTED; modelCalls=0');
           NODE
