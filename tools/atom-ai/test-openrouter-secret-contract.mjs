@@ -34,12 +34,12 @@ assert.match(workflow,/SCC_CF_WORKERS_VERSION_STAGE_TOKEN/);
 assert.match(workflow,/SCC_CF_WORKERS_API_TOKEN/);
 assert.match(workflow,/SCC_OPENROUTER_SECRET_VERSION_STAGED_NOT_DEPLOYED/);
 assert.match(workflow,/new_secret_version_must_not_receive_traffic/);
-assert.match(workflow,/cloudflare-readonly:[\\s\\S]*?SCC_ACTIONS_HARD_STOP_CONFIRMED == 'false'/);
-assert.match(workflow,/openrouter-zero-cost-preflight:[\\s\\S]*?inputs\\.approve_zero_cost_probe == true[\\s\\S]*?SCC_ACTIONS_HARD_STOP_CONFIRMED == 'false'/);
-assert.match(workflow,/openrouter-stage-secret-version:[\\s\\S]*?inputs\\.stage_unpublished_worker_version == true[\\s\\S]*?SCC_ACTIONS_HARD_STOP_CONFIRMED == 'false'/);
-assert.match(deployment,/workflow_dispatch:[\\s\\S]*approve_deployment:[\\s\\S]*default: false/);
-assert.doesNotMatch(deployment,/^\\s+push:/m);
-assert.match(deployment,/inputs\\.approve_deployment == true[\\s\\S]*SCC_ACTIONS_HARD_STOP_CONFIRMED == 'false'/);
+assert(workflow.includes("cloudflare-readonly:\n    needs: offline-contracts\n    if: needs.offline-contracts.result == 'success' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'false'"));
+assert(workflow.includes("openrouter-zero-cost-preflight:\n    needs: cloudflare-readonly\n    if: needs.cloudflare-readonly.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.approve_zero_cost_probe == true && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'false'"));
+assert(workflow.includes("inputs.stage_unpublished_worker_version == true && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'false'"));
+assert(deployment.includes("workflow_dispatch:\n    inputs:\n      approve_deployment:")&&deployment.includes("default: false"));
+assert(!deployment.includes("  push:"));
+assert(deployment.includes("inputs.approve_deployment == true")&&deployment.includes("vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'false'"));
 
 assert.match(vars,/SCC_FREE_GATEWAY_ENABLED = "false"/);
 assert.match(vars,/SCC_OPENROUTER_FREE_CONFIRMED = "false"/);
