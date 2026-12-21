@@ -126,7 +126,7 @@ jobs:
           NODE
   candidate-oidc-scope:
     needs: cloudflare-readonly
-    if: github.ref == 'refs/heads/feature/atom-ai-agents-20261221' && needs.cloudflare-readonly.outputs.native_ready == 'true'
+    if: always() && github.ref == 'refs/heads/feature/atom-ai-agents-20261221' && needs.cloudflare-readonly.result == 'success' && needs.cloudflare-readonly.outputs.gateway_base != ''
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
