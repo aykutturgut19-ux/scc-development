@@ -291,7 +291,7 @@ jobs:
           console.log('SCC_OIDC_CANDIDATE_REF_DENIED_AS_EXPECTED; modelCalls=0');
           NODE
   openrouter-zero-cost-preflight:
-    if: github.event_name == 'workflow_dispatch' && inputs.approve_zero_cost_probe == true && github.ref == 'refs/heads/feature/atom-ai-agents-20261221'
+    if: github.event_name == 'workflow_dispatch' && inputs.approve_zero_cost_probe == true && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && github.ref == 'refs/heads/feature/atom-ai-agents-20261221'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
@@ -378,7 +378,7 @@ jobs:
           NODE
   openrouter-stage-secret-version:
     needs: openrouter-zero-cost-preflight
-    if: github.event_name == 'workflow_dispatch' && inputs.approve_zero_cost_probe == true && inputs.stage_unpublished_worker_version == true && needs.openrouter-zero-cost-preflight.result == 'success' && github.ref == 'refs/heads/feature/atom-ai-agents-20261221'
+    if: github.event_name == 'workflow_dispatch' && inputs.approve_zero_cost_probe == true && inputs.stage_unpublished_worker_version == true && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true' && needs.openrouter-zero-cost-preflight.result == 'success' && github.ref == 'refs/heads/feature/atom-ai-agents-20261221'
     runs-on: ubuntu-latest
     timeout-minutes: 4
     permissions:
