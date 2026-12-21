@@ -107,16 +107,43 @@
     "paidFallback": false,
     "modelCallsThisIntegrationTurn": 0,
     "reasons": [
-      "No fresh current free-plan lease/readback for the deployed native Cloudflare gateway was established on 2026-12-21.",
-      "The latest accepted Groq receipt is passive-only and explicitly says activeGatewayAccountBindingVerified=false and dispatchAllowed=false.",
-      "Groq free-account eligibility remained unverified in the 2026-12-18 provider metadata attempt.",
-      "The deployed gateway role protocol is limited to analyst, agent and triage; it does not expose six separate SCC domain-agent task schemas.",
-      "Aider/Codex/Pullfrog/Auditor receipts are historical fixed synthetic probes, not current customer, formulation, research or code-edit task receipts."
-    ]
+      "A fresh Cloudflare control-plane GET readback on 2026-12-21 has not yet produced a workflow receipt; current plan and active version bindings remain unverified.",
+      "The runtime Workers AI budget gate reads SCC_CF_PLAN_LEASE (or a current SCC_FREE_BUDGET_VALID_UNTIL date) together with SCC_CF_AI_FREE_CONFIRMED. SCC_PRODUCT_CF_PLAN_LEASE alone does not satisfy cloudflareBudget().",
+      "Run 50369062854 verified only the passive Worker version and SCC_PRODUCT_CF_PLAN_LEASE; its accepted receipt states providerCalls=0, modelCalls=0, quotaReservations=0, dispatchAllowed=false and activeGatewayAccountBindingVerified=false.",
+      "The current native OIDC validator pins issuer, audience, repository IDs, private visibility, push event, runner environment, refs/heads/fix/scc-roadmap06-factory-contract-20261128 and the exact scc-central-native-pilot.yml workflow_ref.",
+      "The Atom candidate branch is not that pinned native workflow identity. Its OIDC token must be rejected by the deployed native worker; no identity or model permission is inferred from branch similarity.",
+      "The candidate copy of scc-central-native-pilot.yml remains held with if:false. The operational fix-branch copy still contains the expired 2026-12-05 lease/date and old core/bridge version pins.",
+      "Historical Aider/Codex/Pullfrog/Auditor receipts are fixed synthetic probes, not current customer, formulation, research or production code-edit task receipts."
+    ],
+    "currentReadOnlyWorkflow": {
+      "path": ".github/workflows/scc-free-provider-preflight.yml",
+      "stagedOnCandidate": true,
+      "actionsRunObserved": false,
+      "purpose": "GET-only Cloudflare account, active Worker version/binding, runtime lease and expected candidate-branch OIDC denial checks",
+      "providerCalls": 0,
+      "modelCalls": 0,
+      "quotaReservations": 0,
+      "deployments": 0
+    }
   },
   "workflowHold": {
     "nativePilotIfFalseObserved": true,
     "centralDispatchApproval": false,
     "deploymentPerformed": false
+  },
+  "oidcPolicy": {
+    "issuer": "https://token.actions.githubusercontent.com",
+    "pinnedRef": "refs/heads/fix/scc-roadmap06-factory-contract-20261128",
+    "pinnedWorkflow": "aykutturgut19-ux/scc-development/.github/workflows/scc-central-native-pilot.yml@refs/heads/fix/scc-roadmap06-factory-contract-20261128",
+    "event": "push",
+    "nativeWorkers": [
+      "aider",
+      "codex",
+      "pullfrog",
+      "auditor"
+    ],
+    "candidateBranch": "feature/atom-ai-agents-20261221",
+    "candidateBranchIsAuthorized": false,
+    "modelCallsRequiredForIdentityProbe": false
   }
 }
