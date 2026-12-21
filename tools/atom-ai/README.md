@@ -88,7 +88,7 @@ The same run minted a GitHub OIDC token from the Atom candidate branch and calle
 
 ## Provider discovery and live connectivity (21 Dec 2026)
 
-GitHub Actions run `50809507073` completed read-only checks:
+GitHub Actions run `50810507592` completed read-only checks:
 - OpenRouter public model catalogue: HTTP 200; 482 total models; 14 zero-priced free text/chat variants ending in `:free`. Sample IDs: `nvidia/nemotron-3.5-super-vl:free` and `prime-intellect/intellect-4:free`.
 - Groq unauthenticated `GET /openai/v1/models`: HTTP 401. This confirms the API host is reachable, not that the existing key authenticates or that the account is Free.
 - Active Worker secret metadata: Groq key present; OpenRouter, Gemini and FreeLLMAPI keys absent. Both Groq and OpenRouter free-confirmation flags are false.
