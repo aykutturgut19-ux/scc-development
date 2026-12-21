@@ -128,3 +128,7 @@ Before dispatch can be enabled:
 The existing quota ledger already has the `openrouter/free` bucket; its policy is stricter than OpenRouter's public cap (1 request/minute and 20/day). A missing lease, changed key, non-free model, missing/nonzero usage cost, provider error or exhausted quota fails closed. No other provider is tried.
 
 Run `node tools/scc-gateway/cloudflare/openrouter-free.test.mjs` for the adapter contract. This test uses mock responses and makes no external inference call. The optional workflow key check is GET-only. The six specialist agents remain locked until later task-specific receipts and matching OIDC permission exist.
+
+### Latest key readback
+
+GitHub Actions run `50814112596` attempted only `GET /api/v1/key` and `GET /api/v1/credits` using the existing GitHub Actions secret. Both returned HTTP 401. The active Cloudflare core Worker also has no OpenRouter secret binding. The key value was not displayed or logged. No inference was sent; no zero-cost usage receipt exists, so dispatch remains closed.
