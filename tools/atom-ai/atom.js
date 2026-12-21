@@ -4,7 +4,7 @@ const agents=[{id:'cement_sales',name:'Cement Sales Uzmanı',desc:'Fabrika, ziya
 const providers=[
  {id:'cloudflare-ai',name:'Cloudflare Workers AI',status:'Standard plan · runtime lease expired',detail:'21 Dec live readback: account usage model standard; runtime lease expired. Not enabled under the no-Cloudflare-Standard constraint.'},
  {id:'groq',name:'Groq',status:'Free tier exists · account unverified',detail:'Secret binding is present, but SCC_GROQ_FREE_CONFIRMED=false. Unauthenticated API GET returned 401; stored key was not tested.'},
- {id:'openrouter-free',name:'OpenRouter Free',status:'Adapter hazır · API anahtarı ve $0 makbuzu eksik',detail:'OpenRouter Free, mevcut gateway içinde ayrı ve kapalı yola bağlandı. Aktif Worker anahtar bağlaması, hesap GET doğrulaması ve gerçek $0 kullanım makbuzu olmadan dispatch açılmaz.'},
+ {id:'openrouter-free',name:'OpenRouter Free',status:'Adapter hazır · API anahtarı 401',detail:'GitHub secret OpenRouter GET doğrulamasında 401 aldı; aktif Worker key binding yok. Model çağrısı yapılmadı; $0 makbuzu olmadan dispatch kapalı.'},
  {id:'gemini',name:'Gemini API',status:'No active key · free project unverified',detail:'No Gemini key binding in the live gateway; prior account metadata check failed free-tier verification.'},
  {id:'freellmapi',name:'FreeLLMAPI',status:'No key or endpoint',detail:'No current key or endpoint binding in the live gateway.'},
  {id:'qwen',name:'QwenCloud',status:'Not eligible for strict $0',detail:'Free quota is Singapore-only and requires payment information to activate.'},
