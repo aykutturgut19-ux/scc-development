@@ -26,3 +26,18 @@ The provider list is an inventory, not a live health or quota claim. No connecti
 
 ## Stitch source
 The source ZIP contains 16 HTML screen exports plus the mascot artwork. The large exports depend on an external Tailwind CDN and are not imported directly. The current native component candidate recreates the mascot launcher, small/expanded chat, specialist menu, provider status, task center and workspace sections without external CDN dependencies. Remaining Stitch screens remain indexed in `stitch-screen-index.json` for incremental parity work.
+
+## Dashboard integration candidate
+
+The Phase 4 overview and full workspace now load the floating Atom launcher. The map iframe intentionally does not mount a second launcher. The mascot artwork is the optimized Stitch source image, served as WebP. Expanding the drawer opens the full Atom Command Center under the same Phase 4 preview tree.
+
+The embedded widget and standalone screen currently perform deterministic task classification only. The local task list is temporary browser memory; it does not persist to Notion or the central queue. No model/provider requests are made by the widget. The UI explicitly reports zero model calls and disabled worker execution. This is intentional while the central MR3 candidate retains `MODEL_DISPATCH_APPROVED=false`.
+
+Additional checks:
+
+```bash
+node tools/atom-ai/test-dashboard-widget.cjs
+node tools/atom-ai/test-ui-contract.cjs
+```
+
+These tests validate client interaction contracts, not production browser rendering, provider quota, authenticated worker execution, or deployment readiness.
