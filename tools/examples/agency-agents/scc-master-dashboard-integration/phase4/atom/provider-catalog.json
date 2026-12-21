@@ -27,14 +27,15 @@
     {
       "id": "openrouter-free",
       "label": "OpenRouter Free",
-      "status": "adapter_staged_invalid_api_key_readback_active_worker_binding_missing",
+      "status": "adapter_ready_inference_key_rotation_management_readback_pending_worker_version_unstaged",
       "evidenceRuns": [
         50809507073,
         50814112596,
         50814386558,
-        50814885749
+        50814885749,
+        50818180775
       ],
-      "summary": "The zero-priced public model catalogue is verified and a dedicated adapter is staged in the existing gateway. The existing GitHub Actions secret returned HTTP 401 on /api/v1/key and /api/v1/credits. Active Cloudflare core has no OpenRouter key binding, confirmation flag or lease. No inference was run.",
+      "summary": "Candidate adapter and read-only acceptance tests pass. Latest run: inference-key GET /api/v1/key returned 401; separate management key is not configured. Active Cloudflare core has no OpenRouter key binding; no zero-cost inference receipt or unpublished secret version exists. No model call or deployment.",
       "publicCatalog": {
         "http": 200,
         "totalModels": 482,
@@ -72,15 +73,21 @@
         "model": "nvidia/nemotron-3.5-super-vl:free",
         "lease": "24h key-fingerprint-bound lease created only after API key, zero purchased credits, worker binding and exact $0 usage receipt",
         "githubActionsKeyReadback": {
-          "workflowRun": 50814885749,
-          "keyHttp": 401,
-          "keyAccepted": false,
-          "creditsHttp": 401,
-          "noPurchasedCreditsVerified": false,
+          "workflowRun": 50818180775,
+          "inferenceKey": {
+            "http": 401,
+            "accepted": false
+          },
+          "accountCredits": {
+            "managementCredentialConfigured": false,
+            "readbackWithManagementKey": "not_configured",
+            "noPurchasedCreditsVerified": false
+          },
           "modelCalls": 0
         },
         "activeWorkerFreeConfirmed": false,
-        "activeWorkerLeasePresent": false
+        "activeWorkerLeasePresent": false,
+        "unpublishedWorkerVersionStaged": false
       }
     },
     {
