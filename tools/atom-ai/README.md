@@ -71,3 +71,16 @@ The live runtime's Workers AI admission function consumes `SCC_CF_PLAN_LEASE` (o
 The deployed OIDC verifier is pinned to the private repository, exact owner/repository IDs, `push` event, hosted runner, `refs/heads/fix/scc-roadmap06-factory-contract-20261128`, and `.github/workflows/scc-central-native-pilot.yml`. An Atom candidate-branch JWT is deliberately not authorized by this grant. The candidate keeps its native worker jobs held. The fixed-branch native-pilot preflight still carries the expired 5 Dec 2026 lease/date and obsolete version UUIDs, so it cannot be considered a current acceptance.
 
 A GET-only acceptance workflow has been prepared on this candidate to read the current Cloudflare account plan, active core/bridge versions, runtime lease binding and private route state, then test that the candidate branch is denied by the native OIDC scope. It makes no provider or model call and performs no deployment. No GitHub Actions run receipt has been observed from the candidate push, so the live account readback and the expected OIDC denial have not yet been executed. The runtime remains fail-closed.
+
+## Current live acceptance (21 Dec 2026)
+
+The read-only GitHub Actions run `50808143786` queried the actual Cloudflare account and active versions without invoking Workers AI or Groq. It found:
+- Account usage model: `standard` (Cloudflare's Workers pricing documentation associates Standard with the Workers Paid plan).
+- Subscriptions: `0`; payment methods: `0`. These counts do not change the Standard usage-model result.
+- Runtime `SCC_CF_PLAN_LEASE`: expired/invalid; legacy budget date: missing/expired; product lease: expired/invalid.
+- Core and bridge versions remain `92c619ce-3d4a-4b7e-ba11-c45f050f936d` and `8e9c7f4f-d706-450f-90d9-5227b521ac56`; required AI, ledger and bridge bindings are present and routes remain private.
+- Groq secret metadata is present, but `SCC_GROQ_FREE_CONFIRMED=false`.
+
+The same run minted a GitHub OIDC token from the Atom candidate branch and called only `GET /v1/native/aider/models`. The deployed worker returned HTTP 401 as expected because the grant is pinned to `refs/heads/fix/scc-roadmap06-factory-contract-20261128` and the `scc-central-native-pilot.yml` workflow. The candidate branch cannot impersonate that grant.
+
+**Result:** current free-provider acceptance is blocked. No provider inference, quota reservation, worker deployment, merge or production write occurred. The execution gate remains closed for all six Atom agents.
