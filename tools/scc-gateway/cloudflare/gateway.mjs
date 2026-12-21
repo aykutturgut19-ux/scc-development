@@ -4,6 +4,7 @@ import {verifyGithub} from './github-oidc.mjs';
 import {cloudflareFetch} from './safe-fetch.mjs';
 import {workersAi,eligible as workersAiEligible,providerId as cfProvider} from './workers-ai-fallback.mjs';
 import {legacyBudget,cloudflareBudget} from './budget-policy.mjs';
+import {openRouterFreeEligible,runOpenRouterFreeRole} from './openrouter-free.mjs';
 const {createPool,routes}=pool;
 export const json=(body,status=200,extra={})=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json','cache-control':'private, no-store','x-content-type-options':'nosniff',...extra}});
 export function auth(req,env){
@@ -23,6 +24,12 @@ export async function runRole({req,env,ledger,fetcher=cloudflareFetch,now=Date.n
  const identity=await authorize(req,env,verify);if(!identity)return json({ok:false,error:'unauthorized'},401,{'x-scc-auth-layer':'core'});
  const x=await parse(req);if(!x)return json({ok:false,error:'invalid_request'},400);
  if((identity==='triage')!==(x.role==='triage'))return json({ok:false,error:'scope_denied'},403);
+ // Candidate-only mode is intentionally isolated: no Groq, Cloudflare AI, pool or paid fallback.
+ if(env.SCC_OPENROUTER_CANDIDATE_ONLY==='true'){
+  if(!await openRouterFreeEligible(env,now()))return json({ok:false,error:'openrouter_free_not_accepted',provider:'openrouter/free',modelCalls:0},503);
+  if(!ledger.claim(x.id,now()))return json({ok:false,error:'duplicate_request',modelCalls:0},409);
+  return runOpenRouterFreeRole({input:x,env,ledger,fetcher,now});
+ }
  // Only direct confirmed free routes. No generic model proxy, no hidden provider fallback.
  const e={SCC_PREVIEW_FREE_POOL_VALID_UNTIL:env.SCC_FREE_BUDGET_VALID_UNTIL,
  SCC_GROQ_FREE_CONFIRMED:env.SCC_GROQ_FREE_CONFIRMED,SCC_GROQ_API_KEY:env.SCC_GROQ_API_KEY,SCC_GROQ_MODEL:'openai/gpt-oss-120b'};
