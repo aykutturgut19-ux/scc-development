@@ -142,3 +142,7 @@ GitHub Actions run `50814386558` passed the adapter and gateway contract tests. 
 - No model inference was sent and no quota was reserved.
 
 Therefore OpenRouter is prepared in the candidate source but not connected or dispatchable. Replace the invalid GitHub Actions secret only through the secure secret manager; do not paste a key into chat or commit it. The active Worker binding and a controlled zero-price receipt still require a separately approved acceptance before dispatch.
+
+### Latest key and gateway readback
+
+GitHub Actions run `50814885749` passed the adapter, gateway fail-closed, Atom UI and OIDC scope contracts. The same run made only metadata GET requests for OpenRouter: `GET /api/v1/key` returned HTTP 401 and `GET /api/v1/credits` returned HTTP 401. The current Cloudflare core still has no OpenRouter key binding, no free-confirmation flag, no lease and no selected model. No inference or quota reservation was made. The key value is not written into logs or source.
