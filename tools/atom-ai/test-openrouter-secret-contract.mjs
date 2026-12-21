@@ -26,6 +26,11 @@ assert.match(workflow,/zdr:true/);
 assert.match(workflow,/allow_fallbacks:false/);
 assert.match(workflow,/result\\?\\.usage\\?\\.cost,0/);
 assert.match(workflow,/SCC_OPENROUTER_REAL_ZERO_COST_RECEIPT/);
+assert.match(workflow,/stage_unpublished_worker_version:[\\s\\S]*default: false/);
+assert.match(workflow,/wrangler@4 versions secret put SCC_OPENROUTER_API_KEY/);
+assert.match(workflow,/SCC_OPENROUTER_SECRET_VERSION_STAGED_NOT_DEPLOYED/);
+assert.match(workflow,/new_secret_version_must_not_receive_traffic/);
+assert.match(workflow,/SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'/);
 
 assert.match(vars,/SCC_FREE_GATEWAY_ENABLED = "false"/);
 assert.match(vars,/SCC_OPENROUTER_FREE_CONFIRMED = "false"/);
