@@ -9,7 +9,11 @@ const centralClient=fs.readFileSync(path.join(process.cwd(),'tools/scc-worker/ce
 const openrouter=catalog.providers.find(p=>p.id==='openrouter-free');
 assert(openrouter,'OpenRouter provider entry missing');
 assert.equal(openrouter.dispatchAllowed,false);
-assert.equal(openrouter.status,'adapter_staged_worker_key_missing_zero_cost_receipt_missing');
+assert.equal(openrouter.status,'adapter_staged_invalid_api_key_readback_active_worker_binding_missing');
+assert.equal(openrouter.integration.githubActionsKeyReadback.keyHttp,401);
+assert.equal(openrouter.integration.githubActionsKeyReadback.keyAccepted,false);
+assert.equal(openrouter.integration.githubActionsKeyReadback.creditsHttp,401);
+assert.equal(openrouter.integration.githubActionsKeyReadback.modelCalls,0);
 assert.equal(openrouter.integration.candidateOnly,true);
 assert.equal(openrouter.integration.activeWorkerKeyBindingVerified,false);
 assert.equal(openrouter.integration.zeroCostUsageReceiptVerified,false);
