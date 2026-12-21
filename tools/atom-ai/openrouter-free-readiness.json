@@ -37,7 +37,7 @@
       "previousInferenceKeyHttp": 401,
       "inferenceKeyRotationRequired": true,
       "managementSecretName": "SCC_OPENROUTER_MANAGEMENT_KEY",
-      "managementReadback": "pending",
+      "managementReadback": "not_configured",
       "creditsNoPurchasedVerified": false,
       "modelCalls": 0
     },
@@ -54,34 +54,48 @@
       "modelConfigured": false
     },
     "lastAcceptanceRun": {
-      "runId": 50814885749,
-      "workflowStatus": "success",
-      "cloudflareReadOnlyJob": 156822177882,
-      "oidcScopeJob": 156822349188,
-      "providerMetadataJob": 156822353658,
+      "runId": 50818180775,
+      "status": "success",
+      "cloudflareReadOnly": "success",
+      "candidateOidcScope": "success",
+      "providerMetadata": "success",
+      "manualZeroCostPreflight": "skipped_default_false",
+      "workerSecretVersionStaging": "skipped_default_false",
       "tests": [
         "SCC_OPENROUTER_FREE_ADAPTER_CONTRACT_PASS",
+        "ATOM_OPENROUTER_SECRET_AND_NO_DEPLOY_CONTRACT_PASS",
         "ATOM_CURRENT_NATIVE_OIDC_SCOPE_CONTRACT_PASS",
         "ATOM_PROVIDER_FREE_ROUTE_FAIL_CLOSED_PASS",
         "ATOM_UI_INTERACTION_TESTS_PASS"
       ]
     },
     "lastReadOnlyReadback": {
-      "workflowRun": 50815095621,
+      "workflowRun": 50818180775,
       "inferenceKey": {
         "http": 401,
         "accepted": false
       },
-      "creditsWithManagementKey": "not_yet_checked",
+      "managementKey": {
+        "configured": false,
+        "creditsReadback": "not_configured"
+      },
+      "cloudflare": {
+        "accountUsageModel": "standard",
+        "runtimeLease": "expired_or_invalid"
+      },
       "activeWorker": {
         "keyBinding": false,
-        "version": "92c619ce-3d4a-4b7e-ba11-c45f050f936d"
+        "freeConfirmed": false,
+        "leasePresent": false,
+        "modelConfigured": false
       },
       "modelCalls": 0
     },
     "workerBindingPlan": {
       "worker": "scc-private-free-gateway-test",
       "secretName": "SCC_OPENROUTER_API_KEY",
+      "stageJob": "openrouter-stage-secret-version",
+      "requiredTokenSecret": "SCC_CF_WORKERS_VERSION_STAGE_TOKEN",
       "method": "wrangler versions secret put",
       "createsUnpublishedVersion": true,
       "deploymentPerformed": false,
@@ -93,10 +107,10 @@
     "reason": "No current OpenRouter worker acceptance receipt and no active OIDC worker grant for six domain roles."
   },
   "blockers": [
-    "The current GitHub Actions inference key previously returned HTTP 401 from GET /api/v1/key and must be rotated in repository Actions secrets.",
-    "GET /api/v1/credits requires a separate management credential; the previous workflow incorrectly reused the inference credential. SCC_OPENROUTER_MANAGEMENT_KEY must be added and read-only checked.",
-    "The active Cloudflare core version has no SCC_OPENROUTER_API_KEY binding. A non-deployed Worker version can be staged, but the active version cannot receive the binding without deploying that version.",
-    "No real usage.cost=0 preflight receipt exists. A separate manual workflow_dispatch job is prepared with approval false by default.",
-    "The OpenRouter free confirmation flag and 24-hour key-bound lease remain unset; all six specialist agents remain disabled."
+    "The current inference secret is rejected with HTTP 401 by OpenRouter GET /api/v1/key; it must be replaced in GitHub Actions secrets.",
+    "The separate SCC_OPENROUTER_MANAGEMENT_KEY is not configured; account credits cannot be proven yet.",
+    "The active Cloudflare core Worker has no SCC_OPENROUTER_API_KEY binding. A separately gated job is prepared to stage it on an unpublished version only.",
+    "A real zero-cost receipt is pending; the one-shot preflight workflow is manual-only and defaults false.",
+    "Dispatch, provider confirmation, key-bound lease and all six specialist agents remain disabled."
   ]
 }
