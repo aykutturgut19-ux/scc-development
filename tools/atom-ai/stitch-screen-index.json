@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "sourceArchive": "stitch_design_system_implementation_addendum (1).zip",
+  "sourceArchiveCommitted": false,
+  "screenCount": 16,
+  "assetCount": 1,
+  "screens": [
+    {"id":"atom-01","title":"Kapalı maskot görünümü","group":"launcher","source":"atom_ai_01_kapal_maskot_g_r_n_m/code.html"},
+    {"id":"atom-02","title":"Küçük açılır sohbet penceresi","group":"chat","source":"atom_ai_02_k_k_a_l_r_sohbet_penceresi/code.html"},
+    {"id":"atom-03","title":"Genişletilmiş sohbet görünümü","group":"chat","source":"atom_ai_03_geni_letilmi_sohbet_g_r_n_m/code.html"},
+    {"id":"atom-04","title":"Ana Yönetici konu masası","group":"orchestrator","source":"atom_ai_04_ana_y_netici_konu_mas/code.html"},
+    {"id":"atom-05","title":"Ajan seçim menüsü","group":"agents","source":"atom_ai_05_ajan_se_im_men_s/code.html"},
+    {"id":"atom-06","title":"Model sağlayıcı seçim menüsü","group":"providers","source":"atom_ai_06_model_sa_lay_c_se_im_men_s/code.html"},
+    {"id":"atom-07","title":"Sağlayıcı kota ve durum paneli","group":"providers","source":"atom_ai_07_sa_lay_c_kota_ve_durum_paneli/code.html"},
+    {"id":"atom-08","title":"Uzman ajan profilleri","group":"agents","source":"atom_ai_08_uzman_ajan_profilleri/code.html"},
+    {"id":"atom-09","title":"Görev merkezi","group":"tasks","source":"atom_ai_09_g_rev_merkezi/code.html"},
+    {"id":"atom-10","title":"Development Workspace","group":"development","source":"atom_ai_10_development_workspace/code.html"},
+    {"id":"atom-11","title":"Kod diff ve onay ekranı","group":"development","source":"atom_ai_11_kod_diff_ve_onay_ekran/code.html"},
+    {"id":"atom-12","title":"Test ve denetim sonuçları","group":"audit","source":"atom_ai_12_test_ve_denetim_sonu_lar/code.html"},
+    {"id":"atom-13","title":"Saha Copilot örnekleri","group":"sales","source":"atom_ai_13_saha_copilot_rnekleri/code.html"},
+    {"id":"atom-14","title":"Chemical Intelligence örnekleri","group":"chemical","source":"atom_ai_14_chemical_intelligence_rnekleri/code.html"},
+    {"id":"atom-15","title":"Mobil sohbet görünümü","group":"mobile","source":"atom_ai_15_mobil_sohbet_g_r_n_m/code.html"},
+    {"id":"atom-16","title":"Mobil ajan seçim görünümü","group":"mobile","source":"atom_ai_16_mobil_ajan_se_im_g_r_n_m/code.html"}
+  ],
+  "mascot": {
+    "source":"ai_maskot_ba_lat_c_t_klay_nca_a_lan_mesaj_kutusu/images/image_1.png",
+    "screenSource":"ai_maskot_ba_lat_c_t_klay_nca_a_lan_mesaj_kutusu/code.html"
+  },
+  "importNotes": [
+    "These are Stitch HTML exports and a mascot image, not a production-ready React component bundle.",
+    "The large screen exports reference the Tailwind CDN; do not load them directly into the production dashboard.",
+    "Use the index as the visual source map while rebuilding native components under the existing SCC dashboard CSP and authentication."
+  ]
+}
