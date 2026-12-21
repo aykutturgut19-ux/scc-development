@@ -13,5 +13,14 @@ assert(providers.providers.every(p=>p.dispatchAllowed===false&&p.paidFallback===
 assert.equal(providers.rules.dispatchAllowed,false);
 assert.equal(catalog.executionContract.modelDispatchEnabled,false);
 assert.equal(catalog.executionContract.paidFallback,false);
+assert(evidence.currentGate.reasons.some(x=>x.includes('SCC_CF_PLAN_LEASE')));
+assert.equal(evidence.currentReadOnlyWorkflow.stagedOnCandidate,true);
+assert.equal(evidence.currentReadOnlyWorkflow.providerCalls,0);
+assert.equal(evidence.currentReadOnlyWorkflow.modelCalls,0);
+assert.equal(evidence.currentReadOnlyWorkflow.deployments,0);
+assert.equal(evidence.oidcPolicy.pinnedRef,'refs/heads/fix/scc-roadmap06-factory-contract-20261128');
+assert.equal(evidence.oidcPolicy.candidateBranch,'feature/atom-ai-agents-20261221');
+assert.equal(evidence.oidcPolicy.candidateBranchIsAuthorized,false);
+assert.equal(evidence.oidcPolicy.modelCallsRequiredForIdentityProbe,false);
 for(const p of providers.providers)assert(typeof p.summary==='string'&&p.summary.length>10);
 console.log('ATOM_GATEWAY_EVIDENCE_CONTRACT_PASS');
