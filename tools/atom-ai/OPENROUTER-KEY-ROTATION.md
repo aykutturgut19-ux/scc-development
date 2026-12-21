@@ -45,3 +45,7 @@ The candidate requires all of the following before dispatch:
 - A 24-hour lease is bound to the exact key fingerprint and model ID.
 
 No gate is opened by merely adding a GitHub secret or staging an unpublished Worker version. The six specialist agents remain disabled. No deployment or merge is part of this procedure.
+
+## One-shot $0 receipt (manual only)
+
+The existing read-only acceptance does not call a model. A separate `workflow_dispatch` job is prepared with `approve_zero_cost_probe=false` by default. Only a manual run with that input set to `true` can send exactly one OpenRouter inference request. Before the request it requires a valid inference-key `GET /api/v1/key`, a management-key `GET /api/v1/credits` with `total_credits=0`, and the selected public model's prompt/completion pricing still equal to zero. The request sends `max_price.prompt=0`, `max_price.completion=0`, `allow_fallbacks=false`, `data_collection=deny`, and `zdr=true`; it has no retry or alternate provider. If response `usage.cost` is absent or nonzero, no receipt is accepted. The job never enables dispatch or changes a lease.
