@@ -31,7 +31,7 @@
       "status": 200,
       "modelCalls": 1,
       "provider": "cloudflare/ai",
-      "scope": "fixed structured-output format probe"
+      "scope": "fixed synthetic structured-output format fixture"
     },
     {
       "worker": "auditor",
