@@ -41,3 +41,12 @@ node tools/atom-ai/test-ui-contract.cjs
 ```
 
 These tests validate client interaction contracts, not production browser rendering, provider quota, authenticated worker execution, or deployment readiness.
+
+## Role registry compatibility
+
+The original `tools/roles/manifest.json` remains the six-role base contract used by `tools/check_roles.py`. Atom-only specialists are registered separately in `role-manifest.json`; this avoids changing the base role validator. The Sales, Chemical Intelligence and Research profiles remain read-only and require the SCC memory documents before work.
+Run the boundary regression with:
+
+```bash
+node tools/atom-ai/test-role-manifest.cjs
+```
