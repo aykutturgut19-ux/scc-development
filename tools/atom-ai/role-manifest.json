@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "purpose": "Atom specialist registry; deliberately separate from the six base SCC tool-role adapters in tools/roles/manifest.json.",
+  "agents": [
+    {
+      "agent": "cement_sales",
+      "role_file": "tools/roles/scc_sales.toml",
+      "domain": "cement_sales",
+      "dataBoundary": "sales_only"
+    },
+    {
+      "agent": "chemical_expert",
+      "role_file": "tools/roles/scc_chemical.toml",
+      "domain": "chemical_intelligence",
+      "dataBoundary": "chemical_only"
+    },
+    {
+      "agent": "software_developer",
+      "role_files": [
+        "tools/roles/scc_architect.toml",
+        "tools/roles/scc_frontend.toml"
+      ],
+      "domain": "development",
+      "dataBoundary": "development_only"
+    },
+    {
+      "agent": "researcher",
+      "role_file": "tools/roles/scc_researcher.toml",
+      "domain": "research",
+      "dataBoundary": "research_only"
+    },
+    {
+      "agent": "independent_auditor",
+      "role_files": [
+        "tools/roles/scc_security.toml",
+        "tools/roles/scc_qa.toml",
+        "tools/roles/scc_memory.toml"
+      ],
+      "domain": "assurance",
+      "dataBoundary": "cross_domain_read_only"
+    },
+    {
+      "agent": "data_analyst",
+      "role_file": "tools/roles/scc_data.toml",
+      "domain": "analytics",
+      "dataBoundary": "source_scoped_read_only"
+    }
+  ],
+  "rules": {
+    "allProfilesReadOnly": true,
+    "coreRoleManifestUntouched": true,
+    "workerExecutionRequiresSeparateVerifiedGate": true
+  }
+}
