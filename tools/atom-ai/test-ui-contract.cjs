@@ -58,7 +58,7 @@ assert.equal(document.body.classList.contains('chat-open'),false);
 nodes.mascot.click();
 nodes.prompt.value='<script>alert(1)</script>';
 nodes.send.click();
-const userBubble=nodes['chat-feed'].children.find(x=>x.className==='user-msg');
+const userBubble=nodes['chat-feed'].children.filter(x=>x.className==='user-msg').at(-1);
 assert.equal(userBubble.textContent,'<script>alert(1)</script>');
 assert.equal(userBubble.children.length,0);
 console.log('ATOM_UI_INTERACTION_TESTS_PASS');
