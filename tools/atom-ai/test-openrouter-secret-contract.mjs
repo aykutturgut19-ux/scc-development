@@ -46,7 +46,7 @@ assert.match(adapter,/max_price:\{prompt:0,completion:0\}/);
 assert.match(adapter,/data_collection:'deny'/);
 assert.match(adapter,/zdr:true/);
 assert.match(adapter,/allow_fallbacks:false/);
-assert.match(adapter,/payload\?\.usage\?\.cost!==0/);
+assert.match(adapter,/payload\?\.usage\?\.cost!=='number'\|\|payload\.usage\.cost!==0/);
 assert.match(gateway,/SCC_OPENROUTER_CANDIDATE_ONLY==='true'/);
 assert.match(gateway,/openRouterFreeEligible\(env,now\(\)\)/);
 console.log('ATOM_OPENROUTER_SECRET_AND_NO_DEPLOY_CONTRACT_PASS');
