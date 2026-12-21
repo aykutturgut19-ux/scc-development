@@ -47,6 +47,7 @@ export async function openRouterFreeLeaseValid(raw,apiKey,modelId=OPENROUTER_FRE
    x.modelId===OPENROUTER_FREE_MODEL&&/^[a-f0-9]{64}$/.test(x.keyFingerprint)&&
    /^[a-f0-9]{64}$/.test(x.receiptHash)&&x.verifiedAt>0&&x.verifiedAt<=now&&
    x.expiresAt>now&&x.expiresAt-x.verifiedAt===OPENROUTER_LEASE_MS&&
+   Number.isSafeInteger(x.verifiedAt)&&Number.isSafeInteger(x.expiresAt)&&
    x.keyFingerprint===await fingerprint(apiKey);
  }catch{return false}
 }
