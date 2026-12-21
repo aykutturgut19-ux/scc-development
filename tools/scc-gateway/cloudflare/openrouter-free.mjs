@@ -8,7 +8,7 @@ const leaseKeys=['expiresAt','keyFingerprint','modelId','plan','provider','recei
 const freeOrder=['coverage','activity','capacity'];
 
 function validApiKey(value){
- return typeof value==='string'&&value.length>=40&&value.length<=256&&/^sk-or-v1-[A-Za-z0-9_-]+$/.test(value);
+ return typeof value==='string'&&value.length===73&&/^sk-or-v1-[a-f0-9]{64}$/.test(value);
 }
 function zero(value){return value===0||value==='0'||value==='0.0'||value==='0.000000';}
 function hex(bytes){return Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,'0')).join('');}
