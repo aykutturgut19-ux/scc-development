@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "asOf": "2026-12-21",
+  "provider": "openrouter/free",
+  "adapter": {
+    "path": "tools/scc-gateway/cloudflare/openrouter-free.mjs",
+    "wiredInto": "tools/scc-gateway/cloudflare/gateway.mjs",
+    "candidateOnly": true
+  },
+  "freeModel": "nvidia/nemotron-3.5-super-vl:free",
+  "controls": {
+    "requireApiKey": true,
+    "requireActiveWorkerSecretBinding": true,
+    "requireKeyMetadataGet200": true,
+    "requireNoPurchasedCredits": true,
+    "requireZeroPriceModelCatalog": true,
+    "requireSyntheticZeroCostReceipt": true,
+    "requireKeyFingerprintBoundLease": true,
+    "leaseHours": 24,
+    "perMinute": 1,
+    "perDay": 20,
+    "maxPromptPrice": 0,
+    "maxCompletionPrice": 0,
+    "allowFallbacks": false,
+    "dataCollection": "deny",
+    "zdr": true,
+    "verifyReturnedUsageCostExactlyZero": true,
+    "noOtherProviderFallback": true
+  },
+  "current": {
+    "publicFreeCatalogVerified": true,
+    "publicFreeModels": 14,
+    "activeWorkerKeyBindingVerified": false,
+    "activeWorkerFreeConfirmed": false,
+    "activeWorkerLeasePresent": false,
+    "optionalGitHubSecretReadback": "workflow_preflight",
+    "zeroCostUsageReceiptVerified": false,
+    "dispatchAllowed": false,
+    "paidFallback": false
+  },
+  "agents": {
+    "allSixRemainDisabled": true,
+    "reason": "No current OpenRouter worker acceptance receipt and no active OIDC worker grant for six domain roles."
+  }
+}
