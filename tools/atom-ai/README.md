@@ -84,3 +84,31 @@ The read-only GitHub Actions run `50808143786` queried the actual Cloudflare acc
 The same run minted a GitHub OIDC token from the Atom candidate branch and called only `GET /v1/native/aider/models`. The deployed worker returned HTTP 401 as expected because the grant is pinned to `refs/heads/fix/scc-roadmap06-factory-contract-20261128` and the `scc-central-native-pilot.yml` workflow. The candidate branch cannot impersonate that grant.
 
 **Result:** current free-provider acceptance is blocked. No provider inference, quota reservation, worker deployment, merge or production write occurred. The execution gate remains closed for all six Atom agents.
+
+
+## Provider discovery and live connectivity (21 Dec 2026)
+
+GitHub Actions run `50809507073` completed read-only checks:
+- OpenRouter public model catalogue: HTTP 200; 482 total models; 14 zero-priced free text/chat variants ending in `:free`. Sample IDs: `nvidia/nemotron-3.5-super-vl:free` and `prime-intellect/intellect-4:free`.
+- Groq unauthenticated `GET /openai/v1/models`: HTTP 401. This confirms the API host is reachable, not that the existing key authenticates or that the account is Free.
+- Active Worker secret metadata: Groq key present; OpenRouter, Gemini and FreeLLMAPI keys absent. Both Groq and OpenRouter free-confirmation flags are false.
+- The candidate's direct-provider pool remains empty and the central dispatch gate remains false. No provider credentials were transmitted and no model request was made.
+
+OpenRouter Free is the only provider found with an externally confirmed, no-credit-purchase $0 inference catalogue that is a plausible candidate for the existing gateway. Its free variants are limited to 20 RPM and 50 RPD when the account has not purchased credits. The existing gateway code has zero-price, no-fallback, deny-data-collection, ZDR and returned-cost checks, but the route is intentionally still disabled because there is no live OpenRouter API-key binding or account attestation.
+
+Other findings:
+- Groq offers an official Free tier, but this account's free flag remains false and the stored key was not used.
+- Gemini has no active key binding and project free eligibility remains unverified.
+- QwenCloud's free quota is Singapore-only and requires payment information to activate.
+- Cerebras' $5 starter credit is a one-time 30-day promotion requiring a verified payment method.
+- Hugging Face Free users have no included Inference Provider credits.
+- Mistral's current Free mode does not include API usage.
+- DeepSeek API is token-priced. EVREN has no verified free API endpoint in the connected gateway.
+
+Useful offline safety regression:
+
+```bash
+node tools/atom-ai/test-provider-free-catalog.mjs
+```
+
+This acceptance deliberately does not add or enable a new provider route. The user-facing provider panel distinguishes public free-model availability from actual account connection and gateway permission.
