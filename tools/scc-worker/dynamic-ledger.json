@@ -1107,209 +1107,209 @@
       "worker-groq": {
         "status": "pass",
         "area": "workers",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128180583"
       },
       "worker-router": {
         "status": "pass",
         "area": "workers",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128180583"
       },
       "worker-gateway": {
         "status": "pass",
         "area": "workers",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128180583"
       },
       "mcp-policy": {
         "status": "pass",
         "area": "security",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128180583"
       },
       "oauth-vault": {
         "status": "pass",
         "area": "security",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128180583"
       },
       "oauth-pkce": {
         "status": "pass",
         "area": "security",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128180583"
       },
       "refresh": {
         "status": "pass",
         "area": "security",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128180583"
       },
       "dashboard-auth": {
         "status": "pass",
         "area": "security",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128180583"
       },
       "supabase-refresh": {
         "status": "pass",
         "area": "crm",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128180583"
       },
       "notion-role": {
         "status": "pass",
         "area": "crm",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128180583"
       },
       "crm-api": {
         "status": "pass",
         "area": "crm",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128180583"
       },
       "capacity-255": {
         "status": "pass",
         "area": "crm",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128457866"
       },
       "dashboard-ai-role": {
         "status": "pass",
         "area": "dashboard",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128180583"
       },
       "dashboard-panel": {
         "status": "pass",
         "area": "dashboard",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128180583"
       },
       "factory-map": {
         "status": "pass",
         "area": "dashboard",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128457866"
       },
       "map-pins": {
         "status": "pass",
         "area": "dashboard",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128457866"
       },
       "browser-guard": {
         "status": "inconclusive",
         "area": "security",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128661935",
         "reason": "browser-cache_required"
       },
       "impeccable-browser": {
         "status": "inconclusive",
         "area": "dashboard",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128661935",
         "reason": "design-cache_required"
       },
       "taste-full": {
         "status": "inconclusive",
         "area": "dashboard",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128661935",
         "reason": "design-cache_required"
       },
       "taste-layout": {
         "status": "inconclusive",
         "area": "dashboard",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128661935",
         "reason": "design-cache_required"
       },
       "three-animation": {
         "status": "inconclusive",
         "area": "dashboard",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128661935",
         "reason": "browser-cache_required"
       },
       "visual-layout": {
         "status": "inconclusive",
         "area": "dashboard",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128661935",
         "reason": "browser-cache_required"
       },
       "synthetic-dashboard-browser": {
         "status": "inconclusive",
         "area": "dashboard",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128661935",
         "reason": "browser-cache_required"
       },
       "legacy-phase4-browser": {
         "status": "inconclusive",
         "area": "dashboard",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46223782541",
         "reason": "browser-cache_required"
       },
       "current-dashboard-browser": {
         "status": "inconclusive",
         "area": "dashboard",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128661935",
         "reason": "browser-cache_required"
       },
       "coordinator-isolation": {
         "status": "inconclusive",
         "area": "security",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128661935",
         "reason": "coordinator-cache_required"
       },
       "offline-restore": {
         "status": "inconclusive",
         "area": "workers",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128661935",
         "reason": "coordinator-cache_required"
       },
       "workflow-gates": {
         "status": "inconclusive",
         "area": "workers",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128661935",
         "reason": "coordinator-cache_required"
       },
       "domain-reconciliation": {
         "status": "pass",
         "area": "crm",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128661935"
       },
       "dynamic-engine": {
         "status": "pass",
         "area": "workers",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128661935"
       },
       "credential-scanner": {
         "status": "pass",
         "area": "security",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128661935"
       },
       "safety-gates": {
         "status": "pass",
         "area": "security",
-        "lastRun": "51305464564",
+        "lastRun": "51565418162",
         "firstRun": "46128661935"
       }
     },
-    "lastRun": "51305464564",
+    "lastRun": "51565418162",
     "coverage": {
       "workflows": 21,
       "tools": 506,
@@ -1323,8 +1323,8 @@
     "verifiedCommit": "a94a7407f4e73f6ac1a376389f11842a861edd50"
   },
   "wideSchedule": {
-    "lastDate": "2026-12-23",
-    "lastRun": "51305464564",
+    "lastDate": "2026-12-24",
+    "lastRun": "51565418162",
     "mode": "offline",
     "modelCalls": 0,
     "productionWrites": 0,
