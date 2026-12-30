@@ -38,7 +38,7 @@
   function validateAuditReview(x){
     if(!x||x.schemaVersion!==1)throw new Error('audit_schema_version_invalid');
     nonempty(x.reviewId,'review_id',128);nonempty(x.taskId,'task_id',128);
-    if(x.reviewerAgentId!=='independent_auditor'||x.independent!==true)throw new Error('independent_reviewer_required');
+    if(x.reviewMode==='live_independent'){if(x.reviewerAgentId!=='independent_auditor'||x.independent!==true)throw new Error('independent_reviewer_required');}else if(x.reviewMode==='contract_only'){if(x.reviewerAgentId!=='audit_contract'||x.independent!==false)throw new Error('contract_audit_identity_invalid');}else throw new Error('audit_review_mode_invalid');
     if(x.executionAllowed!==false)throw new Error('audit_cannot_authorize_execution');
     if(!['accepted','rejected','blocked'].includes(x.verdict))throw new Error('audit_verdict_invalid');
     if(!Number.isFinite(Date.parse(x.reviewedAt)))throw new Error('audit_reviewed_at_invalid');
