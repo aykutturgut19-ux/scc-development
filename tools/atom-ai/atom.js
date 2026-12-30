@@ -15,7 +15,7 @@ const providers=[
  {id:'evren',name:'EVREN',status:'Free API not verified',detail:'No verified endpoint or free-account receipt in the existing gateway.'}
 ];
 const route=prompt=>SCCAtomRouting.routeTask(prompt);
-const $=id=>document.getElementById(id),state={tasks:[],selectedAgent:'ana_yonetici',expanded:false,ledger:null,ledgerError:null};
+const $=id=>document.getElementById(id),state={tasks:[],selectedAgent:'ana_yonetici',expanded:false,ledger:null,ledgerError:null,sequence:0};
 const domainFor=id=>globalThis.SCCAtomTaskContracts.agents[id]||globalThis.SCCAtomTaskContracts.agents.independent_auditor;
 async function openLedger(){if(!globalThis.SCCAtomTaskLedger)throw new Error('task_ledger_script_missing');return globalThis.SCCAtomTaskLedger.create();}
 function taskLabel(t){return t.routeStatus==='manager_review'?'Ana Yönetici incelemesi gerekli · beklemede':'Sınıflandırıldı · güvenlik beklemesinde';}
@@ -34,7 +34,7 @@ async function addTask(prompt,ids,routeStatus='classified_not_dispatched'){
  const envelope=globalThis.SCCAtomTaskContracts.createEnvelope({taskId:id,agentId,domain:scope.domain,dataBoundary:scope.dataBoundary,prompt,sourceRefs:['local-task:'+id]});
  let t=SCCAtomTaskLifecycle.create({id,prompt,agents:ids,routeStatus});
  t=SCCAtomTaskLifecycle.hold(SCCAtomTaskLifecycle.classify(t,routeStatus));
- t={...t,routeStatus,domain:scope.domain,dataBoundary:scope.dataBoundary,envelope,createdAt:Date.now()};
+ t={...t,routeStatus,domain:scope.domain,dataBoundary:scope.dataBoundary,envelope,createdAt:Date.now()+(++state.sequence)};
  await state.ledger.append(t);
  const lore={schemaVersion:1,taskId:id,recordedAt:new Date().toISOString(),domain:scope.domain,eventType:'task_held',decision:'Görev yerel görev defterine kaydedildi ve beklemeye alındı.',rationale:'Uzman görevi sınıflandırıldı. Gerçek uzman yürütmesi, sağlayıcı çağrısı ve ücretli fallback kapalıdır.',sourceRefs:['local-task:'+id],evidence:[{ref:'local-task:'+id,kind:'user_input',claim:'Kullanıcı tarafından girilen görev metni ve yerel sınıflandırma kaydı.',verification:'unverified'}],outcome:'Görev kalıcı tarayıcı defterine yazıldı; yürütülmedi.',nextActions:['Gerekli kaynak kanıtlarını ekle','Ücretsiz kota ve yetki kanıtlarını doğrula'],provenance:{actor:'atom-local-ui',tool:'SCCAtomTaskLedger',artifactVersion:'2'},sensitivity:'internal'};
  globalThis.SCCAtomTaskContracts.validateLoreHandoff(lore);
