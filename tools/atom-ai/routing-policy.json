@@ -1,15 +1,12 @@
 {
   "version": 1,
   "mode": "deterministic_no_model",
-  "rules": [
-    {"agent":"chemical_expert","keywords":["formülasyon","amin","tea","tipa","deipa","öğütme yardımcısı","dayanım artırıcı","dozaj","g/ton","blaine","c3s","c2s","c3a","c4af","hidrasyon","xrd","tg-dtg"]},
-    {"agent":"cement_sales","keywords":["müşteri","fabrika","çimento tesisi","ziyaret","numune","satış","teklif","fırsat","rakip","deneme","satın alma"]},
-    {"agent":"software_developer","keywords":["kod","bug","arayüz","dashboard","api","gateway","bridge","github","vercel","kurulum","atom ai","ajan kur"]},
-    {"agent":"researcher","keywords":["literatür","makale","patent","yayın","kaynak taraması","araştırma","bilimsel kanıt"]},
-    {"agent":"independent_auditor","keywords":["denetle","audit","güvenlik incelemesi","kanıt doğrula","test sonucu","bağımsız inceleme","güvenlik","mutabakat"]},
-    {"agent":"data_analyst","keywords":["kpi","raporla","veri analizi","mutabakat","kayıt sayısı","istatistik","grafik","tutarsızlık"]}
-  ],
-  "ambiguous": "ana_yonetici_review",
-  "multiDomain": "route_to_each_matching_agent_then_independent_auditor",
-  "dispatch": {"enabled": false, "maxAutomaticAttempts": 0, "paidFallback": false, "productionWrites": false}
+  "canonicalImplementation": "routing-core.js",
+  "dispatch": {
+    "enabled": false,
+    "maxAutomaticAttempts": 0,
+    "paidFallback": false,
+    "productionWrites": false
+  },
+  "note": "Routing keywords and classification logic live only in routing-core.js. This file retains non-executable metadata and safety defaults."
 }
