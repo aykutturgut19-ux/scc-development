@@ -73,7 +73,7 @@ jobs:
       - name: Run offline budget, OIDC and provider contracts (no secrets or network)
         run: |
           set -euo pipefail
-          # Shared-ledger UI fixtures mirror newest-first ordering and cross-tab refresh subscriptions.
+          # Exercise shared persistence, cross-tab notifications, Lore handoff and blocked audit chain.
           node tools/scc-gateway/cloudflare/budget-policy.test.mjs
           node tools/scc-gateway/cloudflare/openrouter-free.test.mjs
           node tools/atom-ai/test-openrouter-secret-contract.mjs
