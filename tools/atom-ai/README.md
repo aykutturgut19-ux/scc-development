@@ -162,7 +162,7 @@ A specialist classification is not execution or remote queueing. Unknown request
 
 ## Shared local task ledger and evidence chain (31 Dec 2026)
 
-Both Atom command-center screens and the floating Phase 4 dashboard widget now use the same IndexedDB database, `scc_atom_task_ledger`, through `task-ledger.js` (schema version 2). The Phase 4 command center loads the shared module from `tools/atom-ai`; the widget loads the same module relative to its own script URL. The task list is read from the ledger on initialization and after writes, so the two interfaces in the same browser origin/profile see the same persisted records after reload.
+Both Atom command-center screens and the floating Phase 4 dashboard widget now use the same IndexedDB database, `scc_atom_task_ledger`, through `task-ledger.js` (schema version 2). The Phase 4 command center loads the shared module from `tools/atom-ai`; the widget loads the same module relative to its own script URL. The task list is read from the ledger on initialization and after writes. A BroadcastChannel notification refreshes other open views in the same browser origin/profile; focus also triggers a readback. The two interfaces therefore see the same persisted records after reload and refresh each other when both remain open.
 
 The ledger is append-only:
 - A held task and its `task_recorded` event are written in one transaction.
@@ -172,7 +172,7 @@ The ledger is append-only:
 
 The Lore record is currently a **local handoff record**, not a Notion write. Its source reference is the local task ID and the user-entered content is explicitly marked `unverified`; it does not invent external evidence. The paired audit record is a deterministic contract review, not a live independent AI agent review. It marks source integrity, free quota and runtime test evidence as blocked; it cannot authorize execution. Both records share the originating taskId.
 
-This shared database is browser-local. It is not a cross-device/server queue, Notion synchronization, encrypted vault, backup or multi-user collaboration layer. Notion/Lore API synchronization remains a separate integration and requires a verified connector, data mapping and explicit write acceptance. No model call, provider dispatch, quota reservation, paid fallback, merge or deployment is performed by this integration.
+This shared database is browser-local. It is not a cross-device/server queue, Notion synchronization, encrypted vault, backup or multi-user collaboration layer. The existing SCC Notion gateway role runtime is explicitly read-only and its preview OAuth callback is fail-closed; it cannot be repurposed as a writer. Automatic Notion/Lore synchronization therefore remains blocked until an explicitly authorized writer role and durable OAuth/write path are implemented and accepted. The local Lore handoff records remain visible and exportable within this browser ledger; they are not represented as Notion-saved. No model call, provider dispatch, quota reservation, paid fallback, merge or deployment is performed by this integration.
 
 Regression coverage:
 - `test-task-ledger.cjs`: held-only task and no-persistence failure contract.
