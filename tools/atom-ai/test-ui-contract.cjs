@@ -38,7 +38,8 @@ const document={
 };
 const source=fs.readFileSync(path.join(__dirname,'atom.js'),'utf8');
 const SCCAtomRouting=require('./routing-core.js');
-vm.runInNewContext(source,{document,SCCAtomRouting,setTimeout:fn=>fn()});
+const SCCAtomTaskLifecycle=require('./task-lifecycle.js');
+vm.runInNewContext(source,{document,SCCAtomRouting,SCCAtomTaskLifecycle,setTimeout:fn=>fn()});
 assert.equal(nodes['agent-grid'].children.length,6);
 assert.equal(nodes['provider-grid'].children.length,11);
 nodes.mascot.click();
@@ -49,6 +50,7 @@ nodes['agent-select'].handlers.change({target:{value:'ana_yonetici'}});
 nodes.prompt.value='CEM II/A-B için TIPA ve DEIPA formülasyonlarını karşılaştır';
 nodes.send.click();
 assert.equal(nodes['task-count'].textContent,1);
+assert.match(nodes['task-list'].children[0].children[0].textContent,/güvenlik beklemesinde/);
 assert.equal(nodes['task-list'].children.length,1);
 const result=nodes['chat-feed'].children.at(-1);
 const rendered=result.children.map(x=>x.textContent).join(' ');
