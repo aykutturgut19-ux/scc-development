@@ -29,6 +29,15 @@
     if(typeof record.id!=='string'||!record.id.trim()) throw new TypeError('record_id_required');
     if(typeof record.taskId!=='string'||!record.taskId.trim()) throw new TypeError('record_task_id_required');
     if(!record.payload||typeof record.payload!=='object') throw new TypeError('record_payload_required');
+    const p=record.payload;
+    if(p.taskId!==record.taskId) throw new Error('record_payload_task_id_mismatch');
+    if(record.type==='lore_handoff'){
+      if(p.schemaVersion!==1||!Number.isFinite(Date.parse(p.recordedAt))||!Array.isArray(p.sourceRefs)||p.sourceRefs.length<1||!Array.isArray(p.evidence)||!Array.isArray(p.nextActions)||!p.provenance||!p.provenance.actor||!p.provenance.tool||!p.provenance.artifactVersion) throw new Error('lore_handoff_payload_invalid');
+    }else{
+      const required=['source_integrity','authorization','cost_and_quota','data_boundary','test_evidence','lore_traceability'];
+      const areas=new Set(Array.isArray(p.checks)?p.checks.map(x=>x.area):[]);
+      if(p.schemaVersion!==1||p.reviewerAgentId!=='independent_auditor'||p.independent!==true||p.executionAllowed!==false||!['accepted','rejected','blocked'].includes(p.verdict)||!Number.isFinite(Date.parse(p.reviewedAt))||!Array.isArray(p.findings)||required.some(x=>!areas.has(x))) throw new Error('audit_review_payload_invalid');
+    }
     return Object.freeze({id:record.id,type:record.type,taskId:record.taskId,createdAt:Number.isFinite(record.createdAt)?record.createdAt:Date.now(),payload:record.payload});
   }
   function create(options){
