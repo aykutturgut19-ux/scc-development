@@ -29,6 +29,8 @@ on:
       - 'tools/atom-ai/gateway-gate.cjs'
       - 'tools/atom-ai/dashboard-widget.js'
       - 'tools/atom-ai/test-dashboard-widget.cjs'
+      - 'tools/atom-ai/test-shared-ledger-integration.cjs'
+      - 'tools/atom-ai/index.html'
       - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/atom/**'
       - 'tools/atom-ai/atom.js'
       - 'tools/atom-ai/provider-catalog.json'
@@ -88,6 +90,7 @@ jobs:
           node tools/atom-ai/test-gateway-evidence.cjs
           node tools/atom-ai/test-gateway-gate.cjs
           node tools/atom-ai/test-dashboard-widget.cjs
+          node tools/atom-ai/test-shared-ledger-integration.cjs
   cloudflare-readonly:
     needs: offline-contracts
     if: needs.offline-contracts.result == 'success' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'false'
