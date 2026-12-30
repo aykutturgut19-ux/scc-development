@@ -12,7 +12,7 @@
     {agent:'independent_auditor',keywords:['denetle','audit','güvenlik incelemesi','kanıt doğrula','test sonucu','bağımsız inceleme','güvenlik','mutabakat']},
     {agent:'data_analyst',keywords:['kpi','raporla','veri analizi','mutabakat','kayıt sayısı','istatistik','grafik','tutarsızlık']}
   ];
-  const normalize=value=>String(value||'').toLocaleLowerCase('tr-TR').normalize('NFKC');
+  const normalize=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('tr-TR').replace(/ı/g,'i').normalize('NFKC');
   function containsKeyword(text,keyword){
     const word=normalize(keyword);
     if(/[\s/.-]/u.test(word)) return text.includes(word);
