@@ -14,7 +14,8 @@
     "findings",
     "verdict",
     "executionAllowed",
-    "reviewedAt"
+    "reviewedAt",
+    "reviewMode"
   ],
   "properties": {
     "schemaVersion": {
@@ -31,10 +32,13 @@
       "maxLength": 128
     },
     "reviewerAgentId": {
-      "const": "independent_auditor"
+      "enum": [
+        "audit_contract",
+        "independent_auditor"
+      ]
     },
     "independent": {
-      "const": true
+      "type": "boolean"
     },
     "checks": {
       "type": "array",
@@ -105,6 +109,58 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 128
+    },
+    "reviewMode": {
+      "enum": [
+        "contract_only",
+        "live_independent"
+      ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "reviewMode": {
+            "const": "contract_only"
+          }
+        },
+        "required": [
+          "reviewMode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reviewerAgentId": {
+            "const": "audit_contract"
+          },
+          "independent": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reviewMode": {
+            "const": "live_independent"
+          }
+        },
+        "required": [
+          "reviewMode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reviewerAgentId": {
+            "const": "independent_auditor"
+          },
+          "independent": {
+            "const": true
+          }
+        }
+      }
+    }
+  ]
 }
