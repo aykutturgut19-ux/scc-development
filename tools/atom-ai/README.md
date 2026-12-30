@@ -17,10 +17,10 @@ node tools/atom-ai/test-router.cjs
 node tools/atom-ai/test-ui-contract.cjs
 ```
 
-These tests cover deterministic classification, rendering of six agents and seven providers, mascot open/close, task queue insertion, and safe text rendering. They are contract tests, not a full browser/viewport test.
+These tests cover deterministic classification, rendering of six agents and eleven providers, mascot open/close, task queue insertion, and safe text rendering. They are contract tests, not a full browser/viewport test.
 
 ## Execution and safety state
-This candidate does not make model or provider calls. Tasks shown in its local UI are classified and queued in browser memory only; they are not sent to the remote worker queue. The central MR3 candidate still has `MODEL_DISPATCH_APPROVED=false`, and the candidate catalog keeps `modelDispatchEnabled=false`. Paid fallback, CRM writes, Chemical Intelligence writes, merge, deployment and production writes remain disabled.
+This candidate does not make model or provider calls. Tasks shown in its local UI are classified and held in temporary browser memory only; they are not sent to the remote worker queue. The central MR3 candidate still has `MODEL_DISPATCH_APPROVED=false`, and the candidate catalog keeps `modelDispatchEnabled=false`. Paid fallback, CRM writes, Chemical Intelligence writes, merge, deployment and production writes remain disabled.
 
 The provider list is an inventory, not a live health or quota claim. No connection or quota is described as verified until current account evidence and a task receipt are available.
 
@@ -150,3 +150,8 @@ GitHub Actions run `50814885749` passed the adapter, gateway fail-closed, Atom U
 ### Credential separation and Worker version boundary
 
 The read-only workflow now checks the inference credential with `GET /api/v1/key` and a separate account-management credential with `GET /api/v1/credits`. The previous 401 on `/credits` was not a valid account-credit readback because the same inference key was reused; the separate management check is pending. The Cloudflare active core still has no OpenRouter secret. The documented `wrangler versions secret put` route stages an unpublished version only; activating the binding would require a later deployment, which remains prohibited. The one-shot real $0 inference preflight is manual-only and defaults to not approved.
+
+
+## Task status semantics
+
+A task classified by a specialist is not executed or remotely queued. Unknown requests remain in Ana Yönetici review instead of being represented as assigned work. Manually selected specialists are labelled as selected profiles only; selection is not a runtime or permission grant. The browser task list is temporary and is lost when the page is refreshed.
