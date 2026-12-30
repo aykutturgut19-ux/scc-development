@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
-const evidence=require('./gateway-evidence.json');
+const raw=require('./gateway-evidence.json');
+const evidence=raw.result?.content?JSON.parse(raw.result.content):raw;
 const providers=require('./provider-catalog.json');
 const catalog=require('./agent-catalog.json');
 assert.equal(evidence.asOf,'2026-12-21');
