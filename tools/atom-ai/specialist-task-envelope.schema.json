@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scc.local/schemas/atom-specialist-task-envelope-v1.json",
+  "title": "Atom Specialist Task Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "taskId",
+    "agentId",
+    "domain",
+    "dataBoundary",
+    "prompt",
+    "state",
+    "execution"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "taskId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "agentId": {
+      "enum": [
+        "cement_sales",
+        "chemical_expert",
+        "software_developer",
+        "researcher",
+        "independent_auditor",
+        "data_analyst"
+      ]
+    },
+    "domain": {
+      "enum": [
+        "cement_sales",
+        "chemical_intelligence",
+        "development",
+        "research",
+        "assurance",
+        "analytics"
+      ]
+    },
+    "dataBoundary": {
+      "enum": [
+        "sales_only",
+        "chemical_only",
+        "development_only",
+        "research_only",
+        "cross_domain_read_only",
+        "source_scoped_read_only"
+      ]
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "sourceRefs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "maxItems": 100,
+      "uniqueItems": true
+    },
+    "state": {
+      "const": "held"
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "modelCalls",
+        "remoteQueued",
+        "dispatched",
+        "paidFallback"
+      ],
+      "properties": {
+        "modelCalls": {
+          "const": 0
+        },
+        "remoteQueued": {
+          "const": false
+        },
+        "dispatched": {
+          "const": false
+        },
+        "paidFallback": {
+          "const": false
+        }
+      }
+    }
+  }
+}
