@@ -29,7 +29,7 @@
     });
   }
   function create(options){
-    const indexedDB=options?.indexedDB||globalThis.indexedDB;
+    const indexedDB=options&&Object.prototype.hasOwnProperty.call(options,'indexedDB')?options.indexedDB:globalThis.indexedDB;
     if(!indexedDB) return Promise.reject(new Error('indexeddb_unavailable_no_persistence'));
     return new Promise((resolve,reject)=>{
       const request=indexedDB.open(DB_NAME,DB_VERSION);
