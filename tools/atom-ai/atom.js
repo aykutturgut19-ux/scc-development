@@ -16,8 +16,8 @@ const providers=[
 ];
 const route=prompt=>SCCAtomRouting.routeTask(prompt);
 const $=id=>document.getElementById(id),state={tasks:[],selectedAgent:'ana_yonetici',expanded:false,ledger:null,ledgerError:null};
-const domainFor=id=>SCCAtomTaskContracts.agents[id]||SCCAtomTaskContracts.agents.independent_auditor;
-async function openLedger(){if(!window.SCCAtomTaskLedger)throw new Error('task_ledger_script_missing');return window.SCCAtomTaskLedger.create();}
+const domainFor=id=>globalThis.SCCAtomTaskContracts.agents[id]||globalThis.SCCAtomTaskContracts.agents.independent_auditor;
+async function openLedger(){if(!globalThis.SCCAtomTaskLedger)throw new Error('task_ledger_script_missing');return globalThis.SCCAtomTaskLedger.create();}
 function taskLabel(t){return t.routeStatus==='manager_review'?'Ana Yönetici incelemesi gerekli · beklemede':'Sınıflandırıldı · güvenlik beklemesinde';}
 function renderTaskList(records,artifacts){
  const list=$('task-list');list.replaceChildren();$('task-count').textContent=String(records.length);
@@ -31,13 +31,13 @@ function nav(view){document.querySelectorAll('.view').forEach(x=>x.classList.tog
 async function addTask(prompt,ids,routeStatus='classified_not_dispatched'){
  const id='ATOM-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,7).toUpperCase();
  const agentId=ids[0]||'independent_auditor',scope=domainFor(agentId);
- const envelope=SCCAtomTaskContracts.createEnvelope({taskId:id,agentId,domain:scope.domain,dataBoundary:scope.dataBoundary,prompt,sourceRefs:['local-task:'+id]});
+ const envelope=globalThis.SCCAtomTaskContracts.createEnvelope({taskId:id,agentId,domain:scope.domain,dataBoundary:scope.dataBoundary,prompt,sourceRefs:['local-task:'+id]});
  let t=SCCAtomTaskLifecycle.create({id,prompt,agents:ids,routeStatus});
  t=SCCAtomTaskLifecycle.hold(SCCAtomTaskLifecycle.classify(t,routeStatus));
  t={...t,routeStatus,domain:scope.domain,dataBoundary:scope.dataBoundary,envelope,createdAt:Date.now()};
  await state.ledger.append(t);
  const lore={schemaVersion:1,taskId:id,recordedAt:new Date().toISOString(),domain:scope.domain,eventType:'task_held',decision:'Görev yerel görev defterine kaydedildi ve beklemeye alındı.',rationale:'Uzman görevi sınıflandırıldı. Gerçek uzman yürütmesi, sağlayıcı çağrısı ve ücretli fallback kapalıdır.',sourceRefs:['local-task:'+id],evidence:[{ref:'local-task:'+id,kind:'user_input',claim:'Kullanıcı tarafından girilen görev metni ve yerel sınıflandırma kaydı.',verification:'unverified'}],outcome:'Görev kalıcı tarayıcı defterine yazıldı; yürütülmedi.',nextActions:['Gerekli kaynak kanıtlarını ekle','Ücretsiz kota ve yetki kanıtlarını doğrula'],provenance:{actor:'atom-local-ui',tool:'SCCAtomTaskLedger',artifactVersion:'2'},sensitivity:'internal'};
- SCCAtomTaskContracts.validateLoreHandoff(lore);
+ globalThis.SCCAtomTaskContracts.validateLoreHandoff(lore);
  await state.ledger.appendRecord({id:'LORE-'+id,type:'lore_handoff',taskId:id,payload:lore});
  const checks=[
   {area:'source_integrity',status:'blocked',evidenceRefs:['local-task:'+id]},
@@ -48,7 +48,7 @@ async function addTask(prompt,ids,routeStatus='classified_not_dispatched'){
   {area:'lore_traceability',status:'pass',evidenceRefs:['LORE-'+id]}
  ];
  const review={schemaVersion:1,reviewId:'AUD-'+id,taskId:id,reviewerAgentId:'independent_auditor',independent:true,checks,findings:['Bu rapor otomatik sözleşme kontrolüdür; canlı bağımsız ajan incelemesi değildir.','Kaynak kanıtı, ücretsiz kota ve çalışma zamanı testleri eksik olduğundan kabul kararı verilemez.'],verdict:'blocked',executionAllowed:false,reviewedAt:new Date().toISOString()};
- SCCAtomTaskContracts.validateAuditReview(review);
+ globalThis.SCCAtomTaskContracts.validateAuditReview(review);
  await state.ledger.appendRecord({id:review.reviewId,type:'audit_review',taskId:id,payload:review});
  await refreshLedger();
  return {id,lore,audit:review};
