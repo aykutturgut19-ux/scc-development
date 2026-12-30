@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scc.local/schemas/atom-audit-review-v1.json",
+  "title": "Atom Independent Audit Review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "reviewId",
+    "taskId",
+    "reviewerAgentId",
+    "independent",
+    "checks",
+    "findings",
+    "verdict",
+    "executionAllowed",
+    "reviewedAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "reviewId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "taskId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "reviewerAgentId": {
+      "const": "independent_auditor"
+    },
+    "independent": {
+      "const": true
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "area",
+          "status",
+          "evidenceRefs"
+        ],
+        "properties": {
+          "area": {
+            "enum": [
+              "source_integrity",
+              "authorization",
+              "cost_and_quota",
+              "data_boundary",
+              "test_evidence",
+              "lore_traceability"
+            ]
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "fail",
+              "blocked",
+              "not_applicable"
+            ]
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "maxItems": 50
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "maxItems": 100
+    },
+    "verdict": {
+      "enum": [
+        "accepted",
+        "rejected",
+        "blocked"
+      ]
+    },
+    "executionAllowed": {
+      "const": false
+    },
+    "reviewedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "supersedesReviewId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    }
+  }
+}
