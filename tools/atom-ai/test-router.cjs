@@ -1,7 +1,10 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { routeTask, validateCatalog } = require('./router.cjs');
+const shared = require('./routing-core.js');
 assert.equal(validateCatalog(), true);
+assert.equal(routeTask('satın alma sürecini değerlendir').agents[0], 'cement_sales');
+for (const sample of ['satın alma ve fabrika ziyareti','TIPA formülasyonu','dashboard gateway güvenliğini denetle','patent literatür araştırması','KPI raporu']) assert.deepEqual(routeTask(sample), shared.routeTask(sample), 'Node adapter must use shared policy: '+sample);
 let x = routeTask('CEM II/A-B için TIPA ve DEIPA formülasyon dozajını karşılaştır');
 assert.deepEqual(x.agents, ['chemical_expert']);
 assert.equal(x.modelCalls, 0); assert.equal(x.dispatched, false);
