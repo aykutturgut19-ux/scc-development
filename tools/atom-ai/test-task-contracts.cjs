@@ -10,7 +10,7 @@ const lore={schemaVersion:1,taskId:'ATOM-SALES-1',recordedAt:'2026-12-31T10:00:0
 assert.equal(contracts.validateLoreHandoff(lore),true);
 assert.throws(()=>contracts.validateLoreHandoff({...lore,sourceRefs:[]}),/lore_source_refs_required/);
 const areas=contracts.auditAreas;
-const review={schemaVersion:1,reviewId:'AUD-1',taskId:'ATOM-SALES-1',reviewerAgentId:'independent_auditor',independent:true,checks:areas.map(area=>({area,status:'pass',evidenceRefs:['test:1']})),findings:[],verdict:'accepted',executionAllowed:false,reviewedAt:'2026-12-31T10:01:00Z'};
+const review={schemaVersion:1,reviewId:'AUD-1',taskId:'ATOM-SALES-1',reviewerAgentId:'independent_auditor',independent:true,reviewMode:'live_independent',checks:areas.map(area=>({area,status:'pass',evidenceRefs:['test:1']})),findings:[],verdict:'accepted',executionAllowed:false,reviewedAt:'2026-12-31T10:01:00Z'};
 assert.equal(contracts.validateAuditReview(review),true);
 assert.throws(()=>contracts.validateAuditReview({...review,executionAllowed:true}),/cannot_authorize_execution/);
 assert.throws(()=>contracts.validateAuditReview({...review,reviewerAgentId:'cement_sales'}),/independent_reviewer_required/);
