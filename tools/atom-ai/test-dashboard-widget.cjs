@@ -10,6 +10,8 @@ function boot(shared,embedded=false,search=''){const nodes=[],body=new E('body')
  assert.equal(s.window.SCCAtomWidget.taskCount(),1);assert.equal(Array.from(s.window.SCCAtomWidget.taskStates()).join(','),'held');
  const result=find('scc-atom-result');assert.match(result.children[1].textContent,/Chemical Intelligence Uzmanı/);assert.match(result.children[2].textContent,/Görev \+ Lore \+ engelli denetçi raporu/);
  assert.equal(shared.records.filter(x=>x.taskId===shared.tasks[0].id).length,2);
+ assert.equal(shared.records.find(x=>x.type==='audit_review').payload.reviewMode,'contract_only');
+ assert.equal(shared.records.find(x=>x.type==='audit_review').payload.independent,false);
  input.value='satın alma sürecini değerlendir';find('scc-atom-input-row').children[1].click();await wait();
  const salesResult=s.nodes.filter(x=>x.className==='scc-atom-result').at(-1);assert.match(salesResult.children[1].textContent,/Cement Sales Uzmanı/);
  input.value='Bilinmeyen bir konuda yardım';find('scc-atom-input-row').children[1].click();await wait();
