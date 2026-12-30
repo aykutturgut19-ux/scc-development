@@ -157,21 +157,25 @@ The read-only workflow now checks the inference credential with `GET /api/v1/key
 
 ## Task status semantics
 
-A task classified by a specialist is not executed or remotely queued. Unknown requests remain in Ana Yönetici review instead of being represented as assigned work. Manually selected specialists are labelled as selected profiles only; selection is not a runtime or permission grant. The browser task list is temporary and is lost when the page is refreshed.
+A specialist classification is not execution or remote queueing. Unknown requests remain in Ana Yönetici review. Selecting a specialist profile does not grant runtime identity or permission. All stored tasks remain held with modelCalls=0, remoteQueued=false, dispatched=false and paidFallback=false.
 
 
-## Local task lifecycle
+## Shared local task ledger and evidence chain (31 Dec 2026)
 
-`task-lifecycle.js` defines a local-only state contract: drafted → classified or manager_review → held. It rejects transitions to execution states because no dispatch permission is available. The command center and Phase 4 widget apply the same lifecycle in memory. This is not remote queue persistence, task completion, or worker execution.
+Both Atom command-center screens and the floating Phase 4 dashboard widget now use the same IndexedDB database, `scc_atom_task_ledger`, through `task-ledger.js` (schema version 2). The Phase 4 command center loads the shared module from `tools/atom-ai`; the widget loads the same module relative to its own script URL. The task list is read from the ledger on initialization and after writes, so the two interfaces in the same browser origin/profile see the same persisted records after reload.
 
+The ledger is append-only:
+- A held task and its `task_recorded` event are written in one transaction.
+- A Lore handoff and an `audit_review` record are stored in the `records` object store and each gets a corresponding event in the same transaction.
+- Record writes require an existing taskId. Duplicate record IDs are rejected. There is no physical clear/delete action in either interface.
+- IndexedDB unavailable, blocked upgrades or transaction failures are surfaced as save failures. No in-memory queue is presented as persisted.
 
-## Durable local task ledger and specialist evidence contracts (31 Dec 2026)
+The Lore record is currently a **local handoff record**, not a Notion write. Its source reference is the local task ID and the user-entered content is explicitly marked `unverified`; it does not invent external evidence. The paired audit record is a deterministic contract review, not a live independent AI agent review. It marks source integrity, free quota and runtime test evidence as blocked; it cannot authorize execution. Both records share the originating taskId.
 
-The Atom candidate now contains an IndexedDB-backed append-only task ledger primitive in `task-ledger.js`. It stores only held task records and a matching `task_recorded` event in one IndexedDB read/write transaction. It rejects tasks with non-zero model calls, remote queue flags, dispatch flags or paid fallback. If IndexedDB is unavailable, creation rejects explicitly; it does not silently fall back to an in-memory queue. This is browser-local persistence, not a shared server queue, Notion write, encrypted vault, backup, or cross-device sync. The current command-center and floating-widget task lists have not yet been switched to this ledger.
+This shared database is browser-local. It is not a cross-device/server queue, Notion synchronization, encrypted vault, backup or multi-user collaboration layer. Notion/Lore API synchronization remains a separate integration and requires a verified connector, data mapping and explicit write acceptance. No model call, provider dispatch, quota reservation, paid fallback, merge or deployment is performed by this integration.
 
-Three contracts now define the handoff boundaries:
-- `specialist-task-envelope.schema.json` and `task-contracts.js` constrain six specialist IDs to their declared domain and data boundary, and require tasks to remain held with all execution flags disabled.
-- `lore-handoff.schema.json` defines decision, rationale, source references, evidence verification, outcome, next actions, provenance and sensitivity for a future SCC Lore record. This is a handoff contract, not a live Notion/Lore connector.
-- `audit-review.schema.json` and `task-contracts.js` require an independent auditor, six review areas (source integrity, authorization, cost/quota, data boundary, test evidence and Lore traceability), and an explicit non-executable verdict. An accepted review cannot contain failed or blocked checks, and no review can authorize dispatch.
-
-The executable regression tests are `test-task-ledger.cjs`, `test-task-contracts.cjs`, and `test-task-lore-audit-contract.cjs`. They are included in the offline CI suite. These tests validate contracts and local ledger capability behavior; they do not establish live browser storage durability, multi-tab conflict behavior, production Notion integration, or live specialist execution.
+Regression coverage:
+- `test-task-ledger.cjs`: held-only task and no-persistence failure contract.
+- `test-task-contracts.cjs` and `test-task-lore-audit-contract.cjs`: specialist, Lore and audit schema contracts.
+- `test-ui-contract.cjs` and `test-dashboard-widget.cjs`: command-center and widget behavior using a shared store.
+- `test-shared-ledger-integration.cjs`: two ledger clients, reload, common taskId, Lore/audit records and ordered event chain.
