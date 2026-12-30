@@ -3,17 +3,7 @@
   if (window.parent !== window || new URLSearchParams(window.location.search).get('embed') === 'map') return;
   if (document.getElementById('scc-atom-root')) return;
   const agents=[{id:'ana_yonetici',label:'Ana Yönetici — otomatik yönlendir'},{id:'cement_sales',label:'Cement Sales Uzmanı'},{id:'chemical_expert',label:'Chemical Intelligence Uzmanı'},{id:'software_developer',label:'Yazılım Geliştirici'},{id:'researcher',label:'Araştırmacı'},{id:'independent_auditor',label:'Bağımsız Denetçi'},{id:'data_analyst',label:'Veri Analisti'}];
-  const rules=[
-    ['chemical_expert',['formülasyon','amin','tea','tipa','deipa','öğütme yardımcısı','dayanım artırıcı','dozaj','g/ton','blaine','c3s','c2s','c3a','c4af','hidrasyon','xrd','tg-dtg']],
-    ['cement_sales',['müşteri','fabrika','çimento tesisi','ziyaret','numune','satış','teklif','fırsat','rakip','deneme']],
-    ['software_developer',['kod','bug','arayüz','dashboard','api','gateway','bridge','github','vercel','kurulum','atom ai','ajan kur']],
-    ['researcher',['literatür','makale','patent','yayın','kaynak taraması','araştırma','bilimsel kanıt']],
-    ['independent_auditor',['denetle','audit','güvenlik incelemesi','kanıt doğrula','test sonucu','bağımsız inceleme','güvenlik','mutabakat']],
-    ['data_analyst',['kpi','raporla','veri analizi','mutabakat','kayıt sayısı','istatistik','grafik','tutarsızlık']]
-  ];
-  const normalize=v=>String(v||'').toLocaleLowerCase('tr-TR').normalize('NFKC');
-  const route=text=>{const value=normalize(text),ids=rules.filter(([,words])=>words.some(w=>value.includes(normalize(w)))).map(([id])=>id),unique=[...new Set(ids)];if(unique.length>1&&!unique.includes('independent_auditor'))unique.push('independent_auditor');return unique;};
-  const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
+  const route=text=>window.SCCAtomRouting.routeTask(text).agents.filter(id=>id!=='ana_yonetici_review');\n  const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
   const root=el('div');root.id='scc-atom-root';
   const launcher=el('button','scc-atom-launcher');launcher.type='button';launcher.setAttribute('aria-label','Atom AI sohbetini aç');launcher.setAttribute('aria-expanded','false');
   const mascot=el('img');mascot.src='./atom/mascot.webp';mascot.alt='Atom AI';launcher.append(mascot,el('span','scc-atom-launcher-label','ATOM AI'));
