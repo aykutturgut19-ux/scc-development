@@ -14,6 +14,8 @@ for(const agent of catalog.agents){
  assert.equal(agent.dataBoundary.length>0,true,agent.id+' missing data boundary');
  assert.notEqual(agent.gatewayExecution.status,'live_task_receipt_verified',agent.id+' must not be treated as live without fresh receipt');
 }
+assert(source.includes('Yetkinlikler: '),'UI must expose declared specialist capabilities');
+assert(source.includes('Veri sınırı: '),'UI must expose each specialist data boundary');
 assert.equal(catalog.executionContract.modelDispatchEnabled,false);
 assert.equal(catalog.executionContract.paidFallback,false);
 console.log('ATOM_AGENT_CAPABILITY_CONTRACT_PASS');
