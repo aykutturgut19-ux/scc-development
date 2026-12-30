@@ -37,6 +37,8 @@ const document={
   addEventListener:(name,fn)=>{listeners[name]=fn;}
 };
 const source=fs.readFileSync(path.join(__dirname,'atom.js'),'utf8');
+const phase4Html=fs.readFileSync(path.join(__dirname,'../examples/agency-agents/scc-master-dashboard-integration/phase4/atom/index.html'),'utf8');
+assert(phase4Html.includes('<strong>11</strong>'),'Phase 4 provider count must match the 11-provider inventory');
 const SCCAtomRouting=require('./routing-core.js');
 const SCCAtomTaskLifecycle=require('./task-lifecycle.js');
 const phase4Routing=require('../examples/agency-agents/scc-master-dashboard-integration/phase4/atom/routing-core.js');
