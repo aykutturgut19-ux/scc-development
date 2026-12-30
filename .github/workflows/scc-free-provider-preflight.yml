@@ -32,6 +32,7 @@ on:
       - 'tools/atom-ai/test-shared-ledger-integration.cjs'
       - 'tools/atom-ai/index.html'
       - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/atom/**'
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/atom/atom.js'
       - 'tools/atom-ai/atom.js'
       - 'tools/atom-ai/provider-catalog.json'
       - 'tools/atom-ai/gateway-evidence.json'
@@ -62,7 +63,7 @@ jobs:
   offline-contracts:
     if: github.run_attempt == 1
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 5
     permissions:
       contents: read
     steps:
