@@ -15,8 +15,8 @@
   const normalize=value=>String(value||'').toLocaleLowerCase('tr-TR').normalize('NFKC');
   function containsKeyword(text,keyword){
     const word=normalize(keyword);
-    if(/[\\s/.-]/u.test(word)) return text.includes(word);
-    return (text.match(/[\\p{L}\\p{N}]+/gu)||[]).includes(word);
+    if(/[\s/.-]/u.test(word)) return text.includes(word);
+    return (text.match(/[\p{L}\p{N}]+/gu)||[]).includes(word);
   }
   function routeTask(input){
     const text=normalize(typeof input==='string'?input:input&&input.text);
