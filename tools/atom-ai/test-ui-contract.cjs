@@ -39,7 +39,7 @@ class Element{
  assert.equal(nodes['task-count'].textContent,'1');assert.match(nodes['task-list'].children[0].children[0].textContent,/güvenlik beklemesinde/);
  assert.equal(nodes['task-list'].children.length,1);
  const rendered=nodes['chat-feed'].children.at(-1).children.map(x=>x.textContent).join(' ');
- assert.match(rendered,/Chemical Intelligence Uzmanı/);assert.match(rendered,/Görev, Lore aktarım kaydı/);
+ assert.match(rendered,/Chemical Intelligence Uzmanı/);assert.match(rendered,/Görev, Lore aktarımı/);
  assert.equal(shared.records.filter(x=>x.taskId===shared.tasks[0].id).length,2);
  assert.equal(shared.records.find(x=>x.type==='audit_review').payload.reviewMode,'contract_only');
  assert.equal(shared.records.find(x=>x.type==='audit_review').payload.independent,false);
