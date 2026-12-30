@@ -73,7 +73,7 @@ jobs:
       - name: Run offline budget, OIDC and provider contracts (no secrets or network)
         run: |
           set -euo pipefail
-          # Exercise shared persistence, cross-tab notifications, Lore handoff and truthful contract-only audit identity.
+          # Exercise shared persistence, cross-tab notifications, Lore handoff and contract/live audit identity separation.
           node tools/scc-gateway/cloudflare/budget-policy.test.mjs
           node tools/scc-gateway/cloudflare/openrouter-free.test.mjs
           node tools/atom-ai/test-openrouter-secret-contract.mjs
