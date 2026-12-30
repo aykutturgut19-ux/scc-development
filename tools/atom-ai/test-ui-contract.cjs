@@ -39,6 +39,12 @@ const document={
 const source=fs.readFileSync(path.join(__dirname,'atom.js'),'utf8');
 const SCCAtomRouting=require('./routing-core.js');
 const SCCAtomTaskLifecycle=require('./task-lifecycle.js');
+const phase4Routing=require('../examples/agency-agents/scc-master-dashboard-integration/phase4/atom/routing-core.js');
+assert.equal(SCCAtomRouting.routeTask('Bugün hava nasıl').status,'manager_review');
+assert.equal(SCCAtomRouting.routeTask('Bug düzelt').agents[0],'software_developer');
+assert.equal(phase4Routing.routeTask('Bugün hava nasıl').status,'manager_review');
+assert.equal(phase4Routing.routeTask('Bug düzelt').agents[0],'software_developer');
+assert.equal(fs.readFileSync(path.join(__dirname,'routing-core.js'),'utf8'),fs.readFileSync(path.join(__dirname,'../examples/agency-agents/scc-master-dashboard-integration/phase4/atom/routing-core.js'),'utf8'));
 vm.runInNewContext(source,{document,SCCAtomRouting,SCCAtomTaskLifecycle,setTimeout:fn=>fn()});
 assert.equal(nodes['agent-grid'].children.length,6);
 assert.equal(nodes['provider-grid'].children.length,11);
