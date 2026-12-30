@@ -41,6 +41,8 @@ class Element{
  const rendered=nodes['chat-feed'].children.at(-1).children.map(x=>x.textContent).join(' ');
  assert.match(rendered,/Chemical Intelligence Uzmanı/);assert.match(rendered,/Görev, Lore aktarım kaydı/);
  assert.equal(shared.records.filter(x=>x.taskId===shared.tasks[0].id).length,2);
+ assert.equal(shared.records.find(x=>x.type==='audit_review').payload.reviewMode,'contract_only');
+ assert.equal(shared.records.find(x=>x.type==='audit_review').payload.independent,false);
  nodes.prompt.value='satın alma sürecini değerlendir';nodes.send.click();await wait();
  const salesResult=nodes['chat-feed'].children.at(-1).children.map(x=>x.textContent).join(' ');assert.match(salesResult,/Cement Sales Uzmanı/);
  nodes.prompt.value='Bugün hava nasıl';nodes.send.click();await wait();
