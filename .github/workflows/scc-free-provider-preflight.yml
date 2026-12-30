@@ -18,6 +18,7 @@ on:
       - 'tools/atom-ai/test-provider-ui-parity.cjs'
       - 'tools/atom-ai/test-gateway-evidence.cjs'
       - 'tools/atom-ai/test-gateway-gate.cjs'
+      - 'tools/atom-ai/gateway-gate.cjs'
       - 'tools/atom-ai/test-dashboard-widget.cjs'
       - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/atom/**'
       - 'tools/atom-ai/atom.js'
