@@ -163,3 +163,15 @@ A task classified by a specialist is not executed or remotely queued. Unknown re
 ## Local task lifecycle
 
 `task-lifecycle.js` defines a local-only state contract: drafted → classified or manager_review → held. It rejects transitions to execution states because no dispatch permission is available. The command center and Phase 4 widget apply the same lifecycle in memory. This is not remote queue persistence, task completion, or worker execution.
+
+
+## Durable local task ledger and specialist evidence contracts (31 Dec 2026)
+
+The Atom candidate now contains an IndexedDB-backed append-only task ledger primitive in `task-ledger.js`. It stores only held task records and a matching `task_recorded` event in one IndexedDB read/write transaction. It rejects tasks with non-zero model calls, remote queue flags, dispatch flags or paid fallback. If IndexedDB is unavailable, creation rejects explicitly; it does not silently fall back to an in-memory queue. This is browser-local persistence, not a shared server queue, Notion write, encrypted vault, backup, or cross-device sync. The current command-center and floating-widget task lists have not yet been switched to this ledger.
+
+Three contracts now define the handoff boundaries:
+- `specialist-task-envelope.schema.json` and `task-contracts.js` constrain six specialist IDs to their declared domain and data boundary, and require tasks to remain held with all execution flags disabled.
+- `lore-handoff.schema.json` defines decision, rationale, source references, evidence verification, outcome, next actions, provenance and sensitivity for a future SCC Lore record. This is a handoff contract, not a live Notion/Lore connector.
+- `audit-review.schema.json` and `task-contracts.js` require an independent auditor, six review areas (source integrity, authorization, cost/quota, data boundary, test evidence and Lore traceability), and an explicit non-executable verdict. An accepted review cannot contain failed or blocked checks, and no review can authorize dispatch.
+
+The executable regression tests are `test-task-ledger.cjs`, `test-task-contracts.cjs`, and `test-task-lore-audit-contract.cjs`. They are included in the offline CI suite. These tests validate contracts and local ledger capability behavior; they do not establish live browser storage durability, multi-tab conflict behavior, production Notion integration, or live specialist execution.
