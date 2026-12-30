@@ -47,7 +47,7 @@ async function addTask(prompt,ids,routeStatus='classified_not_dispatched'){
   {area:'test_evidence',status:'blocked',evidenceRefs:['runtime-tests:not-attached']},
   {area:'lore_traceability',status:'pass',evidenceRefs:['LORE-'+id]}
  ];
- const review={schemaVersion:1,reviewId:'AUD-'+id,taskId:id,reviewerAgentId:'independent_auditor',independent:true,checks,findings:['Bu rapor otomatik sözleşme kontrolüdür; canlı bağımsız ajan incelemesi değildir.','Kaynak kanıtı, ücretsiz kota ve çalışma zamanı testleri eksik olduğundan kabul kararı verilemez.'],verdict:'blocked',executionAllowed:false,reviewedAt:new Date().toISOString()};
+ const review={schemaVersion:1,reviewId:'AUD-'+id,taskId:id,reviewerAgentId:'audit_contract',independent:false,reviewMode:'contract_only',checks,findings:['Bu rapor otomatik sözleşme kontrolüdür; canlı bağımsız ajan incelemesi değildir.','Kaynak kanıtı, ücretsiz kota ve çalışma zamanı testleri eksik olduğundan kabul kararı verilemez.'],verdict:'blocked',executionAllowed:false,reviewedAt:new Date().toISOString()};
  globalThis.SCCAtomTaskContracts.validateAuditReview(review);
  await state.ledger.appendRecord({id:review.reviewId,type:'audit_review',taskId:id,payload:review});
  await refreshLedger();
