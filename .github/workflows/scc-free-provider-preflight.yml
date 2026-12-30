@@ -12,6 +12,8 @@ on:
       - 'tools/atom-ai/routing-core.js'
       - 'tools/atom-ai/task-lifecycle.js'
       - 'tools/atom-ai/task-ledger.js'
+      - 'tools/atom-ai/task-contracts.js'
+      - 'tools/atom-ai/test-task-contracts.cjs'
       - 'tools/atom-ai/test-task-ledger.cjs'
       - 'tools/atom-ai/specialist-task-envelope.schema.json'
       - 'tools/atom-ai/lore-handoff.schema.json'
@@ -78,6 +80,7 @@ jobs:
           node tools/atom-ai/test-router.cjs
           node tools/atom-ai/test-task-lifecycle.cjs
           node tools/atom-ai/test-task-ledger.cjs
+          node tools/atom-ai/test-task-contracts.cjs
           node tools/atom-ai/test-task-lore-audit-contract.cjs
           node tools/atom-ai/test-agent-capability-contract.cjs
           node tools/atom-ai/test-role-manifest.cjs
