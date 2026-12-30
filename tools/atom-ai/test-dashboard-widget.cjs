@@ -7,5 +7,6 @@ const select=s.nodes.find(x=>x.tagName==='select');assert.equal(select.children.
 const result=find('scc-atom-result');assert.match(result.children[1].textContent,/Chemical Intelligence Uzmanı/);assert.match(result.children[2].textContent,/model çağrısı: 0/);assert.match(result.children[2].textContent,/işçi yürütmesi: kapalı/);
 input.value='satın alma sürecini değerlendir';find('scc-atom-input-row').children[1].click();
 const salesResult=find('scc-atom-result');assert.match(salesResult.children[1].textContent,/Cement Sales Uzmanı/);
+input.value='Bilinmeyen bir konuda yardım';find('scc-atom-input-row').children[1].click();const reviewResult=find('scc-atom-result');assert.match(reviewResult.children[0].textContent,/incelemesi gerekli/);assert.match(reviewResult.children[2].textContent,/model çağrısı: 0/);
 input.value='<img src=x onerror=alert(1)>';find('scc-atom-input-row').children[1].click();const user=s.nodes.filter(x=>x.className==='scc-atom-message scc-atom-user').at(-1);assert.equal(user.textContent,'<img src=x onerror=alert(1)>');assert.equal(user.children.length,0);
 s.document.handlers.keydown?.({key:'Escape'});assert.equal(panel.classList.contains('is-open'),false);assert.equal(panel.attributes['aria-hidden'],'true');assert.equal(boot(true,'?embed=map').nodes.some(x=>x.id==='scc-atom-root'),false);console.log('ATOM_WIDGET_CONTRACT_PASS');
