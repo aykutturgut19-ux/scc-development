@@ -31,6 +31,7 @@ function fakeIndexedDB(){
  const audit={schemaVersion:1,reviewId:'AUD-'+task.id,taskId:task.id,reviewerAgentId:'independent_auditor',independent:true,checks:['source_integrity','authorization','cost_and_quota','data_boundary','test_evidence','lore_traceability'].map(area=>({area,status:'blocked',evidenceRefs:['test:'+task.id]})),findings:['Evidence incomplete.'],verdict:'blocked',executionAllowed:false,reviewedAt:new Date().toISOString()};
  await a.appendRecord({id:'AUD-'+task.id,type:'audit_review',taskId:task.id,payload:audit});
  const reloaded=await Ledger.create({indexedDB:idb});
+ assert.equal(typeof reloaded.subscribe,'function','ledger must expose cross-tab change subscription');
  const records=await reloaded.listRecords(task.id);
  assert.deepEqual(records.map(x=>x.type).sort(),['audit_review','lore_handoff']);
  assert(records.every(x=>x.payload.taskId===task.id),'Lore and audit must share taskId');
@@ -39,8 +40,8 @@ function fakeIndexedDB(){
  assert.throws(()=>Ledger.validateRecord({id:'bad',type:'unknown',taskId:task.id,payload:{}}),/unsupported_ledger_record_type/);
  const atom=fs.readFileSync(path.join(root,'atom.js'),'utf8');
  const widget=fs.readFileSync(path.join(root,'dashboard-widget.js'),'utf8');
- assert(atom.includes('SCCAtomTaskLedger.create()')&&atom.includes('state.ledger.appendRecord'));
- assert(widget.includes("loadDependency('task-ledger.js'")&&widget.includes('ledger.appendRecord'));
+ assert(atom.includes('SCCAtomTaskLedger.create()')&&atom.includes('state.ledger.appendRecord')&&atom.includes('ledger.subscribe?.'));
+ assert(widget.includes("loadDependency('task-ledger.js'")&&widget.includes('ledger.appendRecord')&&widget.includes('ledger.subscribe?.'));
  for(const htmlPath of ['index.html','../examples/agency-agents/scc-master-dashboard-integration/phase4/atom/index.html']){
   const html=fs.readFileSync(path.join(root,htmlPath),'utf8');
   assert(html.includes('task-ledger.js')&&html.includes('task-contracts.js'),htmlPath+' must load common ledger and contracts');
