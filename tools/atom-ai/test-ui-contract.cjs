@@ -37,7 +37,8 @@ const document={
   addEventListener:(name,fn)=>{listeners[name]=fn;}
 };
 const source=fs.readFileSync(path.join(__dirname,'atom.js'),'utf8');
-const SCCAtomRouting=require('./routing-core.js');\nvm.runInNewContext(source,{document,SCCAtomRouting,setTimeout:fn=>fn()});
+const SCCAtomRouting=require('./routing-core.js');
+vm.runInNewContext(source,{document,SCCAtomRouting,setTimeout:fn=>fn()});
 assert.equal(nodes['agent-grid'].children.length,6);
 assert.equal(nodes['provider-grid'].children.length,11);
 nodes.mascot.click();
