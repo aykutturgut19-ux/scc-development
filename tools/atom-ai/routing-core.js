@@ -16,7 +16,8 @@
   function containsKeyword(text,keyword){
     const word=normalize(keyword);
     if(/[\s/.-]/u.test(word)) return text.includes(word);
-    return (text.match(/[\p{L}\p{N}]+/gu)||[]).includes(word);
+    const tokens=text.match(/[\p{L}\p{N}]+/gu)||[];
+    return tokens.some(token=>token===word||(word.length>=5&&token.startsWith(word)));
   }
   function routeTask(input){
     const text=normalize(typeof input==='string'?input:input&&input.text);
