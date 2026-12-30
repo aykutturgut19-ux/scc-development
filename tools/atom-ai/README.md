@@ -40,6 +40,7 @@ node tools/atom-ai/test-dashboard-widget.cjs
 node tools/atom-ai/test-ui-contract.cjs
 node tools/atom-ai/test-provider-ui-parity.cjs
 node tools/atom-ai/test-agent-capability-contract.cjs
+node tools/atom-ai/test-task-lifecycle.cjs
 ```
 
 These tests validate client interaction contracts, not production browser rendering, provider quota, authenticated worker execution, or deployment readiness.
@@ -157,3 +158,8 @@ The read-only workflow now checks the inference credential with `GET /api/v1/key
 ## Task status semantics
 
 A task classified by a specialist is not executed or remotely queued. Unknown requests remain in Ana Yönetici review instead of being represented as assigned work. Manually selected specialists are labelled as selected profiles only; selection is not a runtime or permission grant. The browser task list is temporary and is lost when the page is refreshed.
+
+
+## Local task lifecycle
+
+`task-lifecycle.js` defines a local-only state contract: drafted → classified or manager_review → held. It rejects transitions to execution states because no dispatch permission is available. The command center and Phase 4 widget apply the same lifecycle in memory. This is not remote queue persistence, task completion, or worker execution.
