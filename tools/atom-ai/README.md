@@ -38,6 +38,8 @@ Additional checks:
 ```bash
 node tools/atom-ai/test-dashboard-widget.cjs
 node tools/atom-ai/test-ui-contract.cjs
+node tools/atom-ai/test-provider-ui-parity.cjs
+node tools/atom-ai/test-agent-capability-contract.cjs
 ```
 
 These tests validate client interaction contracts, not production browser rendering, provider quota, authenticated worker execution, or deployment readiness.
