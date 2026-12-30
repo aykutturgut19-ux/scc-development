@@ -84,3 +84,5 @@ const userBubble=nodes['chat-feed'].children.filter(x=>x.className==='user-msg')
 assert.equal(userBubble.textContent,'<script>alert(1)</script>');
 assert.equal(userBubble.children.length,0);
 console.log('ATOM_UI_INTERACTION_TESTS_PASS');
+
+assert.equal(SCCAtomRouting.routeTask('KPI mutabakatı').agents.includes('data_analyst'),true);
