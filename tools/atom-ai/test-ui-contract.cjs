@@ -42,6 +42,8 @@ const SCCAtomTaskLifecycle=require('./task-lifecycle.js');
 const phase4Routing=require('../examples/agency-agents/scc-master-dashboard-integration/phase4/atom/routing-core.js');
 assert.equal(SCCAtomRouting.routeTask('Bugün hava nasıl').status,'manager_review');
 assert.equal(SCCAtomRouting.routeTask('Bug düzelt').agents[0],'software_developer');
+assert.equal(SCCAtomRouting.containsKeyword('bugün hava nasıl','bug'),false);
+assert.equal(SCCAtomRouting.containsKeyword('bug düzelt','bug'),true);
 assert.equal(phase4Routing.routeTask('Bugün hava nasıl').status,'manager_review');
 assert.equal(phase4Routing.routeTask('Bug düzelt').agents[0],'software_developer');
 assert.equal(fs.readFileSync(path.join(__dirname,'routing-core.js'),'utf8'),fs.readFileSync(path.join(__dirname,'../examples/agency-agents/scc-master-dashboard-integration/phase4/atom/routing-core.js'),'utf8'));
