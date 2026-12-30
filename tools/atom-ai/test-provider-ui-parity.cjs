@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=__dirname;
+const catalog=JSON.parse(fs.readFileSync(path.join(root,'provider-catalog.json'),'utf8'));
+const source=fs.readFileSync(path.join(root,'atom.js'),'utf8');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+assert.equal(catalog.providers.length,11,'provider catalogue count changed; update UI and contract');
+for(const provider of catalog.providers) assert(source.includes("id:'"+provider.id+"'"),'UI inventory missing provider '+provider.id);
+assert(html.includes('<strong>11</strong>'),'overview count must match provider catalogue');
+assert(source.includes("provider-grid"),'provider cards must be rendered');
+console.log('ATOM_PROVIDER_UI_PARITY_PASS');
