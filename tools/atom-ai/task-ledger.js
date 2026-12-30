@@ -36,7 +36,8 @@
     }else{
       const required=['source_integrity','authorization','cost_and_quota','data_boundary','test_evidence','lore_traceability'];
       const areas=new Set(Array.isArray(p.checks)?p.checks.map(x=>x.area):[]);
-      if(p.schemaVersion!==1||p.reviewerAgentId!=='independent_auditor'||p.independent!==true||p.executionAllowed!==false||!['accepted','rejected','blocked'].includes(p.verdict)||!Number.isFinite(Date.parse(p.reviewedAt))||!Array.isArray(p.findings)||required.some(x=>!areas.has(x))) throw new Error('audit_review_payload_invalid');
+      const identityValid=p.reviewMode==='contract_only'?p.reviewerAgentId==='audit_contract'&&p.independent===false:p.reviewMode==='live_independent'&&p.reviewerAgentId==='independent_auditor'&&p.independent===true;
+      if(p.schemaVersion!==1||!identityValid||p.executionAllowed!==false||!['accepted','rejected','blocked'].includes(p.verdict)||!Number.isFinite(Date.parse(p.reviewedAt))||!Array.isArray(p.findings)||required.some(x=>!areas.has(x))) throw new Error('audit_review_payload_invalid');
     }
     return Object.freeze({id:record.id,type:record.type,taskId:record.taskId,createdAt:Number.isFinite(record.createdAt)?record.createdAt:Date.now(),payload:record.payload});
   }
