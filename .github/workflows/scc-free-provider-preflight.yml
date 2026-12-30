@@ -73,6 +73,7 @@ jobs:
       - name: Run offline budget, OIDC and provider contracts (no secrets or network)
         run: |
           set -euo pipefail
+          # Shared-ledger UI fixtures must mirror the production newest-first ledger order.
           node tools/scc-gateway/cloudflare/budget-policy.test.mjs
           node tools/scc-gateway/cloudflare/openrouter-free.test.mjs
           node tools/atom-ai/test-openrouter-secret-contract.mjs
