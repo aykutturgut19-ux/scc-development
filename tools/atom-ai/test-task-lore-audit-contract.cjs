@@ -22,8 +22,9 @@ required(lore,['taskId','recordedAt','eventType','decision','rationale','sourceR
 assert(lore.properties.sourceRefs.minItems>=1,'Lore handoff must include source lineage');
 assert(lore.properties.evidence.items.properties.verification.enum.includes('unverified'));
 required(audit,['reviewId','taskId','reviewerAgentId','independent','checks','findings','verdict','executionAllowed','reviewedAt']);closed(audit);
-assert.equal(audit.properties.reviewerAgentId.const,'independent_auditor');
-assert.equal(audit.properties.independent.const,true);
+assert.deepEqual(audit.properties.reviewerAgentId.enum,['audit_contract','independent_auditor']);
+assert.deepEqual(audit.properties.reviewMode.enum,['contract_only','live_independent']);
+assert.equal(audit.properties.independent.type,'boolean');
 assert.equal(audit.properties.executionAllowed.const,false);
 for(const area of ['source_integrity','authorization','cost_and_quota','data_boundary','test_evidence','lore_traceability'])assert(audit.properties.checks.items.properties.area.enum.includes(area));
 assert(audit.properties.checks.minItems>=5);
