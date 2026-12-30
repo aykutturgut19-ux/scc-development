@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scc.local/schemas/atom-lore-handoff-v1.json",
+  "title": "SCC Lore Task Handoff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "taskId",
+    "recordedAt",
+    "domain",
+    "eventType",
+    "decision",
+    "rationale",
+    "sourceRefs",
+    "evidence",
+    "outcome",
+    "nextActions",
+    "provenance",
+    "sensitivity"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "taskId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "recordedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "domain": {
+      "enum": [
+        "cement_sales",
+        "chemical_intelligence",
+        "development",
+        "research",
+        "assurance",
+        "analytics"
+      ]
+    },
+    "eventType": {
+      "enum": [
+        "task_created",
+        "task_classified",
+        "task_held",
+        "evidence_added",
+        "decision_recorded",
+        "task_closed"
+      ]
+    },
+    "decision": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000
+    },
+    "sourceRefs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "minItems": 1,
+      "maxItems": 100,
+      "uniqueItems": true
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ref",
+          "kind",
+          "claim",
+          "verification"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "kind": {
+            "enum": [
+              "file",
+              "commit",
+              "test",
+              "workflow_run",
+              "notion_page",
+              "external_source",
+              "user_input"
+            ]
+          },
+          "claim": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "verification": {
+            "enum": [
+              "verified",
+              "unverified",
+              "contradicted",
+              "not_applicable"
+            ]
+          }
+        }
+      },
+      "maxItems": 200
+    },
+    "outcome": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "nextActions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      },
+      "maxItems": 50
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actor",
+        "tool",
+        "artifactVersion"
+      ],
+      "properties": {
+        "actor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "tool": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "artifactVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "sensitivity": {
+      "enum": [
+        "public",
+        "internal",
+        "confidential"
+      ]
+    },
+    "redactions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "maxItems": 50
+    }
+  }
+}
