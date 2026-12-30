@@ -21,7 +21,7 @@ for(const a of catalog.agents){
 required(lore,['taskId','recordedAt','eventType','decision','rationale','sourceRefs','evidence','outcome','nextActions','provenance','sensitivity']);closed(lore);
 assert(lore.properties.sourceRefs.minItems>=1,'Lore handoff must include source lineage');
 assert(lore.properties.evidence.items.properties.verification.enum.includes('unverified'));
-required(audit,['reviewId','taskId','reviewerAgentId','independent','checks','findings','verdict','executionAllowed','reviewedAt']);closed(audit);
+required(audit,['reviewId','taskId','reviewerAgentId','independent','reviewMode','checks','findings','verdict','executionAllowed','reviewedAt']);closed(audit);
 assert.deepEqual(audit.properties.reviewerAgentId.enum,['audit_contract','independent_auditor']);
 assert.deepEqual(audit.properties.reviewMode.enum,['contract_only','live_independent']);
 assert.equal(audit.properties.independent.type,'boolean');
