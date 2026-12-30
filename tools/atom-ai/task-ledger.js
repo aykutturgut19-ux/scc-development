@@ -55,13 +55,15 @@
       request.onblocked=()=>reject(new Error('ledger_upgrade_blocked'));
       request.onsuccess=()=>{
         const db=request.result;db.onversionchange=()=>db.close();
+        let channel=null;try{if(typeof window!=='undefined'&&typeof window.BroadcastChannel==='function')channel=new window.BroadcastChannel(DB_NAME+'_v2');}catch{}
+        const notify=message=>{try{channel?.postMessage(message);}catch{}};
         resolve(Object.freeze({
           append(task){
             let record;try{record=validateTask(task);}catch(error){return Promise.reject(error);}
             return new Promise((res,rej)=>{
               const tx=db.transaction([TASKS,EVENTS],'readwrite'),store=tx.objectStore(TASKS),check=store.get(record.id);
               check.onsuccess=()=>{if(check.result){tx.abort();return;}store.add(record);tx.objectStore(EVENTS).add({type:'task_recorded',taskId:record.id,at:record.createdAt,state:record.state,modelCalls:0,remoteQueued:false,dispatched:false,paidFallback:false});};
-              tx.oncomplete=()=>res(record);tx.onabort=()=>rej(tx.error||new Error('ledger_append_aborted'));tx.onerror=()=>rej(tx.error||new Error('ledger_append_failed'));
+              tx.oncomplete=()=>{notify({type:'ledger_changed',taskId:record.id,recordType:'task'});res(record);};tx.onabort=()=>rej(tx.error||new Error('ledger_append_aborted'));tx.onerror=()=>rej(tx.error||new Error('ledger_append_failed'));
             });
           },
           appendRecord(input){
@@ -74,13 +76,14 @@
                 const records=tx.objectStore(RECORDS),existing=records.get(record.id);
                 existing.onsuccess=()=>{if(existing.result){tx.abort();return;}records.add(record);tx.objectStore(EVENTS).add({type:record.type==='lore_handoff'?'lore_handoff_recorded':'audit_review_recorded',taskId:record.taskId,recordId:record.id,at:record.createdAt});};
               };
-              tx.oncomplete=()=>res(record);tx.onabort=()=>rej(tx.error||new Error('ledger_record_append_aborted'));tx.onerror=()=>rej(tx.error||new Error('ledger_record_append_failed'));
+              tx.oncomplete=()=>{notify({type:'ledger_changed',taskId:record.taskId,recordType:record.type});res(record);};tx.onabort=()=>rej(tx.error||new Error('ledger_record_append_aborted'));tx.onerror=()=>rej(tx.error||new Error('ledger_record_append_failed'));
             });
           },
           list(){return new Promise((res,rej)=>{const tx=db.transaction([TASKS],'readonly'),request=tx.objectStore(TASKS).getAll();request.onsuccess=()=>res(request.result.sort((a,b)=>b.createdAt-a.createdAt));request.onerror=()=>rej(request.error||new Error('ledger_read_failed'));});},
           events(){return new Promise((res,rej)=>{const tx=db.transaction([EVENTS],'readonly'),request=tx.objectStore(EVENTS).getAll();request.onsuccess=()=>res(request.result);request.onerror=()=>rej(request.error||new Error('ledger_events_read_failed'));});},
           listRecords(taskId){return new Promise((res,rej)=>{const tx=db.transaction([RECORDS],'readonly'),request=tx.objectStore(RECORDS).getAll();request.onsuccess=()=>res(request.result.filter(x=>!taskId||x.taskId===taskId).sort((a,b)=>a.createdAt-b.createdAt));request.onerror=()=>rej(request.error||new Error('ledger_records_read_failed'));});},
-          close(){db.close();}
+          subscribe(listener){if(!channel||typeof listener!=='function')return()=>{};const handler=event=>listener(event.data);channel.addEventListener('message',handler);return()=>channel.removeEventListener('message',handler);},
+          close(){channel?.close();db.close();}
         }));
       };
     });
