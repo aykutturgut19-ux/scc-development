@@ -9,6 +9,17 @@ on:
       - 'tools/atom-ai/test-current-oidc-scope.mjs'
       - 'tools/atom-ai/test-provider-free-catalog.mjs'
       - 'tools/atom-ai/test-ui-contract.cjs'
+      - 'tools/atom-ai/routing-core.js'
+      - 'tools/atom-ai/task-lifecycle.js'
+      - 'tools/atom-ai/test-router.cjs'
+      - 'tools/atom-ai/test-task-lifecycle.cjs'
+      - 'tools/atom-ai/test-agent-capability-contract.cjs'
+      - 'tools/atom-ai/test-role-manifest.cjs'
+      - 'tools/atom-ai/test-provider-ui-parity.cjs'
+      - 'tools/atom-ai/test-gateway-evidence.cjs'
+      - 'tools/atom-ai/test-gateway-gate.cjs'
+      - 'tools/atom-ai/test-dashboard-widget.cjs'
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/atom/**'
       - 'tools/atom-ai/atom.js'
       - 'tools/atom-ai/provider-catalog.json'
       - 'tools/atom-ai/gateway-evidence.json'
@@ -56,6 +67,14 @@ jobs:
           node tools/scc-gateway/cloudflare/native-cloudflare.test.mjs
           node tools/atom-ai/test-provider-free-catalog.mjs
           node tools/atom-ai/test-ui-contract.cjs
+          node tools/atom-ai/test-router.cjs
+          node tools/atom-ai/test-task-lifecycle.cjs
+          node tools/atom-ai/test-agent-capability-contract.cjs
+          node tools/atom-ai/test-role-manifest.cjs
+          node tools/atom-ai/test-provider-ui-parity.cjs
+          node tools/atom-ai/test-gateway-evidence.cjs
+          node tools/atom-ai/test-gateway-gate.cjs
+          node tools/atom-ai/test-dashboard-widget.cjs
   cloudflare-readonly:
     needs: offline-contracts
     if: needs.offline-contracts.result == 'success' && github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'false'
