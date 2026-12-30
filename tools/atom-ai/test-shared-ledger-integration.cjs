@@ -26,9 +26,9 @@ function fakeIndexedDB(){
  const task={id:'ATOM-SHARED-1',prompt:'Shared ledger integration',agents:['chemical_expert'],state:'held',modelCalls:0,remoteQueued:false,dispatched:false,paidFallback:false,domain:'chemical_intelligence',dataBoundary:'chemical_only'};
  await a.append(task);
  assert.equal((await b.list()).length,1,'second UI client must read the first client task');
- const lore={schemaVersion:1,taskId:task.id,decision:'Held',sourceRefs:['local-task:'+task.id]};
+ const lore={schemaVersion:1,taskId:task.id,recordedAt:new Date().toISOString(),domain:'chemical_intelligence',eventType:'task_held',decision:'Held',rationale:'No execution permission.',sourceRefs:['local-task:'+task.id],evidence:[{ref:'local-task:'+task.id,kind:'user_input',claim:'User task.',verification:'unverified'}],outcome:'Persisted locally; not executed.',nextActions:['Add source evidence'],provenance:{actor:'test',tool:'test-shared-ledger-integration',artifactVersion:'2'},sensitivity:'internal'};
  await b.appendRecord({id:'LORE-'+task.id,type:'lore_handoff',taskId:task.id,payload:lore});
- const audit={schemaVersion:1,taskId:task.id,verdict:'blocked',executionAllowed:false};
+ const audit={schemaVersion:1,reviewId:'AUD-'+task.id,taskId:task.id,reviewerAgentId:'independent_auditor',independent:true,checks:['source_integrity','authorization','cost_and_quota','data_boundary','test_evidence','lore_traceability'].map(area=>({area,status:'blocked',evidenceRefs:['test:'+task.id]})),findings:['Evidence incomplete.'],verdict:'blocked',executionAllowed:false,reviewedAt:new Date().toISOString()};
  await a.appendRecord({id:'AUD-'+task.id,type:'audit_review',taskId:task.id,payload:audit});
  const reloaded=await Ledger.create({indexedDB:idb});
  const records=await reloaded.listRecords(task.id);
