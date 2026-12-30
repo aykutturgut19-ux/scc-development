@@ -12,6 +12,9 @@ assert.throws(()=>contracts.validateLoreHandoff({...lore,sourceRefs:[]}),/lore_s
 const areas=contracts.auditAreas;
 const review={schemaVersion:1,reviewId:'AUD-1',taskId:'ATOM-SALES-1',reviewerAgentId:'independent_auditor',independent:true,reviewMode:'live_independent',checks:areas.map(area=>({area,status:'pass',evidenceRefs:['test:1']})),findings:[],verdict:'accepted',executionAllowed:false,reviewedAt:'2026-12-31T10:01:00Z'};
 assert.equal(contracts.validateAuditReview(review),true);
+const contractReview={...review,reviewerAgentId:'audit_contract',independent:false,reviewMode:'contract_only',verdict:'blocked'};
+assert.equal(contracts.validateAuditReview(contractReview),true);
+assert.throws(()=>contracts.validateAuditReview({...contractReview,independent:true}),/contract_audit_identity_invalid/);
 assert.throws(()=>contracts.validateAuditReview({...review,executionAllowed:true}),/cannot_authorize_execution/);
 assert.throws(()=>contracts.validateAuditReview({...review,reviewerAgentId:'cement_sales'}),/independent_reviewer_required/);
 assert.throws(()=>contracts.validateAuditReview({...review,checks:review.checks.slice(1)}),/required_area_missing/);
