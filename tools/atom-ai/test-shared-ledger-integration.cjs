@@ -20,11 +20,17 @@ function fakeIndexedDB(){
  return{open(name,version){const request={result:db,error:null};queueMicrotask(()=>{if(db.version<version){db.version=version;request.onupgradeneeded?.();}request.onsuccess?.();});return request;}};
 }
 (async()=>{
+ const channels=new Map();
+ class FakeBroadcastChannel{constructor(name){this.name=name;this.listeners=new Set();if(!channels.has(name))channels.set(name,new Set());channels.get(name).add(this);}addEventListener(type,fn){if(type==='message')this.listeners.add(fn);}removeEventListener(type,fn){this.listeners.delete(fn);}postMessage(data){for(const peer of channels.get(this.name)||[])if(peer!==this)queueMicrotask(()=>peer.listeners.forEach(fn=>fn({data})));}close(){channels.get(this.name)?.delete(this);}}
+ global.window={BroadcastChannel:FakeBroadcastChannel};
  const idb=fakeIndexedDB();
  const a=await Ledger.create({indexedDB:idb});
  const b=await Ledger.create({indexedDB:idb});
+ let crossTabNotice=null;b.subscribe(message=>{crossTabNotice=message;});
  const task={id:'ATOM-SHARED-1',prompt:'Shared ledger integration',agents:['chemical_expert'],state:'held',modelCalls:0,remoteQueued:false,dispatched:false,paidFallback:false,domain:'chemical_intelligence',dataBoundary:'chemical_only'};
  await a.append(task);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(crossTabNotice?.taskId,task.id,'other open ledger client must receive a change notification');
  assert.equal((await b.list()).length,1,'second UI client must read the first client task');
  const lore={schemaVersion:1,taskId:task.id,recordedAt:new Date().toISOString(),domain:'chemical_intelligence',eventType:'task_held',decision:'Held',rationale:'No execution permission.',sourceRefs:['local-task:'+task.id],evidence:[{ref:'local-task:'+task.id,kind:'user_input',claim:'User task.',verification:'unverified'}],outcome:'Persisted locally; not executed.',nextActions:['Add source evidence'],provenance:{actor:'test',tool:'test-shared-ledger-integration',artifactVersion:'2'},sensitivity:'internal'};
  await b.appendRecord({id:'LORE-'+task.id,type:'lore_handoff',taskId:task.id,payload:lore});
