@@ -8,7 +8,7 @@ function boot(shared,embedded=false,search=''){const nodes=[],body=new E('body')
  assert(launcher&&panel);await wait();launcher.click();assert(panel.classList.contains('is-open'));assert.equal(panel.attributes['aria-hidden'],'false');
  const select=s.nodes.find(x=>x.tagName==='select');assert.equal(select.children.length,7);select.value='ana_yonetici';const input=s.nodes.find(x=>x.tagName==='textarea');input.value='CEM II/A-B için TIPA ve DEIPA formülasyonlarını karşılaştır';find('scc-atom-input-row').children[1].click();await wait();
  assert.equal(s.window.SCCAtomWidget.taskCount(),1);assert.equal(Array.from(s.window.SCCAtomWidget.taskStates()).join(','),'held');
- const result=find('scc-atom-result');assert.match(result.children[1].textContent,/Chemical Intelligence Uzmanı/);assert.match(result.children[2].textContent,/Görev \+ Lore \+ engelli denetçi raporu/);
+ const result=find('scc-atom-result');assert.match(result.children[1].textContent,/Chemical Intelligence Uzmanı/);assert.match(result.children[2].textContent,/Görev \+ Lore \+ contract-only denetim raporu/);
  assert.equal(shared.records.filter(x=>x.taskId===shared.tasks[0].id).length,2);
  assert.equal(shared.records.find(x=>x.type==='audit_review').payload.reviewMode,'contract_only');
  assert.equal(shared.records.find(x=>x.type==='audit_review').payload.independent,false);
