@@ -42,7 +42,7 @@ node tools/atom-ai/test-ui-contract.cjs
 
 These tests validate client interaction contracts, not production browser rendering, provider quota, authenticated worker execution, or deployment readiness.
 
-## Role registry compatibility
+## Shared deterministic routing\n\n`routing-core.js` is the single executable source for task classification in the Node router, full command center and dashboard widget. The former `routing-policy.json` retains only non-executable safety metadata; keyword rules are not duplicated. The same `satın alma` sales keyword is covered in the Node, full-screen UI and widget contract tests. The dashboard integration loads `phase4/atom/routing-core.js` before `atom-widget.js`. This is classification only; it does not enable queue persistence or worker dispatch.\n\n## Role registry compatibility
 
 The original `tools/roles/manifest.json` remains the six-role base contract used by `tools/check_roles.py`. Atom-only specialists are registered separately in `role-manifest.json`; this avoids changing the base role validator. The Sales, Chemical Intelligence and Research profiles remain read-only and require the SCC memory documents before work.
 Run the boundary regression with:
