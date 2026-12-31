@@ -1,0 +1,52 @@
+name: SCC Notion calendar sync (free, idempotent)
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tools/scc-calendar/**'
+      - 'tools/tests/scc-calendar-sync.test.cjs'
+      - '.github/workflows/scc-notion-calendar-sync.yml'
+permissions:
+  contents: read
+concurrency:
+  group: scc-notion-calendar-sync
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate without secrets or Notion writes
+        run: |
+          node --check tools/scc-calendar/sync.cjs
+          node --test tools/tests/scc-calendar-sync.test.cjs
+  sync:
+    if: github.event_name != 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify source and regressions
+        run: |
+          node --check tools/scc-calendar/sync.cjs
+          node --test tools/tests/scc-calendar-sync.test.cjs
+      - name: Sync Notion visits and follow-ups
+        env:
+          SCC_NOTION_TOKEN: ${{ secrets.SCC_NOTION_TOKEN }}
+          SCC_CALENDAR_APPLY: 'true'
+        run: |
+          if [ -z "$SCC_NOTION_TOKEN" ]; then
+            echo "::error::Missing SCC_NOTION_TOKEN. Configure a Notion integration secret with read access to visits and read/write access to work calendar."
+            exit 2
+          fi
+          node tools/scc-calendar/sync.cjs
