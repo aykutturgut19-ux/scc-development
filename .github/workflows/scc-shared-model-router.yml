@@ -1,0 +1,41 @@
+name: SCC shared FreeLLMAPI router
+on:
+  push:
+    branches:
+      - scc-freellmapi-shared-router-20261120
+  pull_request:
+    paths:
+      - 'tools/scc-model-router/**'
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/ai.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  model-router-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/scc-model-router/test.cjs
+      - run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api.test.cjs
+  live-worker-roles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        role: [developer, analyst, agent, auditor]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Real model inference via shared router
+        env:
+          SCC_FREELLMAPI_KEY: ${{ secrets.SCC_FREELLMAPI_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
+          SCC_FREELLMAPI_URL: ${{ vars.SCC_FREELLMAPI_URL }}
+          SCC_FREELLMAPI_MODEL: ${{ vars.SCC_FREELLMAPI_MODEL }}
+        run: node tools/scc-model-router/run-role.cjs ${{ matrix.role }}

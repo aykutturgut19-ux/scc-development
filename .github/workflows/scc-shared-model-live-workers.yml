@@ -1,0 +1,40 @@
+name: SCC four AI workers shared model live probe
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - scc-freellmapi-shared-router-20261120
+    paths:
+      - 'tools/scc-model-router/**'
+      - '.github/workflows/scc-shared-model-live-workers.yml'
+permissions:
+  contents: read
+jobs:
+  shared-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        role: [developer, analyst, agent, auditor]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm provider secret without disclosure
+        env:
+          SCC_FREELLMAPI_KEY: ${{ secrets.SCC_FREELLMAPI_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
+        run: |
+          if [ -z "$SCC_FREELLMAPI_KEY" ] && [ -z "$OPENROUTER_API_KEY" ]; then
+            echo 'MODEL_CREDENTIAL_MISSING: configure one existing free provider secret'
+            exit 2
+          fi
+      - name: Run actual provider inference for SCC role
+        env:
+          SCC_FREELLMAPI_KEY: ${{ secrets.SCC_FREELLMAPI_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.SCC_OPENROUTER_API_KEY }}
+          SCC_FREELLMAPI_URL: ${{ vars.SCC_FREELLMAPI_URL }}
+          SCC_FREELLMAPI_MODEL: ${{ vars.SCC_FREELLMAPI_MODEL }}
+        run: node tools/scc-model-router/run-role.cjs ${{ matrix.role }}
