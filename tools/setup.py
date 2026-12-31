@@ -129,10 +129,21 @@ def main():
     npm(ROOT / 'tools/examples/img2threejs')
     browser = json.loads((ROOT / 'tools/browser/browser.lock.json').read_text())
     exe = ROOT / browser['executable_relative']
-    if not exe.exists():
-        if not DOWNLOAD: raise RuntimeError('Missing Chromium cache')
+    # Chromium requires its sibling runtime resources, not just the executable.
+    # A partial cache can pass --version but crash under Playwright (ICU/crashpad).
+    runtime_dir = exe.parent
+    required_runtime = (exe, runtime_dir / 'icudtl.dat',
+                        runtime_dir / 'chrome_crashpad_handler')
+    missing_runtime = [str(p.relative_to(ROOT)) for p in required_runtime if not p.is_file()]
+    if missing_runtime:
+        if not DOWNLOAD:
+            raise RuntimeError('Incomplete Chromium cache: ' + ', '.join(missing_runtime)
+                               + '; restore the pinned browser distribution or rerun with --download')
         run(['node', ROOT / 'tools/browser/node_modules/playwright/cli.js', 'install', 'chromium', '--no-shell'],
             env=dict(os.environ, PLAYWRIGHT_BROWSERS_PATH=str(ROOT / 'tools/cache/playwright')))
+        still_missing = [str(p.relative_to(ROOT)) for p in required_runtime if not p.is_file()]
+        if still_missing:
+            raise RuntimeError('Chromium install incomplete: ' + ', '.join(still_missing))
     if sha(exe) != browser['executable_sha256']: raise RuntimeError('Chromium binary drift')
     libs_lock = ROOT / 'tools/browser/system-libs.lock.json'
     stamp = ROOT / 'tools/cache/sysroot/.scc-libs-lock-sha256'

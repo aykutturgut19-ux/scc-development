@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "purpose": "SCC isolated ecosystem tracker; statuses do not imply installation",
+  "safety": {
+    "production_changes": false,
+    "paid_services_enabled": false,
+    "requires_full_product_tests_before_deploy": true
+  },
+  "tools": [
+    {
+      "name": "Agent Canvas",
+      "status": "blocked",
+      "evidence": "Required in SCC Notion development memory; installation not verified in this run",
+      "next_step": "Check installed runtime, license and zero-cost quota; integrate on isolated branch; run product regression and record source SHA"
+    },
+    {
+      "name": "OpenHands",
+      "status": "planned",
+      "evidence": "Required in SCC Notion development memory; installation not verified in this run",
+      "next_step": "Check installed runtime, license and zero-cost quota; integrate on isolated branch; run product regression and record source SHA"
+    },
+    {
+      "name": "Paperclip",
+      "status": "planned",
+      "evidence": "Required in SCC Notion development memory; installation not verified in this run",
+      "next_step": "Check installed runtime, license and zero-cost quota; integrate on isolated branch; run product regression and record source SHA"
+    },
+    {
+      "name": "Symphony",
+      "status": "planned",
+      "evidence": "Required in SCC Notion development memory; installation not verified in this run",
+      "next_step": "Check installed runtime, license and zero-cost quota; integrate on isolated branch; run product regression and record source SHA"
+    },
+    {
+      "name": "Open SWE",
+      "status": "planned",
+      "evidence": "Required in SCC Notion development memory; installation not verified in this run",
+      "next_step": "Check installed runtime, license and zero-cost quota; integrate on isolated branch; run product regression and record source SHA"
+    },
+    {
+      "name": "Codex SDK",
+      "status": "blocked",
+      "evidence": "Required in SCC Notion development memory; installation not verified in this run",
+      "next_step": "Check installed runtime, license and zero-cost quota; integrate on isolated branch; run product regression and record source SHA"
+    },
+    {
+      "name": "Codex Remote",
+      "status": "blocked",
+      "evidence": "Required in SCC Notion development memory; installation not verified in this run",
+      "next_step": "Check installed runtime, license and zero-cost quota; integrate on isolated branch; run product regression and record source SHA"
+    },
+    {
+      "name": "Codex App Server",
+      "status": "blocked",
+      "evidence": "Required in SCC Notion development memory; installation not verified in this run",
+      "next_step": "Check installed runtime, license and zero-cost quota; integrate on isolated branch; run product regression and record source SHA"
+    },
+    {
+      "name": "MCP",
+      "status": "verified",
+      "evidence": "2026-11-20: isolated Node.js zero-dependency MCP stdio protocol smoke passed: initialize, tools/list, tools/call; 20-item synthetic manifest. GitHub sources tools/ecosystem/mcp/server.cjs and test.cjs; remote Codespaces test not yet executed.",
+      "next_step": "Execute committed MCP test on actual repository and connect client using stdio; no live CRM writes."
+    },
+    {
+      "name": "Agency Agents",
+      "status": "planned",
+      "evidence": "Required in SCC Notion development memory; installation not verified in this run",
+      "next_step": "Check installed runtime, license and zero-cost quota; integrate on isolated branch; run product regression and record source SHA"
+    },
+    {
+      "name": "Taste Skill",
+      "status": "planned",
+      "evidence": "Required in SCC Notion development memory; installation not verified in this run",
+      "next_step": "Check installed runtime, license and zero-cost quota; integrate on isolated branch; run product regression and record source SHA"
+    },
+    {
+      "name": "Impeccable",
+      "status": "planned",
+      "evidence": "Required in SCC Notion development memory; installation not verified in this run",
+      "next_step": "Check installed runtime, license and zero-cost quota; integrate on isolated branch; run product regression and record source SHA"
+    },
+    {
+      "name": "img2threejs",
+      "status": "planned",
+      "evidence": "Required in SCC Notion development memory; installation not verified in this run",
+      "next_step": "Check installed runtime, license and zero-cost quota; integrate on isolated branch; run product regression and record source SHA"
+    },
+    {
+      "name": "Awesome DESIGN.md",
+      "status": "planned",
+      "evidence": "Required in SCC Notion development memory; installation not verified in this run",
+      "next_step": "Check installed runtime, license and zero-cost quota; integrate on isolated branch; run product regression and record source SHA"
+    },
+    {
+      "name": "Langfuse",
+      "status": "planned",
+      "evidence": "Required in SCC Notion development memory; installation not verified in this run",
+      "next_step": "Check installed runtime, license and zero-cost quota; integrate on isolated branch; run product regression and record source SHA"
+    },
+    {
+      "name": "OpenLIT",
+      "status": "planned",
+      "evidence": "Required in SCC Notion development memory; installation not verified in this run",
+      "next_step": "Check installed runtime, license and zero-cost quota; integrate on isolated branch; run product regression and record source SHA"
+    },
+    {
+      "name": "Playwright",
+      "status": "verified",
+      "evidence": "2026-11-20: Playwright Python 1.57.0 + system Chromium /usr/bin/chromium executed in isolated assistant runtime. SCC synthetic mobile interaction smoke PASS (390x844; click and overflow); source tools/ecosystem/playwright/smoke.py commit fa86097bb442ee846c4a074d7ad8ecc2fc2942e2. This is not remote Codespaces installation or live CRM E2E.",
+      "next_step": "Run smoke on SCC real preview and Codespaces worker with permitted auth; keep secrets and CRM protected."
+    },
+    {
+      "name": "GitHub Actions Runner",
+      "status": "planned",
+      "evidence": "Required in SCC Notion development memory; installation not verified in this run",
+      "next_step": "Check installed runtime, license and zero-cost quota; integrate on isolated branch; run product regression and record source SHA"
+    },
+    {
+      "name": "GitHub Codespaces",
+      "status": "blocked",
+      "evidence": "Required in SCC Notion development memory; installation not verified in this run",
+      "next_step": "Check installed runtime, license and zero-cost quota; integrate on isolated branch; run product regression and record source SHA"
+    },
+    {
+      "name": "Upstash",
+      "status": "blocked",
+      "evidence": "Required in SCC Notion development memory; installation not verified in this run",
+      "next_step": "Check installed runtime, license and zero-cost quota; integrate on isolated branch; run product regression and record source SHA"
+    }
+  ]
+}
