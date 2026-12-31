@@ -1,0 +1,23 @@
+name: SCC AI agent contract
+on:
+  pull_request:
+    paths:
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/ai.js'
+      - 'tools/tests/scc-ai-agent-contract.test.cjs'
+      - '.github/workflows/scc-ai-agent-contract.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate AI contract without secrets or provider requests
+        run: |
+          node --check tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/ai.js
+          node --test tools/tests/scc-ai-agent-contract.test.cjs
