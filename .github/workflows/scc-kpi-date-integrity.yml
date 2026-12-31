@@ -1,0 +1,23 @@
+name: SCC KPI date integrity
+on:
+  pull_request:
+    paths:
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/metrics.js'
+      - 'tools/tests/scc-kpi-date-guard.test.cjs'
+      - '.github/workflows/scc-kpi-date-integrity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api/metrics.js
+          node --test tools/tests/scc-kpi-date-guard.test.cjs
+          node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api.test.cjs
