@@ -1,0 +1,15 @@
+name: SCC dashboard live read-only readiness
+on:
+  push:
+    branches: [scc-four-roles-actual-kpi-fix-20261120]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dashboard-live-readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify existing dashboard and isolated preview without writes
+        run: node tools/scc-dashboard/live-readiness.cjs

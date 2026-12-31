@@ -1,0 +1,51 @@
+name: SCC four-role KPI regression
+on:
+  push:
+    branches:
+      - scc-four-roles-actual-kpi-fix-20261120
+  pull_request:
+    paths:
+      - 'tools/examples/agency-agents/scc-master-dashboard-integration/phase4/**'
+  workflow_dispatch:
+jobs:
+  kpi-and-api-tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: API and KPI regression (synthetic, no secrets)
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/api.test.cjs
+
+      - name: Mobile UX accessibility contract
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/mobile-ux.test.cjs
+
+      - name: Premium dashboard design contract
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/premium-design.test.cjs
+
+      - name: Free read-only analyst regression
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/analyst.test.cjs
+
+      - name: Dashboard analyst panel integration contract
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/analyst-panel.test.cjs
+
+      - name: Dashboard full-screen presentation contract
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/presentation.test.cjs
+
+      - name: Executive presentation visual contract
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/executive-presentation.test.cjs
+
+      - name: Executive presentation month drilldown
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/month-drilldown.test.cjs
+
+      - name: Executive presentation stale CRM data regression
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/presentation-stale-data.test.cjs
+
+      - name: Executive presentation data-quality regression
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/presentation-quality.test.cjs
+
+      - name: Executive presentation offline CSV export
+        run: node tools/examples/agency-agents/scc-master-dashboard-integration/phase4/presentation-csv.test.cjs
