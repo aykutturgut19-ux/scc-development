@@ -1,0 +1,37 @@
+name: Capacity 2.0 provider account metadata only
+on:
+  push:
+    branches: [development/capacity2-20261128]
+    paths: ['.github/workflows/capacity2-account-readonly.yml']
+permissions: {}
+jobs:
+  metadata:
+    if: github.run_attempt == 1 && vars.SCC_ACTIONS_HARD_STOP_CONFIRMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Read only account metadata; no inference, plan changes, keys or raw responses in logs
+        env:
+          CF_TOKEN: ${{ secrets.SCC_CF_WORKERS_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.SCC_CF_ACCOUNT_ID }}
+          GROQ_KEY: ${{ secrets.SCC_DEV_GROQ_API_KEY }}
+          OR_KEY: ${{ secrets.SCC_DEV_OPENROUTER_API_KEY }}
+          GEMINI_KEY: ${{ secrets.SCC_DEV_GEMINI_API_KEY }}
+        run: |
+          node --input-type=module <<'NODE'
+          const get=async(url,headers)=>{try{const r=await fetch(url,{method:'GET',headers,redirect:'error',signal:AbortSignal.timeout(10000)});let j=null;if(r.ok)j=await r.json();return {status:r.status,j}}catch{return {status:0,j:null}}};
+          const log=(provider,data)=>console.log('CAP2_ACCOUNT '+JSON.stringify({provider,...data}));
+          const bearer=x=>({Authorization:'Bearer '+x});
+          const {CF_TOKEN,CF_ACCOUNT,GROQ_KEY,OR_KEY,GEMINI_KEY}=process.env;
+          if(CF_TOKEN&&/^[a-f0-9]{32}$/.test(CF_ACCOUNT||'')){
+            const a=await get('https://api.cloudflare.com/client/v4/accounts/'+CF_ACCOUNT+'/subscriptions',bearer(CF_TOKEN));
+            log('cloudflare/ai',{status:a.status,subscriptions:Array.isArray(a.j?.result)&&a.j?.success===true?a.j.result.length:null,neuronBaselineVerified:false,modelCalls:0});
+          }else log('cloudflare/ai',{credentialPresent:false,modelCalls:0});
+          if(GROQ_KEY){const a=await get('https://api.groq.com/openai/v1/models',bearer(GROQ_KEY));log('groq',{status:a.status,modelAvailable:Array.isArray(a.j?.data)?a.j.data.some(x=>x.id==='openai/gpt-oss-120b'):null,accountLimitsVerified:false,modelCalls:0});}
+          else log('groq',{credentialPresent:false,modelCalls:0});
+          if(OR_KEY){const a=await get('https://openrouter.ai/api/v1/key',bearer(OR_KEY));const d=a.j?.data;log('openrouter/free',{status:a.status,freeTier:typeof d?.is_free_tier==='boolean'?d.is_free_tier:null,remainingRequestsVerified:false,modelCalls:0});}
+          else log('openrouter/free',{credentialPresent:false,modelCalls:0});
+          if(GEMINI_KEY){const a=await get('https://generativelanguage.googleapis.com/v1beta/models?pageSize=10',{'x-goog-api-key':GEMINI_KEY});log('gemini',{status:a.status,modelsReadable:Array.isArray(a.j?.models),accountLimitsVerified:false,modelCalls:0});}
+          else log('gemini',{credentialPresent:false,modelCalls:0});
+          console.log('CAP2_ACCOUNT_METADATA_ONLY_ZERO_INFERENCE');
+          NODE
